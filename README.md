@@ -5,9 +5,16 @@ SPDX-License-Identifier: Apache-2.0
 
 # vmctl-library
 
+## Source dependency workflow
+
+Use a recursive clone and `./source-workspace -- COMMAND ...` for source builds.
+See [pinned source dependencies](docs/source-dependencies.md) for setup,
+commands, prerequisites, and the validation boundary. Published artifacts are
+not required for this interim source workflow.
+
 Reusable images, device implementations, and boot firmware for vmctl.
 
-This repository is being established alongside [vmctl](https://github.com/NVIDIA-dev/vmctl). It contains an initial source copy, including recipes, tests, device code, and firmware sources. Some workflows still depend on core paths and packages and are not yet independently runnable. Existing core workflows remain the supported path until each component passes its migration gates.
+This repository is being established alongside [vmctl](https://github.com/NVIDIA-dev/vmctl). It contains an initial source copy, including recipes, tests, device code, and firmware sources. Source builds use the pinned core submodule through the source workspace. Live image and device qualification remains subject to the migration gates.
 
 ## Ownership
 
@@ -25,7 +32,7 @@ Existing directory names are retained initially to reduce unrelated path churn. 
 
 ## Consumption contract
 
-Consumers should use released `vm` tooling and immutable published artifacts. A sibling core checkout must not be required for a supported build or test. Optional local source overrides must be explicit.
+Consumers use installed `vm` tooling and pinned source submodules during this phase. The source workspace supplies the core module and build tooling without a sibling checkout. Immutable published artifacts remain the eventual consumption model.
 
 The default OCI namespace is `nvcr.io/0494871591892252/devtech-core`. Preserve existing logical image names and OCI repository names during extraction. Repository creation does not authorize artifact publication or changing ownership of existing mutable tags.
 
