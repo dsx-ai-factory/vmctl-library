@@ -5,7 +5,6 @@
     "library/nico",
     "library/dpu",
     "library/bmc",
-    "library/network/tor",
     "devices/mlx5",
     "devices/power_reset_controller"
   ],
@@ -2904,76 +2903,6 @@
     {
       "path": "library/dpu/tests/services/vm.yaml",
       "sha256": "5aaa977848c3c0d382f9882fd38dd72c854b09c97018c7e06f827d1bd4b0a351",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/README.md",
-      "sha256": "1a80839c4b5f8e966f0ab8ff7d68dc3f47874fc359e120c179b070c37179c16d",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/amd64/build/Image.pkr.hcl",
-      "sha256": "fa96baa44f0d7db00e41cb3389972d2497ba9c38017dd1a23241a6e2144959b0",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/amd64/tests/boots/test.sh",
-      "sha256": "8a740bcf636cd19f552a78ddc3c7592e2ee5042245046f2029ee75c499d3bef8",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/amd64/tests/boots/vm.yaml",
-      "sha256": "16c29ab91c70391f0b962707979978be1d7ab19a58b067edb12affadcf601571",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/arm64/build/Image.pkr.hcl",
-      "sha256": "c8a1caae8157ea7cdd4235e684fb6ac6f1642ae013782edc398ecfd6bebf5c08",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/arm64/tests/boots/test.sh",
-      "sha256": "fcc191cdf77a68ed983646b054110a09c1ad0568895e96c07efd6887309dec78",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/arm64/tests/boots/vm.yaml",
-      "sha256": "3360782f5dcb221e1dfe1293e3162c3e9be185d9c62dae281fc47c9bc2b864fc",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/configure-port.sh",
-      "sha256": "ee5e0d72413caad9b0e6e4b37fe250ba2a5d415a4c90bb79c8cb578bfc3da3a0",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/forwarding.conf",
-      "sha256": "d5bb52f714c5c890e3f7725588ce2332d5888d0a68db5ccf35ab442dd390bc6c",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/frr.conf",
-      "sha256": "4c64464b8ff225a5588234f047b04cdaf75c871893f2b859c51d90eebb7b1f8a",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/install.sh",
-      "sha256": "66a80bf0401f1f858fc3109fbc07eab157f773bfd92b2ff03f8ded0bdf64d533",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/networkd.conf",
-      "sha256": "e30fc5c0cff472e9911b608c88c34dea6debac2e93f3f1b7d3325f32d4bfe47f",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/tests/ports/test.py",
-      "sha256": "f5d043b24c5d4d9e00c87c7d7593e24abbae0d1ad7a65255630ae96b46108b21",
-      "executable": false
-    },
-    {
-      "path": "library/network/tor/tests/preserve-routing.sh",
-      "sha256": "6c8e5ded7f6a01db5095e1eb697b3df515a5314c9407b330a701cae9a8aca8fb",
       "executable": false
     },
     {

@@ -13,7 +13,7 @@ Do not modify or remove assets in core during adoption. This migration starts as
 
 1. **Establish ownership and migration gates (documented here).** Add repository purpose, source inventory, dependency findings, and review sequence. The initial copy includes implementation assets for review; their independent execution gates remain open.
 2. **Import device implementations.** Copy mlx5 and power/reset controller sources, device-specific firmware, tests, and development stacks. Preserve licenses and attribution; record the exact source revision and any local changes at import time. Replace checkout-relative module dependencies with a verified core release. Adapt direct core-internal imports inside this repository without editing core. Validate SDK compatibility before claiming independent builds.
-3. **Import BMC and ToR appliances.** Copy recipes, owned build inputs, tests, and necessary publication/test tooling. Consume pinned core base images. Keep site BGP configuration in examples. Stage all inputs inside each recipe's `build/` directory.
+3. **Import BMC appliances.** Copy recipes, owned build inputs, tests, and necessary publication/test tooling. Consume pinned core base images. Keep site BGP configuration in examples. Stage all inputs inside each recipe's `build/` directory.
 4. **Import DPU and NICo appliances.** Include source pins, guest helper sources, shims, architecture variants, and acceptance tests. Resolve shared installer-media and OVS adapter ownership. Separate reusable NICo lab payloads from example-specific configuration. Build image-owned binaries inside recipes after cache lookup.
 5. **Enable supported consumption.** Validate builds, boot contracts, device packaging, and example compatibility against recorded core versions; document immutable artifact references and local development overrides. Publication requires separate explicit authorization.
 
@@ -49,3 +49,7 @@ Initially retain core's existing publication ownership. Do not allow two reposit
 This PR copies the selected source trees without changing their behavior. The sequence above describes follow-up adaptation and validation, not work claimed complete by this import. Core paths and internal-package imports remain unresolved. No root core module, base OS images, core bootstrap services, core CI, or core build tooling is copied. Core is unchanged.
 
 The complete NICo lab image trees are retained in this first copy to preserve their source context. Separating reusable payloads from example-only configuration remains follow-up work. The core catalog and library runner are not copied as runnable tooling: they reference assets and core commands outside this scope. Image-owned tests are included.
+
+## Core ToR ownership
+
+Generic ToR images, FRR configuration, and their tests remain in core under `library/network/tor/`, alongside DHCP, NAT, and PXE. They are excluded from this import. Site-specific fabric policy and vendor-specific switch deployments remain with their owning examples. Consumers should use core-published ToR artifacts; core requires no file changes for this ownership decision.

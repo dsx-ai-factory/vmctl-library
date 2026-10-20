@@ -16,11 +16,10 @@ This repository is being established alongside [vmctl](https://github.com/NVIDIA
 | NICo dependency, payload, and control-plane images | `library/nico/` |
 | DPU image, guest tools, NVUE and flint shims | `library/dpu/` |
 | Generic BMC images, mock, and power shim | `library/bmc/` |
-| ToR images and reusable FRR configuration | `library/network/tor/` |
 | mlx5 device, guest backend, and device-specific firmware | `devices/mlx5/` |
 | Power/reset controller device | `devices/power_reset_controller/` |
 
-Core retains the device SDK and runtime, generic image/device/firmware transport and build machinery, base operating systems, DHCP/NAT/PXE bootstrap images, and vmctl development infrastructure. Complete NICo and DPF labs belong in [vmctl-examples](https://github.com/NVIDIA-dev/vmctl-examples).
+Core retains the device SDK and runtime, generic image/device/firmware transport and build machinery, base operating systems, DHCP/NAT/PXE and generic ToR/FRR bootstrap images, and vmctl development infrastructure. Complete NICo and DPF labs belong in [vmctl-examples](https://github.com/NVIDIA-dev/vmctl-examples).
 
 Existing directory names are retained initially to reduce unrelated path churn. NICo lab layers require a file-level ownership review before import: reusable payloads belong here; site-specific configuration belongs with examples.
 
