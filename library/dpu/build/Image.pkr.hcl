@@ -77,6 +77,8 @@ source "qemu" "dpu" {
     "meta-data" = "instance-id: vm-library-dpu\nlocal-hostname: dpu\n"
     "user-data" = <<-CLOUD
       #cloud-config
+      bootcmd:
+        - systemctl mask --runtime apt-daily.service apt-daily-upgrade.service
       users:
         - name: vm
           groups: [adm, sudo]
@@ -92,119 +94,164 @@ source "qemu" "dpu" {
 
 build {
   sources = ["source.qemu.dpu"]
-
   provisioner "shell" {
     inline = ["mkdir -p /tmp/dpu-go-source"]
   }
-
   provisioner "file" {
-    source      = "inputs/go-source/"
+    source = "inputs/go-source/"
     destination = "/tmp/dpu-go-source/"
   }
   provisioner "file" {
-    source      = "build-go-tools.sh"
+    source = "build-go-tools.sh"
     destination = "/tmp/build-go-tools.sh"
   }
-
   provisioner "file" {
-    source      = "nico-hardware-shim.service"
-    destination = "/tmp/nico-hardware-shim.service"
-  }
-
-  provisioner "file" {
-    source      = "vm-nico-dpu-agent.service"
-    destination = "/tmp/vm-nico-dpu-agent.service"
-  }
-
-  provisioner "file" {
-    source      = "vm-nico-dhcp-server.service"
-    destination = "/tmp/vm-nico-dhcp-server.service"
-  }
-
-  provisioner "file" {
-    source      = "vm-nico-agent-filesystem.conf"
-    destination = "/tmp/vm-nico-agent-filesystem.conf"
-  }
-
-  provisioner "file" {
-    source      = "vm-dpu-mst.service"
+    source = "vm-dpu-mst.service"
     destination = "/tmp/vm-dpu-mst.service"
   }
-
   provisioner "file" {
-    source      = "install-mlx5-driver.sh"
+    source = "install-mlx5-driver.sh"
     destination = "/tmp/install-mlx5-driver.sh"
   }
-
   provisioner "file" {
-    source      = "inputs/dma-driver/mlx5_packet_dma.c"
-    destination = "/tmp/mlx5_packet_dma.c"
-  }
-
-  provisioner "file" {
-    source      = "inputs/dma-driver/Makefile"
-    destination = "/tmp/mlx5-packet-dma.Makefile"
-  }
-
-  provisioner "file" {
-    source      = "inputs/dma-driver/dkms.conf"
-    destination = "/tmp/mlx5-packet-dma.dkms.conf"
-  }
-
-  provisioner "file" {
-    source      = "mlx5-backend-start"
-    destination = "/tmp/mlx5-backend-start"
-  }
-
-  provisioner "file" {
-    source      = "mlx5-backend-network"
-    destination = "/tmp/mlx5-backend-network"
-  }
-
-  provisioner "file" {
-    source      = "mlx5-ovsdb-prepare"
-    destination = "/tmp/mlx5-ovsdb-prepare"
-  }
-
-  provisioner "file" {
-    source      = "mlx5-ovsdb.service"
-    destination = "/tmp/mlx5-ovsdb.service"
-  }
-
-  provisioner "file" {
-    source      = "mlx5-ovs.service"
-    destination = "/tmp/mlx5-ovs.service"
-  }
-
-  provisioner "file" {
-    source      = "mlx5-backend.service"
-    destination = "/tmp/mlx5-backend.service"
-  }
-
-  provisioner "file" {
-    source      = "inputs/nico-revision"
+    source = "inputs/nico-revision"
     destination = "/tmp/nico-revision"
   }
   provisioner "file" {
-    source      = "build-scout.sh"
+    source = "build-scout.sh"
     destination = "/tmp/build-scout.sh"
   }
   provisioner "file" {
-    source      = "scout-toolchain.env"
+    source = "scout-toolchain.env"
     destination = "/tmp/scout-toolchain.env"
   }
-
+  provisioner "file" {
+    source = "install-native-runtime.sh"
+    destination = "/tmp/install-native-runtime.sh"
+  }
+  provisioner "file" {
+    source = "interface-discovery.sh"
+    destination = "/tmp/vm-interface-discovery"
+  }
+  provisioner "file" {
+    source = "machine-interface-id.sh"
+    destination = "/tmp/vm-machine-interface-id"
+  }
+  provisioner "file" {
+    source = "run-scout.sh"
+    destination = "/tmp/run-nico-dpu-scout"
+  }
+  provisioner "file" {
+    source = "configure-kubelet-node-ip.sh"
+    destination = "/tmp/configure-nico-local-kubelet-node-ip"
+  }
+  provisioner "file" {
+    source = "10-nico-local-runtime-dns.conf"
+    destination = "/tmp/10-nico-local-runtime-dns.conf"
+  }
+  provisioner "file" {
+    source = "00-vm-nico-host.network"
+    destination = "/tmp/00-vm-nico-host.network"
+  }
+  provisioner "file" {
+    source = "00-vm-nico-pf.network"
+    destination = "/tmp/00-vm-nico-pf.network"
+  }
+  provisioner "file" {
+    source = "disable-gro.py"
+    destination = "/tmp/nico-local-disable-gro"
+  }
+  provisioner "file" {
+    source = "nico-local-disable-gro.service"
+    destination = "/tmp/nico-local-disable-gro.service"
+  }
+  provisioner "file" {
+    source = "nico-local-disable-gro.timer"
+    destination = "/tmp/nico-local-disable-gro.timer"
+  }
+  provisioner "file" {
+    source = "install-kubernetes.sh"
+    destination = "/tmp/install-nico-local-kubernetes"
+  }
+  provisioner "file" {
+    source = "install-doca-openvswitch.sh"
+    destination = "/tmp/install-nico-local-doca-openvswitch"
+  }
+  provisioner "file" {
+    source = "nico-local-dpf.modules.conf"
+    destination = "/tmp/nico-local-dpf.modules.conf"
+  }
+  provisioner "file" {
+    source = "nico-local-dpf-media-seed.service"
+    destination = "/tmp/nico-local-dpf-media-seed.service"
+  }
+  provisioner "file" {
+    source = "configure-hbn-apparmor.sh"
+    destination = "/tmp/configure-hbn-apparmor"
+  }
+  provisioner "file" {
+    source = "native-ovs.sh"
+    destination = "/tmp/nico-local-native-ovs"
+  }
+  provisioner "file" {
+    source = "nico-local-native-network"
+    destination = "/tmp/nico-local-native-network"
+  }
+  provisioner "file" {
+    source = "nico-local-native-network.service"
+    destination = "/tmp/nico-local-native-network.service"
+  }
+  provisioner "file" {
+    source = "nico-local-hardware-init.service"
+    destination = "/tmp/nico-local-hardware-init.service"
+  }
+  provisioner "file" {
+    source = "nico-local-firmware-status.service"
+    destination = "/tmp/nico-local-firmware-status.service"
+  }
+  provisioner "file" {
+    source = "nico-local-dpf.tmpfiles.conf"
+    destination = "/tmp/nico-local-dpf.tmpfiles.conf"
+  }
+  provisioner "file" {
+    source = "99-loopback.conf"
+    destination = "/tmp/99-loopback.conf"
+  }
+  provisioner "file" {
+    source = "10-nico-local-netplan-timeout.conf"
+    destination = "/tmp/10-nico-local-netplan-timeout.conf"
+  }
+  provisioner "file" {
+    source = "90-nico-local-needrestart.conf"
+    destination = "/tmp/90-nico-local-needrestart.conf"
+  }
+  provisioner "file" {
+    source = "20-nico-doca.conf"
+    destination = "/tmp/20-nico-doca.conf"
+  }
+  provisioner "file" {
+    source = "30-initial-config.conf"
+    destination = "/tmp/30-initial-config.conf"
+  }
+  provisioner "file" {
+    source = "nico-local-ovs-sockets.service"
+    destination = "/tmp/nico-local-ovs-sockets.service"
+  }
+  provisioner "file" {
+    source = "configure-deployment.sh"
+    destination = "/tmp/vm-dpu-first-boot"
+  }
   provisioner "shell" {
     execute_command = "chmod +x '{{ .Path }}'; sudo -E '{{ .Path }}'"
-    script          = "provision.sh"
+    script = "provision.sh"
   }
 }
 
 locals {
   vm_format     = "qcow2"
   vm_arch       = "aarch64"
-  vm_cpus       = "2"
-  vm_memory_mib = "2048"
+  vm_cpus       = "4"
+  vm_memory_mib = "8192"
   vm_ssh_user   = "vm"
-  vm_probes     = jsonencode({ version = 1, readiness = { provider = "ssh", timeout = "30s", user = "vm", command = ["sh", "-ceu", "test \"$(uname -m)\" = aarch64; systemctl is-active --quiet openvswitch-switch; command -v podman; command -v ovs-vsctl; command -v openssl; command -v nico-hardware-shim; command -v flint; systemctl cat nico-hardware-shim.service vm-nico-dpu-agent.service vm-nico-dhcp-server.service >/dev/null"] } })
+  vm_probes = jsonencode({ version = 1, readiness = { provider = "ssh", timeout = "30s", user = "vm", command = ["sh", "-ceu", "test \"$(uname -m)\" = aarch64; test \"$(cat /usr/share/vm/dpu-runtime)\" = native-v1; systemctl is-active --quiet containerd; command -v ovs-vsctl; test -x /usr/bin/flint; test ! -e /usr/local/bin/flint; test ! -e /usr/local/bin/nico-hardware-shim; test ! -e /usr/local/bin/mlx5-backend"] } })
 }

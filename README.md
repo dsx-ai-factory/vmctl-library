@@ -7,14 +7,14 @@ SPDX-License-Identifier: Apache-2.0
 
 Reusable images, device implementations, and boot firmware for vmctl.
 
-This repository is being established alongside [vmctl](https://github.com/NVIDIA-dev/vmctl). It contains an initial source copy, including recipes, tests, device code, and firmware sources. The copied workflows still depend on core paths and packages and are not yet independently runnable. Existing core workflows remain the supported path until each component passes its migration gates.
+This repository is being established alongside [vmctl](https://github.com/NVIDIA-dev/vmctl). It contains an initial source copy, including recipes, tests, device code, and firmware sources. Some workflows still depend on core paths and packages and are not yet independently runnable. Existing core workflows remain the supported path until each component passes its migration gates.
 
 ## Ownership
 
 | Component | Intended location |
 | --- | --- |
 | NICo dependency, payload, and control-plane images | `library/nico/` |
-| DPU image, guest tools, NVUE and flint shims | `library/dpu/` |
+| Native DPU OS, vendor tools, and provisioning runtime | `library/dpu/` |
 | Generic BMC images, mock, and power shim | `library/bmc/` |
 | mlx5 device, guest backend, and device-specific firmware | `devices/mlx5/` |
 | Power/reset controller device | `devices/power_reset_controller/` |
@@ -33,4 +33,4 @@ See [the migration plan](docs/migration.md) and [the source-copy review](docs/in
 
 ## Source-copy status
 
-See [the import manifest](docs/import-manifest.json) for file hashes and executable flags. Source files are copied without behavioral changes from the local working tree; the manifest does not assert that the snapshot matches a committed core revision. Generated VM images, caches, and ignored build inputs are excluded. Binary device test fixtures are retained. No build, boot, publication, or migration-completion claim is made by this import.
+See [the import manifest](docs/import-manifest.json) for file hashes and executable flags. The initial source copy came from the local working tree; subsequent native DPU consolidation is documented in [the DPU README](library/dpu/README.md). The manifest does not assert that the snapshot matches a committed core revision. Generated VM images, caches, and ignored build inputs are excluded. Binary device test fixtures are retained. No build, boot, publication, or migration-completion claim is made by this import.

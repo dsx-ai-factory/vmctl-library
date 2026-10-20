@@ -53,3 +53,11 @@ The complete NICo lab image trees are retained in this first copy to preserve th
 ## Core ToR ownership
 
 Generic ToR images, FRR configuration, and their tests remain in core under `library/network/tor/`, alongside DHCP, NAT, and PXE. They are excluded from this import. Site-specific fabric policy and vendor-specific switch deployments remain with their owning examples. Consumers should use core-published ToR artifacts; core requires no file changes for this ownership decision.
+
+## Native DPU consolidation
+
+The complete shared native runtime now belongs to `library/dpu`: vendor driver/MFT, DOCA OVS, Kubernetes/containerd prerequisites, switchdev/network setup, Scout, firmware helpers, and the deployment bootstrap implementation. The NVUE/Flint shims, software backend/OVS copy, packet-DMA module, Podman, and old launcher units are no longer built or installed. Native HBN still owns its real NVUE configuration.
+
+NICo-local and DPF now use thin child recipes for site defaults, the first-boot hook, and debug policy. They check the `native-v1` parent marker and no longer remove/reinstall runtime packages. Rebuild the parent first, then consumers. Core and deployed VMs are unchanged.
+
+NICo-local's RDMA namespace setup and IPv6-capable firmware status service supersede the older DPF copies. Existing guest service names are retained. The shared installer/driver and Go staging migration dependencies are not bypassed; a full standalone VM build remains unqualified. See `library/dpu/README.md` for the contract and test entry point.
