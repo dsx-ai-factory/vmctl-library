@@ -1,0 +1,37 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: Apache-2.0
+-->
+
+# vmctl-library
+
+Reusable images, device implementations, and boot firmware for vmctl.
+
+This repository is being established alongside [vmctl](https://github.com/NVIDIA-dev/vmctl). It contains an initial source copy, including recipes, tests, device code, and firmware sources. The copied workflows still depend on core paths and packages and are not yet independently runnable. Existing core workflows remain the supported path until each component passes its migration gates.
+
+## Ownership
+
+| Component | Intended location |
+| --- | --- |
+| NICo dependency, payload, and control-plane images | `library/nico/` |
+| DPU image, guest tools, NVUE and flint shims | `library/dpu/` |
+| Generic BMC images, mock, and power shim | `library/bmc/` |
+| ToR images and reusable FRR configuration | `library/network/tor/` |
+| mlx5 device, guest backend, and device-specific firmware | `devices/mlx5/` |
+| Power/reset controller device | `devices/power_reset_controller/` |
+
+Core retains the device SDK and runtime, generic image/device/firmware transport and build machinery, base operating systems, DHCP/NAT/PXE bootstrap images, and vmctl development infrastructure. Complete NICo and DPF labs belong in [vmctl-examples](https://github.com/NVIDIA-dev/vmctl-examples).
+
+Existing directory names are retained initially to reduce unrelated path churn. NICo lab layers require a file-level ownership review before import: reusable payloads belong here; site-specific configuration belongs with examples.
+
+## Consumption contract
+
+Consumers should use released `vm` tooling and immutable published artifacts. A sibling core checkout must not be required for a supported build or test. Optional local source overrides must be explicit.
+
+The default OCI namespace is `nvcr.io/0494871591892252/devtech-core`. Preserve existing logical image names and OCI repository names during extraction. Repository creation does not authorize artifact publication or changing ownership of existing mutable tags.
+
+See [the migration plan](docs/migration.md) and [the source-copy review](docs/initial-pr.md).
+
+## Source-copy status
+
+See [the import manifest](docs/import-manifest.json) for file hashes and executable flags. Source files are copied without behavioral changes from the local working tree; the manifest does not assert that the snapshot matches a committed core revision. Generated VM images, caches, and ignored build inputs are excluded. Binary device test fixtures are retained. No build, boot, publication, or migration-completion claim is made by this import.
