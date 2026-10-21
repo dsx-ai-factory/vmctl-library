@@ -15,9 +15,9 @@ import (
 func TestAbandonedModeProbeRecovers(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		network := &bus{queues: make(map[device.PeerID][]device.Message)}
-		g := management.NewGateway(endpoint{network, "dpu"})
+		g := management.NewGateway(endpoint{network, "dpu-b"})
 		submit(t, g, 0x9034, 1, make([]byte, 16))
-		old, valid := management.Decode(network.queues["server"][0].Data)
+		old, valid := management.Decode(network.queues["dpu"][0].Data)
 		if !valid {
 			t.Fatal("invalid original request")
 		}
@@ -31,17 +31,17 @@ func TestAbandonedModeProbeRecovers(t *testing.T) {
 		write(t, g, 10, 0, 0)
 		submit(t, g, 0x9034, 1, make([]byte, 16))
 		old.SetReply()
-		network.queues["dpu"] = append(network.queues["dpu"], device.Message{From: "server", Data: old[:]})
+		network.queues["dpu-b"] = append(network.queues["dpu-b"], device.Message{From: "dpu", Data: old[:]})
 		if transfer(t, g, 1, 0, nil)&1 == 0 {
 			t.Fatal("late response completed new query")
 		}
-		current, valid := management.Decode(network.queues["server"][1].Data)
+		current, valid := management.Decode(network.queues["dpu"][1].Data)
 		if !valid {
 			t.Fatal("invalid new request")
 		}
 		current.SetReply()
 		current[24+6] |= 0x80
-		network.queues["dpu"] = append(network.queues["dpu"], device.Message{From: "server", Data: current[:]})
+		network.queues["dpu-b"] = append(network.queues["dpu-b"], device.Message{From: "dpu", Data: current[:]})
 		if _, status := receive(t, g, 16); status != 0 {
 			t.Fatalf("new query failed: %d", status)
 		}

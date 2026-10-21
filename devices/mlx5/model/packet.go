@@ -12,7 +12,7 @@ import (
 	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/statistics"
 )
 
-// PacketLink connects a function to the DPU server. False applies backpressure;
+// PacketLink connects a function to the DPU function. False applies backpressure;
 // TryTransmit borrows and implementations copy queued data. TryReceive transfers
 // exclusive frame ownership. Optional device.PacketConsumer sends transfer it
 // onward without copying. Neither operation blocks the frontend callback.
