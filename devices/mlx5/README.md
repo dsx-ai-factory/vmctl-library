@@ -8,8 +8,9 @@ SPDX-License-Identifier: Apache-2.0
 This device implements a stock-driver NIC with host PF/VF allocation and
 DPU forwarding. The DPU's embedded switch manager exposes native host PF/VF
 representors to the unchanged `mlx5_core`/`mlx5e` driver. Software OVS
-selects how those representors forward traffic. Direct native Linux-bridge
-attachment requires metadata offload that is not implemented.
+selects how those representors forward traffic. Native Linux bridges also
+support the untagged forwarding path tested by the
+[bridge workflow](standalone/README.md); VLAN insertion remains unsupported.
 The DPU also supports [native Ethernet SFs and software OVS](standalone/SF.md)
 through the stock driver's auxiliary devices and representors.
 
@@ -40,7 +41,9 @@ queues to the authority worker, while host management reaches it through peers.
 Each DPU physical port
 has its own optional `network` binding and distinct MAC address. `dpu-b` shares
 firmware identity and management state with `dpu`; only `dpu` owns the persistent
-authority. Host PF/VF peer traffic terminates on `dpu`, so forwarding host traffic
+authority. Each PF reports a distinct, stable switch GUID because their FDBs
+are independent and merged-eswitch operation is unsupported. VPD and board
+identity remain shared. Host PF/VF peer traffic terminates on `dpu`, so forwarding host traffic
 through the second uplink requires guest switching between the two DPU functions.
 Omit `dpu-b` for a single physical port, or omit a port's `network` to leave that
 uplink disconnected.
@@ -317,6 +320,19 @@ management requests from the second physical port.
 
 The [standalone workflows](standalone/README.md) exercise guest forwarding and
 SFs. Live forwarding and performance must be qualified separately from Go tests.
+
+Bridge tables support sparse 2^20 indices while retaining the 4096 active-rule
+limit. The table's reformat-enable flag permits ordinary forwarding; VLAN
+insertion and other unsupported edit actions remain rejected. The bridge
+workflow checks both DPU PFs in switchdev mode, learned FDB offload,
+bidirectional IPv4/IPv6 traffic, and receive checksum diagnostics.
+
+Receive completions supply the IP-datagram checksum consumed by mlx5e's
+CHECKSUM_COMPLETE path. The sum excludes Ethernet/VLAN headers and padding,
+includes IPv6 extension headers and IPv4 fragments, and does not claim
+transport-checksum validity. The regression replays a router solicitation that
+previously produced `hw csum failure` and checks padding, VLAN stripping, odd
+lengths, fragments, and damaged payloads.
 
 ## Source references
 
