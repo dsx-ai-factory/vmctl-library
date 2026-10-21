@@ -39,14 +39,17 @@ fixtures for network bindings.
 
 The primary DPU firmware worker owns durable configuration in `VMD.FS()`.
 Local DPU management uses in-process queues. Host and secondary-DPU requests
-use authenticated peers. All physical functions share identity, privilege mode,
-and configured VF capacity. Guest software does not own a firmware database.
+use authenticated peers. All physical functions share board identity, privilege mode,
+and configured VF capacity. DPU PFs report distinct switch GUIDs because their
+FDBs are independent; merged-eswitch operation is unsupported. Guest software does not own a firmware database.
 
 The host supports up to 32 VFs. DPU functions expose native host representors
 and up to 63 Ethernet SFs. Guest software OVS owns forwarding policy between
 representors and native uplinks. Host PF/VF peer traffic terminates on `dpu`;
 using the second uplink for that traffic requires guest switching between DPU
-functions. Native Linux-bridge attachment requires unsupported metadata offload.
+functions. The [bridge fixture](standalone/bridge.yaml) also checks untagged
+native Linux-bridge forwarding with both DPU PFs in switchdev mode. VLAN
+insertion remains unsupported.
 
 ```mermaid
 flowchart LR

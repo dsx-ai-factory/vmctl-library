@@ -23,6 +23,13 @@ with its matching checkout-built `vm` on PATH.
   `direct-test.sh /path/to/amd64/mlx5-control` to check control queries and
   bidirectional regular/jumbo forwarding through native representors and OVS.
   The script owns and removes the stack, including after failure.
+- [bridge.yaml](bridge.yaml) uses two ARM64 Ubuntu 26.04 VMs, a host VF,
+  and both DPU physical ports in switchdev mode. From the library root, run
+  `./source-workspace -- bash devices/mlx5/standalone/bridge-test.sh /path/to/artifacts`
+  to check native Linux-bridge attachment, learned FDB offload, bidirectional
+  IPv4/IPv6 forwarding and receive checksum diagnostics. The script collects
+  logs and removes the stack, including after failure. Build the
+  `library/ubuntu-26.04-arm64:latest` image and host ARM64 ROM first.
 - [direct-dual.yaml](direct-dual.yaml) binds two DPU physical ports to separate
   managed networks. It shares stack/VM names with `direct.yaml`; run one at a time.
   `direct-test.sh` exercises the single-port fixture only.
