@@ -1,0 +1,41 @@
+{
+  "source_repository": "vmctl-examples",
+  "source_directory": "examples/nico-local/dpu/build",
+  "assets": [
+    "interface-discovery.sh",
+    "machine-interface-id.sh",
+    "run-scout.sh",
+    "configure-kubelet-node-ip.sh",
+    "10-nico-local-runtime-dns.conf",
+    "00-vm-nico-host.network",
+    "00-vm-nico-pf.network",
+    "disable-gro.py",
+    "nico-local-disable-gro.service",
+    "nico-local-disable-gro.timer",
+    "install-kubernetes.sh",
+    "install-doca-openvswitch.sh",
+    "nico-local-dpf.modules.conf",
+    "nico-local-dpf-media-seed.service",
+    "configure-hbn-apparmor.sh",
+    "native-ovs.sh",
+    "nico-local-native-network",
+    "nico-local-native-network.service",
+    "nico-local-hardware-init.service",
+    "nico-local-firmware-status.service",
+    "nico-local-dpf.tmpfiles.conf",
+    "99-loopback.conf",
+    "10-nico-local-netplan-timeout.conf",
+    "90-nico-local-needrestart.conf",
+    "20-nico-doca.conf",
+    "30-initial-config.conf",
+    "nico-local-ovs-sockets.service"
+  ],
+  "note": "NICo-local provides RDMA namespace and IPv6 firmware-status support absent from the older DPF copy. Runtime service names are retained for consumer compatibility.",
+  "derived_assets": {
+    "configure-deployment.sh": "first-boot heredoc from examples/nico-local/dpu/build/Image.pkr.hcl; deployment service routes converted to explicit inputs",
+    "install-native-runtime.sh": "shared installation commands from examples/nico-local/dpu/build/Image.pkr.hcl; site/debug commands excluded"
+  },
+  "companion_license_files": [
+    "99-loopback.conf.license"
+  ]
+}
