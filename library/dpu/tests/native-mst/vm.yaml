@@ -6,7 +6,7 @@ version: "0.5"
 name: library-dpu-native-mst
 devices:
   nic:
-    build: ../../../../devices/mlx5/cmd/mlx5-device
+    build: ../../../../devices/mlx5/cmd/mlx5-direct
 vms:
   dpu:
     image: library/dpu:latest
@@ -28,6 +28,3 @@ vms:
         source: nic
         port: dpu-b
         pci_address: "0000:01:00.1"
-      controller:
-        source: nic
-        port: server

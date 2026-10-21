@@ -84,7 +84,6 @@ int main(int argc, char **argv)
                 CHECK(VMDeviceReadPCIVPD(handles[0], 0) != 0);
             }
         }
-        int has_server = count == 3 && VMDeviceReadPCIVPD(handles[2], 0) == UINT32_MAX;
         for (unsigned reset = 0; reset < 2; reset++) {
             if (rom_bytes) {
                 CHECK(VMDeviceReadPCIROM(handles[0], 0, 2) == 0xaa55);
@@ -97,7 +96,7 @@ int main(int argc, char **argv)
             for (attempt = 0; attempt < 30000; attempt++) {
                 uint32_t host = VMDeviceReady(handles[0]) && !(VMDeviceRead(handles[0], 0, 0x1fc, 4) & 0x80);
                 uint32_t dpu = VMDeviceReady(handles[1]);
-                uint32_t authority = has_server ? VMDeviceRead(handles[2], 0, 0x10, 8) != 0 : VMDeviceReady(handles[count-1]);
+                uint32_t authority = VMDeviceReady(handles[count-1]);
                 if (host && dpu && authority) { break; }
                 CHECK(wait_tick() == 0);
             }
@@ -107,10 +106,9 @@ int main(int argc, char **argv)
             for (unsigned offset = 0; offset < sizeof(data); offset += 4) {
                 uint32_t value = VMDeviceReadPCIVPD(handles[0], offset);
                 CHECK(value == VMDeviceReadPCIVPD(handles[1], offset));
-                if (!has_server && count == 3) { CHECK(value == VMDeviceReadPCIVPD(handles[2], offset)); }
+                if (count == 3) { CHECK(value == VMDeviceReadPCIVPD(handles[2], offset)); }
                 for (unsigned b = 0; b < 4; b++) { data[offset+b] = value >> (b*8); }
             }
-            if (has_server) { CHECK(VMDeviceReadPCIVPD(handles[2], 0) == UINT32_MAX); }
             CHECK(VMDeviceReadPCIVPD(handles[0], 128) == UINT32_MAX);
             if (boot == 0 && reset == 0) { memcpy(original, data, sizeof(data)); }
             CHECK(memcmp(original, data, sizeof(data)) == 0);
@@ -122,19 +120,13 @@ int main(int argc, char **argv)
             uint8_t checksum = 0;
             for (unsigned i = 0; i < end; i++) { checksum += data[i]; }
             CHECK(checksum == 0);
-            if (has_server) { CHECK(VMDeviceRead(handles[2], 0, 0x10, 8) != 0); }
             uint8_t serial[32] = {0};
-            for (unsigned i = 0; has_server && i < sizeof(serial); i += 8) {
-                uint64_t word = VMDeviceRead(handles[2], 0, 0x38+i, 8);
-                for (unsigned b = 0; b < 8; b++) { serial[i+b] = word >> (b*8); }
-            }
             unsigned found = 0;
             for (offset += 3; offset < end; offset += 3 + data[offset+2]) {
                 CHECK(offset + 3 <= end && offset + 3 + data[offset+2] <= end);
                 if (data[offset] == 'S' && data[offset+1] == 'N') {
                     CHECK(data[offset+2] == 26);
-                    if (has_server) { CHECK(memcmp(data+offset+3, serial, 26) == 0); }
-                    else { memcpy(serial, data+offset+3, 26); }
+                    memcpy(serial, data+offset+3, 26);
                     found++;
                 }
             }
@@ -171,7 +163,7 @@ int main(int argc, char **argv)
         for (attempt = 0; attempt < 30000; attempt++) {
             VMDeviceReady(handles[count-1]);
             if (VMDeviceReady(handles[0]) &&
-                (has_server ? VMDeviceRead(handles[count-1], 0, 0x10, 8) != 0 : VMDeviceReady(handles[count-1]))) { break; }
+                VMDeviceReady(handles[count-1])) { break; }
             CHECK(wait_tick() == 0);
         }
         CHECK(attempt < 30000);

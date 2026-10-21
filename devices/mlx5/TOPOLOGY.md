@@ -3,25 +3,17 @@ SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All 
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Standalone device topology
+# Device topology
 
-This device is developed and tested independently of the DPF example. One
-logical device has a host client, a DPU client, and a DPU server attachment.
-The client attachments have independent PCI registers, queues, and DMA spaces.
-The server connects the DPU backend to their shared device configuration.
-
-## Approved stack shape
-
-The following is the exact device-related shape approved for stack version
-0.5. Existing image, CPU, memory, and networking fields are omitted here.
-`devices` at the document root owns the logical device. Each entry under
-`vms.<name>.devices` owns one attachment to a distinct named device port.
+One logical device exposes a host PF and a primary DPU physical function, plus
+an optional second DPU physical function. Each function has independent PCI
+registers, queues, and DMA state. The primary DPU owns shared firmware authority.
 
 ```yaml
 version: "0.5"
 devices:
   nic:
-    build: ./cmd/mlx5-device
+    build: ./cmd/mlx5-direct
 vms:
   host:
     devices:
@@ -30,56 +22,45 @@ vms:
         port: host
   dpu:
     devices:
-      nic-client:
+      nic:
         source: nic
         port: dpu
-      nic-server:
+      nic-b:
         source: nic
-        port: server
+        port: dpu-b
 ```
 
-This uses the existing stack 0.5 schema. The DPU has two PCI attachments to
-separate device ports; each port has exactly one attachment owner. The three
-ports belong to one logical device in one vm daemon catalog.
+Omit `nic-b` for a single physical port. Each DPU port can bind a managed network;
+omitting that binding leaves its uplink disconnected. See the complete
+[single-port](standalone/direct.yaml) and [dual-port](standalone/direct-dual.yaml)
+fixtures for network bindings.
 
-This shape was approved for the standalone host/DPU stack. See the executable
-[acceptance workflow](standalone/README.md).
+## State and forwarding
 
-## State and ownership
+The primary DPU firmware worker owns durable configuration in `VMD.FS()`.
+Local DPU management uses in-process queues. Host and secondary-DPU requests
+use authenticated peers. All physical functions share identity, privilege mode,
+and configured VF capacity. Guest software does not own a firmware database.
 
-Client/server attachment roles are independent of the device privilege mode.
-The server attachment's firmware worker is the authority for persistent
-configuration in `VMD.FS()`. It authenticates requests using attachment identity
-from the device transport. Host and DPU clients query the same mode. In
-zero-trust mode the host cannot change it. The guest systemd service queries
-this state; it does not own a separate database.
-
-Mode survives service restart and client-function reset. Missing or corrupt
-initialized state is an error. Configuration changes are durable before success
-is acknowledged and carry a generation to reject stale concurrent writes.
-Official MFT tools use the native PCI management path to that same authority.
-
-The host PF supports up to 32 VFs. The DPU client exposes native remote host
-representors and up to 63 Ethernet SFs through the stock mlx5 driver. Host
-packets travel directly to the DPU client's firmware switch and representor
-queues. Software OVS owns forwarding policy. Native Linux-bridge attachment requires
-unimplemented metadata offload and is unsupported. The DPU server's
-packet BAR and guest service provide the separate external uplink TAP.
+The host supports up to 32 VFs. DPU functions expose native host representors
+and up to 63 Ethernet SFs. Guest software OVS owns forwarding policy between
+representors and native uplinks. Host PF/VF peer traffic terminates on `dpu`;
+using the second uplink for that traffic requires guest switching between DPU
+functions. Native Linux-bridge attachment requires unsupported metadata offload.
 
 ```mermaid
 flowchart LR
     H[Host PF and VFs] <-->|PCI DMA and MSI-X| N[Host mlx5 model]
-    N <-->|Authenticated frames| C[DPU mlx5 model]
-    C <-->|PCI DMA and MSI-X| R[Native host and SF representors]
-    R <--> L[DPU software OVS]
-    L <--> P[Network peers]
-    C <-->|Uplink frames| S[DPU server attachment]
-    S <--> B[mlx5-backend service and uplink TAP]
-    N <-->|Management requests| S
-    C <-->|Management requests| S
-    S <--> F[Device-owned firmware state]
+    N <-->|Authenticated frames| D[Primary DPU model]
+    D <-->|PCI DMA and MSI-X| R[Native representors and uplink]
+    R <--> O[DPU software OVS]
+    D <-->|Native network capability| P[Managed network]
+    N <-->|Management requests| A[Primary DPU authority]
+    D <-->|Local management queues| A
+    B[Second DPU function] <-->|Management requests| A
+    A <--> F[Device-owned firmware state]
 ```
 
-Host and DPU client control requests reach the same server authority. The
-server role remains a distinct attachment in the same DPU guest. RDMA and
-DOCA/DPDK device discovery are not implemented by this Ethernet checkpoint.
+Function reset preserves durable configuration. Stack teardown deletes the
+logical device and its state. See [firmware control](CONTROL.md) for lifecycle
+and request semantics.

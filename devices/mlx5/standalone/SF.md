@@ -23,9 +23,8 @@ drop queue and the native driver's internal-control queues, so bringing the
 entire pool up cannot exhaust a smaller fixed queue limit.
 Each SF shares the parent PCI DMA domain and MSI-X vectors.
 The device implements allocation, activation, state-change events, MAC/node-GUID
-configuration, receive steering and representor packet delivery. The original
-host/client/server triple attachment remains unchanged; no core device API or
-stack schema change is needed.
+configuration, receive steering and representor packet delivery. Each DPU physical function uses the native model and shares firmware authority
+with the primary DPU.
 
 The SF number is a software identifier; 63 is the simultaneous allocation
 limit, not the largest SF number. SF allocation and queue state are volatile
@@ -99,67 +98,8 @@ For removal, set the port function `state inactive`, wait for the auxiliary
 device to disappear, and delete the devlink port. Normal OVS and namespace
 configuration is owned by the DPU OS.
 
-## Main-based merge verification, 2026-09-23
+## Validation
 
-A fresh Spark stack passed both success markers with the device rebased on
-main's merged event API. The test discovered and activated all 63 native SF
-Ethernet drivers using stock kernel 7.0.0-30-generic and OVS 3.7.1. Both
-forwarding cycles passed bidirectional ping, MTU 9216, four 1 MiB TCP integrity
-checks, OVS isolation/recovery, and SF removal/recreation. The workflow exited
-zero and removed its two VMs and logical device. The retained DPF stack was
-not modified.
-
-## Spark verification, 2026-09-20
-
-The standalone Spark run passed both markers with Ubuntu 26.04 Arm,
-`7.0.0-30-generic`, OVS 3.7.1, and main's installed vm runtime at `063ca7ac`.
-All 32 native SF Ethernet drivers attached simultaneously. Two SFs then passed
-both forwarding cycles, including OVS isolation and recovery. Four TCP checks each verified
-1,048,576 bytes in each direction, with SHA-256:
-
-```text
-fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83
-```
-
-The unchanged `mlx5_core.ko.zst` module had SHA-256
-`01edcf628e4a8ed69b379dd18f8f04cc2ffc90528a988e8f9637da22e610d8b3`.
-All SF auxiliary devices were removed and the PF returned to legacy mode.
-The acceptance workflow exited successfully and removed both VMs and the
-logical device; the 13 existing lab VMs remained unchanged.
-The existing PF/VF acceptance also passed shared-state persistence, guest
-restarts, ping/TCP forwarding, VF isolation and recreation, and OVS service
-restart recovery. Its workflow exited successfully and removed its stack.
-The separate DPF conversion uses native SFs and Ethernet resource selectors.
-That conversion and full DPF packet acceptance remain follow-up work.
-
-On 2026-09-21, the same Spark stack also passed at MTU 9216: all 32 SFs
-attached, both forwarding cycles passed unfragmented 9216-byte IP packets
-and bidirectional 1 MiB TCP integrity checks, and representor removal and
-restoration enforced isolation. The workflow removed both VMs and the device;
-the 13 existing lab VM processes were unchanged. This run covers the RX
-scatter-buffer flag fix; full DPF acceptance remains pending.
-
-The PF/VF regression also passed on 2026-09-21 with the same device source.
-It covered device state across VM restarts, PF jumbo ping and TCP through
-the inter-attachment transport, VF isolation/recreation, and PF/VF forwarding
-after the OVS backend restarted. Its stack was removed successfully.
-
-The 63-SF profile passed the standalone workflow on 2026-09-21 with an
-eight-CPU DPU. The test discovered the capacity through devlink, attached all
-63 native Ethernet drivers, and rejected the next allocation. Both forwarding
-cycles passed jumbo ping, bidirectional TCP integrity, OVS isolation/recovery,
-and SF recreation. The stack was removed and the 13 existing lab VM processes
-were unchanged. This verifies the device capacity; full DPF service rollout
-and tenant forwarding still require the separate DPF acceptance.
-
-The example's boot-pool regression also passed on an eight-CPU, 8 GiB DPU.
-With the parent port using its eight advertised channels and one queue per SF,
-all 63 SF endpoints and representors reached MTU 9216/up in 263 seconds,
-within the unchanged five-minute service deadline. About 5.3 GiB remained
-available and repeat reconciliation passed. This test covers the OS queue
-policy, udev rename settlement and derived parent queue budgets. It cleaned
-its stack and left the 13 existing lab VMs unchanged.
-
-The wire protocol and driver lifecycle follow the upstream
-[SF driver](https://github.com/torvalds/linux/tree/v6.17/drivers/net/ethernet/mellanox/mlx5/core/sf)
-and [representor driver](https://github.com/torvalds/linux/blob/v6.17/drivers/net/ethernet/mellanox/mlx5/core/en_rep.c).
+The acceptance workflow exercises guest-driver and OVS behavior. Run it again
+when qualifying a changed device or guest image; Go tests alone do not establish
+live SF forwarding or full DPF service acceptance.

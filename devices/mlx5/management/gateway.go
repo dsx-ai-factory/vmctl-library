@@ -17,7 +17,7 @@ const icmdIdleTimeout = 10 * time.Second
 
 // Gateway implements the functional VSC, CR-space identity, ICMD semaphore and
 // register-access command mailbox consumed by unmodified MFT. Persistent
-// registers are executed by the server, never cached as client firmware state.
+// registers are executed by the primary DPU, never cached as client firmware state.
 type Gateway struct {
 	peers                                   device.Peers
 	space, ticket, semaphore, address, data uint32
@@ -217,7 +217,7 @@ func (g *Gateway) submit() {
 		g.sequence++
 	}
 	f := NewFrame(g.sequence, g.mailbox[:])
-	g.destination = serverPeer(g.peers)
+	g.destination = authorityPeer(g.peers)
 	if g.destination == "" || g.peers.TrySend(g.destination, f[:]) != device.SendQueued {
 		g.complete(6)
 		return

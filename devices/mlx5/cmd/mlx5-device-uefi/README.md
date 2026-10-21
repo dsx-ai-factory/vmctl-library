@@ -9,12 +9,12 @@ This device package supplies the existing upstream iPXE `golan` Ethernet driver
 as an ARM64 PCI expansion ROM on its `host` port. Stock EDK II/AAVMF firmware
 loads that driver from the emulated NIC and uses its Simple Network Protocol
 (SNP) interface for HTTP boot. The firmware image and guest disk do not contain
-the driver. The `dpu`, `dpu-b`, and `server` ports retain their usual interfaces.
+the driver. The `dpu` and `dpu-b` ports expose native PCI functions without a ROM.
 
 Build the ROM before building the device package:
 
 ```sh
-./devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
+./source-workspace -- bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
 ```
 
 The script downloads and verifies a pinned iPXE source archive. Building on
@@ -24,7 +24,7 @@ and a host C compiler (`HOST_CC`, default `cc`)
 are required. `IPXE_BUILD_DIR`, `IPXE_JOBS`, and `IPXE_DEBUG` are optional.
 Generated ROM bytes, their hash and provenance (`../../internal/optionrom/rom/SOURCE.json`), and the iPXE
 license are generated in `../../internal/optionrom/rom/` and kept outside Git.
-This directory is shared with the consolidated `mlx5-direct` entrypoint. The generated ROM is embedded by Go when the
+The `cmd/mlx5-direct` entrypoint uses these generated files. The generated ROM is embedded by Go when the
 device package is built. Keep the corresponding source archive with any
 distributed ROM.
 
@@ -47,12 +47,11 @@ failed probes. It fails on the unpatched pinned source. A live regression must
 chainload an ARM64 Linux kernel and initramfs through the native NIC and reach
 Linux past `ExitBootServices`; an iPXE banner alone does not exercise teardown.
 
-Point the existing stack device build entry at this directory. A blank host
+Point the stack device build entry at `cmd/mlx5-direct`. A blank host
 can use `firmware: /usr/share/AAVMF/AAVMF_CODE.fd`, `arch: aarch64`, and an
 explicit `nics: []` under stack format `0.6`. Bind its sole native device to
-this package's `host` port. Bind the DPU to the same device's `dpu` and `server`
-ports and configure its existing software OVS forwarding to the PXE network.
-Use the normal `vm stack up` workflow; provision the DPU backend and forwarding
+the device's `host` port. Bind the DPU to its `dpu` port (and optionally `dpu-b`) and configure its existing software OVS forwarding to the PXE network.
+Use the normal `vm stack up` workflow; configure native DPU forwarding
 before booting the blank host. The private native QEMU frontend must include
 PCI ROM support. Older frontends cannot run a device declaring `pci_rom_bytes`.
 
