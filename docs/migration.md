@@ -61,3 +61,11 @@ The complete shared native runtime now belongs to `library/dpu`: vendor driver/M
 NICo-local and DPF now use thin child recipes for site defaults, the first-boot hook, and debug policy. They check the `native-v1` parent marker and no longer remove/reinstall runtime packages. Rebuild the parent first, then consumers. Core and deployed VMs are unchanged.
 
 NICo-local's RDMA namespace setup and IPv6-capable firmware status service supersede the older DPF copies. Existing guest service names are retained. The shared installer/driver and Go staging migration dependencies are not bypassed; a full standalone VM build remains unqualified. See `library/dpu/README.md` for the contract and test entry point.
+
+## Source-submodule adoption
+
+The interim acceptance gate is now a recursive clone that builds and tests
+without manually arranged sibling repositories. See [source dependencies](source-dependencies.md).
+Earlier published-artifact requirements describe the eventual CD model, not a
+prerequisite for this phase. The source workspace supplies pinned dependencies
+without changing core. Live builds and deployment acceptance remain required.

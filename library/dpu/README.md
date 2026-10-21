@@ -47,9 +47,9 @@ runtime components, not tenant provisioning or forwarding.
 
 All recipe-owned files live inside `build/`. Source preparation stages the three
 Go firmware/hardware helpers plus their dependencies; compilation and the Scout
-build occur inside the image recipe after cache lookup. The shared core source
-stager and Go dependency extraction are still migration dependencies of this
-repository; a standalone full image build is not yet qualified.
+build occur inside the image recipe after cache lookup. The pinned core submodule supplies the source
+stager and Go dependency extraction through `source-workspace`; a standalone
+full image build is not yet qualified.
 
 Successful native-runtime installation writes `/usr/share/vm/dpu-runtime` with
 `native-v1`. Both example children require this marker before applying their
@@ -62,7 +62,7 @@ change, and no live native boot has been claimed.
 Host-only regressions can be run with:
 
 ```sh
-bash library/dpu/test.sh
+./source-workspace -- bash library/dpu/test.sh
 ```
 
 They use isolated fixtures and mocked external commands. The separate `services`
