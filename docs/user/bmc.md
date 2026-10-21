@@ -8,17 +8,37 @@ SPDX-License-Identifier: Apache-2.0
 A BMC image gives a compute or DPU VM a separate management controller. Use it
 to explore Redfish-based inventory, power control, and installation workflows.
 
-## Connect a controller to a machine
+## How BMC Mock runs
 
-Declare the controller's `power_target` in the stack to bind it to the machine
-it manages. The BMC starts its included Redfish service without needing another
-image layer or an application download. A controller without a target binding
-is rejected at startup.
+The image includes a pinned, patched build of
+[`bmc-mock`](https://github.com/dsx-ai-factory/infra-controller/tree/main/crates/bmc-mock)
+from NVIDIA Infra Controller. A systemd service starts it in a preloaded Podman
+container inside the BMC VM. Startup does not download an application image.
+Account state persists in the guest when the container is replaced.
+
+The container shares the **BMC VM's network**. It accepts Redfish HTTPS requests
+on TCP **443** by default; `BMC_PORT` changes that port. Clients can inspect the
+modeled hardware, manage accounts, request power operations, and configure
+supported boot and virtual-media operations.
+
+![BMC Mock runs inside the BMC VM, accepts Redfish HTTPS, and invokes a guest adapter that asks vmctl to operate on the bound target.](diagrams/bmc-runtime.svg)
+
+## How it controls its target
+
+The stack's `power_target` binds the BMC to one compute or DPU VM. BMC Mock calls
+the included `vm-bmc-virsh` adapter for target operations. The adapter translates
+those requests into vmctl daemon operations; it does not run a separate libvirt
+service.
+
+The daemon identifies the calling BMC and resolves its declared target. It
+applies supported power changes, boot selections, and configuration-media
+operations to that VM. The BMC cannot use this adapter to select another
+machine. Startup is rejected if the BMC has no target binding.
 
 ## Available images
 
 The recipes provide `library/bmc-amd64` and `library/bmc-arm64`. Deployment
-settings describe the machine being modeled; a child image can customize the
+settings describe the modeled machine; a child image can customize the
 controller software.
 
 The [component instructions](../../library/bmc/README.md) cover building and

@@ -24,6 +24,13 @@ show how they work together.
 The base, network, and development recipes live in core. This repository owns
 the BMC, DPU, and NICo components. They can be used together in the same stack.
 
+## From image to topology
+
+![A library image can be used directly or extended into a child image; VM instances are then connected in a stack.](diagrams/image-workflow.svg)
+
+An image is reusable software. A stack describes how its VM instances fit into
+your lab.
+
 ## Build and reuse
 
 The catalog describes checked-in recipes; it is not a list of images already
