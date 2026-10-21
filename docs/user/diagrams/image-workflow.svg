@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480" role="img" aria-labelledby="title desc">
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<title id="title">VM images · from reusable software to a lab</title><desc id="desc">Choose an image, add your own software when needed, then connect VM instances.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#78909a" stroke-width="1.6"/></marker></defs>
+<style>text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#203d49}.sub{fill:#59717c}.line{fill:none;stroke:#78909a;stroke-width:2;marker-end:url(#arrow)}</style>
+<rect width="1100" height="480" fill="white"/>
+<rect x="30" y="25" width="4" height="31" rx="2" fill="#76b900"/>
+<text x="47" y="49" font-size="27" font-weight="600">VM images · from reusable software to a lab</text>
+<text x="30" y="82" font-size="16" class="sub">Choose an image, add your own software when needed, then connect VM instances.</text>
+<rect x="40" y="140" width="300" height="100" rx="12" fill="#f1f7e9" stroke="#93ad65" stroke-width="1.6"/>
+<text x="58" y="170" font-size="20" font-weight="600">Library image</text>
+<text x="58" y="197" font-size="16" class="sub">Base OS or ready-made appliance</text>
+<rect x="440" y="140" width="300" height="100" rx="12" fill="#edf5f8" stroke="#6b9eaf" stroke-width="1.6"/>
+<text x="458" y="170" font-size="20" font-weight="600">Your child image</text>
+<text x="458" y="197" font-size="16" class="sub">Reusable software and settings</text>
+<rect x="440" y="330" width="300" height="100" rx="12" fill="#edf5f8" stroke="#6b9eaf" stroke-width="1.6"/>
+<text x="458" y="360" font-size="20" font-weight="600">VM instances</text>
+<text x="458" y="387" font-size="16" class="sub">One image, many machines</text>
+<rect x="820" y="330" width="240" height="100" rx="12" fill="#fff4e7" stroke="#ce8c38" stroke-width="1.6"/>
+<text x="838" y="360" font-size="20" font-weight="600">Stack</text>
+<text x="838" y="387" font-size="16" class="sub">Topology and connections</text>
+<path d="M340 190 H440" class="line"/>
+<text x="345" y="175" font-size="15" class="sub">Customize</text>
+<path d="M590 240 V330" class="line"/>
+<path d="M190 240 V380 H440" class="line"/>
+<text x="215" y="364" font-size="15" class="sub">Use directly</text>
+<path d="M740 380 H820" class="line"/>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800" role="img" aria-labelledby="title desc">
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<title id="title">BMC Mock · requests become VM operations</title><desc id="desc">A separate management VM controls only its declared target.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#78909a" stroke-width="1.6"/></marker></defs>
+<style>text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#203d49}.sub{fill:#59717c}.line{fill:none;stroke:#78909a;stroke-width:2;marker-end:url(#arrow)}</style>
+<rect width="1100" height="800" fill="white"/>
+<rect x="30" y="25" width="4" height="31" rx="2" fill="#76b900"/>
+<text x="47" y="49" font-size="27" font-weight="600">BMC Mock · requests become VM operations</text>
+<text x="30" y="82" font-size="16" class="sub">A separate management VM controls only its declared target.</text>
+<rect x="330" y="110" width="440" height="80" rx="12" fill="#f4f6f8" stroke="#afc0cc" stroke-width="1.6"/>
+<text x="348" y="140" font-size="20" font-weight="600">Management client</text>
+<text x="348" y="167" font-size="16" class="sub">NICo, DPF, or a Redfish client</text>
+<rect x="110" y="265" width="880" height="260" rx="14" fill="#f8fafb" stroke="#b4c7d1" stroke-width="1.6"/>
+<text x="128" y="293" font-size="18" font-weight="600">BMC VM · systemd starts a preloaded Podman container</text>
+<rect x="150" y="325" width="360" height="110" rx="12" fill="#f1f7e9" stroke="#93ad65" stroke-width="1.6"/>
+<text x="168" y="355" font-size="20" font-weight="600">bmc-mock</text>
+<text x="168" y="382" font-size="16" class="sub">Redfish API · HTTPS :443 by default</text>
+<text x="168" y="406" font-size="16" class="sub">Inventory, accounts, power, media</text>
+<rect x="630" y="325" width="320" height="110" rx="12" fill="#fff4e7" stroke="#ce8c38" stroke-width="1.6"/>
+<text x="648" y="355" font-size="20" font-weight="600">vm-bmc-virsh</text>
+<text x="648" y="382" font-size="16" class="sub">vmctl guest adapter</text>
+<text x="648" y="406" font-size="16" class="sub">Translates target operations</text>
+<path d="M550 190 V235 H970 V305 H330 V325" class="line"/>
+<text x="350" y="225" font-size="15" class="sub">Redfish requests</text>
+<path d="M510 380 H630" class="line"/>
+<text x="535" y="366" font-size="15" class="sub">Invoke</text>
+<text x="150" y="485" font-size="16" class="sub">Container shares the BMC guest network; account state persists in the VM.</text>
+<rect x="630" y="595" width="320" height="100" rx="12" fill="#edf5f8" stroke="#6b9eaf" stroke-width="1.6"/>
+<text x="648" y="625" font-size="20" font-weight="600">vmctl daemon</text>
+<text x="648" y="652" font-size="16" class="sub">Authenticates the calling BMC</text>
+<text x="648" y="676" font-size="16" class="sub">Resolves its power_target</text>
+<rect x="150" y="595" width="360" height="100" rx="12" fill="#edf5f8" stroke="#6b9eaf" stroke-width="1.6"/>
+<text x="168" y="625" font-size="20" font-weight="600">Target VM</text>
+<text x="168" y="652" font-size="16" class="sub">Compute node or DPU</text>
+<text x="168" y="676" font-size="16" class="sub">Power state, boot choice, media</text>
+<path d="M790 435 V595" class="line"/>
+<text x="800" y="558" font-size="15" class="sub">Guest-to-daemon requests</text>
+<path d="M630 648 H510" class="line"/>
+<text x="548" y="635" font-size="15" class="sub">Apply</text>
+<text x="30" y="758" font-size="16" class="sub">The management client never chooses an arbitrary vmctl target through the adapter.</text>
+</svg>
