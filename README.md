@@ -11,13 +11,16 @@ components as building blocks for your own stacks or with the
 
 ## Browse components
 
+Start with the [VM image catalog](docs/user/images.md) to choose a base image,
+network appliance, or product component for your topology.
+
 | Component | What it provides |
 | --- | --- |
 | [DPU operating system](docs/user/dpu.md) | Ubuntu ARM64, native mlx5 drivers, DOCA OVS, and shared provisioning services |
 | [mlx5 device](docs/user/mlx5.md) | Virtual network device, guest backend, and device-specific firmware |
 | [Power/reset controller](docs/user/power-reset.md) | Power and reset control for virtual devices |
-| [NICo images](library/nico/) | Dependencies, payloads, and control-plane images |
-| [BMC images](library/bmc/) | BMC appliances, mock services, and power shims |
+| [NICo images](docs/user/nico.md) | Dependencies, payloads, and control-plane images |
+| [BMC images](docs/user/bmc.md) | BMC appliances, mock services, and power shims |
 
 ## Build a component
 

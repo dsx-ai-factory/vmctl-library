@@ -18,3 +18,6 @@ your lab while reusing the common DPU behavior.
 
 The image includes device support, switching, provisioning, and first-boot
 services. A lab supplies its own identity and configuration.
+
+See the [component instructions](../../library/dpu/README.md) for the recipe
+and its build and verification workflows.

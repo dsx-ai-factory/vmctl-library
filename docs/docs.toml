@@ -4,7 +4,10 @@ source_url = "https://github.com/NVIDIA-dev/vmctl-library/blob/main"
 nav = [
   { title = "Overview", path = "README.md" },
   { title = "Build from pinned sources", path = "docs/source-dependencies.md" },
-  { title = "Images", children = [
+  { title = "VM images", children = [
+    { title = "Choose an image", path = "docs/user/images.md" },
+    { title = "BMC images", path = "docs/user/bmc.md" },
+    { title = "NICo images", path = "docs/user/nico.md" },
     { title = "DPU operating system", path = "docs/user/dpu.md" },
   ] },
   { title = "Devices", children = [
