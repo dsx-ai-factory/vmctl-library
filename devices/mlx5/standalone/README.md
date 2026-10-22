@@ -9,12 +9,16 @@ These fixtures use `cmd/mlx5-direct`, independently of DPF. The host binds `host
 the DPU binds `dpu` and optionally `dpu-b`. Each DPU uplink uses an optional
 managed network binding. Firmware authority runs inside the primary DPU model.
 
-Generate the host ARM64 ROM before building the device:
+From the Library repository root, generate the host ARM64 ROM before building
+the device:
 
 ```sh
-./source-workspace -- bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
-./source-workspace -- go -C devices/mlx5 build ./cmd/mlx5-control
+bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
+go -C devices/mlx5 build ./cmd/mlx5-control
 ```
+
+Initialize the pinned Core submodule before building the control CLI. The
+workflows below require that CLI.
 
 Run checkout-dependent VM tests inside a disposable nested-KVM development VM
 with its matching checkout-built `vm` on PATH.
@@ -25,7 +29,7 @@ with its matching checkout-built `vm` on PATH.
   The script owns and removes the stack, including after failure.
 - [bridge.yaml](bridge.yaml) uses two ARM64 Ubuntu 26.04 VMs, a host VF,
   and both DPU physical ports in switchdev mode. From the library root, run
-  `./source-workspace -- bash devices/mlx5/standalone/bridge-test.sh /path/to/artifacts`
+  `bash devices/mlx5/standalone/bridge-test.sh /path/to/artifacts`
   to check native Linux-bridge attachment, learned FDB offload, bidirectional
   IPv4/IPv6 forwarding and receive checksum diagnostics. The script collects
   logs and removes the stack, including after failure. Build the

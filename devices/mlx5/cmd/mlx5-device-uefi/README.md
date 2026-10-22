@@ -11,10 +11,11 @@ loads that driver from the emulated NIC and uses its Simple Network Protocol
 (SNP) interface for HTTP boot. The firmware image and guest disk do not contain
 the driver. The `dpu` and `dpu-b` ports expose native PCI functions without a ROM.
 
-Build the ROM before building the device package:
+From the Library repository root, build the ROM before building the device
+package:
 
 ```sh
-./source-workspace -- bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
+bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
 ```
 
 The script downloads and verifies a pinned iPXE source archive. Building on

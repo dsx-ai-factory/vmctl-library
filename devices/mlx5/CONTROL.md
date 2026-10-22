@@ -46,10 +46,11 @@ Guest forwarding services do not own firmware state.
 
 ## Guest commands
 
-Build the control CLI from the composed source workspace:
+With the pinned Core submodule initialized, build the control CLI from the
+Library repository root:
 
 ```sh
-./source-workspace -- go -C devices/mlx5 build ./cmd/mlx5-control
+go -C devices/mlx5 build ./cmd/mlx5-control
 ```
 
 Install `mlx5-control` in the simulated guest and enable its native PF before

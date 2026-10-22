@@ -23,7 +23,7 @@ See the [topology](TOPOLOGY.md), [control protocol](CONTROL.md), and
 ## Build and topology
 
 Before building or testing the device package, generate its ARM64 UEFI
-option ROM with `./source-workspace -- bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh` from the
+option ROM with `bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh` from the
 repository root. The device embeds the generated ROM from `internal/optionrom/rom`; a missing ROM is a build error, not a fallback
 to a device without network boot support. The ROM is exposed only on `host`.
 Its driver is ARM64; the amd64 standalone fixtures exercise Linux forwarding,
@@ -306,10 +306,12 @@ disabled, since sampling itself adds overhead.
 
 ## Verification
 
-From the library repository root, run:
+Initialize the pinned Core submodule as described in
+[source setup](../../docs/source-dependencies.md), then run from the Library
+repository root:
 
 ```sh
-./source-workspace -- go -C devices/mlx5 test ./...
+go -C devices/mlx5 test ./...
 ```
 
 Native ABI tests cover host and DPU functions, shared VPD, firmware readiness,

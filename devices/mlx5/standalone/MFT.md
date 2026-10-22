@@ -29,10 +29,11 @@ physical functions. Standalone helpers `mft-install.sh`, `mft-guest.sh`,
 `mft-actions.sh`, and `flint-guest.py` support manual probes in simulated guests.
 The installer checks the pinned external MFT package and its architecture.
 
-From the library repository root, run protocol and authority tests with:
+With the pinned Core submodule initialized, run protocol and authority tests
+from the Library repository root:
 
 ```sh
-./source-workspace -- go -C devices/mlx5 test ./management ./firmware ./control
+go -C devices/mlx5 test ./management ./firmware ./control
 ```
 
 These tests cover privilege enforcement, malformed requests, reply spoofing,
