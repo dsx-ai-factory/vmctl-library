@@ -5,10 +5,10 @@ SPDX-License-Identifier: Apache-2.0
 
 # Get the sources
 
-Install vmctl first by following the Core
+Install vmctl first by following the vmctl
 [host setup guide](https://github.com/NVIDIA-dev/vmctl/blob/main/docs/user/installation.md).
 
-Clone this repository with its pinned Core dependencies:
+Clone [library](https://github.com/NVIDIA-dev/vmctl-library) with its pinned vmctl dependencies:
 
 ```sh
 git clone --recurse-submodules git@github.com:NVIDIA-dev/vmctl-library.git
@@ -21,8 +21,8 @@ For an existing checkout, initialize its recorded dependency commits:
 git submodule update --init --recursive
 ```
 
-Core is pinned at `deps/vmctl`. The device Go modules resolve their SDK
-dependency through this submodule. After Core's first release, these modules
+vmctl is pinned at `deps/vmctl`. The device Go modules resolve their SDK
+dependency through this submodule. After vmctl's first release, these modules
 will switch to tagged Go dependencies.
 
 Follow the selected component or lab's instructions for its required images,
