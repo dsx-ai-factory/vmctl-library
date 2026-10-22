@@ -30,29 +30,12 @@ variable "vm_parent_url" { type = string }
 variable "vm_parent_checksum" { type = string }
 variable "vm_parent_virtual_size_bytes" { type = string }
 
-variable "vm_accelerator" {
-  type    = string
-  default = "tcg"
-  validation {
-    condition     = contains(["kvm", "tcg"], var.vm_accelerator)
-    error_message = "VM accelerator must be kvm or tcg."
-  }
-}
-
 variable "vm_cpu_model" {
   type    = string
   default = "cortex-a72"
 }
 
 # Public build arguments: vm_* names are reserved by the vm CLI.
-variable "bmc_accelerator" {
-  type = string
-  default = ""
-  validation {
-    condition = contains(["", "kvm", "tcg"], var.bmc_accelerator)
-    error_message = "BMC accelerator must be empty, kvm, or tcg."
-  }
-}
 variable "bmc_cpu_model" {
   type = string
   default = ""
@@ -63,7 +46,6 @@ source "qemu" "bmc" {
   iso_checksum         = var.vm_parent_checksum
   disk_image           = true
   qemu_binary          = "qemu-system-aarch64"
-  accelerator          = var.bmc_accelerator != "" ? var.bmc_accelerator : var.vm_accelerator
   machine_type         = "virt"
   cpu_model            = var.bmc_cpu_model != "" ? var.bmc_cpu_model : var.vm_cpu_model
   efi_boot             = true
