@@ -21,8 +21,8 @@ Split any step further if it is too large to review. A compatibility workaround 
 
 ## Dependency findings from the current checkout
 
-- `devices/mlx5/go.mod` and `devices/power_reset_controller/go.mod` replace core with `../..`. Updating their module paths alone is insufficient.
-- Device code directly imports core `internal/diagnostic`; mlx5 guest code imports `internal/clients/dpuovs`; some tests import `internal/domain` or `internal/subprocess`. Independent modules cannot retain these direct imports.
+- Device modules resolve Core through `../../deps/vmctl`, using the repository's pinned Core submodule. Tagged Go dependencies are planned after Core's first release.
+- Device code directly imports core `internal/diagnostic`; mlx5 guest code imports `internal/clients/dpuovs`; some tests import `internal/domain` or `internal/subprocess`. Their module paths remain under `github.com/nvidia-dev/vmctl`, which permits these imports under Go's internal-package rules. They remain coupled to the pinned Core revision.
 - Core's public device packages themselves use core internals. That is legal within the core module; it does not justify copying the whole SDK or relocating the entire runtime here.
 - DPU helpers use `internal/installermedia` and diagnostics. The DPU input staging script also consumes the mlx5 guest backend.
 - `tools/builder` has a checkout-relative core replacement and imports core internals. Keep core untouched: first evaluate its existing installed interface against an external catalog. If insufficient, add independently owned tooling here rather than assume a core change is available.
@@ -64,8 +64,7 @@ NICo-local's RDMA namespace setup and IPv6-capable firmware status service super
 
 ## Source-submodule adoption
 
-The interim acceptance gate is now a recursive clone that builds and tests
-without manually arranged sibling repositories. See [source dependencies](source-dependencies.md).
-Earlier published-artifact requirements describe the eventual CD model, not a
-prerequisite for this phase. The source workspace supplies pinned dependencies
-without changing core. Live builds and deployment acceptance remain required.
+Recursive clones record the pinned source dependencies. See
+[source dependencies](source-dependencies.md). Direct checkout builds still
+require dependency-path fixes; a recursive clone alone does not establish
+build or deployment acceptance.

@@ -24,9 +24,9 @@ network appliance, or product component for your topology.
 
 ## Build a component
 
-Start with [source workspace setup](docs/source-dependencies.md). The workspace
-combines the library checkout with its pinned core dependency and provides the
-paths expected by image recipes and device builds.
+Start by [getting the sources](docs/source-dependencies.md), including the
+pinned Core dependency. Each component's instructions describe its build
+requirements and validation scope.
 
 Use the installed `vm` command. Follow each component's build instructions
 and verification steps. Build parent
@@ -43,5 +43,5 @@ Complete NICo, DPF, and BMC workflows are in
 component and lab guide for supported configurations and runtime limitations.
 
 The default OCI namespace for publishing artifacts is
-`nvcr.io/0494871591892252/devtech-core`. Source builds do not require published
-artifacts.
+`nvcr.io/0494871591892252/devtech-core`. Build or acquire the parent images
+required by the selected recipe.

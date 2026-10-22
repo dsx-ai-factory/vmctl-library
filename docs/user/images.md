@@ -35,7 +35,7 @@ your lab.
 
 The catalog describes checked-in recipes; it is not a list of images already
 installed on your machine or published to a registry. Follow the
-[source workspace guide](../source-dependencies.md) and the selected component's
+[source checkout guide](../source-dependencies.md) and the selected component's
 build instructions. Build or acquire parent images before their children.
 
 Use a child image for reusable changes. Stack configuration supplies the
