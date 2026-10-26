@@ -14,7 +14,7 @@ source_dir=/tmp/rms-source
 
 cloud-init status --wait
 apt_get update
-apt_get install -y --no-install-recommends ca-certificates curl podman
+apt_get install -y --no-install-recommends ca-certificates curl openssl podman
 
 . "$source_dir/source.env"
 work_dir=$(mktemp -d /tmp/rms-build.XXXXXX)
@@ -30,9 +30,9 @@ podman build --file "$source_dir/Containerfile" \
 
 install -m 0755 "$work_dir/out/rackmanagementservice" /usr/local/bin/rackmanagementservice
 install -m 0755 "$work_dir/out/rack_manager_client" /usr/local/bin/rack_manager_client
-install -D -m 0644 "$source_dir/rms.toml" /etc/rms/config.toml
+install -d -m 0755 /etc/rms
 install -m 0644 "$source_dir/rms.service" /etc/systemd/system/rms.service
-systemctl enable rms.service
+# The first-boot hook writes the configuration for the deployment and starts RMS.
 install -m 0755 "$source_dir/first-boot.sh" /usr/local/libexec/vm-first-boot
 
 podman system reset --force

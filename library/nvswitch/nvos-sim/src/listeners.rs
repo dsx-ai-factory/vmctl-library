@@ -136,6 +136,20 @@ pub async fn serve_nvue(
         .map_err(ListenerError::Nvue)
 }
 
+/// Selects aws-lc as rustls's process-wide provider unless one is set.
+///
+/// The workspace enables both of rustls's providers, so components that ask
+/// rustls for the process default, such as tonic's TLS acceptor, cannot pick
+/// one by themselves.
+pub fn ensure_crypto_provider() {
+    if rustls::crypto::CryptoProvider::get_default().is_none()
+        && let Err(installed) = rustls::crypto::aws_lc_rs::default_provider().install_default()
+    {
+        // Another thread installed a provider first; that one is used.
+        tracing::debug!(provider = ?installed.signature_verification_algorithms, "rustls provider already installed");
+    }
+}
+
 /// Serves NMX-C on `address` as `exposure` directs: closed, plaintext, TLS
 /// or mutual TLS. Returns when `shutdown` completes.
 pub async fn serve_nmxc(
@@ -144,6 +158,7 @@ pub async fn serve_nmxc(
     mut exposure: watch::Receiver<NmxcExposure>,
     mut shutdown: watch::Receiver<bool>,
 ) -> Result<(), ListenerError> {
+    ensure_crypto_provider();
     loop {
         let current = exposure.borrow_and_update().clone();
         let NmxcExposure::Open { serving, security } = current else {

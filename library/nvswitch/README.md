@@ -131,10 +131,19 @@ Stack tests use the library test helpers from the pinned vmctl dependency:
 - `arm64/tests/datapath`: two compute trays; the default partition connects
   every GPU, separate partitions isolate them, and a deleted partition
   disconnects its GPUs.
-- `arm64/tests/rms-conformance`: builds the pinned real RMS in a harness VM
-  and drives the tray through placement lookup, certificate configuration
-  (lab mode), scale-up fabric manager configuration, fabric status and NVOS
-  password rotation. Its harness image builds with `stack up --build`.
+- `arm64/tests/rms-conformance`: the real RMS in lab mode (no switch client
+  mTLS) drives the tray through placement lookup, certificate configuration,
+  scale-up fabric manager configuration, fabric status and NVOS password
+  rotation.
+- `arm64/tests/rms-secure`: the real RMS in secure mode installs and binds a
+  lab PKI's certificates for NVUE and NMX-C, after which the tray refuses
+  clients without a certificate; placement, fabric configuration, status and
+  password rotation then run over mutual TLS, and disabling mTLS returns the
+  tray to server-only TLS.
+
+Both RMS tests use the harness in `arm64/tests/rms-harness`, which builds the
+pinned RMS and its test client with `stack up --build` and generates the lab
+PKI for secure mode at first boot.
 
 ## Status
 
@@ -142,7 +151,7 @@ Stack tests use the library test helpers from the pinned vmctl dependency:
 | --- | --- |
 | NMX-C partitions, inventory, static configuration | Served, persistent |
 | NVUE revisions, actions, cluster apps, accounts | Served; RMS lab mode verified end to end |
-| Certificate import and NVUE/NMX-C mTLS binding | Served; unit-tested, not yet run against RMS secure mode |
+| Certificate import and NVUE/NMX-C mTLS binding | Served; RMS secure mode verified end to end |
 | NVOS SSH, SFTP, `nv`, forced password change | Served; RMS lab mode verified |
 | NVLink data path enforcing partitions | Served, stack-tested |
 | Factory reset, power cycle, NVOS image install | Not yet |

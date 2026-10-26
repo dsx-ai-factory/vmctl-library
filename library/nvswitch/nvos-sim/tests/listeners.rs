@@ -339,3 +339,103 @@ async fn nmxc_port_follows_the_controller_manager() {
     }
     assert!(unavailable, "a stopped controller answers UNAVAILABLE");
 }
+
+#[tokio::test]
+async fn nmxc_serves_mutual_tls_once_the_manager_binds_certificates() {
+    let switch = switch().await;
+    let address = {
+        let probe = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        probe.local_addr().unwrap()
+    };
+    let (_stop, stopping) = watch::channel(false);
+    let server = tokio::spawn(nvos_sim::listeners::serve_nmxc(
+        address,
+        Arc::clone(&switch.controller),
+        switch.nvos.nmxc_exposure(),
+        stopping,
+    ));
+
+    let files = tempfile::tempdir().unwrap();
+    let ca_key = rcgen::KeyPair::generate().unwrap();
+    let mut ca_params = rcgen::CertificateParams::new(Vec::<String>::new()).unwrap();
+    ca_params.is_ca = rcgen::IsCa::Ca(rcgen::BasicConstraints::Unconstrained);
+    let ca = ca_params.self_signed(&ca_key).unwrap();
+    let issuer = rcgen::Issuer::new(ca_params, ca_key);
+    let server_key = rcgen::KeyPair::generate().unwrap();
+    let server_cert = rcgen::CertificateParams::new(vec!["127.0.0.1".to_string()])
+        .unwrap()
+        .signed_by(&server_key, &issuer)
+        .unwrap();
+    std::fs::write(files.path().join("ca.pem"), ca.pem()).unwrap();
+    std::fs::write(files.path().join("server.pem"), server_cert.pem()).unwrap();
+    std::fs::write(files.path().join("server.key"), server_key.serialize_pem()).unwrap();
+    let uri = |name: &str| format!("file://{}", files.path().join(name).display());
+
+    switch
+        .nvos
+        .cli_set(&tree::segments("/cluster/state"), json!("enabled"))
+        .unwrap();
+    switch.nvos.cli_apply().unwrap();
+    let manager = "/cluster/apps/nmx-controller/manager";
+    action(
+        &switch.nvos,
+        manager,
+        "@update",
+        json!({"state": "enabled"}),
+    )
+    .await;
+    action(
+        &switch.nvos,
+        "/system/security/ca-certificate/ca-1",
+        "@import",
+        json!({"uri": uri("ca.pem")}),
+    )
+    .await;
+    action(
+        &switch.nvos,
+        "/system/security/certificate/cert-1",
+        "@import",
+        json!({"uri-public-key": uri("server.pem"), "uri-private-key": uri("server.key")}),
+    )
+    .await;
+    action(
+        &switch.nvos,
+        &format!("{manager}/certificate"),
+        "@update",
+        json!({"cert-id": "cert-1"}),
+    )
+    .await;
+    action(
+        &switch.nvos,
+        &format!("{manager}/ca-certificate"),
+        "@update",
+        json!({"cacert-id": "ca-1"}),
+    )
+    .await;
+    action(
+        &switch.nvos,
+        &format!("{manager}/encryption"),
+        "@update",
+        json!({"mode": "mtls"}),
+    )
+    .await;
+
+    let mut accepted = false;
+    for _ in 0..100 {
+        assert!(
+            !server.is_finished(),
+            "the NMX-C listener must keep running: {server:?}"
+        );
+        if tokio::net::TcpStream::connect(address).await.is_ok() {
+            accepted = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(accepted, "NMX-C reopens with mutual TLS");
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(
+        !server.is_finished(),
+        "the NMX-C listener must keep running"
+    );
+}

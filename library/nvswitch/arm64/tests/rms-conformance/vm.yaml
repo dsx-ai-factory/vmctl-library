@@ -35,7 +35,7 @@ vms:
     image:
       tag: library-test/nvswitch-rms-arm64
       build:
-        path: rms
+        path: ../rms-harness
         args:
           rms_cpu_model: host
     arch: aarch64
@@ -51,5 +51,6 @@ vms:
     env:
       RMS_MGMT_MAC: {value: "02:71:00:00:00:20"}
       RMS_MGMT_ADDRESS: {value: 192.168.71.20/24}
+      RMS_SWITCH_MODE: {value: insecure}
     wait_ready: true
     ready_timeout: 10m
