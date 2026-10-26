@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Lab mode: plaintext RMS API, and switches driven without client mTLS
+# (NVUE over unverified HTTPS, NMX-C over plaintext gRPC).
+port = 8801
+
+[tls]
+insecure = true
+
+[switches]
+insecure_switch = true
