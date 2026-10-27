@@ -57,7 +57,7 @@ Identity defaults live in `/etc/vm/nvswitch-defaults`. Deployment values in
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `NVSWITCH_CHASSIS_SERIAL` | `NVSIM-CHASSIS-0` | Rack chassis serial (`chassis-sn`). Trays of one rack share it. |
+| `NVSWITCH_CHASSIS_SERIAL` | `NVSIMCHASSIS0` | Rack chassis serial (`chassis-sn`), 1 to 13 printable ASCII characters (what GB200 GPUs report). Trays of one rack share it. |
 | `NVSWITCH_SERIAL` | `NVSIM-SWITCH-0` | The tray's own serial number. |
 | `NVSWITCH_SLOT_NUMBER` | `19` | Rack slot of the tray. |
 | `NVSWITCH_TRAY_INDEX` | `0` | Index among the rack's switch trays. RMS elects the lowest index as fabric manager primary. |
