@@ -8,8 +8,13 @@
 //
 // writes a mock NVML profile for the GPUs the stub driver bound, in a guest.
 //
+//	nvidia-gpu-tray overrides --output OUTPUT [--sysfs ROOT]
+//
+// writes the mock NVML's runtime overrides with each bound GPU's fabric
+// state, as the NVLink switch reported it, in a guest.
+//
 //	nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N]
-//	    [--tray-index N] [--host-id N] [--link-mac MAC]
+//	    [--tray-index N] [--host-id N] [--link-macs MAC,MAC,MAC,MAC]
 //
 // prints the tray's compute node entry for the NVLink switch's inventory.
 package main
@@ -20,7 +25,9 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"os"
+	"strings"
 
 	"github.com/nvidia-dev/vmctl/devices/nvidia_gpu/model"
 )
@@ -41,7 +48,8 @@ type usageError struct{ message string }
 func (e usageError) Error() string { return e.message }
 
 const usage = "usage: nvidia-gpu-tray profile --base BASE --output OUTPUT [--sysfs ROOT]\n" +
-	"       nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N] [--tray-index N] [--host-id N] [--link-mac MAC]"
+	"       nvidia-gpu-tray overrides --output OUTPUT [--sysfs ROOT]\n" +
+	"       nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N] [--tray-index N] [--host-id N] [--link-macs MAC,MAC,MAC,MAC]"
 
 func run(args []string, stdout io.Writer) error {
 	if len(args) == 0 {
@@ -58,12 +66,19 @@ func run(args []string, stdout io.Writer) error {
 			return usageError{usage}
 		}
 		return writeProfile(*base, *output, *sysfs)
+	case "overrides":
+		output := flags.String("output", "", "overrides file to write")
+		sysfs := flags.String("sysfs", "/sys", "sysfs root")
+		if err := flags.Parse(args[1:]); err != nil || *output == "" || flags.NArg() != 0 {
+			return usageError{usage}
+		}
+		return writeOverrides(*output, *sysfs)
 	case "inventory":
 		values := map[string]*string{}
 		for _, name := range []string{model.ParamChassisSerial, model.ParamSlotNumber, model.ParamTrayIndex, model.ParamHostID} {
 			values[name] = flags.String(flagName(name), "", "")
 		}
-		linkMAC := flags.String("link-mac", "", "switch NIC cabled to the tray")
+		linkMACs := flags.String("link-macs", "", "switch NICs cabled to the GPUs, in module order")
 		if err := flags.Parse(args[1:]); err != nil || flags.NArg() != 0 {
 			return usageError{usage}
 		}
@@ -75,7 +90,7 @@ func run(args []string, stdout io.Writer) error {
 		if err != nil {
 			return err
 		}
-		node, err := inventory(tray, *linkMAC)
+		node, err := inventory(tray, *linkMACs)
 		if err != nil {
 			return err
 		}
@@ -103,30 +118,47 @@ type ComputeNode struct {
 	SlotNumber    uint8          `json:"slot_number"`
 	TrayIndex     uint8          `json:"tray_index"`
 	HostID        uint8          `json:"host_id"`
-	LinkMAC       string         `json:"link_mac,omitempty"`
 	GPUs          []InventoryGPU `json:"gpus"`
 }
 
-// InventoryGPU is one GPU in the switch's inventory; uid is its fabric GUID.
+// InventoryGPU is one GPU in the switch's inventory; uid is its fabric GUID
+// and link_mac the switch NIC cabled to its own NVLink.
 type InventoryGPU struct {
 	UID      string `json:"uid"`
 	ModuleID uint8  `json:"module_id"`
+	LinkMAC  string `json:"link_mac,omitempty"`
 }
 
-func inventory(tray model.Tray, linkMAC string) (ComputeNode, error) {
+// inventory is the tray's entry for the NVLink switch. linkMACs is empty for
+// GPUs whose NVLinks are not simulated, or one MAC per GPU in module order.
+func inventory(tray model.Tray, linkMACs string) (ComputeNode, error) {
+	var macs []string
+	if linkMACs != "" {
+		macs = strings.Split(linkMACs, ",")
+		if len(macs) != model.GPUs {
+			return ComputeNode{}, fmt.Errorf("invalid GPU link MACs\n  expected: %d MACs, one per GPU in module order\n  actual: %q", model.GPUs, linkMACs)
+		}
+	}
 	node := ComputeNode{
 		ChassisSerial: tray.ChassisSerial,
 		SlotNumber:    tray.SlotNumber,
 		TrayIndex:     tray.TrayIndex,
 		HostID:        tray.HostID,
-		LinkMAC:       linkMAC,
 	}
 	for index := uint32(0); index < model.GPUs; index++ {
 		gpu, err := tray.GPU(index)
 		if err != nil {
 			return ComputeNode{}, err
 		}
-		node.GPUs = append(node.GPUs, InventoryGPU{UID: fmt.Sprintf("0x%016x", gpu.FabricGUID), ModuleID: gpu.ModuleID})
+		entry := InventoryGPU{UID: fmt.Sprintf("0x%016x", gpu.FabricGUID), ModuleID: gpu.ModuleID}
+		if macs != nil {
+			mac, err := net.ParseMAC(strings.TrimSpace(macs[index]))
+			if err != nil || len(mac) != 6 {
+				return ComputeNode{}, fmt.Errorf("invalid GPU link MAC\n  GPU module id: %d\n  actual: %q", gpu.ModuleID, macs[index])
+			}
+			entry.LinkMAC = mac.String()
+		}
+		node.GPUs = append(node.GPUs, entry)
 	}
 	return node, nil
 }

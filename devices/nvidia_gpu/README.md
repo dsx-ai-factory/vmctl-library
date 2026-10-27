@@ -11,15 +11,23 @@ satisfy GPU inventory that looks for NVIDIA GPUs through udev, such as NICo's
 Scout, which runs `nvidia-smi` only when a PCI device has sysattrs
 `vendor=0x10de` and `driver=nvidia`.
 
-The device has no compute, memory or NVLink data path, and the stub driver
-creates no `/dev/nvidia*` nodes. `nvidia-smi` is NVIDIA's own, unmodified,
-running on Mokka's mock NVML library (`guest/mokka`).
+Each GPU also has its own NVLink to the simulated NVLink switch tray
+(`library/nvswitch`), as a managed network uplink. Over it the switch tells
+the GPU its fabric state, NVLink domain and clique (partition), as the fabric
+manager does on real hardware ([FABRIC.md](FABRIC.md)). The guest's
+`nvidia-smi` reports them.
+
+The device has no compute or memory, the link carries no GPU data, and the
+stub driver creates no `/dev/nvidia*` nodes. `nvidia-smi` is NVIDIA's own,
+unmodified, running on Mokka's mock NVML library (`guest/mokka`).
 
 ## Device
 
 Each port, `gpu0` to `gpu3`, is one function with the identity of a GB200:
 vendor `0x10de`, device `0x2941`, class `0x0302` (3D controller), revision
-`0xa1`. It has a 16 MiB BAR0, like a real GB200, and no interrupts.
+`0xa1`. It has a 16 MiB BAR0, like a real GB200, and no interrupts. It
+declares one managed network uplink, its NVLink, and uses the MAC
+`02:` followed by the low 40 bits of its fabric GUID there.
 
 The device's parameters place the tray in its rack, as NVML platform info and
 the NVLink switch's compute node inventory report it:
@@ -38,12 +46,13 @@ switch's inventory lists as the GPU's `uid`.
 
 BAR0 starts with a read-only register block; everything else reads zero and
 ignores writes. Integers are little-endian 32-bit words; strings are ASCII,
-NUL-padded to their field:
+NUL-padded to their field. The identity block is fixed; the fabric block
+changes as the switch tells the GPU its state:
 
 | Offset | Register | Value |
 | --- | --- | --- |
 | `0x00` | magic | `0x3147564e` (`NVG1`) |
-| `0x04` | ABI | `2` |
+| `0x04` | ABI | `3` |
 | `0x08` | GPU index | `0` to `3`, from the port |
 | `0x0c` | module ID | `1` to `4` |
 | `0x10` | slot number | parameter |
@@ -51,6 +60,12 @@ NUL-padded to their field:
 | `0x18` | host ID | parameter |
 | `0x20` | UUID | 48 bytes, `GPU-…` |
 | `0x50` | chassis serial | 16 bytes |
+| `0x60` | fabric state | NVML's numbering: `1` not started, `2` in progress, `3` completed |
+| `0x64` | clique ID | the GPU's partition |
+| `0x68` | fabric generation | counts fabric changes; read it before and after the fabric registers |
+| `0x70` | cluster UUID | 16 bytes, the NVLink domain, network order |
+
+Until the switch answers, or without a bound uplink, a GPU is not started.
 
 Bind each port once, normally all four to one compute-tray VM:
 
@@ -65,13 +80,16 @@ devices:
 vms:
   compute:
     devices:
-      gpu0: {source: tray, port: gpu0}
-      gpu1: {source: tray, port: gpu1}
-      gpu2: {source: tray, port: gpu2}
-      gpu3: {source: tray, port: gpu3}
+      gpu0: {source: tray, port: gpu0, network: nvlink-g1}
+      gpu1: {source: tray, port: gpu1, network: nvlink-g2}
+      gpu2: {source: tray, port: gpu2, network: nvlink-g3}
+      gpu3: {source: tray, port: gpu3, network: nvlink-g4}
 ```
 
-Each binding uses one native PCI slot.
+Each binding uses one native PCI slot. Each `network` is one GPU's NVLink, a
+network shared only with the switch tray's NIC for that GPU; the switch's
+inventory names that NIC as the GPU's `link_mac`. Omit `network` for GPUs
+whose NVLinks are not simulated.
 
 ## Guest driver
 
@@ -79,7 +97,10 @@ Each binding uses one native PCI slot.
 `10de:2941`, checks the register block's magic and ABI, and refuses any other
 device. It exposes the GPU's identity in its sysfs directory:
 `gpu_index`, `module_id`, `uuid`, `chassis_serial`, `slot_number`,
-`tray_index` and `host_id`. Build it against the guest kernel with
+`tray_index` and `host_id`. It also exposes the fabric state, read live:
+`fabric_state`, `fabric_clique_id`, `fabric_cluster_uuid` and
+`fabric_generation`. It polls the generation every 500 ms and emits a `change`
+uevent for each change. Build it against the guest kernel with
 `make -C guest/kmod`, or install it through DKMS with `guest/kmod/dkms.conf`.
 It cannot coexist with NVIDIA's real driver, whose module has the same name.
 
@@ -99,20 +120,27 @@ device's identity model. Build it with `go build -buildvcs=false` in `tool`.
   and each GPU's UUID, PCI address, minor number and module ID. GPUs are
   ordered by PCI address, as NVML enumerates them. It fails when no GPU is
   bound, rather than let the mock fall back to its default eight GPUs.
+- `nvidia-gpu-tray overrides --output OUTPUT`, in a guest, writes the mock
+  NVML's runtime overrides: each bound GPU's fabric state, clique ID and
+  cluster UUID, by NVML device index. The mock re-reads them about once a
+  second.
 - `nvidia-gpu-tray inventory --chassis-serial S --slot-number N
-  --tray-index N --host-id N [--link-mac MAC]` prints the tray's compute node
-  entry for the simulated NVLink switch's inventory (`NVSWITCH_INVENTORY`),
-  from the same parameters as the device.
+  --tray-index N --host-id N [--link-macs MAC,MAC,MAC,MAC]` prints the tray's
+  compute node entry for the simulated NVLink switch's inventory
+  (`NVSWITCH_INVENTORY`), from the same parameters as the device. The link
+  MACs are the switch NICs for each GPU's NVLink, in module order.
 
 ## Profile generation
 
 `guest/systemd/vmctl-nvidia-gpu-profile` writes the mock NVML profile,
 `/run/nvml-mock/config.yaml`, with `nvidia-gpu-tray profile`, starting from
-Mokka's GB200 profile. Images link `/etc/nvml-mock/config.yaml`, where the
-mock NVML looks, to it. Two things run the script:
+Mokka's GB200 profile. It also writes the fabric overrides,
+`/run/nvml-mock/overrides.yaml`, with `nvidia-gpu-tray overrides`. Images link
+`/etc/nvml-mock/config.yaml` and `/etc/nvml-mock/overrides.yaml`, where the
+mock NVML looks, to them. Two things run the script:
 
 - `guest/udev/70-vmctl-nvidia-gpu.rules`, as each simulated GPU binds to the
-  stub driver. The driver can bind late. NICo's Scout, for example, binds it
+  stub driver, and whenever a GPU's fabric state changes. The driver can bind late. NICo's Scout, for example, binds it
   when its pre-start script re-triggers PCI events. Running inside udev's
   event handling means the profile exists by the time a later
   `udevadm settle` returns, before anything runs `nvidia-smi`. udev's
@@ -178,4 +206,21 @@ prints for the same parameters.
 
 ```sh
 bash devices/nvidia_gpu/tests/nvidia-smi/test.sh
+```
+
+`tests/fabric/test.sh` runs the tray with the simulated NVLink switch tray,
+each GPU on its own NVLink network. It installs the guest stack as an image
+would, then repartitions through the switch's NMX-C. It checks that each
+GPU's `nvidia-smi -q` fabric section follows:
+
+- every GPU completed in the default partition 32766;
+- two GPUs moved to a new partition get its clique, and the other two are not
+  started;
+- moved GPUs get their new partition's clique;
+- deleting a partition leaves its GPUs not started.
+
+It needs `library/nvswitch-arm64:latest` built from this checkout.
+
+```sh
+bash devices/nvidia_gpu/tests/fabric/test.sh
 ```
