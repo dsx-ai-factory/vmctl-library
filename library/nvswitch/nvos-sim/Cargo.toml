@@ -26,6 +26,7 @@ base64 = { workspace = true }
 carbide-nmxc-mock = { path = "../nmxc-mock" }
 chrono = { workspace = true }
 clap = { workspace = true }
+libc = { workspace = true }
 libnmxc = { path = "../libnmxc", features = ["server"] }
 rcgen = { workspace = true }
 rustls = { workspace = true }

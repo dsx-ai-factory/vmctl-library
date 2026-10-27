@@ -3,18 +3,11 @@
 
 //! The NVLink data path: partitions decide which GPUs can reach each other.
 //!
-//! Each compute tray connects to the switch over one link, a NIC of the
-//! switch VM identified by MAC. Every GPU on the tray uses its own VLAN on
-//! that link, numbered `VLAN_BASE + module_id`. The switch keeps one bridge
-//! per NMX-C partition and attaches the VLAN interfaces of exactly that
+//! Each GPU connects to the switch over its own link, a NIC of the switch VM
+//! identified by MAC, as each GB200 GPU has its own NVLinks. The switch keeps
+//! one bridge per NMX-C partition and attaches the links of exactly that
 //! partition's GPUs, so traffic crosses only between GPUs of one partition.
 //! A GPU in no partition is detached and reaches nothing.
-//!
-//! The switch never forwards a frame back down the link it arrived on. The
-//! network between a tray and the switch does not separate VLANs, so a frame
-//! hairpinned onto another VLAN of its own link would teach that network the
-//! sender's MAC on the switch side and cut the tray off. GPUs of one tray
-//! reach each other inside the tray, as its VM's own interfaces.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
@@ -23,86 +16,38 @@ use serde::Deserialize;
 use tokio::process::Command;
 use tokio::sync::watch;
 
-use crate::site::TrayLink;
+use crate::site::GpuLink;
 use crate::store::PartitionRecord;
 
 /// How often the data path is re-checked without a partition change, so
 /// interfaces changed behind the switch's back are repaired.
 const RESYNC: Duration = Duration::from_secs(15);
 
-/// The VLAN of GPU module 1; module `n` uses `VLAN_BASE + n`.
-pub const VLAN_BASE: u16 = 100;
-
-/// Where a GPU's traffic enters the switch.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct GpuPort {
-    /// The switch-side link interface of the GPU's compute tray.
-    pub link: String,
-    pub vlan: u16,
-}
-
-impl GpuPort {
-    /// The VLAN interface name, such as `nvl3.101`.
-    pub fn interface(&self) -> String {
-        format!("{}.{}", self.link, self.vlan)
-    }
-}
-
-/// The nftables table that keeps the switch from hairpinning frames.
-pub const HAIRPIN_TABLE: &str = "nvos_datapath";
-
-/// The nftables script that drops bridged frames between VLAN interfaces of
-/// the same tray link. Applying it replaces any previous version atomically.
-pub fn hairpin_rules(ports: &BTreeMap<u64, GpuPort>) -> String {
-    let mut by_link: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
-    for port in ports.values() {
-        by_link
-            .entry(port.link.as_str())
-            .or_default()
-            .insert(port.interface());
-    }
-    let mut script = format!(
-        "table bridge {HAIRPIN_TABLE} {{}}\ndelete table bridge {HAIRPIN_TABLE}\ntable bridge {HAIRPIN_TABLE} {{\n  chain forward {{\n    type filter hook forward priority 0; policy accept;\n"
-    );
-    for interfaces in by_link.values() {
-        let set = interfaces
-            .iter()
-            .map(|name| format!("\"{name}\""))
-            .collect::<Vec<_>>()
-            .join(", ");
-        script.push_str(&format!(
-            "    iifname {{ {set} }} oifname {{ {set} }} drop\n"
-        ));
-    }
-    script.push_str("  }\n}\n");
-    script
-}
-
-/// The bridge name of a partition. Linux interface names are limited to 15
-/// bytes; partition IDs are at most five digits.
+/// The name of a partition's bridge.
 pub fn bridge(partition_id: u32) -> String {
     format!("nvpart{partition_id}")
 }
 
 /// What the data path should look like: each partition's bridge and the GPU
-/// VLAN interfaces attached to it.
+/// link interfaces attached to it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Plan {
     pub bridges: BTreeMap<String, BTreeSet<String>>,
-    /// Every GPU VLAN interface the switch manages, attached or not.
-    pub interfaces: BTreeSet<GpuPort>,
+    /// Every GPU link interface the switch manages, attached or not.
+    pub interfaces: BTreeSet<String>,
 }
 
-/// Plans the data path for `partitions`, given each GPU's port. GPUs of a
-/// partition with no known port are skipped: their trays are not cabled.
-pub fn plan(partitions: &[PartitionRecord], ports: &BTreeMap<u64, GpuPort>) -> Plan {
+/// Plans the data path for `partitions`, given each GPU's link interface by
+/// fabric GUID. GPUs of a partition with no link are skipped: they are not
+/// cabled.
+pub fn plan(partitions: &[PartitionRecord], ports: &BTreeMap<u64, String>) -> Plan {
     let mut bridges = BTreeMap::new();
     for partition in partitions {
         let members: BTreeSet<String> = partition
             .gpu_uids
             .iter()
             .filter_map(|uid| ports.get(uid))
-            .map(GpuPort::interface)
+            .cloned()
             .collect();
         if !members.is_empty() {
             bridges.insert(bridge(partition.id), members);
@@ -117,7 +62,6 @@ pub fn plan(partitions: &[PartitionRecord], ports: &BTreeMap<u64, GpuPort>) -> P
 /// One change to the switch's interfaces.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Step {
-    CreateVlan(GpuPort),
     CreateBridge(String),
     Attach { interface: String, bridge: String },
     Detach { interface: String },
@@ -128,26 +72,7 @@ impl Step {
     /// The `ip` command arguments that make the change.
     pub fn ip_arguments(&self) -> Vec<String> {
         let words: Vec<&str> = match self {
-            Self::CreateVlan(port) => {
-                return vec![
-                    "link".into(),
-                    "add".into(),
-                    "link".into(),
-                    port.link.clone(),
-                    "name".into(),
-                    port.interface(),
-                    "up".into(),
-                    "type".into(),
-                    "vlan".into(),
-                    "id".into(),
-                    port.vlan.to_string(),
-                ];
-            }
-            Self::CreateBridge(name) => {
-                return ["link", "add", name.as_str(), "up", "type", "bridge"]
-                    .map(str::to_string)
-                    .to_vec();
-            }
+            Self::CreateBridge(name) => vec!["link", "add", name, "up", "type", "bridge"],
             Self::Attach { interface, bridge } => {
                 vec!["link", "set", interface, "master", bridge, "up"]
             }
@@ -158,11 +83,11 @@ impl Step {
     }
 }
 
-/// The interfaces as they are now: existing VLAN interfaces with the bridge
-/// each is attached to, and existing partition bridges.
+/// The interfaces as they are now: existing GPU link interfaces with the
+/// bridge each is attached to, and existing partition bridges.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Observed {
-    pub vlans: BTreeMap<String, Option<String>>,
+    pub links: BTreeMap<String, Option<String>>,
     pub bridges: BTreeSet<String>,
 }
 
@@ -180,14 +105,13 @@ pub fn reconcile(plan: &Plan, observed: &Observed) -> Vec<Step> {
                 .map(move |member| (member.as_str(), bridge.as_str()))
         })
         .collect();
-    for port in &plan.interfaces {
-        let name = port.interface();
-        let current = observed.vlans.get(&name);
+    for name in &plan.interfaces {
+        let current = observed.links.get(name).and_then(Option::as_deref);
         let target = wanted.get(name.as_str()).copied();
-        if let Some(Some(bridge)) = current
-            && Some(bridge.as_str()) != target
-        {
-            steps.push(Step::Detach { interface: name });
+        if current.is_some() && current != target {
+            steps.push(Step::Detach {
+                interface: name.clone(),
+            });
         }
     }
     for bridge in &observed.bridges {
@@ -200,17 +124,13 @@ pub fn reconcile(plan: &Plan, observed: &Observed) -> Vec<Step> {
             steps.push(Step::CreateBridge(bridge.clone()));
         }
     }
-    for port in &plan.interfaces {
-        let name = port.interface();
-        let current = observed.vlans.get(&name);
-        if current.is_none() {
-            steps.push(Step::CreateVlan(port.clone()));
-        }
+    for name in &plan.interfaces {
+        let current = observed.links.get(name).and_then(Option::as_deref);
         if let Some(bridge) = wanted.get(name.as_str())
-            && current.and_then(Option::as_deref) != Some(*bridge)
+            && current != Some(*bridge)
         {
             steps.push(Step::Attach {
-                interface: name,
+                interface: name.clone(),
                 bridge: (*bridge).to_string(),
             });
         }
@@ -218,22 +138,11 @@ pub fn reconcile(plan: &Plan, observed: &Observed) -> Vec<Step> {
     steps
 }
 
-/// The GPU ports of the cabled compute trays, by fabric GUID.
-pub fn gpu_ports(links: &[TrayLink]) -> BTreeMap<u64, GpuPort> {
+/// Each cabled GPU's link interface, by fabric GUID.
+pub fn gpu_ports(links: &[GpuLink]) -> BTreeMap<u64, String> {
     links
         .iter()
-        .flat_map(|link| {
-            link.gpus.iter().filter_map(move |(uid, module)| {
-                let vlan = u16::try_from(*module).ok()?.checked_add(VLAN_BASE)?;
-                Some((
-                    *uid,
-                    GpuPort {
-                        link: link.interface(),
-                        vlan,
-                    },
-                ))
-            })
-        })
+        .map(|link| (link.uid, link.interface()))
         .collect()
 }
 
@@ -259,23 +168,22 @@ pub enum DatapathError {
     #[error("ip -json output is not understood\n  system error: {0}")]
     Parse(#[from] serde_json::Error),
     #[error(
-        "NVLink link NIC is missing\n  expected interface: {interface}\n  link mac: {mac}\n  hint: cable the compute tray's NVLink network to the switch VM with this MAC"
+        "NVLink link NIC is missing\n  expected interface: {interface}\n  link mac: {mac}\n  hint: cable the GPU's NVLink network to the switch VM with this MAC"
     )]
     LinkMissing { interface: String, mac: String },
 }
 
 /// Keeps the data path matching the published partitions until the
 /// controller stops. Failures are logged and retried.
-pub async fn run(links: Vec<TrayLink>, mut partitions: watch::Receiver<Vec<PartitionRecord>>) {
+pub async fn run(links: Vec<GpuLink>, mut partitions: watch::Receiver<Vec<PartitionRecord>>) {
     if links.is_empty() {
-        tracing::info!("no compute trays are cabled; the NVLink data path is idle");
+        tracing::info!("no GPUs are cabled; the NVLink data path is idle");
         return;
     }
     let ports = gpu_ports(&links);
-    let rules = hairpin_rules(&ports);
     loop {
         let current = partitions.borrow_and_update().clone();
-        match converge(&links, &ports, &rules, &current).await {
+        match converge(&links, &ports, &current).await {
             Ok(0) => {}
             Ok(changes) => tracing::info!(changes, "NVLink data path converged"),
             Err(error) => tracing::warn!(%error, "NVLink data path not converged; retrying"),
@@ -289,16 +197,12 @@ pub async fn run(links: Vec<TrayLink>, mut partitions: watch::Receiver<Vec<Parti
 
 /// Applies one reconciliation pass; returns how many changes it made.
 async fn converge(
-    links: &[TrayLink],
-    ports: &BTreeMap<u64, GpuPort>,
-    rules: &str,
+    links: &[GpuLink],
+    ports: &BTreeMap<u64, String>,
     partitions: &[PartitionRecord],
 ) -> Result<usize, DatapathError> {
     let mut changes = name_links(links, &observe_links().await?).await?;
-    // Before any bridge forwards: rules on interface names apply as soon
-    // as the interfaces exist.
-    nft(rules).await?;
-    let observed = observed(&observe_links().await?);
+    let observed = observed(&observe_links().await?, ports);
     let steps = reconcile(&plan(partitions, ports), &observed);
     for step in &steps {
         ip(&step.ip_arguments()).await?;
@@ -336,8 +240,8 @@ async fn observe_links() -> Result<Vec<Link>, DatapathError> {
     Ok(serde_json::from_slice(&output)?)
 }
 
-/// Names each cabled tray's NIC `nvl<tray index>`, found by MAC.
-async fn name_links(links: &[TrayLink], observed: &[Link]) -> Result<usize, DatapathError> {
+/// Names each cabled GPU's NIC `nvl<tray>g<module>`, found by MAC.
+async fn name_links(links: &[GpuLink], observed: &[Link]) -> Result<usize, DatapathError> {
     let mut changes = 0;
     for link in links {
         let wanted = link.interface();
@@ -364,13 +268,15 @@ async fn name_links(links: &[TrayLink], observed: &[Link]) -> Result<usize, Data
     Ok(changes)
 }
 
-fn observed(links: &[Link]) -> Observed {
+/// The GPU links in `ports` and the partition bridges, as they are now.
+fn observed(links: &[Link], ports: &BTreeMap<u64, String>) -> Observed {
+    let managed: BTreeSet<&str> = ports.values().map(String::as_str).collect();
     let mut observed = Observed::default();
     for link in links {
         match link.kind() {
-            Some("vlan") if link.ifname.starts_with("nvl") => {
+            None if managed.contains(link.ifname.as_str()) => {
                 observed
-                    .vlans
+                    .links
                     .insert(link.ifname.clone(), link.master.clone());
             }
             Some("bridge") if link.ifname.starts_with("nvpart") => {
@@ -389,13 +295,6 @@ async fn ip(arguments: &[impl AsRef<str>]) -> Result<(), DatapathError> {
 async fn ip_output(arguments: &[impl AsRef<str>]) -> Result<Vec<u8>, DatapathError> {
     let arguments: Vec<&str> = arguments.iter().map(AsRef::as_ref).collect();
     run_command("ip", &arguments, None).await
-}
-
-/// Applies an nftables script atomically.
-async fn nft(script: &str) -> Result<(), DatapathError> {
-    run_command("nft", &["-f", "-"], Some(script))
-        .await
-        .map(drop)
 }
 
 async fn run_command(
@@ -445,13 +344,6 @@ async fn run_command(
 mod tests {
     use super::*;
 
-    fn port(link: &str, module: u16) -> GpuPort {
-        GpuPort {
-            link: link.into(),
-            vlan: VLAN_BASE + module,
-        }
-    }
-
     fn partition(id: u32, gpus: &[u64]) -> PartitionRecord {
         PartitionRecord {
             id,
@@ -460,17 +352,17 @@ mod tests {
         }
     }
 
-    fn ports() -> BTreeMap<u64, GpuPort> {
+    fn ports() -> BTreeMap<u64, String> {
         BTreeMap::from([
-            (1, port("nvl1", 1)),
-            (2, port("nvl1", 2)),
-            (3, port("nvl2", 1)),
-            (4, port("nvl2", 2)),
+            (1, "nvl1g1".into()),
+            (2, "nvl1g2".into()),
+            (3, "nvl2g1".into()),
+            (4, "nvl2g2".into()),
         ])
     }
 
     #[test]
-    fn partitions_become_bridges_of_their_gpus() {
+    fn partitions_become_bridges_of_their_gpu_links() {
         let plan = plan(
             &[partition(32766, &[1, 2, 3]), partition(7, &[99])],
             &ports(),
@@ -479,7 +371,7 @@ mod tests {
             plan.bridges,
             BTreeMap::from([(
                 "nvpart32766".to_string(),
-                BTreeSet::from(["nvl1.101".into(), "nvl1.102".into(), "nvl2.101".into()])
+                BTreeSet::from(["nvl1g1".into(), "nvl1g2".into(), "nvl2g1".into()])
             )]),
             "GPU 4 is in no partition and GPU 99 is not cabled"
         );
@@ -488,30 +380,36 @@ mod tests {
     }
 
     #[test]
-    fn a_fresh_switch_creates_everything() {
+    fn a_fresh_switch_creates_bridges_and_attaches_links() {
         let plan = plan(&[partition(1, &[1, 3])], &ports());
-        let steps = reconcile(&plan, &Observed::default());
-        assert_eq!(steps[0], Step::CreateBridge("nvpart1".into()));
-        assert!(steps.contains(&Step::CreateVlan(port("nvl2", 2))));
-        assert!(steps.contains(&Step::Attach {
-            interface: "nvl1.101".into(),
-            bridge: "nvpart1".into()
-        }));
-        assert!(!steps.iter().any(|step| matches!(
-            step,
-            Step::Attach { interface, .. } if interface == "nvl2.102"
-        )));
+        let observed = Observed {
+            links: ports().into_values().map(|name| (name, None)).collect(),
+            bridges: BTreeSet::new(),
+        };
+        let steps = reconcile(&plan, &observed);
+        assert_eq!(
+            steps,
+            vec![
+                Step::CreateBridge("nvpart1".into()),
+                Step::Attach {
+                    interface: "nvl1g1".into(),
+                    bridge: "nvpart1".into()
+                },
+                Step::Attach {
+                    interface: "nvl2g1".into(),
+                    bridge: "nvpart1".into()
+                },
+            ]
+        );
     }
 
     #[test]
     fn moving_a_gpu_detaches_before_attaching_and_drops_empty_bridges() {
         let observed = Observed {
-            vlans: BTreeMap::from([
-                ("nvl1.101".into(), Some("nvpart32766".into())),
-                ("nvl1.102".into(), Some("nvpart32766".into())),
-                ("nvl2.101".into(), Some("nvpart32766".into())),
-                ("nvl2.102".into(), Some("nvpart32766".into())),
-            ]),
+            links: ports()
+                .into_values()
+                .map(|name| (name, Some("nvpart32766".into())))
+                .collect(),
             bridges: BTreeSet::from(["nvpart32766".into()]),
         };
         let plan = plan(&[partition(1, &[1, 3]), partition(2, &[2, 4])], &ports());
@@ -520,29 +418,29 @@ mod tests {
             .iter()
             .position(|step| matches!(step, Step::Attach { .. }))
             .unwrap();
-        assert!(
+        assert_eq!(
             steps[..first_attach]
                 .iter()
                 .filter(|step| matches!(step, Step::Detach { .. }))
-                .count()
-                == 4,
+                .count(),
+            4,
             "{steps:?}"
         );
         assert!(steps.contains(&Step::DeleteBridge("nvpart32766".into())));
-        assert!(!steps.iter().any(|step| matches!(step, Step::CreateVlan(_))));
     }
 
     #[test]
     fn a_converged_switch_needs_no_steps() {
         let plan = plan(&[partition(1, &[1])], &ports());
         let observed = Observed {
-            vlans: plan
+            links: plan
                 .interfaces
                 .iter()
-                .map(|port| {
-                    let name = port.interface();
-                    let bridge = (name == "nvl1.101").then(|| "nvpart1".to_string());
-                    (name, bridge)
+                .map(|name| {
+                    (
+                        name.clone(),
+                        (name == "nvl1g1").then(|| "nvpart1".to_string()),
+                    )
                 })
                 .collect(),
             bridges: BTreeSet::from(["nvpart1".into()]),
@@ -551,22 +449,23 @@ mod tests {
     }
 
     #[test]
-    fn ip_json_is_read_for_partition_interfaces_only() {
+    fn ip_json_is_read_for_managed_links_and_partition_bridges_only() {
         let links: Vec<Link> = serde_json::from_str(
             r#"[{"ifname":"lo"},
-                {"ifname":"nvl1","address":"02:aa:00:00:00:01"},
-                {"ifname":"nvl1.101","master":"nvpart1","linkinfo":{"info_kind":"vlan"}},
-                {"ifname":"nvl1.102","linkinfo":{"info_kind":"vlan"}},
+                {"ifname":"enp0s1","address":"52:54:00:00:00:01"},
+                {"ifname":"nvl1g1","address":"02:aa:00:00:00:01","master":"nvpart1"},
+                {"ifname":"nvl1g2","address":"02:aa:00:00:00:02"},
+                {"ifname":"nvl1.101","linkinfo":{"info_kind":"vlan"}},
                 {"ifname":"nvpart1","linkinfo":{"info_kind":"bridge"}},
                 {"ifname":"br-other","linkinfo":{"info_kind":"bridge"}}]"#,
         )
         .unwrap();
         assert_eq!(
-            observed(&links),
+            observed(&links, &ports()),
             Observed {
-                vlans: BTreeMap::from([
-                    ("nvl1.101".into(), Some("nvpart1".into())),
-                    ("nvl1.102".into(), None),
+                links: BTreeMap::from([
+                    ("nvl1g1".into(), Some("nvpart1".into())),
+                    ("nvl1g2".into(), None),
                 ]),
                 bridges: BTreeSet::from(["nvpart1".into()]),
             }
@@ -574,46 +473,43 @@ mod tests {
     }
 
     #[test]
-    fn tray_gpus_map_to_module_vlans() {
-        let links = [TrayLink {
-            tray_index: 4,
-            mac: "02:aa:00:00:00:04".into(),
-            gpus: vec![(10, 1), (11, 4)],
-        }];
+    fn each_gpu_has_its_own_link() {
+        let links = [
+            GpuLink {
+                tray_index: 4,
+                module_id: 1,
+                uid: 10,
+                mac: "02:aa:00:00:00:04".into(),
+            },
+            GpuLink {
+                tray_index: 4,
+                module_id: 4,
+                uid: 11,
+                mac: "02:aa:00:00:00:05".into(),
+            },
+        ];
         assert_eq!(
             gpu_ports(&links),
-            BTreeMap::from([(10, port("nvl4", 1)), (11, port("nvl4", 4))])
-        );
-    }
-
-    #[test]
-    fn hairpin_rules_keep_each_links_vlans_apart() {
-        assert_eq!(
-            hairpin_rules(&ports()),
-            "table bridge nvos_datapath {}\n\
-             delete table bridge nvos_datapath\n\
-             table bridge nvos_datapath {\n  chain forward {\n    \
-             type filter hook forward priority 0; policy accept;\n    \
-             iifname { \"nvl1.101\", \"nvl1.102\" } oifname { \"nvl1.101\", \"nvl1.102\" } drop\n    \
-             iifname { \"nvl2.101\", \"nvl2.102\" } oifname { \"nvl2.101\", \"nvl2.102\" } drop\n  \
-             }\n}\n"
+            BTreeMap::from([(10, "nvl4g1".into()), (11, "nvl4g4".into())])
         );
     }
 
     #[test]
     fn steps_render_as_ip_commands() {
         assert_eq!(
-            Step::CreateVlan(port("nvl1", 1)).ip_arguments().join(" "),
-            "link add link nvl1 name nvl1.101 up type vlan id 101"
+            Step::CreateBridge("nvpart1".into())
+                .ip_arguments()
+                .join(" "),
+            "link add nvpart1 up type bridge"
         );
         assert_eq!(
             Step::Attach {
-                interface: "nvl1.101".into(),
+                interface: "nvl1g1".into(),
                 bridge: "nvpart1".into()
             }
             .ip_arguments()
             .join(" "),
-            "link set nvl1.101 master nvpart1 up"
+            "link set nvl1g1 master nvpart1 up"
         );
     }
 }

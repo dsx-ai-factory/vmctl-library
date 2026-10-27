@@ -1,16 +1,16 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-# Two compute trays cabled to an NVLink switch tray, one point-to-point
-# network per tray. Each GPU is a VLAN on its tray's link (VLAN 100 + module).
+# Two compute trays cabled to an NVLink switch tray. Each GPU has its own
+# point-to-point network to the switch, as each GB200 GPU has its own NVLinks.
 version: "0.6"
 name: library-nvswitch-arm64-datapath
 
 networks:
-  nvlink-tray-0:
-    mtu: 1500
-  nvlink-tray-1:
-    mtu: 1500
+  nvlink-t0g1: {mtu: 1500}
+  nvlink-t0g2: {mtu: 1500}
+  nvlink-t1g1: {mtu: 1500}
+  nvlink-t1g2: {mtu: 1500}
 
 vms:
   nvswitch:
@@ -20,10 +20,10 @@ vms:
     cpu_model: host
     firmware: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
     nics:
-    - network: nvlink-tray-0
-      mac: 02:72:00:00:00:01
-    - network: nvlink-tray-1
-      mac: 02:72:00:00:01:01
+    - {network: nvlink-t0g1, mac: "02:72:00:00:01:01"}
+    - {network: nvlink-t0g2, mac: "02:72:00:00:02:01"}
+    - {network: nvlink-t1g1, mac: "02:72:00:01:01:01"}
+    - {network: nvlink-t1g2, mac: "02:72:00:01:02:01"}
     env:
       NVSWITCH_CHASSIS_SERIAL: {value: "1823224012"}
       NVSWITCH_SERIAL: {value: NVSIM-SW-1}
@@ -31,11 +31,11 @@ vms:
         value: >-
           {"compute_nodes":[
           {"chassis_serial":"1823224012","slot_number":3,"tray_index":0,"host_id":1,
-          "link_mac":"02:72:00:00:00:01",
-          "gpus":[{"uid":"0x0a00000000000001","module_id":1},{"uid":"0x0a00000000000002","module_id":2}]},
+          "gpus":[{"uid":"0x0a00000000000001","module_id":1,"link_mac":"02:72:00:00:01:01"},
+                  {"uid":"0x0a00000000000002","module_id":2,"link_mac":"02:72:00:00:02:01"}]},
           {"chassis_serial":"1823224012","slot_number":4,"tray_index":1,"host_id":1,
-          "link_mac":"02:72:00:00:01:01",
-          "gpus":[{"uid":"0x0a00000000000101","module_id":1},{"uid":"0x0a00000000000102","module_id":2}]}]}
+          "gpus":[{"uid":"0x0a00000000000101","module_id":1,"link_mac":"02:72:00:01:01:01"},
+                  {"uid":"0x0a00000000000102","module_id":2,"link_mac":"02:72:00:01:02:01"}]}]}
     wait_ready: true
     ready_timeout: 10m
   tray-0:
@@ -45,8 +45,8 @@ vms:
     cpu_model: host
     firmware: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
     nics:
-    - network: nvlink-tray-0
-      mac: 02:72:00:00:00:02
+    - {network: nvlink-t0g1, mac: "02:72:00:00:01:02"}
+    - {network: nvlink-t0g2, mac: "02:72:00:00:02:02"}
     wait_ready: true
   tray-1:
     image: library/ubuntu-26.04-arm64:latest
@@ -55,6 +55,6 @@ vms:
     cpu_model: host
     firmware: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
     nics:
-    - network: nvlink-tray-1
-      mac: 02:72:00:00:01:02
+    - {network: nvlink-t1g1, mac: "02:72:00:01:01:02"}
+    - {network: nvlink-t1g2, mac: "02:72:00:01:02:02"}
     wait_ready: true

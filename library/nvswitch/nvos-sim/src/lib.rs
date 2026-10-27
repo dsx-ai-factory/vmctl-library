@@ -11,6 +11,7 @@
 pub mod cli;
 pub mod control;
 pub mod datapath;
+pub mod fabric;
 pub mod listeners;
 pub mod login;
 pub mod nmxc;

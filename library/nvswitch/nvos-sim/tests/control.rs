@@ -40,7 +40,7 @@ fn daemon(accounts: Accounts) -> Daemon {
         asics: 2,
         domain_uuid: Site::default_domain_uuid("1"),
         compute_nodes: Vec::new(),
-        tray_links: Vec::new(),
+        gpu_links: Vec::new(),
     };
     let fast = Duration::from_millis(5);
     let nvos = Nvos::boot(

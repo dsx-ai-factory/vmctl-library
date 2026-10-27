@@ -4,7 +4,7 @@
 #
 # NMX-C partitions decide which GPUs reach each other over NVLink. GPUs with
 # the same module number share a subnet, so only the switch's partition
-# bridges can separate them.
+# bridges can separate them. Each GPU has its own link to the switch.
 
 set -euo pipefail
 
@@ -19,15 +19,19 @@ vm() {
   "$VM_LIBRARY_TEST_VM_BINARY" --state-dir "$VM_LIBRARY_TEST_STATE_DIR" "$@"
 }
 
-# GPU interfaces on a compute tray: gpu<m> is VLAN 100+m with 10.72.<m>.<tray+1>.
+# GPU interfaces on a compute tray: gpu<m> is the NIC on GPU m's own link,
+# MAC 02:72:00:0<tray>:0<m>:02, with 10.72.<m>.<tray+1>.
 configure_tray() {
-  local tray=$1 mac=$2
+  local tray=$1
   vm shell "tray-$tray" -- sudo sh -ceu "
-    link=\$(ip -o link | awk -v mac=$mac '\$0 ~ mac {sub(\":\", \"\", \$2); print \$2; exit}')
-    test -n \"\$link\"
-    ip link set \"\$link\" up
     for module in 1 2; do
-      ip link add link \"\$link\" name gpu\$module type vlan id \$((100 + module)) 2>/dev/null || true
+      mac=02:72:00:0$tray:0\$module:02
+      link=\$(ip -o link | awk -v mac=\$mac '\$0 ~ mac {sub(\":\", \"\", \$2); print \$2; exit}')
+      test -n \"\$link\"
+      if [ \"\$link\" != gpu\$module ]; then
+        ip link set \"\$link\" down
+        ip link set \"\$link\" name gpu\$module
+      fi
       ip addr replace 10.72.\$module.$((tray + 1))/24 dev gpu\$module
       ip link set gpu\$module up
     done
@@ -113,11 +117,11 @@ deleting_a_partition_disconnects_its_gpus() {
 switch_reports_partitions() {
   vm shell nvswitch -- sudo -u admin nv show sdn partition | grep -q '"name": "alone-a"'
   vm shell nvswitch -- ip -o link show master nvpart"$(nmxc list | awk -F '\t' '$2 == "alone-a" {print $1}')" \
-    | grep -q 'nvl0.102'
+    | grep -q 'nvl0g2'
 }
 
-library_test_task 'configure tray 0 GPU links' configure_tray 0 02:72:00:00:00:02
-library_test_task 'configure tray 1 GPU links' configure_tray 1 02:72:00:00:01:02
+library_test_task 'configure tray 0 GPU links' configure_tray 0
+library_test_task 'configure tray 1 GPU links' configure_tray 1
 library_test_task 'enable the NMX controller' enable_controller
 library_test_task 'default partition connects every GPU' default_partition_connects_every_gpu
 library_test_task 'repartition the domain' repartition

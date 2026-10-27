@@ -35,24 +35,26 @@ pub struct Site {
     pub domain_uuid: Uuid,
     /// The compute trays cabled to the domain and their GPUs.
     pub compute_nodes: Vec<SimComputeNode>,
-    /// The switch NIC each cabled compute tray's NVLink traffic arrives on.
-    pub tray_links: Vec<TrayLink>,
+    /// The switch NIC each cabled GPU's NVLink traffic arrives on.
+    pub gpu_links: Vec<GpuLink>,
 }
 
-/// The switch side of a compute tray's NVLink cabling.
+/// The switch side of one GPU's NVLink cabling. Each GPU has its own link to
+/// the switch, as each GB200 GPU has its own NVLinks.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TrayLink {
+pub struct GpuLink {
     pub tray_index: u32,
-    /// MAC of the switch NIC cabled to the tray, lowercase.
+    pub module_id: u32,
+    /// The GPU's fabric GUID, its NMX-C uid.
+    pub uid: u64,
+    /// MAC of the switch NIC cabled to the GPU, lowercase.
     pub mac: String,
-    /// The tray's GPUs as (fabric GUID, module ID).
-    pub gpus: Vec<(u64, u32)>,
 }
 
-impl TrayLink {
-    /// The name the switch gives the link interface.
+impl GpuLink {
+    /// The name the switch gives the link interface, such as `nvl3g2`.
     pub fn interface(&self) -> String {
-        format!("nvl{}", self.tray_index)
+        format!("nvl{}g{}", self.tray_index, self.module_id)
     }
 }
 
@@ -60,7 +62,7 @@ impl TrayLink {
 #[derive(Clone, Debug, Default)]
 pub struct Inventory {
     pub compute_nodes: Vec<SimComputeNode>,
-    pub tray_links: Vec<TrayLink>,
+    pub gpu_links: Vec<GpuLink>,
 }
 
 impl Site {
@@ -114,17 +116,26 @@ pub enum InventoryError {
     )]
     DuplicateGpu { path: PathBuf, uid: u64 },
     #[error(
-        "NVLink domain inventory has an invalid link MAC\n  inventory path: {path}\n  compute tray index: {tray_index}\n  link mac: {mac}"
+        "NVLink domain inventory has an invalid link MAC\n  inventory path: {path}\n  compute tray index: {tray_index}\n  GPU module id: {module_id}\n  link mac: {mac}"
     )]
     InvalidLinkMac {
         path: PathBuf,
         tray_index: u32,
+        module_id: u32,
         mac: String,
     },
     #[error(
-        "NVLink domain inventory cables two compute trays with the same tray index\n  inventory path: {path}\n  compute tray index: {tray_index}"
+        "NVLink domain inventory cables two GPUs to the same switch NIC\n  inventory path: {path}\n  link mac: {mac}"
     )]
-    DuplicateTrayLink { path: PathBuf, tray_index: u32 },
+    DuplicateLinkMac { path: PathBuf, mac: String },
+    #[error(
+        "NVLink domain inventory cables two GPUs with the same tray and module\n  inventory path: {path}\n  compute tray index: {tray_index}\n  GPU module id: {module_id}"
+    )]
+    DuplicateGpuLink {
+        path: PathBuf,
+        tray_index: u32,
+        module_id: u32,
+    },
 }
 
 /// The inventory file: the compute trays cabled to this NVLink domain.
@@ -143,10 +154,6 @@ struct ComputeNodeEntry {
     tray_index: u32,
     #[serde(default)]
     host_id: u32,
-    /// MAC of the switch NIC cabled to this tray; omitted when the tray's
-    /// NVLink traffic is not simulated.
-    #[serde(default)]
-    link_mac: Option<String>,
     gpus: Vec<GpuEntry>,
 }
 
@@ -158,6 +165,10 @@ struct GpuEntry {
     #[serde(deserialize_with = "fabric_guid")]
     uid: u64,
     module_id: u32,
+    /// MAC of the switch NIC cabled to this GPU; omitted when the GPU's
+    /// NVLink traffic is not simulated.
+    #[serde(default)]
+    link_mac: Option<String>,
 }
 
 fn fabric_guid<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<u64, D::Error> {
@@ -200,38 +211,45 @@ pub fn parse_inventory(path: &Path, text: &str) -> Result<Inventory, InventoryEr
             source,
         })?;
     let mut seen = std::collections::BTreeSet::new();
+    let mut macs = std::collections::BTreeSet::new();
     let mut cabled = std::collections::BTreeSet::new();
     let mut nodes = Vec::with_capacity(file.compute_nodes.len());
-    let mut tray_links = Vec::new();
+    let mut gpu_links = Vec::new();
     for node in file.compute_nodes {
-        if let Some(mac) = &node.link_mac {
-            let canonical = canonical_mac(mac).ok_or_else(|| InventoryError::InvalidLinkMac {
-                path: path.to_path_buf(),
-                tray_index: node.tray_index,
-                mac: mac.clone(),
-            })?;
-            if !cabled.insert(node.tray_index) {
-                return Err(InventoryError::DuplicateTrayLink {
-                    path: path.to_path_buf(),
-                    tray_index: node.tray_index,
-                });
-            }
-            tray_links.push(TrayLink {
-                tray_index: node.tray_index,
-                mac: canonical,
-                gpus: node
-                    .gpus
-                    .iter()
-                    .map(|gpu| (gpu.uid, gpu.module_id))
-                    .collect(),
-            });
-        }
         let mut gpus = Vec::with_capacity(node.gpus.len());
         for gpu in node.gpus {
             if !seen.insert(gpu.uid) {
                 return Err(InventoryError::DuplicateGpu {
                     path: path.to_path_buf(),
                     uid: gpu.uid,
+                });
+            }
+            if let Some(mac) = &gpu.link_mac {
+                let canonical =
+                    canonical_mac(mac).ok_or_else(|| InventoryError::InvalidLinkMac {
+                        path: path.to_path_buf(),
+                        tray_index: node.tray_index,
+                        module_id: gpu.module_id,
+                        mac: mac.clone(),
+                    })?;
+                if !macs.insert(canonical.clone()) {
+                    return Err(InventoryError::DuplicateLinkMac {
+                        path: path.to_path_buf(),
+                        mac: canonical,
+                    });
+                }
+                if !cabled.insert((node.tray_index, gpu.module_id)) {
+                    return Err(InventoryError::DuplicateGpuLink {
+                        path: path.to_path_buf(),
+                        tray_index: node.tray_index,
+                        module_id: gpu.module_id,
+                    });
+                }
+                gpu_links.push(GpuLink {
+                    tray_index: node.tray_index,
+                    module_id: gpu.module_id,
+                    uid: gpu.uid,
+                    mac: canonical,
                 });
             }
             gpus.push(SimGpu {
@@ -249,7 +267,7 @@ pub fn parse_inventory(path: &Path, text: &str) -> Result<Inventory, InventoryEr
     }
     Ok(Inventory {
         compute_nodes: nodes,
-        tray_links,
+        gpu_links,
     })
 }
 
@@ -309,33 +327,60 @@ mod tests {
     }
 
     #[test]
-    fn cabled_trays_name_their_switch_link() {
+    fn cabled_gpus_name_their_switch_links() {
         let inventory = parse_inventory(
             Path::new("inventory.json"),
             r#"{"compute_nodes":[{"chassis_serial":"R","slot_number":3,"tray_index":2,
-                "link_mac":"02:AA:00:00:00:02","gpus":[{"uid":7,"module_id":1}]},
+                "gpus":[{"uid":7,"module_id":1,"link_mac":"02:AA:00:00:00:02"},
+                        {"uid":8,"module_id":2}]},
                 {"chassis_serial":"R","slot_number":4,"tray_index":3,"gpus":[]}]}"#,
         )
         .unwrap();
         assert_eq!(
-            inventory.tray_links,
-            vec![TrayLink {
+            inventory.gpu_links,
+            vec![GpuLink {
                 tray_index: 2,
+                module_id: 1,
+                uid: 7,
                 mac: "02:aa:00:00:00:02".into(),
-                gpus: vec![(7, 1)],
             }]
         );
-        assert_eq!(inventory.tray_links[0].interface(), "nvl2");
-        let error = parse_inventory(
-            Path::new("inventory.json"),
+        assert_eq!(inventory.gpu_links[0].interface(), "nvl2g1");
+    }
+
+    #[test]
+    fn rejects_bad_gpu_cabling() {
+        for (gpus, message) in [
+            (
+                r#"{"uid":7,"module_id":1,"link_mac":"02:aa:00"}"#,
+                "NVLink domain inventory has an invalid link MAC\n  inventory path: inventory.json\n  compute tray index: 2\n  GPU module id: 1\n  link mac: 02:aa:00",
+            ),
+            (
+                r#"{"uid":7,"module_id":1,"link_mac":"02:aa:00:00:00:02"},{"uid":8,"module_id":2,"link_mac":"02:AA:00:00:00:02"}"#,
+                "NVLink domain inventory cables two GPUs to the same switch NIC\n  inventory path: inventory.json\n  link mac: 02:aa:00:00:00:02",
+            ),
+            (
+                r#"{"uid":7,"module_id":1,"link_mac":"02:aa:00:00:00:02"},{"uid":8,"module_id":1,"link_mac":"02:aa:00:00:00:03"}"#,
+                "NVLink domain inventory cables two GPUs with the same tray and module\n  inventory path: inventory.json\n  compute tray index: 2\n  GPU module id: 1",
+            ),
+        ] {
+            let text = format!(
+                r#"{{"compute_nodes":[{{"chassis_serial":"R","slot_number":3,"tray_index":2,"gpus":[{gpus}]}}]}}"#
+            );
+            let error = parse_inventory(Path::new("inventory.json"), &text).unwrap_err();
+            assert_eq!(error.to_string(), message);
+        }
+    }
+
+    #[test]
+    fn tray_level_link_mac_is_rejected() {
+        // Links are per GPU; a tray-level link MAC is from the old layout.
+        let error = parse(
             r#"{"compute_nodes":[{"chassis_serial":"R","slot_number":3,"tray_index":2,
-                "link_mac":"02:aa:00","gpus":[]}]}"#,
+                "link_mac":"02:aa:00:00:00:02","gpus":[]}]}"#,
         )
         .unwrap_err();
-        assert_eq!(
-            error.to_string(),
-            "NVLink domain inventory has an invalid link MAC\n  inventory path: inventory.json\n  compute tray index: 2\n  link mac: 02:aa:00"
-        );
+        assert!(matches!(error, InventoryError::Parse { .. }), "{error}");
     }
 
     #[test]
