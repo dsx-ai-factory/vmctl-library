@@ -14,7 +14,9 @@ use nvos_sim::nmxc::{Controller, ControllerError};
 use nvos_sim::nvos::accounts::Accounts;
 use nvos_sim::nvos::{ControllerViews, Nvos, NvosError, Timing};
 use nvos_sim::nvue;
-use nvos_sim::site::{Inventory, InventoryError, Site, parse_inventory, read_inventory};
+use nvos_sim::site::{
+    Inventory, InventoryError, Site, parse_chassis_serial, parse_inventory, read_inventory,
+};
 use nvos_sim::store::{Store, StoreError};
 use tokio::sync::watch;
 use uuid::Uuid;
@@ -24,7 +26,7 @@ use uuid::Uuid;
 #[command(version)]
 struct Args {
     /// Rack chassis serial number.
-    #[arg(long, env = "NVSWITCH_CHASSIS_SERIAL")]
+    #[arg(long, env = "NVSWITCH_CHASSIS_SERIAL", value_parser = parse_chassis_serial)]
     chassis_serial: String,
     /// The switch tray's serial number.
     #[arg(long, env = "NVSWITCH_SERIAL")]

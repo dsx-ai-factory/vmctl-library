@@ -92,6 +92,32 @@ impl Site {
     }
 }
 
+/// The longest rack chassis serial a GB200 compute tray's GPUs report through
+/// NVML; every tray of a rack shares the serial, so the switch tray's must fit.
+pub const CHASSIS_SERIAL_MAX: usize = 13;
+
+/// A rack chassis serial the GPUs of the rack could not report.
+#[derive(Debug, thiserror::Error)]
+#[error(
+    "rack chassis serial does not fit the GPUs' platform info\n  chassis serial: {serial:?}\n  expected: 1 to {CHASSIS_SERIAL_MAX} printable ASCII characters\n  hint: give every tray of the rack the same serial of at most {CHASSIS_SERIAL_MAX} characters"
+)]
+pub struct ChassisSerialError {
+    pub serial: String,
+}
+
+/// Accepts a rack chassis serial that the rack's GPUs can report unchanged.
+pub fn parse_chassis_serial(serial: &str) -> Result<String, ChassisSerialError> {
+    let fits = !serial.is_empty()
+        && serial.len() <= CHASSIS_SERIAL_MAX
+        && serial.bytes().all(|byte| byte.is_ascii_graphic());
+    if !fits {
+        return Err(ChassisSerialError {
+            serial: serial.to_owned(),
+        });
+    }
+    Ok(serial.to_owned())
+}
+
 /// A failure to read the domain inventory.
 #[derive(Debug, thiserror::Error)]
 pub enum InventoryError {
@@ -386,6 +412,27 @@ mod tests {
     #[test]
     fn empty_inventory_is_a_domain_without_gpus() {
         assert!(parse("{}").unwrap().is_empty());
+    }
+
+    #[test]
+    fn chassis_serial_fits_the_gpus_platform_info() {
+        assert_eq!(
+            parse_chassis_serial("NVSIMCHASSIS0").unwrap(),
+            "NVSIMCHASSIS0"
+        );
+        assert_eq!(parse_chassis_serial("1823224012").unwrap(), "1823224012");
+        for serial in ["", "NVSIM-CHASSIS-0", "RACK 1", "R\u{e9}"] {
+            assert!(parse_chassis_serial(serial).is_err(), "{serial:?}");
+        }
+        assert_eq!(
+            parse_chassis_serial("NVSIM-CHASSIS-0")
+                .unwrap_err()
+                .to_string(),
+            "rack chassis serial does not fit the GPUs' platform info\n  \
+             chassis serial: \"NVSIM-CHASSIS-0\"\n  \
+             expected: 1 to 13 printable ASCII characters\n  \
+             hint: give every tray of the rack the same serial of at most 13 characters"
+        );
     }
 
     #[test]
