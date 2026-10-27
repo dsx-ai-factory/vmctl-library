@@ -1,7 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Rewrite the mock NVML profile whenever the stub driver binds a simulated
-# GPU. The driver may bind late, for example when a discovery image
-# re-triggers PCI events; running here ties the profile to the bind.
-ACTION=="bind", SUBSYSTEM=="pci", DRIVER=="nvidia", ATTR{vendor}=="0x10de", RUN+="/usr/local/libexec/vmctl-nvidia-gpu-profile"
+# Rewrite the mock NVML profile and fabric overrides whenever the stub driver
+# binds a simulated GPU, and whenever the NVLink switch changes a GPU's fabric
+# state (the driver emits a change uevent). The driver may bind late, for
+# example when a discovery image re-triggers PCI events; running here ties the
+# profile to the bind.
+ACTION=="bind|change", SUBSYSTEM=="pci", DRIVER=="nvidia", ATTR{vendor}=="0x10de", RUN+="/usr/local/libexec/vmctl-nvidia-gpu-profile"

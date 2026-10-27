@@ -22,6 +22,15 @@ type boundGPU struct {
 	moduleID uint8
 	uuid     string
 	tray     model.Tray
+	// fabric is what the NVLink switch last told the GPU.
+	fabric gpuFabric
+}
+
+// gpuFabric is a GPU's fabric state as the stub driver exposes it.
+type gpuFabric struct {
+	state       uint8
+	cliqueID    uint32
+	clusterUUID string
 }
 
 // readBoundGPUs lists the GPUs bound to the stub driver under root, in PCI
@@ -82,6 +91,9 @@ func readBoundGPU(dir, address string) (boundGPU, error) {
 	if gpu.tray.ChassisSerial, err = read("chassis_serial"); err != nil {
 		return boundGPU{}, err
 	}
+	if gpu.fabric.clusterUUID, err = read("fabric_cluster_uuid"); err != nil {
+		return boundGPU{}, err
+	}
 	fields := []struct {
 		name string
 		bits int
@@ -92,6 +104,8 @@ func readBoundGPU(dir, address string) (boundGPU, error) {
 		{"slot_number", 8, func(v uint64) { gpu.tray.SlotNumber = uint8(v) }},
 		{"tray_index", 8, func(v uint64) { gpu.tray.TrayIndex = uint8(v) }},
 		{"host_id", 8, func(v uint64) { gpu.tray.HostID = uint8(v) }},
+		{"fabric_state", 8, func(v uint64) { gpu.fabric.state = uint8(v) }},
+		{"fabric_clique_id", 32, func(v uint64) { gpu.fabric.cliqueID = uint32(v) }},
 	}
 	for _, field := range fields {
 		value, err := number(field.name, field.bits)
@@ -122,17 +136,7 @@ func writeProfile(basePath, outputPath, sysfs string) error {
 	if err != nil {
 		return fmt.Errorf("%w\n  base profile: %s", err, basePath)
 	}
-	if err := os.MkdirAll(filepath.Dir(outputPath), 0o755); err != nil {
-		return fmt.Errorf("cannot create the mock NVML profile's directory\n  directory: %s\n  system error: %w", filepath.Dir(outputPath), err)
-	}
-	temporary := outputPath + ".tmp"
-	if err := os.WriteFile(temporary, profile, 0o644); err != nil {
-		return fmt.Errorf("cannot write the mock NVML profile\n  file: %s\n  system error: %w", temporary, err)
-	}
-	if err := os.Rename(temporary, outputPath); err != nil {
-		return fmt.Errorf("cannot install the mock NVML profile\n  file: %s\n  system error: %w", outputPath, err)
-	}
-	return nil
+	return writeAtomically(outputPath, profile, "mock NVML profile")
 }
 
 // buildProfile rewrites a mock NVML profile for the bound GPUs. The tray's

@@ -5,12 +5,16 @@
  * PCI function under the driver name "nvidia", which is how GPU inventory
  * tools find NVIDIA GPUs, verifies the simulator's register block and exposes
  * the GPU's identity in sysfs: its index and module ID within its tray, its
- * UUID, and the tray's chassis serial, slot, tray index and host ID. It does
- * not drive real hardware.
+ * UUID, and the tray's chassis serial, slot, tray index and host ID. It also
+ * exposes the GPU's fabric state, which the simulated NVLink switch sets over
+ * the GPU's link, and emits a change uevent whenever it changes. It does not
+ * drive real hardware.
  */
 #include <linux/io.h>
+#include <linux/kobject.h>
 #include <linux/module.h>
 #include <linux/pci.h>
+#include <linux/workqueue.h>
 
 #define NVSIM_REG_MAGIC 0x00
 #define NVSIM_REG_ABI 0x04
@@ -21,15 +25,32 @@
 #define NVSIM_REG_HOST_ID 0x18
 #define NVSIM_REG_UUID 0x20
 #define NVSIM_REG_CHASSIS_SERIAL 0x50
-#define NVSIM_REG_SIZE 0x60
+#define NVSIM_REG_FABRIC_STATE 0x60
+#define NVSIM_REG_CLIQUE_ID 0x64
+#define NVSIM_REG_FABRIC_GENERATION 0x68
+#define NVSIM_REG_CLUSTER_UUID 0x70
+#define NVSIM_REG_SIZE 0x80
 
 #define NVSIM_UUID_LEN (NVSIM_REG_CHASSIS_SERIAL - NVSIM_REG_UUID)
-#define NVSIM_CHASSIS_SERIAL_LEN (NVSIM_REG_SIZE - NVSIM_REG_CHASSIS_SERIAL)
+#define NVSIM_CHASSIS_SERIAL_LEN (NVSIM_REG_FABRIC_STATE - NVSIM_REG_CHASSIS_SERIAL)
 
 #define NVSIM_MAGIC 0x3147564e /* "NVG1" */
-#define NVSIM_ABI 2
+#define NVSIM_ABI 3
+
+/* How often the fabric generation is polled; the device raises no interrupts. */
+#define NVSIM_FABRIC_POLL (HZ / 2)
+
+struct nvsim_fabric {
+	u32 state;
+	u32 clique_id;
+	u8 cluster_uuid[16];
+};
 
 struct nvsim_gpu {
+	struct pci_dev *pdev;
+	void __iomem *regs;
+	struct delayed_work fabric_poll;
+	u32 fabric_generation;
 	u32 index;
 	u32 module_id;
 	u32 slot_number;
@@ -69,6 +90,76 @@ NVSIM_U32_ATTR(host_id);
 NVSIM_STRING_ATTR(uuid);
 NVSIM_STRING_ATTR(chassis_serial);
 
+/*
+ * Reads the fabric block consistently: the generation before and after the
+ * fields must match, or the switch changed it mid-read.
+ */
+static u32 nvsim_read_fabric(struct nvsim_gpu *gpu, struct nvsim_fabric *fabric)
+{
+	u32 before, after;
+	int i;
+
+	do {
+		before = ioread32(gpu->regs + NVSIM_REG_FABRIC_GENERATION);
+		fabric->state = ioread32(gpu->regs + NVSIM_REG_FABRIC_STATE);
+		fabric->clique_id = ioread32(gpu->regs + NVSIM_REG_CLIQUE_ID);
+		for (i = 0; i < 16; i++)
+			fabric->cluster_uuid[i] = ioread8(gpu->regs + NVSIM_REG_CLUSTER_UUID + i);
+		after = ioread32(gpu->regs + NVSIM_REG_FABRIC_GENERATION);
+	} while (before != after);
+	return after;
+}
+
+static ssize_t fabric_state_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	struct nvsim_fabric fabric;
+
+	nvsim_read_fabric(dev_get_drvdata(dev), &fabric);
+	return sysfs_emit(buf, "%u\n", fabric.state);
+}
+static DEVICE_ATTR_RO(fabric_state);
+
+static ssize_t fabric_clique_id_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	struct nvsim_fabric fabric;
+
+	nvsim_read_fabric(dev_get_drvdata(dev), &fabric);
+	return sysfs_emit(buf, "%u\n", fabric.clique_id);
+}
+static DEVICE_ATTR_RO(fabric_clique_id);
+
+static ssize_t fabric_cluster_uuid_show(struct device *dev, struct device_attribute *attr,
+					char *buf)
+{
+	struct nvsim_fabric fabric;
+
+	nvsim_read_fabric(dev_get_drvdata(dev), &fabric);
+	return sysfs_emit(buf, "%pUb\n", fabric.cluster_uuid);
+}
+static DEVICE_ATTR_RO(fabric_cluster_uuid);
+
+static ssize_t fabric_generation_show(struct device *dev, struct device_attribute *attr,
+				      char *buf)
+{
+	struct nvsim_fabric fabric;
+
+	return sysfs_emit(buf, "%u\n", nvsim_read_fabric(dev_get_drvdata(dev), &fabric));
+}
+static DEVICE_ATTR_RO(fabric_generation);
+
+/* Emits a change uevent for every fabric change, so udev can follow it. */
+static void nvsim_fabric_poll(struct work_struct *work)
+{
+	struct nvsim_gpu *gpu = container_of(to_delayed_work(work), struct nvsim_gpu, fabric_poll);
+	u32 generation = ioread32(gpu->regs + NVSIM_REG_FABRIC_GENERATION);
+
+	if (generation != gpu->fabric_generation) {
+		gpu->fabric_generation = generation;
+		kobject_uevent(&gpu->pdev->dev.kobj, KOBJ_CHANGE);
+	}
+	schedule_delayed_work(&gpu->fabric_poll, NVSIM_FABRIC_POLL);
+}
+
 static struct attribute *nvsim_attrs[] = {
 	&dev_attr_gpu_index.attr,
 	&dev_attr_module_id.attr,
@@ -77,6 +168,10 @@ static struct attribute *nvsim_attrs[] = {
 	&dev_attr_host_id.attr,
 	&dev_attr_uuid.attr,
 	&dev_attr_chassis_serial.attr,
+	&dev_attr_fabric_state.attr,
+	&dev_attr_fabric_clique_id.attr,
+	&dev_attr_fabric_cluster_uuid.attr,
+	&dev_attr_fabric_generation.attr,
 	NULL,
 };
 ATTRIBUTE_GROUPS(nvsim);
@@ -101,6 +196,7 @@ static int nvsim_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	gpu = devm_kzalloc(&pdev->dev, sizeof(*gpu), GFP_KERNEL);
 	if (!gpu)
 		return -ENOMEM;
+	gpu->pdev = pdev;
 	err = pci_enable_device_mem(pdev);
 	if (err)
 		return err;
@@ -130,8 +226,11 @@ static int nvsim_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 	nvsim_read_string(regs, NVSIM_REG_UUID, gpu->uuid, sizeof(gpu->uuid));
 	nvsim_read_string(regs, NVSIM_REG_CHASSIS_SERIAL, gpu->chassis_serial,
 			  sizeof(gpu->chassis_serial));
-	pci_iounmap(pdev, regs);
+	gpu->regs = regs;
+	gpu->fabric_generation = ioread32(regs + NVSIM_REG_FABRIC_GENERATION);
 	pci_set_drvdata(pdev, gpu);
+	INIT_DELAYED_WORK(&gpu->fabric_poll, nvsim_fabric_poll);
+	schedule_delayed_work(&gpu->fabric_poll, NVSIM_FABRIC_POLL);
 	dev_info(&pdev->dev, "simulated GB200 GPU %u, module %u, %s\n", gpu->index,
 		 gpu->module_id, gpu->uuid);
 	return 0;
@@ -145,6 +244,10 @@ disable:
 
 static void nvsim_remove(struct pci_dev *pdev)
 {
+	struct nvsim_gpu *gpu = pci_get_drvdata(pdev);
+
+	cancel_delayed_work_sync(&gpu->fabric_poll);
+	pci_iounmap(pdev, gpu->regs);
 	pci_release_region(pdev, 0);
 	pci_disable_device(pdev);
 }
