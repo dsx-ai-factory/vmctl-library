@@ -12,8 +12,8 @@ Scout, which runs `nvidia-smi` only when a PCI device has sysattrs
 `vendor=0x10de` and `driver=nvidia`.
 
 The device has no compute, memory or NVLink data path, and the stub driver
-creates no `/dev/nvidia*` nodes. `nvidia-smi` output comes from elsewhere,
-such as a mock NVML library.
+creates no `/dev/nvidia*` nodes. `nvidia-smi` is NVIDIA's own, unmodified,
+running on Mokka's mock NVML library (`guest/mokka`).
 
 ## Device
 
@@ -60,6 +60,32 @@ as an unknown chipset and leaves them unbound, so the stub driver can bind them
 once loaded. Guests that load the stub at boot should blacklist `nouveau`, as
 NVIDIA's driver packages do.
 
+## Guest NVML stack
+
+`guest/mokka/build.sh OUTPUT` builds, for the machine's architecture:
+
+- `usr/bin/nvidia-smi` from NVIDIA's `nvidia-utils-580` package, unmodified;
+- `usr/lib/<multiarch>/libnvidia-ml.so.1`, Mokka's mock NVML
+  ([NVIDIA/k8s-test-infra](https://github.com/NVIDIA/k8s-test-infra)) at a
+  pinned revision with the patches in `guest/mokka`;
+- `usr/share/nvml-mock/profiles/gb200.yaml`, Mokka's GB200 tray profile.
+
+`sources.env` pins every download by SHA-256. The build needs Go, gcc, make,
+curl, patch and `dpkg-deb`. The mock reads its profile from
+`/etc/nvml-mock/config.yaml` unless `MOCK_NVML_CONFIG` names another, so
+programs that run `nvidia-smi` need no environment.
+
+### Patches
+
+`0001-mocknvml-report-the-PDI-as-the-GPU-fabric-GUID.patch`: `nvidia-smi`
+reports the GPU fabric GUID (`platform.gpu_fabric_guid`) from the first eight
+bytes of NVML platform info's `ibGuid`, little-endian. Mokka left that field
+zero. The patch fills it with the GPU's PDI, which is what Grace-Blackwell
+reports and what Mokka already derives as the FNV-64a hash of the GPU's UUID.
+NVLink fabric managers identify GPUs by this GUID, so the switch's GPU
+inventory uses the same values. The patch includes a Mokka unit test. Drop it
+once Mokka carries the change.
+
 ## Tests
 
 ```sh
@@ -74,4 +100,13 @@ package-mirror access. The script removes its stack, including after failure.
 
 ```sh
 bash devices/nvidia_gpu/tests/udev/test.sh
+```
+
+`tests/nvidia-smi/test.sh` uses the same VM, loads the driver, builds the
+guest NVML stack and runs Scout's exact `nvidia-smi` query. It checks that
+every row parses as Scout parses it, that module IDs start at 1, and that each
+GPU's fabric GUID is the FNV-64a hash of its UUID.
+
+```sh
+bash devices/nvidia_gpu/tests/nvidia-smi/test.sh
 ```

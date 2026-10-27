@@ -1,0 +1,182 @@
+From f48705126d9a2d43a8cd6031661b01cc216a5a65 Mon Sep 17 00:00:00 2001
+From: Andy Wrenn <awrenn@nvidia.com>
+Date: Mon, 26 Oct 2026 20:58:15 -0700
+Subject: [PATCH] mocknvml: report the PDI as the platform info's GPU fabric
+ GUID
+
+nvidia-smi renders the first eight bytes of nvmlPlatformInfo_t.ibGuid,
+little-endian, as "GPU Fabric GUID" (platform.gpu_fabric_guid). The
+mock left ibGuid zero, so every GPU reported 0x0000000000000000.
+On Grace-Blackwell the fabric GUID equals the GPU's PDI; fill it from
+the same UUID-derived PDI that nvmlDeviceGetPdi returns.
+---
+ pkg/gpu/mocknvml/bridge/platform.go         |  7 +++---
+ pkg/gpu/mocknvml/engine/device_identity.go  | 12 ++++++---
+ pkg/gpu/mocknvml/engine/platform.go         | 12 +++++++--
+ pkg/gpu/mocknvml/engine/platform_test.go    | 28 +++++++++++++++++++++
+ tests/e2e/go/assertions/nvidiasmi/schema.go |  4 +--
+ 5 files changed, 52 insertions(+), 11 deletions(-)
+
+diff --git a/pkg/gpu/mocknvml/bridge/platform.go b/pkg/gpu/mocknvml/bridge/platform.go
+index 787512a..5b58039 100644
+--- a/pkg/gpu/mocknvml/bridge/platform.go
++++ b/pkg/gpu/mocknvml/bridge/platform.go
+@@ -72,7 +72,7 @@ func nvmlDeviceGetPlatformInfo(device C.nvmlDevice_t, platformInfo *C.nvmlPlatfo
+ 		v1info := (*C.nvmlPlatformInfo_v1_t)(unsafe.Pointer(platformInfo))
+ 		v1info.version = C.uint(v1Tag)
+ 		fillUchars(v1info.rackGuid[:], info.ChassisSerialNumber[:])
+-		fillUchars(v1info.ibGuid[:], nil)
++		fillUchars(v1info.ibGuid[:], info.IbGUID[:])
+ 		v1info.chassisPhysicalSlotNumber = C.uchar(info.SlotNumber)
+ 		v1info.computeSlotIndex = C.uchar(info.TrayIndex)
+ 		v1info.nodeIndex = C.uchar(info.HostID)
+@@ -82,7 +82,7 @@ func nvmlDeviceGetPlatformInfo(device C.nvmlDevice_t, platformInfo *C.nvmlPlatfo
+ 	case PlatformVersionV2:
+ 		platformInfo.version = C.uint(v2Tag)
+ 		fillUchars(platformInfo.chassisSerialNumber[:], info.ChassisSerialNumber[:])
+-		fillUchars(platformInfo.ibGuid[:], nil)
++		fillUchars(platformInfo.ibGuid[:], info.IbGUID[:])
+ 		platformInfo.slotNumber = C.uchar(info.SlotNumber)
+ 		platformInfo.trayIndex = C.uchar(info.TrayIndex)
+ 		platformInfo.hostId = C.uchar(info.HostID)
+@@ -115,8 +115,7 @@ func nvmlDeviceGetModuleId(device C.nvmlDevice_t, moduleId *C.uint) C.nvmlReturn
+ 
+ // fillUchars writes src over the whole of the caller's buffer, zeroing whatever
+ // src does not reach. Every byte is written on purpose: the struct arrives
+-// uninitialised, so a partial write would render caller garbage — and for the
+-// ibGuid, which the mock does not model, zero is the whole payload. copy() is
++// uninitialised, so a partial write would render caller garbage. copy() is
+ // not usable here because cgo's C.uchar is a distinct type from byte.
+ func fillUchars(dst []C.uchar, src []byte) {
+ 	for i := range dst {
+diff --git a/pkg/gpu/mocknvml/engine/device_identity.go b/pkg/gpu/mocknvml/engine/device_identity.go
+index 8df0c8d..8e7d1ae 100644
+--- a/pkg/gpu/mocknvml/engine/device_identity.go
++++ b/pkg/gpu/mocknvml/engine/device_identity.go
+@@ -77,13 +77,19 @@ func (d *ConfigurableDevice) GetPdi() (nvml.Pdi, nvml.Return) {
+ 	if ret := d.handleLookupReturn(); ret != nvml.SUCCESS {
+ 		return nvml.Pdi{}, ret
+ 	}
+-	h := fnv.New64a()
+-	_, _ = h.Write([]byte(d.UUID)) // hash.Hash.Write never returns an error
+-	pdi := h.Sum64()
++	pdi := d.pdi()
+ 	debugLog("[NVML] nvmlDeviceGetPdi -> %#016x\n", pdi)
+ 	return nvml.Pdi{Value: pdi}, nvml.SUCCESS
+ }
+ 
++// pdi derives the PDI from the physical GPU's UUID. The platform info's ibGuid
++// carries the same value, as on Grace-Blackwell.
++func (d *ConfigurableDevice) pdi() uint64 {
++	h := fnv.New64a()
++	_, _ = h.Write([]byte(d.UUID)) // hash.Hash.Write never returns an error
++	return h.Sum64()
++}
++
+ // OnSameBoard reports whether two devices share a physical board. Every mocked
+ // GPU is a board of its own, as GetMultiGpuBoard says, so only a GPU and its
+ // MIG devices share one; the board ID already encodes exactly that.
+diff --git a/pkg/gpu/mocknvml/engine/platform.go b/pkg/gpu/mocknvml/engine/platform.go
+index 6589ac5..1dccb72 100644
+--- a/pkg/gpu/mocknvml/engine/platform.go
++++ b/pkg/gpu/mocknvml/engine/platform.go
+@@ -14,6 +14,7 @@
+ package engine
+ 
+ import (
++	"encoding/binary"
+ 	"strings"
+ 
+ 	"github.com/NVIDIA/go-nvml/pkg/nvml"
+@@ -35,6 +36,9 @@ const (
+ // always carries a NUL terminator.
+ const chassisSerialLen = 16
+ 
++// ibGUIDLen is the width of nvmlPlatformInfo_t.ibGuid.
++const ibGUIDLen = 16
++
+ // PlatformInfo is the engine-internal shape of a GPU's platform identity —
+ // where the board physically sits in a rack. The CGo bridge converts it to
+ // whichever nvmlPlatformInfo_t struct version the caller selected.
+@@ -42,10 +46,13 @@ const chassisSerialLen = 16
+ // Only ModuleID is per-GPU: NVML defines it as "ID of this GPU within the
+ // node", while the chassis serial, slot, tray, and host id describe the one
+ // node this process runs on and are therefore shared by all of its GPUs.
+-// No IbGuid: nvidia-smi sources "GPU Fabric GUID" from nvmlDeviceGetPdi, so
+-// carrying an unread GUID through the engine would only be dead weight.
++//
++// IbGUID is also per-GPU. nvidia-smi renders its first eight bytes, as a
++// little-endian integer, as "GPU Fabric GUID" (platform.gpu_fabric_guid), and
++// on Grace-Blackwell that value is the GPU's PDI.
+ type PlatformInfo struct {
+ 	ChassisSerialNumber [chassisSerialLen]byte
++	IbGUID              [ibGUIDLen]byte
+ 	SlotNumber          uint8
+ 	TrayIndex           uint8
+ 	HostID              uint8
+@@ -80,6 +87,7 @@ func (d *ConfigurableDevice) GetMockPlatformInfo() (PlatformInfo, nvml.Return) {
+ 		return PlatformInfo{}, nvml.ERROR_NOT_SUPPORTED
+ 	}
+ 	info := buildPlatformInfo(cfg.Platform)
++	binary.LittleEndian.PutUint64(info.IbGUID[:8], d.pdi())
+ 	debugLog("[NVML] nvmlDeviceGetPlatformInfo -> slot=%d tray=%d host=%d module=%d\n",
+ 		info.SlotNumber, info.TrayIndex, info.HostID, info.ModuleID)
+ 	return info, nvml.SUCCESS
+diff --git a/pkg/gpu/mocknvml/engine/platform_test.go b/pkg/gpu/mocknvml/engine/platform_test.go
+index 8259971..741d80f 100644
+--- a/pkg/gpu/mocknvml/engine/platform_test.go
++++ b/pkg/gpu/mocknvml/engine/platform_test.go
+@@ -14,6 +14,7 @@
+ package engine
+ 
+ import (
++	"encoding/binary"
+ 	"testing"
+ 
+ 	"github.com/NVIDIA/go-nvml/pkg/nvml"
+@@ -128,3 +129,30 @@ func TestGetMockModuleID(t *testing.T) {
+ 	require.Equal(t, nvml.ERROR_NOT_SUPPORTED, ret, "return code without a platform block")
+ 	require.Zero(t, id, "module id without a platform block")
+ }
++
++// nvidia-smi renders the first eight bytes of ibGuid, little-endian, as
++// "GPU Fabric GUID", which equals the PDI on Grace-Blackwell. NVLink fabric
++// managers identify GPUs by that GUID, so it must be the device's own PDI and
++// differ between GPUs.
++func TestGetMockPlatformInfo_IbGUIDCarriesPDI(t *testing.T) {
++	base := dgxa100.New()
++	var guids []uint64
++	for i, uuid := range []string{
++		"GPU-b200b200-0000-0000-0000-000000000000",
++		"GPU-b200b200-0000-0000-0000-000000000001",
++	} {
++		bd, _ := base.Devices[i].(*mockserver.Device)
++		dev := NewConfigurableDevice(i, bd, &DeviceConfig{Platform: &PlatformConfig{ModuleID: uint8(i + 1)}},
++			uuid, "0000:01:00.0", i, nil)
++		info, ret := dev.GetMockPlatformInfo()
++		require.Equal(t, nvml.SUCCESS, ret, "platform info return code")
++		pdi, ret := dev.GetPdi()
++		require.Equal(t, nvml.SUCCESS, ret, "PDI return code")
++		guid := binary.LittleEndian.Uint64(info.IbGUID[:8])
++		require.NotZero(t, guid, "fabric GUID")
++		require.Equal(t, pdi.Value, guid, "fabric GUID equals PDI")
++		require.Equal(t, make([]byte, ibGUIDLen-8), info.IbGUID[8:], "ibGuid bytes past the GUID")
++		guids = append(guids, guid)
++	}
++	require.NotEqual(t, guids[0], guids[1], "GPUs share a fabric GUID")
++}
+diff --git a/tests/e2e/go/assertions/nvidiasmi/schema.go b/tests/e2e/go/assertions/nvidiasmi/schema.go
+index ac6f590..54e75f2 100644
+--- a/tests/e2e/go/assertions/nvidiasmi/schema.go
++++ b/tests/e2e/go/assertions/nvidiasmi/schema.go
+@@ -219,8 +219,8 @@ type migSharedAttributes struct {
+ // platformInfo is <platformInfo> — the one camelCase container in the document.
+ // It answers where the board sits in a rack: the chassis, the slot and tray
+ // within it, the node inside that tray, and the GPU's module within the node.
+-// gpu_fabric_guid shares the block but comes from a field of the same NVML
+-// struct that the mock does not model, so it is deliberately not decoded.
++// gpu_fabric_guid shares the block; it is the GPU's PDI, so it is not
++// decoded here.
+ type platformInfo struct {
+ 	ChassisSerialNumber reading `xml:"chassis_serial_number"`
+ 	SlotNumber          reading `xml:"slot_number"`
