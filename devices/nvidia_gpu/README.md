@@ -19,15 +19,38 @@ running on Mokka's mock NVML library (`guest/mokka`).
 
 Each port, `gpu0` to `gpu3`, is one function with the identity of a GB200:
 vendor `0x10de`, device `0x2941`, class `0x0302` (3D controller), revision
-`0xa1`. It has a 16 MiB BAR0, like a real GB200, and no interrupts. BAR0 starts
-with a read-only register block; everything else reads zero and ignores
-writes:
+`0xa1`. It has a 16 MiB BAR0, like a real GB200, and no interrupts.
+
+The device's parameters place the tray in its rack, as NVML platform info and
+the NVLink switch's compute node inventory report it:
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `chassis_serial` | `NVSIM-CHASSIS-0` | Rack chassis serial, 1 to 15 printable characters. Matches the simulated switch's default. |
+| `slot_number` | `1` | Rack slot of the tray. |
+| `tray_index` | `0` | Index among the rack's compute trays. |
+| `host_id` | `1` | The tray's OS domain. |
+
+From these, each GPU gets a module ID, its port's index plus one, and a UUID
+derived from the tray's place and the GPU's index. Its fabric GUID is the
+FNV-64a hash of the UUID: the PDI the guest's mock NVML reports, which the
+switch's inventory lists as the GPU's `uid`.
+
+BAR0 starts with a read-only register block; everything else reads zero and
+ignores writes. Integers are little-endian 32-bit words; strings are ASCII,
+NUL-padded to their field:
 
 | Offset | Register | Value |
 | --- | --- | --- |
 | `0x00` | magic | `0x3147564e` (`NVG1`) |
-| `0x04` | ABI | `1` |
+| `0x04` | ABI | `2` |
 | `0x08` | GPU index | `0` to `3`, from the port |
+| `0x0c` | module ID | `1` to `4` |
+| `0x10` | slot number | parameter |
+| `0x14` | tray index | parameter |
+| `0x18` | host ID | parameter |
+| `0x20` | UUID | 48 bytes, `GPU-…` |
+| `0x50` | chassis serial | 16 bytes |
 
 Bind each port once, normally all four to one compute-tray VM:
 
@@ -35,6 +58,10 @@ Bind each port once, normally all four to one compute-tray VM:
 devices:
   tray:
     build: ./devices/nvidia_gpu
+    parameters:
+      chassis_serial: "1822725100200"
+      slot_number: "21"
+      tray_index: "11"
 vms:
   compute:
     devices:
@@ -50,15 +77,32 @@ Each binding uses one native PCI slot.
 
 `guest/kmod` is an out-of-tree kernel module named `nvidia`. It matches
 `10de:2941`, checks the register block's magic and ABI, and refuses any other
-device. It exposes the GPU index as `gpu_index` in the device's sysfs
-directory. Build it against the guest kernel with `make -C guest/kmod`, or
-install it through DKMS with `guest/kmod/dkms.conf`. It cannot coexist with
-NVIDIA's real driver, whose module has the same name.
+device. It exposes the GPU's identity in its sysfs directory:
+`gpu_index`, `module_id`, `uuid`, `chassis_serial`, `slot_number`,
+`tray_index` and `host_id`. Build it against the guest kernel with
+`make -C guest/kmod`, or install it through DKMS with `guest/kmod/dkms.conf`.
+It cannot coexist with NVIDIA's real driver, whose module has the same name.
 
 The in-tree `nouveau` driver also probes these functions. It reads the magic
 as an unknown chipset and leaves them unbound, so the stub driver can bind them
 once loaded. Guests that load the stub at boot should blacklist `nouveau`, as
 NVIDIA's driver packages do.
+
+## Tray tool
+
+`tool` is the `nvidia-gpu-tray` command, a separate Go module that shares the
+device's identity model. Build it with `go build -buildvcs=false` in `tool`.
+
+- `nvidia-gpu-tray profile --base BASE --output OUTPUT`, in a guest, writes
+  the mock NVML profile for the GPUs the stub driver bound. It starts from
+  `BASE`, such as Mokka's GB200 profile, and sets the tray's platform info
+  and each GPU's UUID, PCI address, minor number and module ID. GPUs are
+  ordered by PCI address, as NVML enumerates them. It fails when no GPU is
+  bound, rather than let the mock fall back to its default eight GPUs.
+- `nvidia-gpu-tray inventory --chassis-serial S --slot-number N
+  --tray-index N --host-id N [--link-mac MAC]` prints the tray's compute node
+  entry for the simulated NVLink switch's inventory (`NVSWITCH_INVENTORY`),
+  from the same parameters as the device.
 
 ## Guest NVML stack
 
@@ -90,6 +134,7 @@ once Mokka carries the change.
 
 ```sh
 go -C devices/nvidia_gpu test -race ./...
+go -C devices/nvidia_gpu/tool test -race ./...
 ```
 
 `tests/udev/test.sh` needs `library/ubuntu-26.04-arm64:latest` and an ARM64
@@ -103,9 +148,11 @@ bash devices/nvidia_gpu/tests/udev/test.sh
 ```
 
 `tests/nvidia-smi/test.sh` uses the same VM, loads the driver, builds the
-guest NVML stack and runs Scout's exact `nvidia-smi` query. It checks that
-every row parses as Scout parses it, that module IDs start at 1, and that each
-GPU's fabric GUID is the FNV-64a hash of its UUID.
+guest NVML stack and the tray tool, generates the profile and runs Scout's
+exact `nvidia-smi` query. It checks that every row parses as Scout parses it,
+that each GPU's fabric GUID is the FNV-64a hash of its UUID, and that every
+GPU's place, module ID and fabric GUID match the switch inventory the tool
+prints for the same parameters.
 
 ```sh
 bash devices/nvidia_gpu/tests/nvidia-smi/test.sh

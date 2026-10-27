@@ -33,7 +33,11 @@ func setup(d *native.Setup) error {
 	if err != nil {
 		return err
 	}
-	registers, err := model.NewRegisters(index)
+	tray, err := model.ParseTray(d.Parameter)
+	if err != nil {
+		return err
+	}
+	registers, err := model.NewRegisters(tray, index)
 	if err != nil {
 		return err
 	}

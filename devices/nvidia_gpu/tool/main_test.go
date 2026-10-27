@@ -1,0 +1,263 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/nvidia-dev/vmctl/devices/nvidia_gpu/model"
+	"gopkg.in/yaml.v3"
+)
+
+// Differs from the base profile's platform values, so a test passes only if
+// the tool rewrote them.
+var testTray = model.Tray{ChassisSerial: "1822725100777", SlotNumber: 22, TrayIndex: 12, HostID: 2}
+
+// fakeSysfs lays out what the stub driver exposes for the tray's GPUs at the
+// given PCI addresses, gpu i at addresses[i].
+func fakeSysfs(t *testing.T, tray model.Tray, addresses ...string) string {
+	t.Helper()
+	root := t.TempDir()
+	driver := filepath.Join(root, "bus/pci/drivers/nvidia")
+	for _, control := range []string{"bind", "unbind", "new_id"} {
+		write(t, filepath.Join(driver, control), "")
+	}
+	for i, address := range addresses {
+		gpu, err := tray.GPU(uint32(i))
+		if err != nil {
+			t.Fatal(err)
+		}
+		dir := filepath.Join(driver, address)
+		for name, text := range map[string]string{
+			"gpu_index":      fmt.Sprint(gpu.Index),
+			"module_id":      fmt.Sprint(gpu.ModuleID),
+			"uuid":           gpu.UUID,
+			"chassis_serial": tray.ChassisSerial,
+			"slot_number":    fmt.Sprint(tray.SlotNumber),
+			"tray_index":     fmt.Sprint(tray.TrayIndex),
+			"host_id":        fmt.Sprint(tray.HostID),
+		} {
+			write(t, filepath.Join(dir, name), text+"\n")
+		}
+	}
+	return root
+}
+
+func write(t *testing.T, path, text string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// profileView is the part of a mock NVML profile the tool writes.
+type profileView struct {
+	DeviceDefaults struct {
+		Name     string `yaml:"name"`
+		Platform struct {
+			ChassisSerialNumber string `yaml:"chassis_serial_number"`
+			SlotNumber          int    `yaml:"slot_number"`
+			TrayIndex           int    `yaml:"tray_index"`
+			HostID              int    `yaml:"host_id"`
+			PeerType            string `yaml:"peer_type"`
+		} `yaml:"platform"`
+	} `yaml:"device_defaults"`
+	Devices []struct {
+		Index       int    `yaml:"index"`
+		UUID        string `yaml:"uuid"`
+		Serial      string `yaml:"serial"`
+		MinorNumber int    `yaml:"minor_number"`
+		PCI         struct {
+			BusID string `yaml:"bus_id"`
+		} `yaml:"pci"`
+		Platform struct {
+			ModuleID int `yaml:"module_id"`
+		} `yaml:"platform"`
+	} `yaml:"devices"`
+}
+
+func generate(t *testing.T, sysfs string) profileView {
+	t.Helper()
+	output := filepath.Join(t.TempDir(), "etc/nvml-mock/config.yaml")
+	if err := run([]string{"profile", "--base", "testdata/gb200.yaml", "--output", output, "--sysfs", sysfs}, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var view profileView
+	if err := yaml.Unmarshal(data, &view); err != nil {
+		t.Fatal(err)
+	}
+	return view
+}
+
+func TestProfileDescribesBoundGPUs(t *testing.T) {
+	// Listed out of PCI order: NVML enumerates by address.
+	sysfs := fakeSysfs(t, testTray, "0000:03:00.0", "0000:01:00.0", "0000:0a:00.0", "0000:02:00.0")
+	view := generate(t, sysfs)
+
+	p := view.DeviceDefaults.Platform
+	if p.ChassisSerialNumber != "1822725100777" || p.SlotNumber != 22 || p.TrayIndex != 12 || p.HostID != 2 {
+		t.Fatalf("platform = %+v", p)
+	}
+	if view.DeviceDefaults.Name != "NVIDIA GB200" || p.PeerType != "switch_connected" {
+		t.Fatalf("base profile values were not kept: name %q, peer type %q", view.DeviceDefaults.Name, p.PeerType)
+	}
+	wantOrder := []struct {
+		busID string
+		gpu   uint32
+	}{{"00000000:01:00.0", 1}, {"00000000:02:00.0", 3}, {"00000000:03:00.0", 0}, {"00000000:0A:00.0", 2}}
+	if len(view.Devices) != len(wantOrder) {
+		t.Fatalf("devices = %d, want %d", len(view.Devices), len(wantOrder))
+	}
+	for position, want := range wantOrder {
+		gpu, err := testTray.GPU(want.gpu)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := view.Devices[position]
+		if got.Index != position || got.MinorNumber != position || got.PCI.BusID != want.busID ||
+			got.UUID != gpu.UUID || got.Platform.ModuleID != int(gpu.ModuleID) {
+			t.Fatalf("device %d = %+v, want bus %s, %+v", position, got, want.busID, gpu)
+		}
+		if got.Serial == "" {
+			t.Fatalf("device %d lost its base board serial", position)
+		}
+	}
+}
+
+func TestProfileKeepsOnlyBoundGPUs(t *testing.T) {
+	view := generate(t, fakeSysfs(t, testTray, "0000:01:00.0", "0000:02:00.0"))
+	if len(view.Devices) != 2 {
+		t.Fatalf("devices = %d, want 2", len(view.Devices))
+	}
+}
+
+// The switch's inventory and the guest's nvidia-smi must name the same GPUs:
+// the uid of each inventory GPU is the fabric GUID the mock NVML derives from
+// the UUID in the generated profile.
+func TestInventoryMatchesProfile(t *testing.T) {
+	view := generate(t, fakeSysfs(t, testTray, "0000:01:00.0", "0000:02:00.0", "0000:03:00.0", "0000:04:00.0"))
+	var out bytes.Buffer
+	if err := run([]string{"inventory", "--chassis-serial", "1822725100777", "--slot-number", "22",
+		"--tray-index", "12", "--host-id", "2", "--link-mac", "02:72:01:00:01:00"}, &out); err != nil {
+		t.Fatal(err)
+	}
+	var node ComputeNode
+	if err := json.Unmarshal(out.Bytes(), &node); err != nil {
+		t.Fatal(err)
+	}
+	if node.ChassisSerial != "1822725100777" || node.SlotNumber != 22 || node.TrayIndex != 12 ||
+		node.HostID != 2 || node.LinkMAC != "02:72:01:00:01:00" || len(node.GPUs) != 4 {
+		t.Fatalf("inventory = %+v", node)
+	}
+	byModule := map[int]string{}
+	for _, gpu := range node.GPUs {
+		byModule[int(gpu.ModuleID)] = gpu.UID
+	}
+	for _, device := range view.Devices {
+		want := fmt.Sprintf("0x%016x", model.FabricGUID(device.UUID))
+		if byModule[device.Platform.ModuleID] != want {
+			t.Fatalf("module %d: inventory uid %s, profile fabric GUID %s", device.Platform.ModuleID, byModule[device.Platform.ModuleID], want)
+		}
+	}
+}
+
+func TestInventoryDefaultsAndOutput(t *testing.T) {
+	var out bytes.Buffer
+	if err := run([]string{"inventory"}, &out); err != nil {
+		t.Fatal(err)
+	}
+	tray, err := model.ParseTray(func(string) (string, bool) { return "", false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want strings.Builder
+	fmt.Fprintf(&want, "{\n  \"chassis_serial\": \"NVSIM-CHASSIS-0\",\n  \"slot_number\": 1,\n  \"tray_index\": 0,\n  \"host_id\": 1,\n  \"gpus\": [\n")
+	for index := uint32(0); index < model.GPUs; index++ {
+		gpu, err := tray.GPU(index)
+		if err != nil {
+			t.Fatal(err)
+		}
+		separator := ","
+		if index == model.GPUs-1 {
+			separator = ""
+		}
+		fmt.Fprintf(&want, "    {\n      \"uid\": \"0x%016x\",\n      \"module_id\": %d\n    }%s\n", gpu.FabricGUID, gpu.ModuleID, separator)
+	}
+	want.WriteString("  ]\n}\n")
+	if out.String() != want.String() {
+		t.Fatalf("inventory output:\n%s\nwant:\n%s", out.String(), want.String())
+	}
+}
+
+func TestProfileErrors(t *testing.T) {
+	mismatched := fakeSysfs(t, testTray, "0000:01:00.0")
+	other := testTray
+	other.TrayIndex = 13
+	otherRoot := fakeSysfs(t, other, "0000:02:00.0")
+	if err := os.Rename(filepath.Join(otherRoot, "bus/pci/drivers/nvidia/0000:02:00.0"),
+		filepath.Join(mismatched, "bus/pci/drivers/nvidia/0000:02:00.0")); err != nil {
+		t.Fatal(err)
+	}
+	badNumber := fakeSysfs(t, testTray, "0000:01:00.0")
+	write(t, filepath.Join(badNumber, "bus/pci/drivers/nvidia/0000:01:00.0/module_id"), "x\n")
+	missing := t.TempDir()
+
+	for _, tt := range []struct {
+		name  string
+		sysfs string
+		want  []string
+	}{
+		{"no driver", missing, []string{"cannot list GPUs bound to the nvidia driver",
+			"expected directory: " + filepath.Join(missing, "bus/pci/drivers/nvidia"),
+			"hint: load the simulated GPU's stub driver first", "system error:"}},
+		{"no GPUs", fakeSysfs(t, testTray), []string{"no GPUs are bound to the nvidia driver",
+			"hint: attach the simulated GPU device to this VM and load its stub driver"}},
+		{"different trays", mismatched, []string{"GPUs report different trays", "TrayIndex:12", "TrayIndex:13"}},
+		{"bad attribute", badNumber, []string{"invalid simulated GPU attribute",
+			"expected: an unsigned 8-bit integer", `actual: "x"`}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			output := filepath.Join(t.TempDir(), "config.yaml")
+			err := run([]string{"profile", "--base", "testdata/gb200.yaml", "--output", output, "--sysfs", tt.sysfs}, &bytes.Buffer{})
+			if err == nil {
+				t.Fatal("profile succeeded")
+			}
+			for _, want := range tt.want {
+				if !strings.Contains(err.Error(), want) {
+					t.Fatalf("error %q does not contain %q", err, want)
+				}
+			}
+			if _, statErr := os.Stat(output); !os.IsNotExist(statErr) {
+				t.Fatalf("profile written despite the error: %v", statErr)
+			}
+		})
+	}
+}
+
+func TestUsage(t *testing.T) {
+	for _, args := range [][]string{nil, {"bogus"}, {"profile"}, {"profile", "--base", "b"}, {"inventory", "extra"}} {
+		err := run(args, &bytes.Buffer{})
+		if _, ok := err.(usageError); !ok {
+			t.Fatalf("run(%q) error = %v, want usage", args, err)
+		}
+	}
+	err := run([]string{"inventory", "--slot-number", "300"}, &bytes.Buffer{})
+	want := "invalid GPU tray parameter\n  parameter: slot_number\n  expected: an integer from 0 to 255\n  actual: \"300\""
+	if err == nil || err.Error() != want {
+		t.Fatalf("inventory error = %v, want %q", err, want)
+	}
+}

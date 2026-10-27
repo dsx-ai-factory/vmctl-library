@@ -6,6 +6,11 @@ name: nvidia-gpu-udev
 devices:
   tray:
     build: ../..
+    parameters:
+      chassis_serial: "1822725100777"
+      slot_number: "22"
+      tray_index: "12"
+      host_id: "2"
 vms:
   nvidia-gpu-udev:
     image: library/ubuntu-26.04-arm64:latest
