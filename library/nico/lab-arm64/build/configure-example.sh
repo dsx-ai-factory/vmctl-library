@@ -28,8 +28,8 @@ case "$use_dpf" in
   *) echo "NICO_LOCAL_EXPECTED_MACHINE_DPF must be true or false" >&2; exit 2 ;;
 esac
 case "$machine_count" in
-  [2-8]) ;;
-  *) echo "NICO_LOCAL_EXPECTED_MACHINE_COUNT must be an integer from 2 through 8" >&2; exit 2 ;;
+  [1-8]) ;;
+  *) echo "NICO_LOCAL_EXPECTED_MACHINE_COUNT must be an integer from 1 through 8" >&2; exit 2 ;;
 esac
 case "$machine_prefix" in
   ''|*[!a-z0-9-]*|-*|*-)
