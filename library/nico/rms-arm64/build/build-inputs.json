@@ -1,0 +1,6 @@
+{
+  "nico_rms_site_config": {
+    "path": "inputs/site-config.toml",
+    "kind": "file"
+  }
+}
