@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+version: "0.5"
+name: nvidia-gpu-udev
+devices:
+  tray:
+    build: ../..
+vms:
+  nvidia-gpu-udev:
+    image: library/ubuntu-26.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 2
+    memory_mib: 2048
+    # The guest installs a compiler, libudev headers and kernel headers.
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      gpu0: {source: tray, port: gpu0}
+      gpu1: {source: tray, port: gpu1}
+      gpu2: {source: tray, port: gpu2}
+      gpu3: {source: tray, port: gpu3}
