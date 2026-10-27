@@ -38,27 +38,14 @@ trap 'exit 143' TERM
 
 vm stack up -f "$stack"
 
-# The guest stack, installed as the lab's Scout image installs it.
+# The guest stack, installed as an OS image installs it (guest/install.sh);
+# loading the driver binds the GPUs and runs the profile hook.
 tar -C "$device" -c --exclude tool/testdata guest model tool go.mod |
     vm shell compute -- bash -c 'rm -rf /tmp/nvidia-gpu && mkdir /tmp/nvidia-gpu && tar -C /tmp/nvidia-gpu -x'
 vm shell compute -- sudo bash -se <<'GUEST'
 set -euo pipefail
-cd /tmp/nvidia-gpu
-export DEBIAN_FRONTEND=noninteractive GOTOOLCHAIN=auto
-apt-get -o DPkg::Lock::Timeout=600 update -qq
-apt-get -o DPkg::Lock::Timeout=600 install -y -qq \
-    build-essential golang-go patch curl "linux-headers-$(uname -r)" >/dev/null
-make -C guest/kmod >/dev/null
-bash guest/mokka/build.sh /
-ldconfig
-(cd tool && go build -buildvcs=false -o /usr/local/bin/nvidia-gpu-tray .)
-install -m 0755 guest/systemd/vmctl-nvidia-gpu-profile /usr/local/libexec/vmctl-nvidia-gpu-profile
-install -m 0644 guest/udev/70-vmctl-nvidia-gpu.rules /etc/udev/rules.d/70-vmctl-nvidia-gpu.rules
-install -d /etc/nvml-mock
-ln -sfn /run/nvml-mock/config.yaml /etc/nvml-mock/config.yaml
-ln -sfn /run/nvml-mock/overrides.yaml /etc/nvml-mock/overrides.yaml
-udevadm control --reload
-insmod guest/kmod/nvidia.ko
+bash /tmp/nvidia-gpu/guest/install.sh /tmp/nvidia-gpu
+modprobe nvidia
 udevadm settle
 test -s /run/nvml-mock/config.yaml
 test -s /run/nvml-mock/overrides.yaml
