@@ -4,6 +4,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"os"
@@ -37,7 +38,12 @@ func setup(d *native.Setup) error {
 	if err != nil {
 		return err
 	}
-	registers, err := model.NewRegisters(tray, index)
+	gpu, err := tray.GPU(index)
+	if err != nil {
+		return err
+	}
+	fabric := model.NewFabric()
+	registers, err := model.NewRegisters(tray, index, fabric)
 	if err != nil {
 		return err
 	}
@@ -47,11 +53,43 @@ func setup(d *native.Setup) error {
 	if err := d.BAR(barSize, registers.Read, func(uint64, uint64, uint32) {}); err != nil {
 		return err
 	}
+	// The guest driver polls the fabric generation; no interrupts.
 	if err := d.NoInterrupts(); err != nil {
 		return err
 	}
-	// The register block is constant, so a function reset has nothing to clear.
-	if err := d.OnReset(func() {}); err != nil {
+	// Each GPU has its own NVLink to the switch tray (FABRIC.md).
+	if err := d.UseNetwork(); err != nil {
+		return err
+	}
+	link := newFabricLink(fabric, gpu.FabricGUID)
+	notifier, err := d.OnEvent(link.handle)
+	if err != nil {
+		return err
+	}
+	// The identity is constant and the fabric state comes from the switch;
+	// a reset GPU asks the switch again.
+	if err := d.OnReset(func() {
+		link.reset()
+		notifier.Notify()
+	}); err != nil {
+		return err
+	}
+	var cancel context.CancelFunc
+	var finished <-chan struct{}
+	if err := d.OnClose(func() error {
+		if cancel != nil {
+			cancel()
+			<-finished
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if err := d.OnAttach(func() error {
+		var err error
+		cancel, finished, err = link.attach(d.VMD(), notifier)
+		return err
+	}); err != nil {
 		return err
 	}
 	return d.Attach()
