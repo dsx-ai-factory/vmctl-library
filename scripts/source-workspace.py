@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 LIBRARY_ROOTS = (
-    "devices/mlx5", "devices/power_reset_controller",
+    "devices/mlx5", "devices/nvidia_gpu", "devices/power_reset_controller",
     "library/bmc", "library/dpu", "library/nico",
 )
 EXAMPLE_ROOTS = ("examples/nico-local", "examples/dpf", "examples/bmc-redfish")

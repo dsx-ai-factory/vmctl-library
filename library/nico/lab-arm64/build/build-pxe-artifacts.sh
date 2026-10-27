@@ -41,6 +41,11 @@ artifact_image=${NICO_LOCAL_PXE_STATIC_ARTIFACT_IMAGE:-localhost:32000/nico/nvme
 builder_base_image=${NICO_LOCAL_PXE_BUILDER_BASE_IMAGE:-ubuntu:26.04}
 builder_image=${NICO_LOCAL_PXE_BUILDER_IMAGE:-nico-local-pxe-builder:nico-local}
 artifact_base_image=${NICO_LOCAL_PXE_ARTIFACT_BASE_IMAGE:-localhost:32000/nico/nvmetal-carbide:nico-local}
+# Builds the simulated GPU's guest userspace for ARM64 Scout, under binfmt on
+# x86 lab hosts. golang:1.27.0-bookworm.
+gpu_builder_image=golang@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452
+nvidia_gpu_source=/usr/share/nico-local/nvidia-gpu
+scout_pkg_version=0.0.0-vm
 mkosi_cache=/var/cache/nico-local-mkosi
 qemu_aarch64_binfmt=${NICO_LOCAL_QEMU_AARCH64_BINFMT:-/proc/sys/fs/binfmt_misc/qemu-aarch64}
 
@@ -48,9 +53,15 @@ for required in \
   "$asset_root/dhcp.network" \
   "$asset_root/scout-dhcp.network" \
   "$asset_root/scout-loader-postinst.chroot" \
-  "$asset_root/scout-postinst.chroot" \
-  "$asset_root/scout-pre.sh" \
+  "$asset_root/scout-postinst.patch" \
   /usr/share/nico/forge-scout \
+  "$vendor_source/crates/scout/misc/forge-scout.service" \
+  "$vendor_source/crates/scout/misc/DEBIAN/postinst" \
+  "$vendor_source/scripts/check-aarch64-pagesize.sh" \
+  "$nvidia_gpu_source/guest/mokka/build.sh" \
+  "$nvidia_gpu_source/guest/kmod/nvidia.c" \
+  "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile.service" \
+  "$nvidia_gpu_source/tool/go.mod" \
   "$vendor_source/pxe/mkosi/bin/mkosi" \
   "$asset_root/disk-imaging.sh" \
   "$asset_root/host-disk-imaging.sh" \
@@ -135,41 +146,107 @@ if [[ "$build_host_installer" == true ]]; then
     >"$work_dir/qcow-host-extra/etc/cloud/cloud.cfg.d/99-disable-network-config.cfg"
 fi
 
-# Build the real two-stage ARM Scout flow from NICo's pinned source. The
-# production Scout profile includes physical NVIDIA GPU enablement that generic
-# QEMU cannot exercise, so the copied lab profile replaces only that postinstall
-# boundary while retaining NICo's package set, service, loader, and rootfs.
+# Build the real two-stage ARM Scout flow from NICo's pinned source, as NICo's
+# pxe/Makefile.toml does: its mkosi configuration, top-level extra tree,
+# profiles and staged build-output files, and its Scout package and
+# postinstall. The lab changes the postinstall only through
+# scout-postinst.patch, which replaces physical NVIDIA GPU enablement with the
+# simulated GPU's stack, and adds its DHCP network.
 cp -a "$vendor_source/pxe/mkosi.conf" "$work_dir/scout-source/mkosi.conf"
+cp -a "$vendor_source/pxe/mkosi.extra" "$work_dir/scout-source/mkosi.extra"
 for profile in scout-oss-aarch64 scout-loader-aarch64; do
   cp -a "$vendor_source/pxe/mkosi.profiles/$profile" \
     "$work_dir/scout-source/mkosi.profiles/$profile"
 done
 scout_profile=$work_dir/scout-source/mkosi.profiles/scout-oss-aarch64
 loader_profile=$work_dir/scout-source/mkosi.profiles/scout-loader-aarch64
-rm -rf -- "$scout_profile/mkosi.extra/etc/apt"
+build_output=$scout_profile/mkosi.extra/build-output
 install -d -m 0755 \
   "$scout_profile/mkosi.extra/etc/systemd/network" \
-  "$scout_profile/mkosi.extra/opt/forge" \
   "$loader_profile/mkosi.extra/etc/systemd/network" \
-  "$loader_profile/mkosi.extra/opt/forge"
+  "$loader_profile/mkosi.extra/opt/forge" \
+  "$build_output"
 install -m 0644 "$asset_root/scout-dhcp.network" \
   "$scout_profile/mkosi.extra/etc/systemd/network/dhcp.network"
 install -m 0644 "$asset_root/scout-dhcp.network" \
   "$loader_profile/mkosi.extra/etc/systemd/network/dhcp.network"
-install -m 0755 /usr/share/nico/forge-scout \
-  "$scout_profile/mkosi.extra/opt/forge/forge-scout"
-install -m 0755 "$asset_root/scout-pre.sh" \
-  "$scout_profile/mkosi.extra/opt/forge/forge-scout-pre.sh"
-install -m 0755 "$vendor_source/pxe/common_files/forge-scout-network.sh" \
-  "$scout_profile/mkosi.extra/opt/forge/forge-scout-network.sh"
-install -m 0755 "$asset_root/scout-postinst.chroot" \
+
+# NICo's postinstall, patched.
+install -m 0755 "$vendor_source/pxe/mkosi.profiles/scout-oss-aarch64/mkosi.postinst.chroot" \
   "$scout_profile/mkosi.postinst.chroot"
+if ! patch --directory="$scout_profile" --strip=1 --forward --quiet \
+    <"$asset_root/scout-postinst.patch"; then
+  echo "the lab's Scout postinstall patch no longer applies to NICo's" >&2
+  echo "  patch: $asset_root/scout-postinst.patch" >&2
+  echo "  NICo file: $vendor_source/pxe/mkosi.profiles/scout-oss-aarch64/mkosi.postinst.chroot" >&2
+  echo "  hint: rebase the patch onto the pinned NICo revision" >&2
+  exit 1
+fi
+
+# NICo's Scout package, built as Makefile-package.toml's package-component
+# task builds it: the binary in /opt/forge, the crate's systemd units and
+# its DEBIAN maintainer scripts.
+scout_package=$work_dir/forge-scout_${scout_pkg_version}_arm64
+install -d -m 0755 "$scout_package/lib/systemd/system" "$scout_package/opt/forge"
+install -m 0755 /usr/share/nico/forge-scout "$scout_package/opt/forge/forge-scout"
+cp "$vendor_source"/crates/scout/misc/*.service "$scout_package/lib/systemd/system/"
+cp -r "$vendor_source/crates/scout/misc/DEBIAN" "$scout_package/"
+printf '%s\n' \
+  'Package: scout' \
+  "Version: $scout_pkg_version" \
+  'Section: base' \
+  'Priority: optional' \
+  'Architecture: arm64' \
+  'Maintainer: Forge team <swngc-forge-dev@nvidia.com>' \
+  'Description: Forge scout for performaing hardware discovery' \
+  >"$scout_package/DEBIAN/control"
+dpkg-deb --build --root-owner-group "$scout_package" "$build_output/forge-scout.deb"
+
+# NICo's stage-nvinit, stage-scout-update-check and stage-scout-module-loader
+# tasks, and its loader rc.local staging.
+cp -R "$vendor_source/pxe/nvinit_setup" "$build_output/"
+for file in check-scout-updates.sh check-scout-updates.service check-scout-updates.timer \
+    load_modules.sh forge-scout-network.sh; do
+  cp "$vendor_source/pxe/common_files/$file" "$build_output/"
+done
 install -m 0755 "$vendor_source/pxe/common_files/scout-loader-rclocal" \
   "$loader_profile/mkosi.extra/etc/rc.local"
 install -m 0755 "$vendor_source/pxe/common_files/forge-scout-network.sh" \
   "$loader_profile/mkosi.extra/opt/forge/forge-scout-network.sh"
 install -m 0755 "$asset_root/scout-loader-postinst.chroot" \
   "$loader_profile/mkosi.postinst.chroot"
+
+# The simulated GPU's guest stack, which the patched postinstall installs:
+# the stub driver's source, built there for each Scout kernel, and Mokka's
+# mock NVML, NVIDIA's nvidia-smi, the profile tool and its unit.
+gpu_output=$build_output/vmctl-nvidia-gpu
+install -d -m 0755 "$gpu_output/root/usr/local/bin" "$gpu_output/root/usr/local/libexec" \
+  "$gpu_output/root/etc/systemd/system"
+cp -a "$nvidia_gpu_source/guest/kmod" "$gpu_output/kmod"
+# Scout runs a 64K-page kernel; NICo checks its binaries' segment alignment
+# with check-aarch64-pagesize.sh before packaging, and the lab checks Scout's
+# and the GPU stack's the same way.
+docker run --rm --platform linux/arm64 \
+  --volume "$nvidia_gpu_source:/nvidia-gpu:ro" \
+  --volume "$vendor_source/scripts/check-aarch64-pagesize.sh:/check-aarch64-pagesize.sh:ro" \
+  --volume /usr/share/nico/forge-scout:/forge-scout/forge-scout:ro \
+  --volume "$gpu_output/root:/out" \
+  --env GOFLAGS=-buildvcs=false \
+  --entrypoint bash \
+  "$gpu_builder_image" \
+  -ec '
+    apt-get update -qq
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends patch >/dev/null
+    bash /nvidia-gpu/guest/mokka/build.sh /out
+    cd /nvidia-gpu/tool
+    go build -o /out/usr/local/bin/nvidia-gpu-tray .
+    bash /check-aarch64-pagesize.sh /forge-scout
+    bash /check-aarch64-pagesize.sh /out
+  '
+install -m 0755 "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile" \
+  "$gpu_output/root/usr/local/libexec/vmctl-nvidia-gpu-profile"
+install -m 0644 "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile.service" \
+  "$gpu_output/root/etc/systemd/system/vmctl-nvidia-gpu-profile.service"
 
 cp -a "$vendor_source/pxe/ipxe" "$work_dir/ipxe"
 

@@ -72,10 +72,11 @@ install -m 0644 /tmp/nico-local-scout-dhcp.network \
   /usr/share/nico-local/boot-artifacts/scout-dhcp.network
 install -m 0755 /tmp/nico-local-scout-loader-postinst \
   /usr/share/nico-local/boot-artifacts/scout-loader-postinst.chroot
-install -m 0755 /tmp/nico-local-scout-postinst \
-  /usr/share/nico-local/boot-artifacts/scout-postinst.chroot
-install -m 0755 /tmp/nico-local-scout-pre \
-  /usr/share/nico-local/boot-artifacts/scout-pre.sh
+install -m 0644 /tmp/nico-local-scout-postinst.patch \
+  /usr/share/nico-local/boot-artifacts/scout-postinst.patch
+# The simulated GB200 GPU device's guest sources, for Scout.
+rm -rf /usr/share/nico-local/nvidia-gpu
+cp -a /tmp/nvidia-gpu /usr/share/nico-local/nvidia-gpu
 install -m 0755 /tmp/nico-local-pxe-disk-imaging \
   /usr/share/nico-local/boot-artifacts/disk-imaging.sh
 install -m 0755 /tmp/nico-local-pxe-host-disk-imaging \
@@ -97,6 +98,12 @@ if [[ "$include_x86_pxe" == true ]]; then
   done
 fi
 cp -a "$source_dir/pxe" /usr/share/nico-local/source/pxe
+# What NICo's Scout packaging reads besides pxe/: the crate's units and
+# maintainer scripts, and the 64K page-size check.
+install -d -m 0755 /usr/share/nico-local/source/crates/scout /usr/share/nico-local/source/scripts
+cp -a "$source_dir/crates/scout/misc" /usr/share/nico-local/source/crates/scout/misc
+install -m 0755 "$source_dir/scripts/check-aarch64-pagesize.sh" \
+  /usr/share/nico-local/source/scripts/check-aarch64-pagesize.sh
 install -m 0755 /tmp/nico-local-attach \
   /usr/share/nico-local/attach-nico.sh
 install -m 0755 /tmp/nico-local-render-template \
