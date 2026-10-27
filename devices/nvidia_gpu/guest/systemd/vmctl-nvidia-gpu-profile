@@ -2,16 +2,25 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Writes the mock NVML profile for the simulated GPUs the stub driver bound,
-# before anything runs nvidia-smi. udev loads the stub driver when a simulated
-# GPU is present; without one there is nothing to describe.
+# Writes the mock NVML profile for the simulated GPUs the stub driver bound.
+# udev runs it as each GPU binds (guest/udev), so the profile exists before
+# anything that waits for udev to settle runs nvidia-smi; the boot unit runs
+# it once more after coldplug. Without simulated GPUs the driver never loads
+# and there is nothing to describe.
+#
+# The profile lives under /run, which udev's sandbox may write;
+# /etc/nvml-mock/config.yaml, where the mock NVML looks, links to it.
 set -eu
 
-udevadm settle
+# Under udev ACTION is set and the bind event is still being processed;
+# waiting for udev to settle would wait for this very event.
+if [ -z "${ACTION:-}" ]; then
+  udevadm settle
+fi
 if [ ! -d /sys/bus/pci/drivers/nvidia ]; then
   echo 'no simulated GPUs: the nvidia driver is not loaded'
   exit 0
 fi
 exec /usr/local/bin/nvidia-gpu-tray profile \
   --base /usr/share/nvml-mock/profiles/gb200.yaml \
-  --output /etc/nvml-mock/config.yaml
+  --output /run/nvml-mock/config.yaml

@@ -104,16 +104,27 @@ device's identity model. Build it with `go build -buildvcs=false` in `tool`.
   entry for the simulated NVLink switch's inventory (`NVSWITCH_INVENTORY`),
   from the same parameters as the device.
 
-## Boot unit
+## Profile generation
 
-`guest/systemd/vmctl-nvidia-gpu-profile.service` runs
-`guest/systemd/vmctl-nvidia-gpu-profile` once at boot, before `forge-scout`
-and `nvidia-persistenced`. After udev settles, it writes
-`/etc/nvml-mock/config.yaml` with `nvidia-gpu-tray profile`, using Mokka's
-GB200 profile as the base. It does nothing when no simulated GPU is present,
-because the stub driver then never loads. Install the script in
-`/usr/local/libexec` and the tool in `/usr/local/bin`. NICo's lab Scout image
-installs both (`library/nico/lab-arm64`).
+`guest/systemd/vmctl-nvidia-gpu-profile` writes the mock NVML profile,
+`/run/nvml-mock/config.yaml`, with `nvidia-gpu-tray profile`, starting from
+Mokka's GB200 profile. Images link `/etc/nvml-mock/config.yaml`, where the
+mock NVML looks, to it. Two things run the script:
+
+- `guest/udev/70-vmctl-nvidia-gpu.rules`, as each simulated GPU binds to the
+  stub driver. The driver can bind late. NICo's Scout, for example, binds it
+  when its pre-start script re-triggers PCI events. Running inside udev's
+  event handling means the profile exists by the time a later
+  `udevadm settle` returns, before anything runs `nvidia-smi`. udev's
+  sandbox may forbid writes under `/etc`, which is why the profile is in
+  `/run`.
+- `guest/systemd/vmctl-nvidia-gpu-profile.service`, once at boot, before
+  `forge-scout` and `nvidia-persistenced`.
+
+Without simulated GPUs the driver never loads and the script does nothing.
+Install the script in `/usr/local/libexec`, the tool in `/usr/local/bin` and
+the rule in a udev rules directory. NICo's lab Scout image installs all three
+(`library/nico/lab-arm64`).
 
 ## Guest NVML stack
 

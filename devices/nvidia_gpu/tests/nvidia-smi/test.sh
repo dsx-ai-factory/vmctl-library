@@ -2,9 +2,10 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Boots the udev fixture's VM (one simulated GB200 tray), loads the stub
-# driver, builds the guest NVML stack (guest/mokka/build.sh), generates the
-# mock NVML profile from the GPUs in sysfs (tool) and runs NICo Scout's exact
+# Boots the udev fixture's VM (one simulated GB200 tray), builds the stub
+# driver, installs the guest NVML stack (guest/mokka/build.sh), the tray tool
+# and its udev rule, then loads the driver. The rule must write the mock NVML
+# profile as the GPUs bind, before udev settles. It then runs NICo Scout's exact
 # nvidia-smi query against NVIDIA's unmodified nvidia-smi. Checks that every
 # row parses as Scout parses it, that each GPU's fabric GUID is its PDI, and
 # that the GPUs match the switch inventory the tool derives from the tray's
@@ -42,14 +43,23 @@ apt-get -o DPkg::Lock::Timeout=600 update -qq
 apt-get -o DPkg::Lock::Timeout=600 install -y -qq \
     build-essential golang-go patch curl "linux-headers-$(uname -r)" >/dev/null
 make -C guest/kmod >/dev/null
-insmod guest/kmod/nvidia.ko
-udevadm settle
 
+# Install the guest stack as an image would, then load the driver: the udev
+# rule must write the profile as the GPUs bind, with no other step.
 bash guest/mokka/build.sh /
 ldconfig
 (cd tool && go build -buildvcs=false -o /usr/local/bin/nvidia-gpu-tray .)
-nvidia-gpu-tray profile --base /usr/share/nvml-mock/profiles/gb200.yaml \
-    --output /etc/nvml-mock/config.yaml
+install -m 0755 guest/systemd/vmctl-nvidia-gpu-profile /usr/local/libexec/vmctl-nvidia-gpu-profile
+install -m 0644 guest/udev/70-vmctl-nvidia-gpu.rules /etc/udev/rules.d/70-vmctl-nvidia-gpu.rules
+install -d /etc/nvml-mock
+ln -sfn /run/nvml-mock/config.yaml /etc/nvml-mock/config.yaml
+udevadm control --reload
+insmod guest/kmod/nvidia.ko
+udevadm settle
+test -s /run/nvml-mock/config.yaml || {
+    echo 'the udev rule did not write the mock NVML profile when the GPUs bound' >&2
+    exit 1
+}
 # The switch-side inventory for the fixture's tray parameters.
 nvidia-gpu-tray inventory --chassis-serial 1822725100777 --slot-number 22 \
     --tray-index 12 --host-id 2 >inventory.json

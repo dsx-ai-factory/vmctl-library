@@ -61,6 +61,7 @@ for required in \
   "$nvidia_gpu_source/guest/mokka/build.sh" \
   "$nvidia_gpu_source/guest/kmod/nvidia.c" \
   "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile.service" \
+  "$nvidia_gpu_source/guest/udev/70-vmctl-nvidia-gpu.rules" \
   "$nvidia_gpu_source/tool/go.mod" \
   "$vendor_source/pxe/mkosi/bin/mkosi" \
   "$asset_root/disk-imaging.sh" \
@@ -247,6 +248,14 @@ install -m 0755 "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile" \
   "$gpu_output/root/usr/local/libexec/vmctl-nvidia-gpu-profile"
 install -m 0644 "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile.service" \
   "$gpu_output/root/etc/systemd/system/vmctl-nvidia-gpu-profile.service"
+# udev rewrites the profile as each simulated GPU binds; Scout's pre-start
+# script re-triggers PCI events and settles before Scout runs nvidia-smi. The
+# profile lives under /run, and the mock NVML finds it through /etc.
+install -d -m 0755 "$gpu_output/root/usr/lib/udev/rules.d" "$gpu_output/root/etc/nvml-mock"
+install -m 0644 "$nvidia_gpu_source/guest/udev/70-vmctl-nvidia-gpu.rules" \
+  "$gpu_output/root/usr/lib/udev/rules.d/70-vmctl-nvidia-gpu.rules"
+ln -sfn /run/nvml-mock/config.yaml "$gpu_output/root/etc/nvml-mock/config.yaml"
+ln -sfn /run/nvml-mock/overrides.yaml "$gpu_output/root/etc/nvml-mock/overrides.yaml"
 
 cp -a "$vendor_source/pxe/ipxe" "$work_dir/ipxe"
 
