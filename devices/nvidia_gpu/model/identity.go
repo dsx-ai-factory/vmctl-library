@@ -19,19 +19,21 @@ const (
 	ParamHostID        = "host_id"
 )
 
-// Defaults for a tray without parameters. The chassis serial matches the
-// simulated NVLink switch's default, so a standalone tray and switch share a
-// rack.
+// Defaults for a tray without parameters. The chassis serial is as long as a
+// real one, so nvidia-smi reports it whole.
 const (
-	DefaultChassisSerial = "NVSIM-CHASSIS-0"
+	DefaultChassisSerial = "NVSIMCHASSIS0"
 	DefaultSlotNumber    = 1
 	DefaultTrayIndex     = 0
 	DefaultHostID        = 1
 )
 
-// ChassisSerialMax is the longest chassis serial NVML platform info carries:
-// its 16-byte field keeps a terminating NUL.
-const ChassisSerialMax = 15
+// ChassisSerialMax is the longest chassis serial nvidia-smi reports. NVML on
+// Blackwell fills only the first 13 bytes of platform info's 16-byte chassis
+// serial, the length of a real rack serial such as 1822725100200; nvidia-smi
+// renders a longer serial cut to 13 characters, which NICo would then fail to
+// match against the NVLink switch's inventory.
+const ChassisSerialMax = 13
 
 // Tray is a compute tray's place in its rack, as NVML platform info and the
 // NVLink switch's compute node inventory report it.

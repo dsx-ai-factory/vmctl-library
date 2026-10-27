@@ -185,7 +185,7 @@ func TestInventoryDefaultsAndOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	var want strings.Builder
-	fmt.Fprintf(&want, "{\n  \"chassis_serial\": \"NVSIM-CHASSIS-0\",\n  \"slot_number\": 1,\n  \"tray_index\": 0,\n  \"host_id\": 1,\n  \"gpus\": [\n")
+	fmt.Fprintf(&want, "{\n  \"chassis_serial\": \"NVSIMCHASSIS0\",\n  \"slot_number\": 1,\n  \"tray_index\": 0,\n  \"host_id\": 1,\n  \"gpus\": [\n")
 	for index := uint32(0); index < model.GPUs; index++ {
 		gpu, err := tray.GPU(index)
 		if err != nil {

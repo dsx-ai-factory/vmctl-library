@@ -20,7 +20,7 @@ func TestParseTrayDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Tray{ChassisSerial: "NVSIM-CHASSIS-0", SlotNumber: 1, TrayIndex: 0, HostID: 1}
+	want := Tray{ChassisSerial: "NVSIMCHASSIS0", SlotNumber: 1, TrayIndex: 0, HostID: 1}
 	if tray != want {
 		t.Fatalf("ParseTray() = %+v, want %+v", tray, want)
 	}
@@ -49,9 +49,11 @@ func TestParseTrayRejectsInvalidParameters(t *testing.T) {
 		{"tray not a number", map[string]string{"tray_index": "one"},
 			"invalid GPU tray parameter\n  parameter: tray_index\n  expected: an integer from 0 to 255\n  actual: \"one\""},
 		{"empty chassis serial", map[string]string{"chassis_serial": ""},
-			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: 1 to 15 characters\n  actual: \"\""},
-		{"long chassis serial", map[string]string{"chassis_serial": "1234567890123456"},
-			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: 1 to 15 characters\n  actual: \"1234567890123456\""},
+			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: 1 to 13 characters\n  actual: \"\""},
+		// nvidia-smi reports a 14-character serial cut to 13, so NICo would
+		// see a different chassis than the switch inventory names.
+		{"chassis serial longer than nvidia-smi reports", map[string]string{"chassis_serial": "NVLOCAL-RACK-1"},
+			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: 1 to 13 characters\n  actual: \"NVLOCAL-RACK-1\""},
 		{"chassis serial with a space", map[string]string{"chassis_serial": "RACK 1"},
 			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: printable ASCII without spaces\n  actual: \"RACK 1\""},
 	} {

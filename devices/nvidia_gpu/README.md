@@ -26,7 +26,7 @@ the NVLink switch's compute node inventory report it:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
-| `chassis_serial` | `NVSIM-CHASSIS-0` | Rack chassis serial, 1 to 15 printable characters. Matches the simulated switch's default. |
+| `chassis_serial` | `NVSIMCHASSIS0` | Rack chassis serial, 1 to 13 printable characters without spaces. nvidia-smi on Blackwell reports at most 13, the length of a real rack serial. |
 | `slot_number` | `1` | Rack slot of the tray. |
 | `tray_index` | `0` | Index among the rack's compute trays. |
 | `host_id` | `1` | The tray's OS domain. |
