@@ -14,7 +14,7 @@ not advance their revision.
 
 Upstream now supplies all five DPU firmware CLI options and account persistence.
 The former `configurable-dpu-firmware.patch` and `persistent-accounts.patch` have
-been removed. Five downstream patches remain:
+been removed. Six downstream patches remain:
 
 | Patch | Behavior retained | Regression |
 |---|---|---|
@@ -23,6 +23,7 @@ been removed. Five downstream patches remain:
 | [`dpu-config-media.patch`](dpu-config-media.patch) | Expose the DPU's read-only `ConfigCd` with the libvirt backend | Generated DPU media selection |
 | [`boot-once-virtual-media.patch`](boot-once-virtual-media.patch) | Boot an exact inserted medium through the VM adapter | Identity checks, retry states, cancellation and boot failures, and Redfish-to-actor completion |
 | [`hpe-warm-reset.patch`](hpe-warm-reset.patch) | Translate HPE `GracefulRestart` to backend `ForceRestart` | HPE host, Dell host, and BlueField-in-HPE reset/shutdown semantics |
+| [`nvswitch-tray-profiles.patch`](nvswitch-tray-profiles.patch) | Accept the NVSwitch tray profiles (`nvidia_switch_nd5200_ld`, `nvidia_switch_n5700_ld`) as host-role BMCs whose `System_0` controls the tray's power; power shelves stay rejected | Switch chassis identity, NVOS MAC and serial, no DPUs; Redfish reset reaches the power backend |
 
 The boot-order adaptations are scoped to `vm:///system`. Native libvirt retains
 upstream's reset/reboot behavior. The mock's asynchronous actor owns backend

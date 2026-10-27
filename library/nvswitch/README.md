@@ -27,9 +27,28 @@ Service (RMS) drive on a real tray. They run `nvos-sim`, which serves:
 On the switch, `nv` drives NVOS and `nmxc list|create|delete` manages
 partitions through the local NMX-C.
 
-The tray's BMC is a separate VM: use `library/bmc-*` with an NVSwitch tray
-hardware profile. As on real hardware, the BMC serves Redfish and the switch
-OS serves NVUE and NMX-C.
+The tray's BMC is a separate VM, as on real hardware: the BMC serves Redfish
+and the switch OS serves NVUE and NMX-C. Use `library/bmc-*` with an NVSwitch
+tray profile and the NVOS VM as its power target:
+
+```yaml
+vms:
+  nvswitch:
+    image: library/nvswitch-arm64:latest
+  nvswitch-bmc:
+    image: library/bmc-arm64:latest
+    power_target: nvswitch
+    depends_on: [nvswitch]
+    env:
+      BMC_HARDWARE_PROFILE: {value: nvidia_switch_nd5200_ld}
+      BMC_MACHINE_ROLE: {value: host}
+      BMC_DPU_COUNT: {value: "0"}
+```
+
+The BMC presents the `MGX_NVSwitch_0` chassis (an `MT…` serial) and the
+`P3809` board that NICo's site explorer classifies as an NVLink switch tray,
+and its `System_0` reset power-cycles the NVOS VM, which starts NVOS again on
+every boot.
 
 ## Configuration
 
@@ -131,6 +150,9 @@ Stack tests use the library test helpers from the pinned vmctl dependency:
 - `arm64/tests/datapath`: two compute trays; the default partition connects
   every GPU, separate partitions isolate them, and a deleted partition
   disconnects its GPUs.
+- `arm64/tests/tray`: the NVOS VM with its BMC; the BMC's switch identity,
+  power state, and a Redfish reset that power-cycles the NVOS VM back to a
+  serving NVOS.
 - `arm64/tests/rms-conformance`: the real RMS in lab mode (no switch client
   mTLS) drives the tray through placement lookup, certificate configuration,
   scale-up fabric manager configuration, fabric status and NVOS password
@@ -154,5 +176,6 @@ PKI for secure mode at first boot.
 | Certificate import and NVUE/NMX-C mTLS binding | Served; RMS secure mode verified end to end |
 | NVOS SSH, SFTP, `nv`, forced password change | Served; RMS lab mode verified |
 | NVLink data path enforcing partitions | Served, stack-tested |
-| Factory reset, power cycle, NVOS image install | Not yet |
+| Switch tray BMC (Redfish identity, power control) | Served with `library/bmc`, stack-tested |
+| NVOS factory reset, NVUE power cycle, NVOS image install | Not yet |
 | amd64 data path and RMS tests | Not yet (arm64 only) |

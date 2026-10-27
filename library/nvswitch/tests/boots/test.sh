@@ -22,6 +22,7 @@ library_test_task 'validate AMD64 NVLink switch services' vm shell nvswitch -- s
   test -x /usr/local/libexec/nvos-sim
   ! command -v podman >/dev/null
   systemctl is-active --quiet nvos-sim.service
+  systemctl is-enabled --quiet nvos-sim.service
   test -d /var/lib/nvos-sim
   test -S /run/nvos-sim/control.sock
   sshd -T -C user=admin,host=localhost,addr=127.0.0.1 | grep -qx "forcecommand /usr/local/libexec/nvos-login"
