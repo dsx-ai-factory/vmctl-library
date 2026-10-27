@@ -21,6 +21,51 @@ kube() {
   "$kubectl" --kubeconfig "$kubeconfig" "$@"
 }
 
+wait_flavor_admission() {
+  local flavor=$1
+  local wait_seconds=${NICO_LOCAL_DPF_WEBHOOK_WAIT_SECONDS:-300}
+  [[ $wait_seconds =~ ^[1-9][0-9]*$ ]] || {
+    echo 'NICO_LOCAL_DPF_WEBHOOK_WAIT_SECONDS must be a positive integer' >&2
+    return 1
+  }
+  local deadline=$((SECONDS + wait_seconds)) remaining budget pause
+  local detail='No admission response was received'
+  while :; do
+    remaining=$((deadline - SECONDS))
+    if ((remaining <= 0)); then
+      printf 'DPF admission webhook did not become ready for flavor %s within %ss\n' \
+        "$flavor" "$wait_seconds" >&2
+      printf '%s\n' "$detail" >&2
+      return 1
+    fi
+    budget=$remaining
+    ((budget <= 15)) || budget=15
+    # Cached deployment/endpoint conditions can still describe the parent
+    # image's previous boot. Exercise DELETE admission without changing the
+    # flavor, before replace --force performs its real delete/create pair.
+    if detail=$(kube delete dpuflavor "$flavor" -n "$namespace" \
+      --dry-run=server --wait=false --request-timeout="${budget}s" 2>&1); then
+      return 0
+    fi
+    if [[ $detail != *'failed calling webhook'* ]] ||
+       [[ $detail != *'connection refused'* &&
+          $detail != *'no endpoints available'* &&
+          $detail != *'context deadline exceeded'* &&
+          $detail != *'i/o timeout'* &&
+          $detail != *'TLS handshake timeout'* ]]; then
+      printf 'DPF flavor deletion preflight failed for %s\n%s\n' "$flavor" "$detail" >&2
+      return 1
+    fi
+    printf 'Waiting for DPF admission webhook before replacing flavor %s\n' "$flavor" >&2
+    remaining=$((deadline - SECONDS))
+    if ((remaining > 0)); then
+      pause=$remaining
+      ((pause <= 5)) || pause=5
+      sleep "$pause"
+    fi
+  done
+}
+
 flavors=
 for _attempt in {1..300}; do
   if flavors=$(kube get dpuflavors -n "$namespace" -o json 2>/dev/null) &&
@@ -198,6 +243,7 @@ for flavor in "${flavor_names[@]}"; do
       .status
     )
   ' <<<"$current")
+  wait_flavor_admission "$flavor"
   printf '%s\n' "$replacement" |
     kube replace --force -f - >/dev/null
   configured_flavors=$((configured_flavors + 1))
