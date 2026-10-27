@@ -104,6 +104,17 @@ device's identity model. Build it with `go build -buildvcs=false` in `tool`.
   entry for the simulated NVLink switch's inventory (`NVSWITCH_INVENTORY`),
   from the same parameters as the device.
 
+## Boot unit
+
+`guest/systemd/vmctl-nvidia-gpu-profile.service` runs
+`guest/systemd/vmctl-nvidia-gpu-profile` once at boot, before `forge-scout`
+and `nvidia-persistenced`. After udev settles, it writes
+`/etc/nvml-mock/config.yaml` with `nvidia-gpu-tray profile`, using Mokka's
+GB200 profile as the base. It does nothing when no simulated GPU is present,
+because the stub driver then never loads. Install the script in
+`/usr/local/libexec` and the tool in `/usr/local/bin`. NICo's lab Scout image
+installs both (`library/nico/lab-arm64`).
+
 ## Guest NVML stack
 
 `guest/mokka/build.sh OUTPUT` builds, for the machine's architecture:
