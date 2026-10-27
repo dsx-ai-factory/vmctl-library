@@ -220,6 +220,45 @@ async fn hpe_warm_reset_is_force_restart() {
 }
 
 #[tokio::test]
+async fn nvswitch_tray_reset_reaches_the_power_backend() {
+    for hardware in [
+        HardwareType::NvidiaSwitchNd5200Ld,
+        HardwareType::NvidiaSwitchN5700Ld,
+    ] {
+        let callbacks = Arc::new(TestCallbacks::new(MockPowerState::On));
+        let (router, _state) = machine_router(
+            &host_info(hardware),
+            callbacks.clone(),
+            "host".into(),
+            false,
+            media_options(),
+        );
+        let (status, system) =
+            request(&router, "GET", "/redfish/v1/Systems/System_0", Value::Null).await;
+        assert_eq!(status, StatusCode::OK, "{hardware:?}");
+        assert_eq!(system["PowerState"], "On", "{hardware:?}");
+        assert_eq!(
+            request(
+                &router,
+                "POST",
+                "/redfish/v1/Systems/System_0/Actions/ComputerSystem.Reset",
+                json!({"ResetType": "ForceRestart"}),
+            )
+            .await
+            .0,
+            StatusCode::OK,
+            "{hardware:?}"
+        );
+        callbacks.wait_for_command_count(1).await;
+        assert_eq!(
+            callbacks.commands.lock().unwrap()[0],
+            ResourceResetType::ForceRestart,
+            "{hardware:?}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn explicit_media_boot_route_validates_missing_identity() {
     let (_dir, _backend, router, _state) = fixture().await;
     let (status, _) = request(

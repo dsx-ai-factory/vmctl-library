@@ -1,0 +1,357 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+//! The switch tray's identity and the NVLink domain it serves.
+//!
+//! A deployment supplies the tray's rack placement and, once compute trays
+//! are cabled to it, the GPUs of the domain. Everything else NVOS reports is
+//! derived from these values, so a restart with the same inputs presents the
+//! same switch.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use nmxc_mock::{SimComputeNode, SimDomain, SimGpu, SimSwitch};
+use serde::Deserialize;
+use uuid::Uuid;
+
+/// Where the tray sits and what the NVLink domain contains.
+#[derive(Clone, Debug)]
+pub struct Site {
+    /// The rack chassis serial NVOS reports as `chassis-sn`.
+    pub chassis_serial: String,
+    /// The switch tray's own serial number.
+    pub switch_serial: String,
+    /// The rack slot the tray occupies.
+    pub slot_number: u32,
+    /// The tray's index among the rack's switch trays; RMS elects the tray
+    /// with the lowest index as the fabric manager primary.
+    pub tray_index: u32,
+    /// The rack topology identifier NVOS reports as `topology-id`.
+    pub topology_id: u32,
+    /// NVSwitch ASICs on the tray.
+    pub asics: u32,
+    /// The NVLink domain UUID NMX-C reports in every response header.
+    pub domain_uuid: Uuid,
+    /// The compute trays cabled to the domain and their GPUs.
+    pub compute_nodes: Vec<SimComputeNode>,
+    /// The switch NIC each cabled compute tray's NVLink traffic arrives on.
+    pub tray_links: Vec<TrayLink>,
+}
+
+/// The switch side of a compute tray's NVLink cabling.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrayLink {
+    pub tray_index: u32,
+    /// MAC of the switch NIC cabled to the tray, lowercase.
+    pub mac: String,
+    /// The tray's GPUs as (fabric GUID, module ID).
+    pub gpus: Vec<(u64, u32)>,
+}
+
+impl TrayLink {
+    /// The name the switch gives the link interface.
+    pub fn interface(&self) -> String {
+        format!("nvl{}", self.tray_index)
+    }
+}
+
+/// The compute trays of an inventory and their cabling.
+#[derive(Clone, Debug, Default)]
+pub struct Inventory {
+    pub compute_nodes: Vec<SimComputeNode>,
+    pub tray_links: Vec<TrayLink>,
+}
+
+impl Site {
+    /// The domain UUID a tray reports when the deployment does not choose one:
+    /// stable for a chassis, so every tray of a rack agrees on it.
+    pub fn default_domain_uuid(chassis_serial: &str) -> Uuid {
+        Uuid::new_v5(
+            &Uuid::NAMESPACE_OID,
+            format!("nvos-sim/{chassis_serial}").as_bytes(),
+        )
+    }
+
+    /// The single NMX-C domain this tray serves.
+    pub fn domain(&self) -> SimDomain {
+        SimDomain {
+            key: self.chassis_serial.clone(),
+            domain_uuid: self.domain_uuid,
+            nvos_ips: Vec::new(),
+            switches: vec![SimSwitch {
+                chassis_serial: self.chassis_serial.clone(),
+                slot_number: self.slot_number,
+                tray_index: self.tray_index,
+                num_switches: self.asics,
+            }],
+            compute_nodes: self.compute_nodes.clone(),
+        }
+    }
+}
+
+/// A failure to read the domain inventory.
+#[derive(Debug, thiserror::Error)]
+pub enum InventoryError {
+    #[error(
+        "cannot read NVLink domain inventory\n  inventory path: {path}\n  system error: {source}"
+    )]
+    Read {
+        path: PathBuf,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error(
+        "NVLink domain inventory is not valid JSON\n  inventory path: {path}\n  system error: {source}"
+    )]
+    Parse {
+        path: PathBuf,
+        #[source]
+        source: serde_json::Error,
+    },
+    #[error(
+        "NVLink domain inventory lists a GPU twice\n  inventory path: {path}\n  GPU uid: {uid:#018x}"
+    )]
+    DuplicateGpu { path: PathBuf, uid: u64 },
+    #[error(
+        "NVLink domain inventory has an invalid link MAC\n  inventory path: {path}\n  compute tray index: {tray_index}\n  link mac: {mac}"
+    )]
+    InvalidLinkMac {
+        path: PathBuf,
+        tray_index: u32,
+        mac: String,
+    },
+    #[error(
+        "NVLink domain inventory cables two compute trays with the same tray index\n  inventory path: {path}\n  compute tray index: {tray_index}"
+    )]
+    DuplicateTrayLink { path: PathBuf, tray_index: u32 },
+}
+
+/// The inventory file: the compute trays cabled to this NVLink domain.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InventoryFile {
+    #[serde(default)]
+    compute_nodes: Vec<ComputeNodeEntry>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ComputeNodeEntry {
+    chassis_serial: String,
+    slot_number: u32,
+    tray_index: u32,
+    #[serde(default)]
+    host_id: u32,
+    /// MAC of the switch NIC cabled to this tray; omitted when the tray's
+    /// NVLink traffic is not simulated.
+    #[serde(default)]
+    link_mac: Option<String>,
+    gpus: Vec<GpuEntry>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GpuEntry {
+    /// The GPU fabric GUID, as `nvidia-smi` reports `platform.gpu_fabric_guid`:
+    /// a `0x`-prefixed hexadecimal string or a plain number.
+    #[serde(deserialize_with = "fabric_guid")]
+    uid: u64,
+    module_id: u32,
+}
+
+fn fabric_guid<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<u64, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Guid {
+        Number(u64),
+        Text(String),
+    }
+    match Guid::deserialize(deserializer)? {
+        Guid::Number(uid) => Ok(uid),
+        Guid::Text(text) => {
+            let parsed = match text.strip_prefix("0x").or_else(|| text.strip_prefix("0X")) {
+                Some(hex) => u64::from_str_radix(hex, 16),
+                None => text.parse(),
+            };
+            parsed.map_err(|_| {
+                serde::de::Error::custom(format!(
+                    "GPU fabric GUID {text:?} is neither 0x-prefixed hexadecimal nor decimal"
+                ))
+            })
+        }
+    }
+}
+
+/// Reads the compute trays of the domain from `path`.
+pub fn read_inventory(path: &Path) -> Result<Inventory, InventoryError> {
+    let text = fs::read_to_string(path).map_err(|source| InventoryError::Read {
+        path: path.to_path_buf(),
+        source,
+    })?;
+    parse_inventory(path, &text)
+}
+
+/// Parses an inventory; `path` names its source in diagnostics.
+pub fn parse_inventory(path: &Path, text: &str) -> Result<Inventory, InventoryError> {
+    let file: InventoryFile =
+        serde_json::from_str(text).map_err(|source| InventoryError::Parse {
+            path: path.to_path_buf(),
+            source,
+        })?;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut cabled = std::collections::BTreeSet::new();
+    let mut nodes = Vec::with_capacity(file.compute_nodes.len());
+    let mut tray_links = Vec::new();
+    for node in file.compute_nodes {
+        if let Some(mac) = &node.link_mac {
+            let canonical = canonical_mac(mac).ok_or_else(|| InventoryError::InvalidLinkMac {
+                path: path.to_path_buf(),
+                tray_index: node.tray_index,
+                mac: mac.clone(),
+            })?;
+            if !cabled.insert(node.tray_index) {
+                return Err(InventoryError::DuplicateTrayLink {
+                    path: path.to_path_buf(),
+                    tray_index: node.tray_index,
+                });
+            }
+            tray_links.push(TrayLink {
+                tray_index: node.tray_index,
+                mac: canonical,
+                gpus: node
+                    .gpus
+                    .iter()
+                    .map(|gpu| (gpu.uid, gpu.module_id))
+                    .collect(),
+            });
+        }
+        let mut gpus = Vec::with_capacity(node.gpus.len());
+        for gpu in node.gpus {
+            if !seen.insert(gpu.uid) {
+                return Err(InventoryError::DuplicateGpu {
+                    path: path.to_path_buf(),
+                    uid: gpu.uid,
+                });
+            }
+            gpus.push(SimGpu {
+                uid: gpu.uid,
+                module_id: gpu.module_id,
+            });
+        }
+        nodes.push(SimComputeNode {
+            chassis_serial: node.chassis_serial,
+            slot_number: node.slot_number,
+            tray_index: node.tray_index,
+            host_id: node.host_id,
+            gpus,
+        });
+    }
+    Ok(Inventory {
+        compute_nodes: nodes,
+        tray_links,
+    })
+}
+
+/// A MAC address as six colon-separated lowercase hex octets.
+fn canonical_mac(text: &str) -> Option<String> {
+    let octets: Vec<&str> = text.split(':').collect();
+    let valid = octets.len() == 6
+        && octets
+            .iter()
+            .all(|octet| octet.len() == 2 && octet.chars().all(|c| c.is_ascii_hexdigit()));
+    valid.then(|| text.to_ascii_lowercase())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(text: &str) -> Result<Vec<SimComputeNode>, InventoryError> {
+        parse_inventory(Path::new("inventory.json"), text).map(|inventory| inventory.compute_nodes)
+    }
+
+    #[test]
+    fn reads_hex_and_decimal_fabric_guids() {
+        let nodes = parse(
+            r#"{"compute_nodes":[{"chassis_serial":"RACK1","slot_number":3,"tray_index":2,
+                "gpus":[{"uid":"0x00000a1b2c3d4e01","module_id":1},{"uid":42,"module_id":2}]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(nodes.len(), 1);
+        assert_eq!(nodes[0].host_id, 0);
+        let uids: Vec<u64> = nodes[0].gpus.iter().map(|gpu| gpu.uid).collect();
+        assert_eq!(uids, vec![0x0a1b_2c3d_4e01, 42]);
+    }
+
+    #[test]
+    fn rejects_duplicate_gpus_across_trays() {
+        let error = parse(
+            r#"{"compute_nodes":[
+                {"chassis_serial":"R","slot_number":1,"tray_index":0,"gpus":[{"uid":7,"module_id":1}]},
+                {"chassis_serial":"R","slot_number":2,"tray_index":1,"gpus":[{"uid":"0x7","module_id":1}]}]}"#,
+        )
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "NVLink domain inventory lists a GPU twice\n  inventory path: inventory.json\n  GPU uid: 0x0000000000000007"
+        );
+    }
+
+    #[test]
+    fn rejects_malformed_fabric_guid() {
+        let error = parse(
+            r#"{"compute_nodes":[{"chassis_serial":"R","slot_number":1,"tray_index":0,
+                "gpus":[{"uid":"0xnothex","module_id":1}]}]}"#,
+        )
+        .unwrap_err();
+        assert!(matches!(error, InventoryError::Parse { .. }), "{error}");
+    }
+
+    #[test]
+    fn cabled_trays_name_their_switch_link() {
+        let inventory = parse_inventory(
+            Path::new("inventory.json"),
+            r#"{"compute_nodes":[{"chassis_serial":"R","slot_number":3,"tray_index":2,
+                "link_mac":"02:AA:00:00:00:02","gpus":[{"uid":7,"module_id":1}]},
+                {"chassis_serial":"R","slot_number":4,"tray_index":3,"gpus":[]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            inventory.tray_links,
+            vec![TrayLink {
+                tray_index: 2,
+                mac: "02:aa:00:00:00:02".into(),
+                gpus: vec![(7, 1)],
+            }]
+        );
+        assert_eq!(inventory.tray_links[0].interface(), "nvl2");
+        let error = parse_inventory(
+            Path::new("inventory.json"),
+            r#"{"compute_nodes":[{"chassis_serial":"R","slot_number":3,"tray_index":2,
+                "link_mac":"02:aa:00","gpus":[]}]}"#,
+        )
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "NVLink domain inventory has an invalid link MAC\n  inventory path: inventory.json\n  compute tray index: 2\n  link mac: 02:aa:00"
+        );
+    }
+
+    #[test]
+    fn empty_inventory_is_a_domain_without_gpus() {
+        assert!(parse("{}").unwrap().is_empty());
+    }
+
+    #[test]
+    fn default_domain_uuid_is_stable_per_chassis() {
+        assert_eq!(
+            Site::default_domain_uuid("RACK1"),
+            Site::default_domain_uuid("RACK1")
+        );
+        assert_ne!(
+            Site::default_domain_uuid("RACK1"),
+            Site::default_domain_uuid("RACK2")
+        );
+    }
+}

@@ -91,4 +91,44 @@ mod vm_patch_audit {
             }
         }
     }
+
+    #[test]
+    fn nvswitch_tray_profiles_run_as_switch_bmcs() {
+        for profile in ["nvidia_switch_nd5200_ld", "nvidia_switch_n5700_ld"] {
+            let args = Args::try_parse_from(["bmc-mock", "--hardware-profile", profile]).unwrap();
+            args.validate().unwrap();
+            let AppType::JustMockApp { machine, .. } = args.app_type() else {
+                panic!("mock expected");
+            };
+            let bmc_mock::MachineInfo::Host(tray) = machine.machine_info() else {
+                panic!("{profile}: an NVSwitch tray runs as a host-role BMC");
+            };
+            assert_eq!(tray.nvos_mac_addresses.len(), 1, "{profile}");
+            assert!(
+                tray.switch_serial_number
+                    .as_deref()
+                    .is_some_and(|serial| serial.starts_with("MT")),
+                "{profile}: {:?}",
+                tray.switch_serial_number
+            );
+            assert!(tray.dpus.is_empty(), "{profile}");
+
+            let with_dpu = Args::try_parse_from([
+                "bmc-mock",
+                "--hardware-profile",
+                profile,
+                "--dpu-count",
+                "1",
+            ])
+            .unwrap();
+            assert!(with_dpu.validate().is_err(), "{profile}: a switch tray has no DPUs");
+        }
+        let shelf = Args::try_parse_from(["bmc-mock", "--hardware-profile", "liteon_power_shelf"])
+            .unwrap_err()
+            .to_string();
+        assert!(
+            shelf.contains("hardware profile is not a host, DPU or NVSwitch tray"),
+            "{shelf}"
+        );
+    }
 }

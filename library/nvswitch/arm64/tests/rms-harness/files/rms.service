@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[Unit]
+Description=Rack Management Service (conformance harness)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+Environment=RMS_ALLOW_INSECURE=1
+ExecStart=/usr/local/bin/rackmanagementservice --config /etc/rms/config.toml
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target
