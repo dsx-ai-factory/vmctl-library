@@ -9,6 +9,8 @@
 //! transport security the manager's encryption selects.
 
 use std::net::SocketAddr;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use axum_server::tls_rustls::RustlsConfig;
@@ -17,9 +19,9 @@ use rustls::RootCertStore;
 use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
 use rustls::server::WebPkiClientVerifier;
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, UnixListener};
 use tokio::sync::watch;
-use tokio_stream::wrappers::TcpListenerStream;
+use tokio_stream::wrappers::{TcpListenerStream, UnixListenerStream};
 use tonic::transport::{Certificate, Identity, ServerTlsConfig};
 
 use crate::nmxc::Controller;
@@ -31,6 +33,12 @@ pub enum ListenerError {
     #[error("cannot listen\n  listen address: {address}\n  system error: {source}")]
     Bind {
         address: SocketAddr,
+        #[source]
+        source: std::io::Error,
+    },
+    #[error("cannot listen\n  socket path: {path}\n  system error: {source}")]
+    BindLocal {
+        path: PathBuf,
         #[source]
         source: std::io::Error,
     },
@@ -221,6 +229,46 @@ pub async fn serve_nmxc(
             return Ok(());
         }
     }
+}
+
+/// Binds the operator socket on which NMX-C serves `nmxc` on the switch
+/// itself. Only root may connect.
+pub fn bind_nmxc_local(path: &Path) -> Result<UnixListener, ListenerError> {
+    let bind = |source| ListenerError::BindLocal {
+        path: path.to_path_buf(),
+        source,
+    };
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(bind)?;
+    }
+    match std::fs::remove_file(path) {
+        Ok(()) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(source) => return Err(bind(source)),
+    }
+    let listener = UnixListener::bind(path).map_err(bind)?;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600)).map_err(bind)?;
+    Ok(listener)
+}
+
+/// Serves NMX-C to operators on the switch over `listener`, in plaintext and
+/// whatever the network exposure: fabric managers secure the network port,
+/// while `nmxc` keeps working on the switch. Returns when `shutdown` completes.
+pub async fn serve_nmxc_local(
+    listener: UnixListener,
+    controller: Arc<Controller>,
+    mut shutdown: watch::Receiver<bool>,
+) -> Result<(), ListenerError> {
+    tonic::transport::Server::builder()
+        .add_service(NmxControllerServer::from_arc(controller))
+        .serve_with_incoming_shutdown(UnixListenerStream::new(listener), async move {
+            // An error means the sender is gone, which also means stop.
+            if let Err(error) = shutdown.wait_for(|stop| *stop).await {
+                tracing::debug!(%error, "NMX-C operator socket stop signal closed");
+            }
+        })
+        .await?;
+    Ok(())
 }
 
 fn security_name(security: &GrpcSecurity) -> &'static str {
