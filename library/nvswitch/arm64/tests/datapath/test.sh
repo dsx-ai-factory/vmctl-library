@@ -47,7 +47,7 @@ enable_controller() {
   nvue POST /cluster/apps/nmx-controller/manager \
     '{"@update":{"state":"start","parameters":{"state":"enabled"}}}' >/dev/null
   for _ in $(seq 30); do
-    if vm shell nvswitch -- nmxc list >/dev/null 2>&1; then
+    if vm shell nvswitch -- sudo nmxc list >/dev/null 2>&1; then
       return 0
     fi
     sleep 1
@@ -56,7 +56,7 @@ enable_controller() {
 }
 
 nmxc() {
-  vm shell nvswitch -- nmxc "$@"
+  vm shell nvswitch -- sudo nmxc "$@"
 }
 
 # reaches <tray> <module> <peer address>: one ping out the GPU's interface.
