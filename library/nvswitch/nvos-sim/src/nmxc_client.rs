@@ -13,9 +13,17 @@
 //! nmxc create <name> <gpu-uid>...
 //! nmxc delete <partition-id>
 //! ```
+//!
+//! It connects to the controller's operator socket, which stays plaintext
+//! when a fabric manager secures NMX-C's network port, or to `NMXC_ENDPOINT`:
+//! `unix:<path>` or an `http://` URL.
 
 use libnmxc::nmxc_model as nmx;
 use libnmxc::nmxc_model::nmx_controller_client::NmxControllerClient;
+use tonic::transport::{Channel, Endpoint};
+
+/// Where the switch's NMX controller serves operators.
+pub const DEFAULT_SOCKET: &str = "/run/nvos-sim/nmxc.sock";
 
 /// What `nmxc` printed and how it exited.
 pub struct Outcome {
@@ -62,9 +70,11 @@ async fn execute(endpoint: &str, arguments: &[String]) -> Result<String, String>
             );
         }
     };
-    let mut client = NmxControllerClient::connect(endpoint.to_string())
-        .await
-        .map_err(|error| format!("cannot reach NMX-C at {endpoint}: {error}"))?;
+    let mut client = NmxControllerClient::new(
+        connect(endpoint)
+            .await
+            .map_err(|error| format!("cannot reach NMX-C at {endpoint}: {error}"))?,
+    );
     match request {
         Request::List => {
             let response = client
@@ -142,4 +152,23 @@ fn check(header: Option<&nmx::ServerHeader>) -> Result<(), String> {
     } else {
         Err(format!("NMX-C returned {}", code.as_str_name()))
     }
+}
+
+/// Connects to `unix:<path>` or an `http://` URL.
+async fn connect(endpoint: &str) -> Result<Channel, tonic::transport::Error> {
+    let Some(path) = endpoint.strip_prefix("unix:") else {
+        return Endpoint::from_shared(endpoint.to_string())?.connect().await;
+    };
+    let path = path.to_string();
+    // The URI only satisfies the endpoint; the connector picks the socket.
+    Endpoint::from_static("http://nmxc.local")
+        .connect_with_connector(tower::service_fn(move |_| {
+            let path = path.clone();
+            async move {
+                tokio::net::UnixStream::connect(path)
+                    .await
+                    .map(hyper_util::rt::TokioIo::new)
+            }
+        }))
+        .await
 }

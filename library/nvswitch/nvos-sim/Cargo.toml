@@ -26,6 +26,7 @@ base64 = { workspace = true }
 carbide-nmxc-mock = { path = "../nmxc-mock" }
 chrono = { workspace = true }
 clap = { workspace = true }
+hyper-util = { features = ["tokio"], workspace = true }
 libnmxc = { path = "../libnmxc", features = ["server"] }
 rcgen = { workspace = true }
 rustls = { workspace = true }
@@ -36,6 +37,7 @@ thiserror = { workspace = true }
 tokio-stream = { workspace = true }
 tokio = { features = ["full"], workspace = true }
 tonic = { workspace = true }
+tower = { features = ["util"], workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { features = ["env-filter"], workspace = true }
 uuid = { features = ["v5", "serde"], workspace = true }
@@ -45,7 +47,6 @@ x509-parser = { workspace = true }
 http-body-util = { workspace = true }
 tempfile = { workspace = true }
 tokio-rustls = { workspace = true }
-tower = { features = ["util"], workspace = true }
 
 [lints]
 workspace = true

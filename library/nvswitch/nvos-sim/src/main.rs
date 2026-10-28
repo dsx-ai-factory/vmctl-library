@@ -68,6 +68,9 @@ struct Args {
     /// NMX-C listen address.
     #[arg(long, env = "NVOS_SIM_NMXC_LISTEN", default_value = "0.0.0.0:9370")]
     nmxc_listen: SocketAddr,
+    /// Operator socket on which NMX-C serves `nmxc` on the switch.
+    #[arg(long, env = "NVOS_SIM_NMXC_SOCKET", default_value = nvos_sim::nmxc_client::DEFAULT_SOCKET)]
+    nmxc_socket: PathBuf,
     /// Control socket for `nv` and logins.
     #[arg(long, env = "NVOS_SIM_CONTROL_SOCKET", default_value = control::DEFAULT_SOCKET)]
     control_socket: PathBuf,
@@ -143,8 +146,8 @@ fn nv(socket: &std::path::Path) -> ExitCode {
 /// `nmxc`: partitions through the local NMX controller's gRPC API.
 #[tokio::main(flavor = "current_thread")]
 async fn nmxc() -> ExitCode {
-    let endpoint =
-        std::env::var("NMXC_ENDPOINT").unwrap_or_else(|_| "http://127.0.0.1:9370".into());
+    let endpoint = std::env::var("NMXC_ENDPOINT")
+        .unwrap_or_else(|_| format!("unix:{}", nvos_sim::nmxc_client::DEFAULT_SOCKET));
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let outcome = nvos_sim::nmxc_client::run(&endpoint, &arguments).await;
     print!("{}", outcome.stdout);
@@ -240,6 +243,11 @@ async fn run(args: Args) -> Result<(), StartError> {
             }
         },
     ));
+    let mut nmxc_local = tokio::spawn(listeners::serve_nmxc_local(
+        listeners::bind_nmxc_local(&args.nmxc_socket)?,
+        Arc::clone(&controller),
+        stopping.clone(),
+    ));
     let mut nmxc = tokio::spawn(listeners::serve_nmxc(
         args.nmxc_listen,
         controller,
@@ -250,6 +258,7 @@ async fn run(args: Args) -> Result<(), StartError> {
         () = shutdown_signal() => None,
         result = &mut nvue => Some(("NVUE", result)),
         result = &mut nmxc => Some(("NMX-C", result)),
+        result = &mut nmxc_local => Some(("NMX-C operator socket", result)),
     };
     stop.send_replace(true);
     if let Some((listener, result)) = early {
@@ -260,6 +269,9 @@ async fn run(args: Args) -> Result<(), StartError> {
         .map_err(|error| StartError::Task("NVUE", error.to_string()))??;
     nmxc.await
         .map_err(|error| StartError::Task("NMX-C", error.to_string()))??;
+    nmxc_local
+        .await
+        .map_err(|error| StartError::Task("NMX-C operator socket", error.to_string()))??;
     Ok(())
 }
 
