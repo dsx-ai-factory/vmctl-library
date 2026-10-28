@@ -19,6 +19,9 @@ TENANT_IP_PREFIX=${NICO_LOCAL_TENANT_IP_PREFIX:-10.123.0.0}
 ALLOCATION_NAME=${NICO_LOCAL_ALLOCATION_NAME:-nico-local-network-allocation}
 WAIT_SECONDS=${NICO_LOCAL_VPC_WAIT_SECONDS:-600}
 VERIFY_UNALLOCATED_HOST=${NICO_LOCAL_VERIFY_UNALLOCATED_HOST:-true}
+# Optional: an NVLink logical partition to create and make the VPC's
+# default, so NICo connects every GPU of the VPC's instances to it.
+NVLINK_PARTITION_NAME=${NICO_LOCAL_NVLINK_LOGICAL_PARTITION_NAME:-}
 
 case "$VERIFY_UNALLOCATED_HOST" in
   true|false) ;;
@@ -375,6 +378,36 @@ printf '%s\n' "$ip_block" |
   exit 1
 }
 
+nvlink_partition_id=
+if [ -n "$NVLINK_PARTITION_NAME" ]; then
+  # NVLink logical partitions require the Site's NVLink partition capability.
+  site=$(rest GET "/site/$site_id")
+  if ! printf '%s\n' "$site" | jq -e '.capabilities.nvLinkPartition == true' >/dev/null; then
+    site=$(rest PATCH "/site/$site_id" '{"capabilities":{"nvLinkPartition":true}}')
+    printf '%s\n' "$site" | jq -e '.capabilities.nvLinkPartition == true' >/dev/null || {
+      echo "NICo did not enable NVLink partitions for Site $site_id" >&2
+      exit 1
+    }
+    echo "enabled NVLink partitions for Site $site_id"
+  fi
+  partitions=$(rest GET "/nvlink-logical-partition?siteId=$site_id&pageSize=100")
+  partition=$(printf '%s\n' "$partitions" |
+    jq -c --arg name "$NVLINK_PARTITION_NAME" \
+      '[.[] | select(.name == $name)] | if length == 0 then empty elif length == 1 then .[0] else error("ambiguous matching resources") end')
+  if [ -n "$partition" ]; then
+    nvlink_partition_id=$(printf '%s\n' "$partition" | jq -er '.id')
+    echo "using existing NVLink logical partition $NVLINK_PARTITION_NAME ($nvlink_partition_id)"
+  else
+    payload=$(jq -nc --arg name "$NVLINK_PARTITION_NAME" --arg site "$site_id" \
+      '{name: $name, description: "NVLink logical partition for the vmctl NICo lab", siteId: $site}')
+    partition=$(rest POST /nvlink-logical-partition "$payload")
+    nvlink_partition_id=$(printf '%s\n' "$partition" | jq -er '.id')
+    echo "created NVLink logical partition $NVLINK_PARTITION_NAME ($nvlink_partition_id)"
+  fi
+  wait_for_status nvlink-logical-partition "$nvlink_partition_id" \
+    "NVLink logical partition $NVLINK_PARTITION_NAME"
+fi
+
 vpcs=$(rest GET "/vpc?siteId=$site_id&pageSize=100")
 vpc=$(printf '%s\n' "$vpcs" |
   jq -c --arg name "$VPC_NAME" \
@@ -386,18 +419,24 @@ if [ -n "$vpc" ]; then
     echo "existing VPC $VPC_NAME uses $vpc_type, expected FNN" >&2
     exit 1
   }
+  vpc_partition=$(printf '%s\n' "$vpc" | jq -r '.nvLinkLogicalPartitionId // empty')
+  [ "$vpc_partition" = "$nvlink_partition_id" ] || {
+    echo "existing VPC $VPC_NAME has NVLink logical partition ${vpc_partition:-none}, expected ${nvlink_partition_id:-none}" >&2
+    exit 1
+  }
   echo "using existing VPC $VPC_NAME ($vpc_id)"
 else
   payload=$(jq -nc \
     --arg name "$VPC_NAME" \
     --arg site "$site_id" \
+    --arg partition "$nvlink_partition_id" \
     '{
       name: $name,
       description: "Two-host isolated VPC for the vmctl NICo lab",
       siteId: $site,
       networkVirtualizationType: "FNN",
       routingProfile: "internal"
-    }')
+    } + (if $partition == "" then {} else {nvLinkLogicalPartitionId: $partition} end)')
   vpc=$(rest POST /vpc "$payload")
   vpc_id=$(printf '%s\n' "$vpc" | jq -er '.id')
   echo "created VPC $VPC_NAME ($vpc_id)"

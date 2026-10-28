@@ -21,6 +21,9 @@ site_name=${NICO_SITE_NAME:-nico-local-dns-lab}
 use_dpf=${NICO_LOCAL_EXPECTED_MACHINE_DPF:-false}
 machine_prefix=${NICO_LOCAL_EXPECTED_MACHINE_PREFIX:-nico-local}
 machine_count=${NICO_LOCAL_EXPECTED_MACHINE_COUNT:-3}
+# Optional: the expected rack every machine belongs to. NICo records a
+# machine's rack only when it first creates the machine.
+rack_id=${NICO_LOCAL_EXPECTED_MACHINE_RACK_ID:-}
 api_attempts=${NICO_LOCAL_REST_API_ATTEMPTS:-12}
 api_retry_seconds=${NICO_LOCAL_REST_API_RETRY_SECONDS:-5}
 case "$use_dpf" in
@@ -30,6 +33,12 @@ esac
 case "$machine_count" in
   [2-8]) ;;
   *) echo "NICO_LOCAL_EXPECTED_MACHINE_COUNT must be an integer from 2 through 8" >&2; exit 2 ;;
+esac
+case "$rack_id" in
+  *[!A-Za-z0-9._-]*)
+    echo "NICO_LOCAL_EXPECTED_MACHINE_RACK_ID must be a rack ID of letters, digits, dots, dashes and underscores" >&2
+    exit 2
+    ;;
 esac
 case "$machine_prefix" in
   ''|*[!a-z0-9-]*|-*|*-)
@@ -109,11 +118,13 @@ for number in $(seq 1 "$machine_count"); do
   if [ "$use_dpf" = true ]; then
     request=$(jq -nc --arg site "$site_id" --arg mac "$host_bmc_mac" \
       --arg chassis "$chassis_serial" --arg dpu "$dpu_serial" --arg name "$machine_name" \
-      '{siteId:$site,bmcMacAddress:$mac,defaultBmcUsername:"root",defaultBmcPassword:"factory_password",chassisSerialNumber:$chassis,fallbackDPUSerialNumbers:[$dpu],name:$name,description:"vm NICo local DPF lab",isDpfEnabled:true,hostLifecycleProfile:{disableLockdown:true}}')
+      --arg rack "$rack_id" \
+      '{siteId:$site,bmcMacAddress:$mac,defaultBmcUsername:"root",defaultBmcPassword:"factory_password",chassisSerialNumber:$chassis,fallbackDPUSerialNumbers:[$dpu],name:$name,description:"vm NICo local DPF lab",isDpfEnabled:true,hostLifecycleProfile:{disableLockdown:true}} + (if $rack == "" then {} else {rackId:$rack} end)')
   else
     request=$(jq -nc --arg site "$site_id" --arg mac "$host_bmc_mac" \
       --arg chassis "$chassis_serial" --arg dpu "$dpu_serial" --arg name "$machine_name" \
-      '{siteId:$site,bmcMacAddress:$mac,defaultBmcUsername:"root",defaultBmcPassword:"factory_password",chassisSerialNumber:$chassis,fallbackDPUSerialNumbers:[$dpu],name:$name,description:"vm NICo local Multus lab",isDpfEnabled:false,hostLifecycleProfile:{disableLockdown:true}}')
+      --arg rack "$rack_id" \
+      '{siteId:$site,bmcMacAddress:$mac,defaultBmcUsername:"root",defaultBmcPassword:"factory_password",chassisSerialNumber:$chassis,fallbackDPUSerialNumbers:[$dpu],name:$name,description:"vm NICo local Multus lab",isDpfEnabled:false,hostLifecycleProfile:{disableLockdown:true}} + (if $rack == "" then {} else {rackId:$rack} end)')
   fi
   api POST /expected-machine "$request" >/dev/null
 done
