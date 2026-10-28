@@ -380,6 +380,16 @@ printf '%s\n' "$ip_block" |
 
 nvlink_partition_id=
 if [ -n "$NVLINK_PARTITION_NAME" ]; then
+  # NVLink logical partitions require the Site's NVLink partition capability.
+  site=$(rest GET "/site/$site_id")
+  if ! printf '%s\n' "$site" | jq -e '.capabilities.nvLinkPartition == true' >/dev/null; then
+    site=$(rest PATCH "/site/$site_id" '{"capabilities":{"nvLinkPartition":true}}')
+    printf '%s\n' "$site" | jq -e '.capabilities.nvLinkPartition == true' >/dev/null || {
+      echo "NICo did not enable NVLink partitions for Site $site_id" >&2
+      exit 1
+    }
+    echo "enabled NVLink partitions for Site $site_id"
+  fi
   partitions=$(rest GET "/nvlink-logical-partition?siteId=$site_id&pageSize=100")
   partition=$(printf '%s\n' "$partitions" |
     jq -c --arg name "$NVLINK_PARTITION_NAME" \
