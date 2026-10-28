@@ -42,7 +42,7 @@ async fn switch() -> Switch {
         asics: 2,
         domain_uuid: Site::default_domain_uuid("1"),
         compute_nodes: Vec::new(),
-        tray_links: Vec::new(),
+        gpu_links: Vec::new(),
     };
     let controller = Arc::new(Controller::start(&site, Arc::clone(&store)).await.unwrap());
     let fast = Duration::from_millis(5);

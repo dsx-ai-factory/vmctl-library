@@ -1,6 +1,6 @@
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -8020,6 +8020,37 @@
+@@ -8020,6 +8020,38 @@
  ]
  
  [[package]]
@@ -15,6 +15,7 @@
 + "clap",
 + "http-body-util",
 + "hyper-util",
++ "libc",
 + "libnmxc",
 + "rcgen",
 + "rustls",

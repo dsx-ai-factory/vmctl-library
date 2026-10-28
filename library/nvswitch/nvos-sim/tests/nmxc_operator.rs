@@ -43,7 +43,7 @@ fn site() -> Site {
                 },
             ],
         }],
-        tray_links: Vec::new(),
+        gpu_links: Vec::new(),
     }
 }
 

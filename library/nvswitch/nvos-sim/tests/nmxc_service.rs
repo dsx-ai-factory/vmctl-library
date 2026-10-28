@@ -44,7 +44,7 @@ fn site(gpus: &[u64]) -> Site {
                 })
                 .collect(),
         }],
-        tray_links: Vec::new(),
+        gpu_links: Vec::new(),
     }
 }
 

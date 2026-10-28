@@ -27,6 +27,7 @@ carbide-nmxc-mock = { path = "../nmxc-mock" }
 chrono = { workspace = true }
 clap = { workspace = true }
 hyper-util = { features = ["tokio"], workspace = true }
+libc = { workspace = true }
 libnmxc = { path = "../libnmxc", features = ["server"] }
 rcgen = { workspace = true }
 rustls = { workspace = true }

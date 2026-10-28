@@ -192,7 +192,7 @@ async fn run(args: Args) -> Result<(), StartError> {
         topology_id: args.topology_id,
         asics: args.asics,
         compute_nodes: inventory.compute_nodes,
-        tray_links: inventory.tray_links,
+        gpu_links: inventory.gpu_links,
     };
     let store = Arc::new(Store::open(&args.state_dir)?);
     let controller = Arc::new(Controller::start(&site, Arc::clone(&store)).await?);
@@ -222,7 +222,12 @@ async fn run(args: Args) -> Result<(), StartError> {
     let control_listener = control::bind(&args.control_socket)?;
     tokio::spawn(control::serve(control_listener, Arc::clone(&nvos)));
     tokio::spawn(nvos_sim::datapath::run(
-        site.tray_links.clone(),
+        site.gpu_links.clone(),
+        controller.partitions(),
+    ));
+    tokio::spawn(nvos_sim::fabric::run(
+        site.gpu_links.clone(),
+        site.domain_uuid,
         controller.partitions(),
     ));
     if args.sync_system_accounts {

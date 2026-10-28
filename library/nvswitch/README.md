@@ -21,8 +21,9 @@ Service (RMS) drive on a real tray. They run `nvos-sim`, which serves:
   state (`CONTROL_PLANE_STATE_CONFIGURED` once a topology is set).
 - **SSH** for the `admin` user: OpenSSH with SFTP, the `nv` commands RMS
   runs, and NVOS's forced password change for an expired password.
-- **The NVLink data path**: one bridge per partition, so only GPUs in the
-  same partition reach each other.
+- **The NVLink data path**: one link per GPU and one bridge per partition, so
+  only GPUs in the same partition reach each other. Each GPU also learns its
+  fabric state, domain and clique over its link.
 
 On the switch, `nv` drives NVOS and `nmxc list|create|delete` manages
 partitions through the local NMX-C. `nmxc` uses NMX-C's operator socket,
@@ -88,18 +89,27 @@ its fabric GUID, as the compute host's `nvidia-smi` reports
       "tray_index": 0,
       "host_id": 1,
       "gpus": [
-        { "uid": "0x0a00000000000101", "module_id": 1 },
-        { "uid": "0x0a00000000000102", "module_id": 2 }
+        { "uid": "0x0a00000000000101", "module_id": 1, "link_mac": "02:72:00:00:01:01" },
+        { "uid": "0x0a00000000000102", "module_id": 2, "link_mac": "02:72:00:00:02:01" }
       ]
     }
   ]
 }
 ```
 
-`link_mac` on a compute tray names the switch NIC cabled to it, on its own
-point-to-point network. Each GPU uses VLAN `100 + module_id` on that link;
-the switch renames the NIC `nvl<tray_index>` and bridges the GPU VLANs of
-each partition. The compute side creates matching VLAN interfaces.
+`link_mac` on a GPU names the switch NIC cabled to it, on the GPU's own
+point-to-point network, as each GB200 GPU has its own NVLinks. The switch
+renames the NIC `nvl<tray_index>g<module_id>` and bridges the links of each
+partition's GPUs. Omit `link_mac` for a GPU whose NVLink traffic is not
+simulated.
+
+Over each GPU link the switch also tells the GPU its fabric state: the NVLink
+domain UUID as cluster UUID, and its partition's ID as clique ID. It sends this
+whenever partitions change, in answer to the GPU's hello, and every 10
+seconds. The protocol is in
+[`devices/nvidia_gpu/FABRIC.md`](../../devices/nvidia_gpu/FABRIC.md); the
+simulated GB200 GPU device speaks it, and its guest `nvidia-smi` reports the
+result.
 
 A tray with no inventory serves an NVLink domain without GPUs. That is enough
 for NICo to enroll the switch and stamp the domain UUID on it.
@@ -150,7 +160,7 @@ and `cargo test --package nvos-sim` in the development workspace.
 Stack tests use the library test helpers from the pinned vmctl dependency:
 
 - `tests/boots`, `arm64/tests/boots`: image layers, services, NVUE, `nv`.
-- `arm64/tests/datapath`: two compute trays; the default partition connects
+- `arm64/tests/datapath`: two compute trays, each GPU on its own link; the default partition connects
   every GPU, separate partitions isolate them, and a deleted partition
   disconnects its GPUs.
 - `arm64/tests/tray`: the NVOS VM with its BMC; the BMC's switch identity,
@@ -179,6 +189,7 @@ PKI for secure mode at first boot.
 | Certificate import and NVUE/NMX-C mTLS binding | Served; RMS secure mode verified end to end |
 | NVOS SSH, SFTP, `nv`, forced password change | Served; RMS lab mode verified |
 | NVLink data path enforcing partitions | Served, stack-tested |
+| GPU fabric state over each GPU link | Served, unit-tested; joint test with the GPU device pending |
 | Switch tray BMC (Redfish identity, power control) | Served with `library/bmc`, stack-tested |
 | NVOS factory reset, NVUE power cycle, NVOS image install | Not yet |
 | amd64 data path and RMS tests | Not yet (arm64 only) |
