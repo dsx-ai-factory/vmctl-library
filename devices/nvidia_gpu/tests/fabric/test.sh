@@ -67,10 +67,10 @@ vm shell nvswitch -- sudo -u admin sh -ceu 'nv set cluster state enabled && nv c
 nvue POST /cluster/apps/nmx-controller/manager \
     '{"@update":{"state":"start","parameters":{"state":"enabled"}}}' >/dev/null
 for _ in $(seq 30); do
-    vm shell nvswitch -- nmxc list >/dev/null 2>&1 && break
+    vm shell nvswitch -- sudo nmxc list >/dev/null 2>&1 && break
     sleep 1
 done
-nmxc() { vm shell nvswitch -- nmxc "$@"; }
+nmxc() { vm shell nvswitch -- sudo nmxc "$@"; }
 
 # fabric <module>: the GPU's nvidia-smi -q fabric section, as
 # "<state>|<clique>|<cluster uuid>" with the state lowercased without spaces.
