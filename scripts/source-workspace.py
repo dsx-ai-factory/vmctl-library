@@ -14,7 +14,7 @@ import sys
 
 LIBRARY_ROOTS = (
     "devices/mlx5", "devices/power_reset_controller",
-    "library/bmc", "library/dpu", "library/nico",
+    "library/bmc", "library/dpu", "library/nico", "library/nvswitch",
 )
 EXAMPLE_ROOTS = ("examples/nico-local", "examples/dpf", "examples/bmc-redfish")
 STATE = ".vmctl-source-workspace.json"

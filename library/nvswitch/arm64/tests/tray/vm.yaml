@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# A complete NVLink switch tray: the NVOS VM and its BMC, which serves the
+# NVSwitch tray's Redfish identity and controls the NVOS VM's power.
+version: "0.6"
+name: library-nvswitch-arm64-tray
+
+vms:
+  nvswitch:
+    image: library/nvswitch-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
+    wait_ready: true
+    ready_timeout: 10m
+  bmc:
+    image: library/bmc-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
+    power_target: nvswitch
+    depends_on: [nvswitch]
+    env:
+      BMC_HARDWARE_PROFILE: {value: nvidia_switch_nd5200_ld}
+      BMC_MACHINE_ROLE: {value: host}
+      BMC_INSTANCE_INDEX: {value: "1"}
+      BMC_DPU_COUNT: {value: "0"}
+    wait_ready: true
+    ready_timeout: 20m

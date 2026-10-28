@@ -21,6 +21,7 @@ network appliance, or product component for your topology.
 | [Power/reset controller](docs/user/power-reset.md) | Power and reset control for virtual devices |
 | [NICo images](docs/user/nico.md) | Dependencies, payloads, and control-plane images |
 | [BMC images](docs/user/bmc.md) | BMC appliances, mock services, and power shims |
+| [NVLink switch tray](library/nvswitch/README.md) | Simulated NVOS: NVUE, NMX-C partitions, NVOS SSH, and a partition-enforcing NVLink data path |
 
 ## Build a component
 

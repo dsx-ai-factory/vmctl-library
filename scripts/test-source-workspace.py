@@ -51,6 +51,12 @@ class WorkspaceTests(unittest.TestCase):
         self.assertIn("scripts/stage-go-source.py", files)
         self.assertEqual(files["examples/nico-local/prepare.sh"].read_text(), "new")
 
+    def test_examples_build_the_library_nvlink_switch(self):
+        # nico-local's NVLink rack builds library/nvswitch from the workspace.
+        self.add(self.library, "library/nvswitch/arm64/build-inputs.sh", "stage")
+        files = self.plan("examples")
+        self.assertEqual(files["library/nvswitch/arm64/build-inputs.sh"].read_text(), "stage")
+
     def test_standalone_example_replaces_its_entire_core_tree(self):
         self.add(self.core, "examples/nico-netris/retired/recipe", "old")
         self.add(self.example, "run-demo.py", "current")
