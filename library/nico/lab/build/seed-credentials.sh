@@ -16,8 +16,8 @@ namespace=nico-system
 # credentials before discovery so NICo does not rotate these disposable BMCs.
 dpu_count=${NICO_LOCAL_MOCK_DPU_COUNT:-0}
 case "$dpu_count" in
-  0|[2-8]) ;;
-  *) echo 'NICO_LOCAL_MOCK_DPU_COUNT must be 0 or an integer from 2 through 8' >&2; exit 2 ;;
+  0|[1-8]) ;;
+  *) echo 'NICO_LOCAL_MOCK_DPU_COUNT must be 0 or an integer from 1 through 8' >&2; exit 2 ;;
 esac
 
 work_dir=$(mktemp -d "${TMPDIR:-/tmp}/nico-local-credentials.XXXXXX")

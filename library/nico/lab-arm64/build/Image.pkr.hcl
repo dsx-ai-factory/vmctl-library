@@ -136,13 +136,13 @@ build {
   }
 
   provisioner "file" {
-    source      = "boot-artifacts/scout-postinst.chroot"
-    destination = "/tmp/nico-local-scout-postinst"
+    source      = "boot-artifacts/scout-postinst.patch"
+    destination = "/tmp/nico-local-scout-postinst.patch"
   }
 
   provisioner "file" {
-    source      = "boot-artifacts/scout-pre.sh"
-    destination = "/tmp/nico-local-scout-pre"
+    source      = "inputs/nvidia-gpu"
+    destination = "/tmp/"
   }
 
   provisioner "file" {

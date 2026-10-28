@@ -32,5 +32,9 @@
       "library/nico/lab/build/cmd/nico-local-tftpd",
       "library/nico/lab/build/cmd/nico-local-oci-append"
     ]
+  },
+  "nico_local_nvidia_gpu": {
+    "path": "inputs/nvidia-gpu",
+    "kind": "directory"
   }
 }

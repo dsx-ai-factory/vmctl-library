@@ -29,6 +29,23 @@ and parents identify the components to build.
 Arrows mean “build a child from this parent,” not network traffic. Both amd64
 and arm64 recipes follow these roles.
 
+## Discovery image
+
+The lab image builds the ARM64 Scout discovery image from NICo's own recipe
+at the pinned revision. That recipe covers the mkosi configuration and
+profiles, the staged helper files, the Scout package and its maintainer
+scripts, and the pre-start script. A host boots it and is discovered by NICo
+as a physical machine would be.
+
+The lab changes only the postinstall, through a checked-in patch,
+`boot-artifacts/scout-postinst.patch`. NVIDIA's GPU driver, DCGM, fabric
+manager and IMEX need physical GPUs. In their place the image carries the
+[simulated GB200 GPU's](../../devices/nvidia_gpu/) guest stack: its stub
+`nvidia` driver, Mokka's mock NVML, and NVIDIA's unmodified `nvidia-smi`. A
+host with simulated GPUs therefore reports them to NICo, and a host without
+them reports none. The image also keeps the lab's DHCP network for the hosts'
+MAC addresses.
+
 ## Try a complete topology
 
 Start with the [NICo local lab](https://github.com/NVIDIA-dev/vmctl-examples/tree/main/examples/nico-local)

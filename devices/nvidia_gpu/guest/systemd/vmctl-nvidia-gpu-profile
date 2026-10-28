@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Writes the mock NVML profile and fabric overrides for the simulated GPUs the
+# stub driver bound. udev runs it as each GPU binds, so the profile exists
+# before anything that waits for udev to settle runs nvidia-smi, and whenever a
+# GPU's fabric state changes (guest/udev); the boot unit runs it once more
+# after coldplug. Without simulated GPUs the driver never loads and there is
+# nothing to describe.
+#
+# Both files live under /run, which udev's sandbox may write; the files in
+# /etc/nvml-mock, where the mock NVML looks, link to them.
+set -eu
+
+# Under udev ACTION is set and the bind event is still being processed;
+# waiting for udev to settle would wait for this very event.
+if [ -z "${ACTION:-}" ]; then
+  udevadm settle
+fi
+if [ ! -d /sys/bus/pci/drivers/nvidia ]; then
+  echo 'no simulated GPUs: the nvidia driver is not loaded'
+  exit 0
+fi
+/usr/local/bin/nvidia-gpu-tray profile \
+  --base /usr/share/nvml-mock/profiles/gb200.yaml \
+  --output /run/nvml-mock/config.yaml
+# What the NVLink switch last told each GPU: its fabric state, NVLink domain
+# and clique. The mock NVML re-reads this about once a second.
+exec /usr/local/bin/nvidia-gpu-tray overrides --output /run/nvml-mock/overrides.yaml
