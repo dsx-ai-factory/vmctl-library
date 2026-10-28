@@ -45,6 +45,11 @@ tar -C "$device" -c --exclude tool/testdata guest model tool go.mod |
 vm shell compute -- sudo bash -se <<'GUEST'
 set -euo pipefail
 bash /tmp/nvidia-gpu/guest/install.sh /tmp/nvidia-gpu
+# An image keeps its size: the build packages the installer added are gone.
+if dpkg-query -W -f='${Status}\n' golang-go build-essential 2>/dev/null | grep -q 'install ok installed'; then
+  echo 'guest/install.sh left its build packages installed' >&2
+  exit 1
+fi
 modprobe nvidia
 udevadm settle
 test -s /run/nvml-mock/config.yaml
