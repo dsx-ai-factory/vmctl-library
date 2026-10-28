@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# An NVLink switch tray driven by the real Rack Management Service over mTLS,
+# with certificates RMS installs on the tray.
+version: "0.6"
+name: library-nvswitch-arm64-rms-secure
+
+networks:
+  nvos-mgmt:
+    mtu: 1500
+
+vms:
+  nvswitch:
+    image: library/nvswitch-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
+    nics:
+    - network: nvos-mgmt
+      ip: 192.168.71.10/24
+      mac: 02:71:00:00:00:10
+    env:
+      NVSWITCH_CHASSIS_SERIAL: {value: "1823224012"}
+      NVSWITCH_SERIAL: {value: NVSIM-SW-1}
+      NVSWITCH_SLOT_NUMBER: {value: "19"}
+      NVSWITCH_TRAY_INDEX: {value: "0"}
+      NVOS_ADMIN_PASSWORD: {value: Nvos-Adm1n}
+      NVOS_MGMT_MAC: {value: "02:71:00:00:00:10"}
+      NVOS_MGMT_ADDRESS: {value: 192.168.71.10/24}
+    wait_ready: true
+    ready_timeout: 10m
+  rms:
+    image:
+      tag: library-test/nvswitch-rms-arm64
+      build:
+        path: ../rms-harness
+        args:
+          rms_cpu_model: host
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/qemu-efi-aarch64/QEMU_EFI.fd
+    cpus: 2
+    memory_mib: 2048
+    nics:
+    - network: nvos-mgmt
+      ip: 192.168.71.20/24
+      mac: 02:71:00:00:00:20
+    env:
+      RMS_MGMT_MAC: {value: "02:71:00:00:00:20"}
+      RMS_MGMT_ADDRESS: {value: 192.168.71.20/24}
+      RMS_SWITCH_MODE: {value: secure}
+      RMS_SWITCH_SANS: {value: "IP:192.168.71.10"}
+    wait_ready: true
+    ready_timeout: 10m
