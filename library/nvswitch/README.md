@@ -26,7 +26,10 @@ Service (RMS) drive on a real tray. They run `nvos-sim`, which serves:
   fabric state, domain and clique over its link.
 
 On the switch, `nv` drives NVOS and `nmxc list|create|delete` manages
-partitions through the local NMX-C.
+partitions through the local NMX-C. `nmxc` uses NMX-C's operator socket,
+`/run/nvos-sim/nmxc.sock` (root only), which stays plaintext when RMS secures
+the network port; `NMXC_ENDPOINT` (`unix:<path>` or an `http://` URL) overrides
+it.
 
 The tray's BMC is a separate VM, as on real hardware: the BMC serves Redfish
 and the switch OS serves NVUE and NMX-C. Use `library/bmc-*` with an NVSwitch
