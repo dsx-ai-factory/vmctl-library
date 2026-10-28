@@ -109,6 +109,13 @@ as an unknown chipset and leaves them unbound, so the stub driver can bind them
 once loaded. Guests that load the stub at boot should blacklist `nouveau`, as
 NVIDIA's driver packages do.
 
+`guest/install.sh DEVICE` installs the whole guest side into a running Ubuntu
+system, as an OS image carries it: the driver through DKMS for every installed
+kernel, the guest NVML stack, the tray tool, and the profile hook's udev rule
+and boot unit. `/etc/nvml-mock` links to the profile and fabric overrides the
+hook writes under `/run`. It installs build packages and fetches the pinned
+sources, so it needs package-mirror and network access.
+
 ## Tray tool
 
 `tool` is the `nvidia-gpu-tray` command, a separate Go module that shares the
@@ -209,9 +216,9 @@ bash devices/nvidia_gpu/tests/nvidia-smi/test.sh
 ```
 
 `tests/fabric/test.sh` runs the tray with the simulated NVLink switch tray,
-each GPU on its own NVLink network. It installs the guest stack as an image
-would, then repartitions through the switch's NMX-C. It checks that each
-GPU's `nvidia-smi -q` fabric section follows:
+each GPU on its own NVLink network. It installs the guest stack with
+`guest/install.sh`, then repartitions through the switch's NMX-C. It checks
+that each GPU's `nvidia-smi -q` fabric section follows:
 
 - every GPU completed in the default partition 32766;
 - two GPUs moved to a new partition get its clique, and the other two are not
