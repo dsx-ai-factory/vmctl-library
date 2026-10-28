@@ -110,11 +110,12 @@ once loaded. Guests that load the stub at boot should blacklist `nouveau`, as
 NVIDIA's driver packages do.
 
 `guest/install.sh DEVICE` installs the whole guest side into a running Ubuntu
-system, as an OS image carries it: the driver through DKMS for every installed
-kernel, the guest NVML stack, the tray tool, and the profile hook's udev rule
-and boot unit. `/etc/nvml-mock` links to the profile and fabric overrides the
-hook writes under `/run`. It installs build packages and fetches the pinned
-sources, so it needs package-mirror and network access.
+system, as an OS image carries it: the driver built for every installed kernel
+(in `updates/`), the guest NVML stack, the tray tool, and the profile hook's
+udev rule and boot unit. `/etc/nvml-mock` links to the profile and fabric
+overrides the hook writes under `/run`. It needs package-mirror and network
+access for build packages and the pinned sources, and removes the build
+packages it added and its build caches afterwards, so images keep their size.
 
 ## Tray tool
 
