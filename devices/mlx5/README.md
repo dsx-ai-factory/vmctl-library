@@ -14,6 +14,10 @@ support the untagged forwarding path tested by the
 The DPU also supports [native Ethernet SFs and software OVS](standalone/SF.md)
 through the stock driver's auxiliary devices and representors.
 
+The experimental `cmd/mlx5-ib` entrypoint provides a separate InfiniBand HCA
+profile and virtual cable. Its [user guide](../../docs/user/infiniband.md)
+describes the implementation, supported scope, and guest acceptance workflow.
+
 The production entrypoint, `cmd/mlx5-direct`, declares `host`, `dpu`, and optional
 `dpu-b` physical functions. The primary DPU owns persistent firmware authority;
 each DPU function connects its uplink through vmctl's managed network capability.
@@ -213,7 +217,7 @@ teardown deletes its state. New devices initialize once in zero-trust mode. Miss
 initialized or corrupt state fails closed. Official management tools continue
 working while guest forwarding services are stopped, provided the primary DPU function runs.
 
-Unimplemented commands and offloads fail explicitly. This model does not yet
+Unimplemented commands and offloads fail explicitly. The Ethernet profile does not yet
 provide RDMA, RShim, or complete hardware
 statistics. The [official MFT workflow](standalone/MFT.md) installs unchanged
 vendor binaries in both guests. The device implements their PCI VSC/ICMD path

@@ -16,6 +16,9 @@ func (m *Model) SetSwitchManager(guid uint64) {
 }
 
 func (m *Model) maximumCaps() [256]byte {
+	if m.ib != nil {
+		return infiniBandCaps()
+	}
 	caps := generalCaps()
 	set(caps[:], "cmd_hca_cap", "vhca_id", uint64(m.function)+1)
 	if m.embedded {

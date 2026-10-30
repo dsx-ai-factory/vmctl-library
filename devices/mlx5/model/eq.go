@@ -84,6 +84,10 @@ func (m *Model) resetResources() {
 	m.userContexts = make(map[uint16]bool)
 	m.userMemory = make(map[uint32]*userMemory)
 	m.hostEndian = 0
+	if m.ib != nil {
+		m.ibCounters = infiniBandCounters{}
+		m.resetInfiniBand()
+	}
 }
 
 // MSIXPending transfers interrupt requests to the frontend on its owning thread.

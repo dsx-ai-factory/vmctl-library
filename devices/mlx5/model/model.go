@@ -29,6 +29,8 @@ const (
 )
 
 type Model struct {
+	ib         *infiniBandState
+	ibCounters infiniBandCounters
 	// Mailbox storage is owned by this frontend and reused between commands.
 	// Input and output stay separate until dispatch and output DMA complete.
 	commandInBlocks  []mailbox

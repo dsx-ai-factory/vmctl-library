@@ -116,13 +116,26 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 		m.resourceFailure(out, 3)
 		return
 	}
-	for id := uint32(1); id <= 64; id++ {
+	first, last := uint32(1), uint32(64)
+	if m.ib != nil {
+		// Retire the index for this cable generation: a delayed remote access
+		// must never acquire a new registration with the same rkey.
+		if len(m.mkeys) >= 64 || m.ib.nextMKey > 0xffffff {
+			m.resourceFailure(out, 0xf)
+			return
+		}
+		first, last = m.ib.nextMKey, m.ib.nextMKey
+	}
+	for id := first; id <= last; id++ {
 		if m.mkeys[id] == nil {
 			m.mkeys[id] = bytes.Clone(ctx)
 			if mtt {
 				m.mkeyPages[id] = make([]uint64, pages)
 			}
 			binary.BigEndian.PutUint32(out[8:12], id)
+			if m.ib != nil {
+				m.ib.nextMKey = id + 1
+			}
 			return
 		}
 	}
@@ -168,6 +181,9 @@ func (m *Model) cqCommand(op uint16, in, out []byte) {
 				}
 			}
 			delete(m.cqs, id)
+			if m.ib != nil {
+				delete(m.ib.faultedCQs, id)
+			}
 			m.releaseNICID(0x400, id)
 		} else {
 			copy(out[16:80], cq.context[:])

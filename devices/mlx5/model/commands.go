@@ -51,6 +51,11 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		wireInput := input
 		defer func() { m.Trace(opcode, modifier, wireInput, len(output), output[0]) }()
 	}
+	if m.ib != nil {
+		if handled, err := m.infiniBandCommand(opcode, input, output); handled {
+			return err
+		}
+	}
 	if opcode >= 0x500 && opcode <= 0x504 || opcode == 0x50a {
 		return m.kernelUMRQP(opcode, input, output)
 	}
