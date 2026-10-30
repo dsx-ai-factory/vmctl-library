@@ -10,9 +10,9 @@ single-port ConnectX-5-compatible HCAs (`15b3:1017`, PCI class `0207`). Each HCA
 uses vmctl's authenticated attachment transport for IB traffic; a separate
 Ethernet network carries test coordination.
 
-This is an experimental direct-link implementation. The ARM64 standalone
-workflow has passed with stock Linux drivers, OpenSM, RC/UD transfers, selected
-memory-protection checks, and endpoint restart. See the
+This is an experimental direct-link implementation. The ARM64 and AMD64
+standalone workflows have passed with stock Linux drivers, OpenSM, RC/UD
+transfers, selected memory-protection checks, and endpoint restart. See the
 [recorded validation](#recorded-validation) for the tested profile and the
 [implementation and acceptance contract](../../devices/infiniband/README.md)
 for the broader qualification gates, including isolation and fault injection.
@@ -195,15 +195,16 @@ still need separate runs.
 
 ## Recorded validation
 
+### ARM64, 2026-10-30
+
 On 2026-10-30, both stack manifests passed `vm stack validate` on an ARM64 Linux
 host. Seventeen harness tests passed on macOS and Linux. The fixture's host
 preflight confirmed the matching managed client/daemon and native KVM. The
-ARM64 guest image built successfully; the amd64 image has not been built or
-guest-tested. The installed client/daemon revision was
+ARM64 guest image built successfully. The installed client/daemon revision was
 `6f782dc600f4777a46efe732d93037df6eca3d6a` (state schema 51); the device used the
 library's pinned SDK dependency `e220a9ae17b443f68403ebcab3ebf473c27ce655`.
 
-The final standalone run, `probe-08`, passed all 36 reported checks and cleanup:
+The ARM64 standalone run, `probe-08`, passed all 36 reported checks and cleanup:
 
 - Stock HCA discovery, cold-start non-ACTIVE state, and OpenSM `SUBNET UP` with
   distinct LIDs 1 and 2.
@@ -256,3 +257,53 @@ The image stores both hashes under `/usr/local/share/infiniband-fixture/`.
 The build log is `infiniband-guest-build-5.log` in the isolated test workspace.
 The provisioner installs the distribution's `linux-modules` package and verifies
 the required modules before publishing the image.
+
+### AMD64, 2026-10-30
+
+The AMD64 parent and fixture images built successfully on an AMD EPYC 9R45
+Linux/KVM host. The standalone run, `amd64/probe-01`, passed all 36 reported
+checks and cleanup in 107.323 seconds without implementation changes. It
+covered stock-driver discovery and OpenSM activation, 20 content-checked RC
+ping-pong runs, 28 paired verbs scenarios, local and peer PMA queries, and
+endpoint restart with stable GUIDs and fresh transfers. Native/kernel/SM/serial
+logs were collected, and cleanup left no VMs or stacks on the fresh test host.
+Guest version logs and runtime inventory independently confirmed x86_64 guests
+using KVM and host CPU passthrough.
+Firmware debug tracing retained its default `off` setting.
+
+The installed client/daemon used revision
+`47d0263bf2d2b822880b93ccb22437a743e7cfce` and state schema 51. `vm version`
+reported `1.0.0-dev` with unknown revision and build time; the binary's Go build
+information verified that exact revision with `vcs.modified=false`. Its SHA-256 is
+`c0bc871f448c61db51c0758037449fb4fb735ca6fa07ac02fe5cf260c14f0b38`.
+Runtime device-package builds used that runtime's embedded SDK. Separate full
+module tests, model/IB race checks, and `go vet ./...` passed on AMD64 using the
+library's pinned SDK `e220a9ae17b443f68403ebcab3ebf473c27ce655`; all 17
+host-safe harness regressions also passed there.
+
+All 451 device source files, 14 authored fixture files, and the staged probe
+source matched the successful run's source snapshot. The SHA-256 of its
+canonical file entries is
+`c4cdd7d1b7b7177bfb386e058de154e1c503f9b7d7f05ef09560551210775b4f`;
+the `amd64/probe-01/report.json` SHA-256 is
+`6952952d8165673a5cdfa6f4ff0e036b022fc8fca93095d42bff5b4c80a2dabe`.
+
+The AMD64 development image has identity
+`sha256:b6d717c0f0a344f11386718fdb75698ec46abbd335fb7c70fc0963fb6b1e1793`.
+Its parent image identity is
+`sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac`.
+Both AMD64 guests recorded the same kernel, kernel-module package, and userspace
+package versions listed in the ARM64 table above, with native AMD64 binaries.
+The image build compiled the probe with `-std=c11 -Wall -Wextra -Werror` and
+verified the required kernel modules. The probe source SHA-256 is
+`db60d7c9255310637a7e2f161ef0da3ba35d336e74cdbb21c0a0868ac3968f9f`;
+its AMD64 binary SHA-256 is
+`a5473f52e18f2a9acc9a489ac2817d140ab998b6c7e02535b7b2a4c36d6e10b6`.
+The retained evidence includes `amd64/guest-image-build.log`,
+`amd64/runtime-build-info.log`, and `amd64/verification.json`.
+
+These results qualify the stated smoke cases on this AMD64 profile. Injected
+loss, reset during in-flight transfers, independent-fabric isolation, live
+Ethernet coexistence, and the other remaining IB-01 through IB-08 cases still
+require separate qualification. Neither architecture's run establishes physical
+performance.

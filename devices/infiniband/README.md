@@ -9,8 +9,8 @@ This directory owns the design and acceptance plan for software InfiniBand (IB)
 emulation. The implementation belongs to [the mlx5 component](../mlx5), and
 its two-VM fixture belongs to [vmctl-examples][ib-example]. The
 [user guide](../../docs/user/infiniband.md) describes preparing and running it.
-The design follows the [original RShim proposal][rshim-proposal]. The ARM64
-standalone smoke workflow has passed with stock drivers and OpenSM. Full
+The design follows the [original RShim proposal][rshim-proposal]. The ARM64 and
+AMD64 standalone smoke workflows have passed with stock drivers and OpenSM. Full
 qualification remains subject to the broader guest gates below; model tests
 alone do not establish those claims.
 
@@ -86,13 +86,14 @@ XRC data QPs are explicitly unsupported. Default shared-receive resources serve
 the kernel's initialization path, without application SRQ data support. Neither
 probe-time resource should be read as a broader verbs compatibility claim.
 
-The ARM64 standalone run passed on 2026-10-30: stock-driver discovery, OpenSM
-activation, 20 content-checked RC ping-pong runs, 28 paired libibverbs scenarios,
-local and peer PMA queries, and endpoint restart with stable GUIDs and fresh
-transfers. Cleanup removed both fixture VMs and their stack. Full module tests,
-vet, race checks, and 17 harness regressions also passed. These results cover a
-subset of the contract below, not complete IB-01 through IB-08 qualification.
-The amd64 guest image and the remaining fault, isolation, and coexistence gates
+The ARM64 and AMD64 standalone runs passed on 2026-10-30. Each passed all 36
+reported checks: stock-driver discovery, OpenSM activation, 20 content-checked
+RC ping-pong runs, 28 paired libibverbs scenarios, local and peer PMA queries,
+and endpoint restart with stable GUIDs and fresh transfers. Cleanup removed
+both fixture VMs and their stack in each run. Full module tests, vet, race
+checks, and 17 harness regressions also passed on both Linux architectures.
+These results cover a subset of the contract below, not complete IB-01 through
+IB-08 qualification. The remaining fault, isolation, and coexistence gates
 remain unqualified. See the [recorded validation](../../docs/user/infiniband.md#recorded-validation)
 for exact package versions, source/report hashes, and image/probe identities.
 
