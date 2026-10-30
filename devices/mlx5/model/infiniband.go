@@ -40,6 +40,7 @@ type infiniBandState struct {
 	nextMKey     uint32
 	faultedCQs   map[uint32]bool
 	sessions     infiniBandSessions
+	faults       *infiniBandFaults
 }
 
 // NewInfiniBand selects a distinct, single-port IB firmware profile. Identity
@@ -102,6 +103,7 @@ func infiniBandCaps() [256]byte {
 }
 
 func (m *Model) resetInfiniBand() {
+	m.ib.faults.reset("reset")
 	m.ib.engine.Reset()
 	m.ib.port.Reset()
 	m.ib.port.SetLink(false)
@@ -259,6 +261,7 @@ func (m *Model) handleInfiniBand() error {
 		}
 		connected := ib.link.Connected()
 		if ib.connected != connected {
+			ib.faults.reset("connection_change")
 			before := ib.port.Snapshot()
 			ib.port.SetLink(connected)
 			ib.connected = connected
@@ -282,9 +285,12 @@ func (m *Model) handleInfiniBand() error {
 	}
 	if ib.link != nil && ib.connected {
 		for budget := 0; budget < 64; budget++ {
-			data, ok := ib.link.Receive()
+			data, ok := m.nextInfiniBandInput()
 			if !ok {
 				break
+			}
+			if data == nil {
+				continue
 			}
 			packet, deliver, err := m.receiveInfiniBandSession(data)
 			if err != nil {

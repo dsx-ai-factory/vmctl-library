@@ -92,10 +92,18 @@ RC ping-pong runs, 28 paired libibverbs scenarios, local and peer PMA queries,
 and endpoint restart with stable GUIDs and fresh transfers. Cleanup removed
 both fixture VMs and their stack in each run. Full module tests, vet, race
 checks, and 17 harness regressions also passed on both Linux architectures.
-These results cover a subset of the contract below, not complete IB-01 through
-IB-08 qualification. The remaining fault, isolation, and coexistence gates
-remain unqualified. See the [recorded validation](../../docs/user/infiniband.md#recorded-validation)
-for exact package versions, source/report hashes, and image/probe identities.
+Those historical smoke results are supplemented by the full broader AMD64 run
+on 2026-10-30: all 253 reported checks and cleanup passed, with independent
+evidence verification. It qualified selected resource, fault-injection,
+independent-fabric isolation, admitted in-flight peer-loss/recovery, and native
+mlx5 Ethernet coexistence cases. The final standalone AMD64 rerun also passed
+36 checks on the same device/probe/image; 80 host-safe regressions and full
+AMD64 module, race, and vet checks passed. Guest testing verified fixes for the
+stock kernel's UID-zero `QUERY_QP`, CQ-error event layout, and QP exhaustion
+status. See the [broader validation record](../../docs/user/infiniband.md#broader-amd64-qualification-2026-10-30)
+for exact results and source/report/image identities. These remain selected
+cases, not complete IB-01 through IB-08 qualification; broader ARM64 tests,
+RShim coexistence, PCI function reset, and driver unbind/rebind remain unqualified.
 
 ## Required scope and boundaries
 
@@ -235,8 +243,8 @@ Every run must distinguish passed, failed, skipped, and blocked prerequisites.
 | IB-02: subnet bring-up | With no SM on a fresh subnet, ports do not claim configured ACTIVE state. Stock OpenSM discovers both HCAs and assigns usable LIDs/P_Keys before activation. Port queries and SM logs agree. Link reconnect and SM resweep recover without editing guest status. |
 | IB-03: RC and UD messaging | Content-validated RC ping-pong and a UD probe pass bidirectionally, using polling and completion events. Exercise zero-length and boundary-size messages where supported, packet/page crossings, multiple SGEs, queue wrap, and concurrent QPs. UD loss must not appear as successful remote receipt. |
 | IB-04: remote memory | A verbs probe verifies complete buffers after RDMA READ/WRITE, ordering, unaligned/page-crossing accesses, and completion status. `ib_read_bw`/`ib_write_bw` add stock-tool smoke coverage; bandwidth output alone is not integrity evidence. |
-| IB-05: protection and isolation | Invalid/stale lkeys/rkeys, wrong PDs, missing access permissions, overflowing/out-of-range addresses, incompatible P_Keys, and wrong UD Q_Keys are rejected with appropriate errors/drops. Unauthorized memory remains unchanged and independent QPs continue. Two fabrics deliberately reusing LIDs/QPNs cannot exchange data or management requests. |
-| IB-06: loss and resource limits | Inject packet loss, duplicates, malformed/out-of-order packets, full queues, CQ exhaustion, missing receives, and retry exhaustion. Check bounded resource use, no duplicate application delivery, appropriate completion or asynchronous errors (including CQ overrun), and recovery with fresh resources. Invalid QP transitions and unsupported commands fail explicitly. |
+| IB-05: protection and isolation | Invalid/stale lkeys/rkeys, wrong PDs, missing access permissions, overflowing/out-of-range addresses, incompatible P_Keys, and wrong UD Q_Keys are rejected with appropriate errors/drops. Unauthorized memory remains unchanged and independent QPs continue. Two fabrics deliberately reusing LIDs/QPNs cannot exchange data or management requests. Sequential cross-fabric attempts with live INIT guards must increase only local rejection counters; direct sysfs samples must show unchanged foreign accepted-packet/data and rejection counters, unchanged guard buffers/CQs, distinct local peer GUIDs, and successful recovery on both fabrics. Queries must not generate counted traffic; reset, saturation, or continuing baseline drift invalidates the proof. |
+| IB-06: loss and resource limits | Inject packet loss, duplicates, malformed/out-of-order packets, full queues, CQ exhaustion, missing receives, and retry exhaustion. Distinguish ACK retry exhaustion against an allocated INIT guard or dropped requests (`IBV_WC_RETRY_EXC_ERR`, 12), missing-receive RNR exhaustion (13), and submissions after explicit peer QP RESET/lifetime retirement (`IBV_WC_WR_FLUSH_ERR`, 5). For the RESET case, verify successful RC traffic first, then observe the sender's ERROR state before posting the work expected to flush; in-flight peer loss has a separate test. Verify the guarded QP state and unchanged buffers, then recover with fresh QPs. Check bounded resource use, no duplicate application delivery, and appropriate completion or asynchronous errors (including CQ overrun). Invalid QP transitions and unsupported commands fail explicitly. |
 | IB-07: lifecycle and cleanup | Kill the verbs process, reset an HCA, reboot a VM, and disconnect/reconnect a peer during transfers. Old keys/packets cannot affect new resources; GUIDs persist; resource counts return to baseline; subsequent transfers pass. Restarting one fabric leaves another operational. |
 | IB-08: coexistence | Run the existing mlx5 Ethernet regression/standalone workflows after common-code changes. Where a combined DPU fixture is used, retain its RShim provisioning/console checks. IB failures must not corrupt unrelated Ethernet or RShim devices. |
 | IB-09: IPoIB and RDMA CM (later) | Stock `ib_ipoib` passes multicast join/leave, ARP/neighbor resolution, and IPv4/IPv6 integrity checks. `rping -V` validates transfers over IPoIB addresses; failed route/connection requests and disconnects produce the expected CM events. |

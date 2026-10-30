@@ -411,7 +411,10 @@ func (m *Model) completeInfiniBand(c transport.Completion) (done bool, err error
 func (m *Model) faultInfiniBandCQ(cq uint32) error {
 	if !m.ib.faultedCQs[cq] {
 		var data [32]byte
-		binary.BigEndian.PutUint32(data[24:28], cq)
+		// Linux mlx5_eqe_cq_err places the CQN at the start of the event
+		// union; the ordinary completion-event CQN is at a different offset.
+		binary.BigEndian.PutUint32(data[:4], cq)
+		data[11] = 1 // MLX5_CQ_ERROR_SYNDROME_CQ_OVERRUN.
 		if err := m.postEvent(4, data); err != nil {
 			return err
 		}

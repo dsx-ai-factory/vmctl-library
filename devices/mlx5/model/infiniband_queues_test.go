@@ -107,6 +107,15 @@ func TestInfiniBandCQOverrunPoisonsEveryReferencingQP(t *testing.T) {
 	if m.ib.completion != nil || !m.ib.faultedCQs[1] || eq.producer != 1 {
 		t.Fatal("CQ fault did not publish exactly one event")
 	}
+	// Linux's mlx5_eqe_cq_err is distinct from mlx5_eqe_comp: CQN is at
+	// EQE byte 32, and CQ-overrun syndrome 1 is at byte 43. Check the exact
+	// wire bytes independently of the emitter so the kernel can find this CQ.
+	var wantEvent [64]byte
+	wantEvent[1], wantEvent[35], wantEvent[43] = 4, 1, 1
+	gotEvent := mem.data[eq.pages[0] : eq.pages[0]+64]
+	if !bytes.Equal(gotEvent, wantEvent[:]) {
+		t.Fatalf("CQ error EQE layout: got %x want %x", gotEvent, wantEvent)
+	}
 	for _, id := range []uint32{qpn, second} {
 		q, err := m.ib.engine.QP(id)
 		if err != nil || q.State != transport.Error {

@@ -147,9 +147,9 @@ cleanup failure makes the run fail and appears separately in its report.
 
 The workflow covers parts of discovery, subnet bring-up, messaging, remote
 memory, and protection. It does not claim the full IB-01 through IB-08 acceptance
-contract. Injected loss, resource exhaustion, reset during in-flight transfers, coexistence,
-independent-fabric isolation, and the remaining boundary/concurrency cases still
-require their own guest tests. IPoIB/RDMA CM and higher-level applications are later
+contract. The [broader workflow](#broader-guest-qualification) adds separate guest
+tests for selected fault, resource, isolation, lifecycle, and coexistence cases.
+IPoIB/RDMA CM and higher-level applications are later
 milestones; perftest throughput is not a physical performance claim.
 
 Each run writes `examples/infiniband/output/<UTC timestamp>/report.json` in the
@@ -160,8 +160,8 @@ revisions separately. The composition file alone does not identify later staged
 source edits. Pass `--output /absolute/new-directory` to `test.sh` to choose a
 different artifact directory. Keep failures and their logs when investigating.
 
-The component accepts attachment parameter `log_level` with values `off`
-(default), `error`, and `debug`. Debug records firmware command metadata and a
+The component accepts `log_level` in the logical device's `parameters` map with
+values `off` (default), `error`, and `debug`. Debug records firmware command metadata and a
 bounded request prefix in the native runtime log; it does not record RDMA payload
 buffers. The harness reads the current runtime log path from `vm ps --format
 json`, saves at most the last 16 MiB of each fixture VM's log, and records any
@@ -171,12 +171,97 @@ console log.
 The example's host-safe harness checks can run without KVM:
 
 ```sh
-python3 examples/infiniband/tests/harness/test.py
+bash examples/infiniband/tests/harness/test.sh
 ```
 
-They verify cleanup ownership, result validation, safe native log collection,
-and source snapshot behavior; they do not
-execute a VM or establish guest compatibility.
+This entrypoint runs all host-safe IB regressions: cleanup ownership and signal
+cancellation, source/log evidence, fault and isolation checks, lifecycle
+deadlines, and Ethernet integrity/control validation. They do not execute a VM
+or establish guest compatibility.
+
+## Broader guest qualification
+
+`examples/infiniband/extended.sh` exercises selected resource, isolation,
+lifecycle, injected-fault, and Ethernet-coexistence cases. This is a separate
+qualification workflow; adding these tests does not establish a successful live
+run or completion of the full IB-01 through IB-08 contract. Consult the recorded
+results for the groups actually exercised on a given source snapshot and image.
+
+The default run creates six VMs: two independent two-HCA IB fabrics and two
+native mlx5 Ethernet endpoints. Fault profiles use a separate temporary pair,
+removed between profiles, for a maximum of eight concurrent VMs. Each VM uses
+two vCPUs and 2 GiB RAM: allow 16 vCPUs and 16 GiB guest RAM at peak, plus host
+and build overhead. Every VM requires native KVM. The workflow selects the
+cached guest image matching the host architecture and uses the matching
+installed client/daemon checked by the standalone workflow.
+
+The Ethernet device descriptor also requires the generated mlx5 option ROM.
+Use the existing pinned build recipe, with its iPXE working directory outside
+the composed source tree so downloaded third-party sources do not enter the
+fixture's device-source snapshot. On an x86_64 host the recipe requires the
+`aarch64-linux-gnu-` cross toolchain for this ARM64 ROM artifact. The Ethernet
+guests themselves still use the host's native architecture.
+
+```sh
+cd /absolute/path/vmctl-examples
+VMCTL_LIBRARY_SOURCE=/absolute/path/vmctl-library \
+VMCTL_CORE_SOURCE=/absolute/path/vmctl \
+./source-workspace -- bash -ceu '
+  export IPXE_BUILD_DIR="${IPXE_BUILD_DIR:-$(mktemp -d /tmp/vmctl-ib-ipxe.XXXXXX)}"
+  bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
+  bash examples/infiniband/build.sh
+  bash examples/infiniband/extended.sh --output /absolute/new-artifact-directory
+'
+```
+
+The normal image build preserves valid cache entries and rebuilds the guest
+probe when its source changes. Keep a previously chosen `IPXE_BUILD_DIR` to
+reuse that recipe's downloaded archive and build intermediates. The output
+directory must be new; it contains generated manifests, source/image evidence,
+command logs, and `report.json`.
+
+With no `--group`, all five groups run. Repeat `--group` to select a subset,
+for example `--group resources --group coexistence`. Such a run is partial:
+`selected_groups` and `not_run_groups` in its report identify its coverage.
+Selecting only `coexistence` does not exercise the omitted IB fault or lifecycle
+phases.
+
+| Group | Required evidence |
+| --- | --- |
+| `resources` | Bounded RNR exhaustion (completion status 13), ACK retry exhaustion against an allocated INIT guard (12), explicit peer QP RESET/lifetime retirement (flush status 5), QP error flushing, ordered and concurrent transfers, SGE/page boundaries, segmented READ, CQ overrun, and measured QP allocation failure followed by resource recovery. The peer RESET case first completes a verified RC warmup to bind the peer lifetime, resets the receiver, observes sender ERROR through QUERY_QP, then requires a new SEND to flush with status 5. It tests submissions after observed retirement; accepted in-flight work is covered separately by `lifecycle`. Guard states and sentinel buffers are checked; each peer RESET direction is followed immediately by fresh transfers on the same fabric. |
+| `isolation` | Two fabrics deliberately reuse receiver LIDs and QPNs. Receiver QPs remain in INIT with guarded buffers while clients use the other fabric's connection metadata. Direct sysfs samples must stabilize without generating IB packets. Each sequential attempt must increase the local receiver's rejection counter while the foreign receiver's accepted packet/data and rejection counters remain exactly unchanged. Both guards must retain their state, sentinel contents, and empty CQs. Remote management queries to the reused LID must identify only the local fabric peer's node GUID, and both fabrics must recover with fresh transfers. |
+| `lifecycle` | Force-stop the peer with `vm kill` while one admitted SEND remains pending, require the surviving client to report its bounded error completion and link-down, then restart the peer, retain GUID identity, resweep with OpenSM, and verify fresh transfers. This preserves the VM identity and tests abrupt loss; the standalone workflow covers graceful endpoint restart. This group does not qualify PCI function reset or driver unbind/rebind. |
+| `faults` | Apply request loss, duplication, malformed traffic, multipart READ-response reordering, retry-exhausting loss, and UD loss. Require matching native `mlx5-ib-fault` records with `applied: true`, expected guest completion/buffer behavior, and successful fresh-resource recovery. A configuration record or expired reorder hold cannot pass the test. |
+| `coexistence` | Keep one continuous, content-checked, bidirectional Ethernet stream running across the selected IB phases. Both endpoints must advance at each checkpoint and finish with matching byte/round counts and crossed transmit/receive SHA-256 digests. |
+
+The isolation check pauses each fixture's OpenSM while comparing receive
+counters, then resumes management and verifies recovery. It reads
+`ports/1/counters/port_rcv_packets`, `port_rcv_data`, and `port_rcv_errors`
+through sysfs, which invokes the driver's firmware MAD handler directly.
+`perfquery` sends management packets and would perturb these measurements.
+Session admission can reject an INIT-bound request before accepted-packet
+accounting, so the rejection counter is necessary both to locate the attempted
+traffic and to detect rejected arrivals on the foreign fabric. Counter resets,
+decreases, saturation of the 16-bit error counter, and continuing query-only
+drift fail the proof. Unchanged guarded buffers alone cannot prove cable
+containment. Separate positive
+checks exercise the unaffected IB fabric during resource/fault phases and while
+the primary peer is stopped. The Ethernet stream uses stock `mlx5_core` on two
+native `mlx5-direct` DPU attachments, each selected by its exact PCI identity
+and dedicated MAC. Socket binding with `SO_BINDTODEVICE`, the direct route, and
+the actual local/peer addresses must all identify that Ethernet test interface.
+It never substitutes management Ethernet for the native NICs or TCP payloads
+for the IB verbs transfers.
+
+The runner refuses existing fixture stack/VM names, owns only the resources it
+creates, and stops its background commands before removing its stacks after
+success, failure, or interruption. Cleanup and evidence-collection failures
+fail the run. Native, kernel, SM, serial, and command diagnostics are retained;
+command/native log files preserve their raw bytes, including non-UTF-8 serial
+output. Native log capture retains at most 16 MiB per capture and records any
+truncation. Preserve failed-run artifacts alongside successful results.
+
+## Model checks
 
 Run the device module's regression checks from `vmctl-library/devices/mlx5`
 on Linux with the repository's pinned SDK dependency initialized:
@@ -192,6 +277,85 @@ segmentation, retries, keys and permissions, stale sessions, queue limits,
 completion ordering, local delivery, and reset behavior. They complement the
 guest workflow; live Ethernet coexistence and the remaining qualification gates
 still need separate runs.
+
+## Bounded fault injection
+
+Fault injection is opt-in and disabled by default. Configure it in the existing
+logical device's `parameters` map; these settings are shared by its attachments.
+`fault_port` selects which attachment alters incoming cable traffic. With its
+default value `b`, traffic from A to B is eligible; local delivery within an HCA
+is unaffected. Both attachments validate the configuration before enabling the
+HCA. This uses existing device parameters and adds no stack schema fields.
+
+For example, this device definition reorders a pair of packets in the first
+eligible multipart RDMA READ response arriving at B:
+
+```yaml
+devices:
+  cable:
+    build: ../../devices/mlx5/cmd/mlx5-ib
+    parameters:
+      fault_port: b
+      fault_mode: reorder
+      fault_target: rc-read-response
+      fault_count: "1"
+      fault_skip: "0"
+```
+
+Initiate that READ from B, with a transfer larger than the QP's MTU, so its
+response travels from A to B. The build path above assumes the composed
+`examples/infiniband` workspace used by the standalone fixture.
+
+| Parameter | Default | Accepted values |
+| --- | --- | --- |
+| `fault_mode` | `off` | `off`, `drop`, `duplicate`, `reorder`, `malformed` |
+| `fault_port` | `b` when enabled | `a` or `b` |
+| `fault_target` | Required when enabled | `rc-request`, `rc-response`, `rc-read-response`, `ud` |
+| `fault_count` | `1` when enabled | Decimal integer from `1` through `1024` |
+| `fault_skip` | `0` | Decimal integer from `0` through `1048576` |
+
+`rc-request` selects RC SEND/WRITE packets and READ requests. `rc-response`
+selects ACK/NAK packets and READ responses; `rc-read-response` selects only READ
+responses. With `reorder` and `rc-read-response`, ACKs and single-packet READ
+responses bypass injection without spending the skip or fault budget. Only the
+first packet of a multipart response can start a hold; a later packet with a
+different PSN from the same QP lifetime must overtake it to count as reordering.
+`ud` selects application UD datagrams. QP0/QP1 management traffic and cable or
+QP-session control messages always bypass injection.
+
+`fault_skip` passes the first eligible packets unchanged. The next eligible
+packet binds the injector to that source/destination QP pair and both generation
+tags. Other QPs and newly created QP lifetimes remain unaffected, so recovery
+can use fresh resources even if some fault budget remains. HCA reset or cable
+reconnect discards held frames and does not rearm a bound injector. A new native
+attachment starts a new configured budget. To disable injection, remove the
+fault parameters, or set only `fault_mode: off`; accompanying fault parameters
+are rejected while disabled.
+
+`drop` discards selected incoming frames; `duplicate` queues one additional copy.
+`malformed` changes an IB header field so the normal parser rejects the frame
+before guest-memory access. `reorder` holds one frame with a 10 ms deadline,
+delivering the next eligible packet first when available. An expired hold is
+released normally on the next frontend pass. Each hold spends one scheduling opportunity,
+including when it expires without reordering. The injector retains at most two
+bounded frames, preserves normal session/protection validation, and never
+creates guest completions itself. RC recovery still depends on its normal
+retry protocol; a dropped UD datagram must not produce a remote receive CQE.
+
+The native log emits `mlx5-ib-fault ` followed by one JSON object for each
+configuration or fault action. Records include `version`, `attachment`, `mode`,
+`target`, `action`, `applied`, `eligible_packets`, `skipped_packets`,
+`faults_scheduled`, `faults_applied`, `remaining`, QPNs, generation tags, `psn`,
+and `opcode`. An applied reorder also records `second_psn`. They contain no
+payload, guest address, or memory-key values and do not require debug logging.
+
+A qualification test must find the expected `drop`, `duplicate`, `malformed`,
+or `reorder` action with `applied: true`, then independently check guest
+completion status, complete buffer contents, and recovery. A `configured`,
+`reorder_hold`, `reorder_timeout`, or discard record has `applied: false` and is
+not evidence that the requested fault occurred. These controls and their model
+regressions provide test infrastructure; they do not establish successful guest
+fault qualification by themselves.
 
 ## Recorded validation
 
@@ -302,8 +466,89 @@ its AMD64 binary SHA-256 is
 The retained evidence includes `amd64/guest-image-build.log`,
 `amd64/runtime-build-info.log`, and `amd64/verification.json`.
 
-These results qualify the stated smoke cases on this AMD64 profile. Injected
-loss, reset during in-flight transfers, independent-fabric isolation, live
-Ethernet coexistence, and the other remaining IB-01 through IB-08 cases still
-require separate qualification. Neither architecture's run establishes physical
+These historical results qualify the stated smoke cases on this AMD64 profile.
+The separate broader qualification below covers additional selected cases on a
+later source snapshot. Neither architecture's smoke run establishes physical
 performance.
+
+### Broader AMD64 qualification, 2026-10-30
+
+The full broader run, `extended-amd64/run-11`, passed all **253 reported checks**
+and cleanup in **614.469 seconds** on native AMD64 KVM. All five groups ran:
+resources, isolation, lifecycle, faults, and coexistence. Independent verification
+passed, including unique check/log/checkpoint labels, retained diagnostic and
+manifest hashes, source correspondence, applied native faults, Ethernet results,
+KVM inventory, and absence of fixture VMs and stacks after cleanup.
+
+The run qualified the following selected cases:
+
+- Resource and boundary behavior in both directions: RNR and ACK retry exhaustion,
+  peer-QP reset flushing, payload boundaries/concurrency, CQ overrun with
+  `IBV_EVENT_CQ_ERR`, and QP capacity exhaustion and recovery. The capacity test
+  allocated 60 additional QPs per pass and recovered that capacity after release.
+- Independent fabrics with deliberately overlapping LIDs/QPNs. Guarded INIT-state
+  QPs, accepted/rejected packet counters, management GUID queries, and fresh
+  bidirectional transfers verified containment and subsequent usability.
+- Abrupt peer loss while a SEND was admitted and pending. Both endpoints supplied
+  matching RNR round-trip counter evidence, empty-CQ/RTS state, and process-liveness
+  checks before `vm kill`. The client completed the pending WR with status 12;
+  the survivor observed link-down. Restart preserved GUIDs, OpenSM reactivated
+  the pair, and fresh transfers passed. This is separate from the standalone
+  smoke's graceful stop/start test.
+- Six bounded fault profiles with actual applied native records: drop recovery,
+  duplicate delivery, malformed-packet recovery, response reordering, retry
+  exhaustion, and UD loss. Reordering evidence contained distinct packet sequence
+  numbers; configuration and expired holds were not counted as applied faults.
+  Each profile also required the expected guest result and fresh-transfer recovery.
+- Continuous traffic on separate native mlx5 Ethernet devices throughout the IB
+  phases: **4,854 rounds**, **86,242,125 verified bytes in each direction**, and
+  **19 advancing checkpoints**. Exact interface/MAC selection and
+  `SO_BINDTODEVICE` kept the stream on the test devices; final byte counts and
+  crossed SHA-256 digests matched.
+
+Stock-driver guest testing exposed and verified three device corrections:
+`QUERY_QP` now permits the kernel's UID-zero read-only query of a user-owned QP
+while preserving ownership checks on mutations; CQ-overrun events use the
+CQ-error CQN/syndrome layout expected by Linux; and actual QP capacity exhaustion
+returns firmware exceeded-limit status `0x8`, mapped to `ENOMEM`, rather than
+`BAD_PARAM`/`EINVAL`. Model regressions cover all three. Full AMD64 module tests,
+model/IB/native-wrapper race checks, and `go vet ./...` passed in
+`extended-amd64/linux-module-tests-05.log`. The normal host-safe fixture runner
+passed **80 regressions**, including real SIGTERM cancellation during a blocked
+subprocess, strict lifecycle evidence, and unique evidence labels.
+
+The final standalone rerun, `extended-amd64/smoke-03`, also passed all **36 checks**
+and cleanup, including 20 RC ping-pong runs and 28 paired verbs scenarios. Its
+457 device files, three generated ROM files, probe source/binary, and guest image
+match the broader run. Only the later changes to `extended.py` and its label
+regression differ in its fixture snapshot; neither file executes in standalone
+smoke. The older ARM64 and AMD64 smoke records above remain distinct evidence.
+
+The final broader source snapshot matches 457 device files, 25 authored fixture
+files, the staged probe source, and three generated ROM files. These hashes
+identify the tested working sources; starting repository revisions alone do not
+identify staged changes. Retained evidence is in `extended-amd64/verification.json`,
+`smoke-verification.json`, and the original reports and command logs:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `run-11/report.json` | `f06ea3e911f739e5fe61cdb33fcb675c3015b7fcd81f0d0e93a135fc611844d9` |
+| Broader source snapshot | `c72d8507836ab3671e355bf5827f20f11c14bbb57ba6d3ae795b2e1d6a99b208` |
+| `smoke-03/report.json` | `bcabdb204074b6bf44fde3c8e1c91a319503e09c098b3ab93b0afa907d6b163a` |
+| Standalone source snapshot | `ac66b8d463dd4fdd2c148fb11f87fe28aed4287e56e884ffc04949c45c177b4c` |
+| Probe source | `a1515fde80adc94f47de99cad08f983562fe5742d133895656417bd05ee4feae` |
+| Probe AMD64 binary | `e9acfb79cd2acec8f546921a3a46efe607b53fa726747d2bbe6875a6b1dc29d5` |
+
+The guest image identity is
+`sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6`,
+with parent
+`sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac`.
+The runtime client/daemon revision and binary hash, pinned module-test SDK,
+guest kernel, and distribution package versions are the same as the AMD64
+record above. The cached image contains the updated compiled probe; image and
+probe identities were checked in every IB guest used by the broader run.
+
+Earlier failed and partial reports remain archived with their original outcomes.
+The final run qualifies **selected IB-03 through IB-08 cases**, not every contract
+gate. Broader ARM64 qualification, RShim coexistence, PCI function reset, driver
+unbind/rebind, and physical-performance claims remain outside this evidence.

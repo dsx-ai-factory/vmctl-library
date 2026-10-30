@@ -5,11 +5,15 @@ package model
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
+
+const infiniBandMaxQPs = 63
 
 // qpc/ads field offsets from Linux v6.12 include/linux/mlx5/mlx5_ifc.h.
 var ibQPFields = map[string]wireField{
@@ -56,13 +60,21 @@ func (m *Model) infiniBandQPCommand(op uint16, in, out []byte) error {
 	}
 	if op == 0x500 {
 		if err := m.createInfiniBandQP(in, out, uid); err != nil {
-			m.rejectInfiniBand(out, 3, err)
+			status := byte(3)
+			if errors.Is(err, transport.ErrCapacity) {
+				status = 8 // MLX5_CMD_STAT_LIM_ERR; Linux reports ENOMEM.
+			}
+			m.rejectInfiniBand(out, status, err)
 		}
 		return nil
 	}
 	id := binary.BigEndian.Uint32(in[8:12])
 	q := m.ib.qps[id]
-	if q == nil || q.owner != uid {
+	// Linux mlx5_core_qp_query() leaves UID zero even for user-owned QPs
+	// (v7.0 drivers/infiniband/hw/mlx5/qpc.c). Only this read-only command
+	// permits the kernel UID; every mutation still requires the owning UID.
+	kernelQuery := op == 0x50b && uid == 0
+	if q == nil || q.owner != uid && !kernelQuery {
 		m.resourceFailure(out, 5)
 		return nil
 	}
@@ -132,8 +144,13 @@ func (m *Model) createInfiniBandQP(in, out []byte, uid uint16) error {
 			return ibFailure("InfiniBand QP completion queue ownership mismatch", fmt.Errorf("CQ %d owner %d", id, uid))
 		}
 	}
-	if len(m.ib.qps) >= 63 {
-		return ibFailure("InfiniBand QP capacity is exhausted", nil)
+	if len(m.ib.qps) >= infiniBandMaxQPs {
+		return &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "InfiniBand QP capacity is exhausted",
+			Fields: []diagnostic.Field{
+				{Label: "maximum queue pairs", Value: fmt.Sprint(infiniBandMaxQPs)},
+				{Label: "allocated queue pairs", Value: fmt.Sprint(len(m.ib.qps))},
+				{Label: "user context", Value: fmt.Sprint(uid)},
+			}, Cause: transport.ErrCapacity}
 	}
 	q := &infiniBandQP{owner: uid, noSQ: ibGet(c, "no_sq") != 0, noRQ: ibGet(c, "rq_type") == 3}
 	copy(q.context[:], c)

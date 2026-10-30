@@ -61,6 +61,13 @@ func Setup(s *native.Setup) error {
 	c := newCable(s.Peers(), s.Port())
 	m.SetInfiniBandLink(c)
 	m.CaptureAttachment = s.Port()
+	faults, err := faultParameters(s.Port(), s.Parameter)
+	if err != nil {
+		return err
+	}
+	if err := m.ConfigureInfiniBandFaults(faults); err != nil {
+		return failure(diagnostic.CodeInvalidInput, "Cannot configure InfiniBand fault injection", s.Port(), err)
+	}
 	level, _ := s.Parameter("log_level")
 	if err := configureTrace(m, s.Port(), level); err != nil {
 		return err
