@@ -39,8 +39,13 @@ type nicObject struct {
 	consumer                             uint32
 	pending                              [][]byte
 	pendingTX                            []*flowEvaluation
-	sent                                 int
-	wait                                 waitReason
+	// Lazy SQ-owned TX storage survives retries and grows to the largest batch
+	// seen on this queue. It is reclaimed with the queue, not per completion.
+	txDMA               *sendDMAScratch
+	txFrame, txSegments []byte
+	txFrames            [][]byte
+	sent                int
+	wait                waitReason
 }
 type completionQueue struct {
 	umem, doorbellUMEM uint32

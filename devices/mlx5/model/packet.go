@@ -59,6 +59,14 @@ var (
 	rqcVsd    = field("rqc", "vsd")
 )
 
+// Keep DMA buffers in a separate pointer-free allocation for native cgo
+// borrowing. An SQ owns its scratch and packet storage across callback retries.
+type sendDMAScratch struct {
+	producer [4]byte
+	control  [16]byte
+	wqe      [63 * 16]byte
+}
+
 func (m *Model) SetPacketLink(link PacketLink) {
 	m.link = link
 	if gated, ok := link.(interface{ SetReceiveReady(func() bool) }); ok {
@@ -84,7 +92,10 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	} // Device-memory queues never read host WQEs.
 	sq.wait = waitNone
 	wq := sq.context[48:]
-	var producer [4]byte
+	if sq.txDMA == nil {
+		sq.txDMA = new(sendDMAScratch)
+	}
+	producer := sq.txDMA.producer[:]
 	doorbell := getField(wq, wqDbrAddr)
 	if sq.nonWire || sq.registrationOnly || sq.umem != 0 {
 		doorbell = sq.doorbell
@@ -110,7 +121,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 		}
 		return false, err
 	}
-	var ctrl [16]byte
+	ctrl := sq.txDMA.control[:]
 	if err := m.ringTransfer(sq.ring, uint64(sq.consumer)*64, ctrl[:], false); err != nil {
 		return false, err
 	}
@@ -144,7 +155,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	}
 
 	if sq.pending == nil && valid && opcode != 0 {
-		wqe := make([]byte, ds*16)
+		wqe := sq.txDMA.wqe[:ds*16]
 		if err := m.ringTransfer(sq.ring, uint64(sq.consumer)*64, wqe, false); err != nil {
 			return false, err
 		}
@@ -295,6 +306,9 @@ func (m *Model) failSend(id uint32, sq *nicObject, ctrl []byte, blocks uint32, s
 	return true, nil
 }
 
+// sendFrames borrows SQ-owned storage until the next call for this SQ. Accepted
+// link/switch sends copy their input before returning; backpressure retains the
+// current batch in sq.pending and must not call sendFrames again.
 func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 	if len(wqe) < 32 {
 		return nil, false, nil
@@ -327,7 +341,8 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 		}
 		total += length
 	}
-	frame := make([]byte, total)
+	sq.txFrame = slices.Grow(sq.txFrame[:0], total)[:total]
+	frame := sq.txFrame
 	copy(frame, wqe[30:30+inline])
 	start := inline
 	for offset := dataOffset; offset+16 <= len(wqe); offset += 16 {
@@ -346,13 +361,15 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 		return nil, false, nil
 	}
 	if opcode == 0x0e {
-		frames, ok := segmentTCP(frame, int(binary.BigEndian.Uint16(wqe[22:24])))
+		frames, ok := sq.segmentTCP(frame, int(binary.BigEndian.Uint16(wqe[22:24])))
 		return frames, ok, nil
 	}
 	if len(frame) > limits.MaxFrame || !checksumPacket(frame, wqe[20]) {
 		return nil, false, nil
 	}
-	return [][]byte{frame}, true, nil
+	clear(sq.txFrames)
+	sq.txFrames = append(sq.txFrames[:0], frame)
+	return sq.txFrames, true, nil
 }
 
 // receive delivers frame into rq's next posted WQE. The first return value
