@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestFragmentedSendUsesBoundedAllocations(t *testing.T) {
+func TestFragmentedSendReusesSQStorage(t *testing.T) {
 	m, mem, _ := packetFixture(t)
 	frame := bytes.Repeat([]byte{0x42}, 9054)
 	copy(frame, ethernetFrame())
@@ -38,9 +38,7 @@ func TestFragmentedSendUsesBoundedAllocations(t *testing.T) {
 	if len(got) != 1 || !bytes.Equal(got[0], frame) {
 		t.Fatal("fragmented frame changed")
 	}
-	// One frame allocation and its returned slice; leave one allocation of
-	// headroom while rejecting geometric growth at each fragment boundary.
-	if allocations > 3 {
-		t.Fatalf("fragmented send allocated %.0f times; want at most 3", allocations)
+	if allocations != 0 {
+		t.Fatalf("warmed fragmented send allocated %g times; want zero", allocations)
 	}
 }

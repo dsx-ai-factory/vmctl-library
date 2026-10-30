@@ -5,6 +5,7 @@ package model
 
 import (
 	"encoding/binary"
+	"slices"
 
 	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
 )
@@ -155,24 +156,49 @@ func checksumPacket(frame []byte, flags byte) bool {
 // segmentTCP implements the bounded TCP segmentation advertised to mlx5e.
 // Each segment receives its own IP length/ID, TCP sequence/flags and checksums.
 func segmentTCP(frame []byte, mss int) ([][]byte, bool) {
+	_, packets, ok := segmentTCPInto(frame, mss, nil, nil)
+	if !ok {
+		return nil, false
+	}
+	return packets, ok
+}
+
+// segmentTCP retains the batch on its SQ. Each segment has a disjoint slice of
+// the slab, capped at its length so append cannot overwrite the next segment.
+func (sq *nicObject) segmentTCP(frame []byte, mss int) ([][]byte, bool) {
+	var ok bool
+	sq.txSegments, sq.txFrames, ok = segmentTCPInto(frame, mss, sq.txSegments, sq.txFrames)
+	if !ok {
+		return nil, false
+	}
+	return sq.txFrames, true
+}
+
+func segmentTCPInto(frame []byte, mss int, storage []byte, packets [][]byte) ([]byte, [][]byte, bool) {
 	ip, tcp, proto, ok := packetHeaders(frame)
 	if !ok || proto != 6 || len(frame) < tcp+20 || mss < 1 || len(frame) > 65536 {
-		return nil, false
+		return storage, packets, false
 	}
 	header := tcp + int(frame[tcp+12]>>4)*4
 	if header < tcp+20 || header > len(frame) || mss > limits.MaxFrame-header {
-		return nil, false
+		return storage, packets, false
 	}
 	payload := frame[header:]
 	count := max(1, (len(payload)+mss-1)/mss)
 	if count > 64 {
-		return nil, false
+		return storage, packets, false
 	}
 	seq := binary.BigEndian.Uint32(frame[tcp+4:])
-	packets := make([][]byte, 0, count)
+	clear(packets)
+	packets = slices.Grow(packets[:0], count)
+	size := len(payload) + count*header
+	storage = slices.Grow(storage[:0], size)[:size]
+	cursor := 0
 	for start := 0; start < len(payload) || start == 0; start += mss {
 		end := min(len(payload), start+mss)
-		segment := make([]byte, header+end-start)
+		next := cursor + header + end - start
+		segment := storage[cursor:next:next]
+		cursor = next
 		copy(segment, frame[:header])
 		copy(segment[header:], payload[start:end])
 		binary.BigEndian.PutUint32(segment[tcp+4:], seq+uint32(start))
@@ -189,9 +215,10 @@ func segmentTCP(frame []byte, mss int) ([][]byte, bool) {
 			binary.BigEndian.PutUint16(segment[ip+4:], uint16((len(segment)-ip-40)&0xffff))
 		}
 		if !checksumPacket(segment, 0xc0) {
-			return nil, false
+			clear(packets)
+			return storage, packets[:0], false
 		}
 		packets = append(packets, segment)
 	}
-	return packets, true
+	return storage, packets, true
 }
