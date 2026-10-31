@@ -10,10 +10,12 @@ single-port ConnectX-5-compatible HCAs (`15b3:1017`, PCI class `0207`). Each HCA
 uses vmctl's authenticated attachment transport for IB traffic; a separate
 Ethernet network carries test coordination.
 
-This is an experimental direct-link implementation. The ARM64 and AMD64
-standalone workflows have passed with stock Linux drivers, OpenSM, RC/UD
-transfers, selected memory-protection checks, and endpoint restart. See the
-[recorded validation](#recorded-validation) for the tested profile and the
+This is an experimental direct-link implementation. ARM64 and AMD64 standalone
+workflows have passed with stock Linux drivers, OpenSM, RC/UD transfers,
+selected memory-protection checks, and endpoint restart. Both architectures
+also passed the broader resource, isolation, peer-loss, fault-injection, and
+native Ethernet coexistence workflow. See the
+[recorded validation](#recorded-validation) for the tested profiles and the
 [implementation and acceptance contract](../../devices/infiniband/README.md)
 for the broader qualification gates, including isolation and fault injection.
 
@@ -275,8 +277,8 @@ go vet ./...
 These include the existing Ethernet model tests and deterministic IB tests for
 segmentation, retries, keys and permissions, stale sessions, queue limits,
 completion ordering, local delivery, and reset behavior. They complement the
-guest workflow; live Ethernet coexistence and the remaining qualification gates
-still need separate runs.
+separate guest qualification runs; the [recorded validation](#recorded-validation)
+identifies which live cases passed on each tested profile.
 
 ## Bounded fault injection
 
@@ -549,6 +551,72 @@ record above. The cached image contains the updated compiled probe; image and
 probe identities were checked in every IB guest used by the broader run.
 
 Earlier failed and partial reports remain archived with their original outcomes.
-The final run qualifies **selected IB-03 through IB-08 cases**, not every contract
-gate. Broader ARM64 qualification, RShim coexistence, PCI function reset, driver
-unbind/rebind, and physical-performance claims remain outside this evidence.
+The final AMD64 run qualifies **selected IB-03 through IB-08 cases**, not every
+contract gate. RShim coexistence, PCI function reset, driver unbind/rebind, and
+physical-performance claims remain outside this evidence.
+
+### Broader ARM64 qualification, 2026-10-30
+
+The full broader run, `extended-arm64/run-01`, passed all **253 reported checks**
+and cleanup in **845.099 seconds** on native ARM64 KVM. All five groups ran:
+resources, isolation, lifecycle, faults, and coexistence, covering the same
+selected cases described for AMD64 above. No implementation changes were needed.
+The date is local Pacific time; the retained reports use 2026-10-31 UTC.
+
+Independent evidence and raw-output audits passed. The latter checked 124 RC
+endpoint outputs, 372 basic verbs endpoint results, and 57 advanced results
+against their scenario-specific bytes, operation counts, completion statuses,
+and guard semantics. Both isolation attempts produced three local receive
+rejections with no foreign accepted or rejected traffic. QP capacity recovered
+after allocating 60 additional QPs; overflowing a three-entry CQ produced
+`IBV_EVENT_CQ_ERR`. Pending-SEND readiness included reciprocal RNR counter growth
+before peer loss, followed by WC status 12, link-down, stable GUIDs, a fresh
+OpenSM sweep, and successful new transfers after restart.
+
+All six fault profiles produced applied native records: one each for drop
+recovery, duplication, malformed-packet recovery, reordering, and UD loss, plus
+three drops for retry exhaustion. Native mlx5 Ethernet completed **6,549 rounds**
+and **116,385,853 verified bytes in each direction**, with matching crossed
+digests and **19 advancing checkpoints**. Cleanup removed every fixture VM and
+stack. The 14 pre-existing VMs retained their configuration and runtime
+identities, and their stack inventory was unchanged; growing allocated disk
+bytes were excluded from the preservation comparison.
+
+The subsequent standalone run, `extended-arm64/smoke-01`, passed all **36 checks**
+and cleanup in **131.788 seconds**, including 20 RC ping-pong runs and 28 paired
+verbs scenarios. Both runs used the exact same source snapshot, guest image,
+and compiled probe. The snapshot matches 457 device files, 25 authored fixture
+files, the staged probe source, and three generated ROM files. The tested
+library revision was `df96c520a0643afa72521e2ceb986dae42287a36` and examples revision
+was `d461579af5030013907c08b98a1617819847c57a`.
+
+Full ARM64 module tests, model/IB/native-wrapper race checks, and `go vet ./...`
+passed in `extended-arm64/module-tests.log`; all **80 host-safe regressions**
+passed in `extended-arm64/qualification.log`. Module checks used the pinned SDK
+`e220a9ae17b443f68403ebcab3ebf473c27ce655`. The source workspace used the examples'
+core pin `d2253fd61664bbf098d29d615ab8f985ba00bee5`; live operations used the
+existing matching installed client and daemon, revision
+`6f782dc600f4777a46efe732d93037df6eca3d6a`, state schema 51, with binary SHA-256
+`35b5a169f3f64d49fbea1cf29596161d8b7685efc52d24293aaa91f8f6e75987`.
+Runtime device builds used that installed runtime's embedded SDK.
+
+The guest retained kernel `7.0.0-38-generic` and the distribution package
+versions listed in the original ARM64 table above. Its updated image identity is
+`sha256:a657cd71aefec3dd928e624f7a8a45ba391c57cf76db1aff8780916389bbf346`,
+with parent
+`sha256:901da90e024596ebeffc8a39ffe486892689ac6bff6eb493b55547650200d973`.
+Retained evidence is in `extended-arm64/verification.json`,
+`raw-verification.json`, `smoke-verification.json`, and the original reports
+and command logs:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `run-01/report.json` | `9dce2a44834df0f91da7d17895e502a326f864e25d1e38bbf7af138209b8a9d5` |
+| `smoke-01/report.json` | `d7096ed062f55029890467babc48d0763a28da09215d4f5c4bd7f8db6e239eb6` |
+| Shared broader/standalone source snapshot | `a0234484dba76fb2befb4de7b0ba246dc5ecc3b873283976c4fe112c1764e67a` |
+| Probe source | `a1515fde80adc94f47de99cad08f983562fe5742d133895656417bd05ee4feae` |
+| Probe ARM64 binary | `e478d410cb2c08db25bef46bfb0f5f5b41db19c9c6fe49ed9d3375c38edc22e8` |
+
+As on AMD64, this qualifies selected IB-03 through IB-08 cases. RShim coexistence,
+PCI function reset, driver unbind/rebind, and physical performance remain
+outside the evidence.

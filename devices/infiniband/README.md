@@ -9,10 +9,10 @@ This directory owns the design and acceptance plan for software InfiniBand (IB)
 emulation. The implementation belongs to [the mlx5 component](../mlx5), and
 its two-VM fixture belongs to [vmctl-examples][ib-example]. The
 [user guide](../../docs/user/infiniband.md) describes preparing and running it.
-The design follows the [original RShim proposal][rshim-proposal]. The ARM64 and
-AMD64 standalone smoke workflows have passed with stock drivers and OpenSM. Full
-qualification remains subject to the broader guest gates below; model tests
-alone do not establish those claims.
+The design follows the [original RShim proposal][rshim-proposal]. ARM64 and AMD64
+standalone and broader workflows have passed selected guest cases with stock
+drivers and OpenSM. Full qualification remains subject to the acceptance gates
+below; model tests alone do not establish those claims.
 
 The first acceptance target is two Linux VMs with modeled mlx5-compatible host
 channel adapters (HCAs), an unmodified OpenSM subnet manager, and stock
@@ -92,17 +92,21 @@ RC ping-pong runs, 28 paired libibverbs scenarios, local and peer PMA queries,
 and endpoint restart with stable GUIDs and fresh transfers. Cleanup removed
 both fixture VMs and their stack in each run. Full module tests, vet, race
 checks, and 17 harness regressions also passed on both Linux architectures.
-Those historical smoke results are supplemented by the full broader AMD64 run
-on 2026-10-30: all 253 reported checks and cleanup passed, with independent
-evidence verification. It qualified selected resource, fault-injection,
+Those historical smoke results are supplemented by full broader AMD64 and ARM64
+runs on 2026-10-30: each passed all 253 reported checks and cleanup, with
+independent evidence verification. They qualified selected resource, fault-injection,
 independent-fabric isolation, admitted in-flight peer-loss/recovery, and native
-mlx5 Ethernet coexistence cases. The final standalone AMD64 rerun also passed
-36 checks on the same device/probe/image; 80 host-safe regressions and full
-AMD64 module, race, and vet checks passed. Guest testing verified fixes for the
+mlx5 Ethernet coexistence cases. The final standalone rerun on each architecture
+also passed 36 checks on its corresponding device/probe/image; 80 host-safe
+regressions and full module, race, and vet checks passed on both architectures.
+The ARM64 broader and standalone runs used the exact same source snapshot,
+required no implementation changes, and preserved the 14 pre-existing host VMs.
+Guest testing verified fixes for the
 stock kernel's UID-zero `QUERY_QP`, CQ-error event layout, and QP exhaustion
-status. See the [broader validation record](../../docs/user/infiniband.md#broader-amd64-qualification-2026-10-30)
-for exact results and source/report/image identities. These remain selected
-cases, not complete IB-01 through IB-08 qualification; broader ARM64 tests,
+status. See the [AMD64](../../docs/user/infiniband.md#broader-amd64-qualification-2026-10-30)
+and [ARM64](../../docs/user/infiniband.md#broader-arm64-qualification-2026-10-30)
+broader validation records for exact results and source/report/image identities.
+These remain selected cases, not complete IB-01 through IB-08 qualification;
 RShim coexistence, PCI function reset, and driver unbind/rebind remain unqualified.
 
 ## Required scope and boundaries
