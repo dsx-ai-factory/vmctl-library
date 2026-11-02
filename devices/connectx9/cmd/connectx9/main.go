@@ -3,6 +3,7 @@
 package main
 
 import (
+	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/rdmafault"
 	"github.com/nvidia-dev/vmctl/devices/connectx9/model"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
@@ -61,6 +62,11 @@ func setup(s *native.Setup) error {
 	}); err != nil {
 		return err
 	}
+	faultMode, _ := s.Parameter("rdma-test-faults")
+	if faultMode != "" && faultMode != "reorder-loss-duplicate" {
+		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "unknown RDMA test fault mode"}
+	}
+	var faults *rdmafault.Injector
 	var network device.PacketNetwork
 	notifier, err := s.OnEvent(func() error {
 		if network != nil {
@@ -70,7 +76,11 @@ func setup(s *native.Setup) error {
 			default:
 			}
 		}
-		return m.HandleEvents()
+		err := m.HandleEvents()
+		if faults != nil && (faults.Stats.Data+faults.Stats.ACK)%64 == 0 && faults.Stats.Data+faults.Stats.ACK > 0 {
+			log.Printf("RDMA_TEST_FAULTS %+v", faults.Stats)
+		}
+		return err
 	})
 	if err != nil {
 		return err
@@ -81,13 +91,22 @@ func setup(s *native.Setup) error {
 	}
 	if err := s.OnReset(func() {
 		m.Reset()
+		if faults != nil {
+			faults.Reset()
+		}
 		if network != nil {
 			network.Reset()
 		}
 	}); err != nil {
 		return err
 	}
-	if err := s.OnClose(func() error { m.Close(); return nil }); err != nil {
+	if err := s.OnClose(func() error {
+		m.Close()
+		if faults != nil {
+			log.Printf("RDMA_TEST_FAULTS %+v", faults.Stats)
+		}
+		return nil
+	}); err != nil {
 		return err
 	}
 	if err := s.OnAttach(func() error {
@@ -100,7 +119,12 @@ func setup(s *native.Setup) error {
 		if err != nil {
 			return err
 		}
-		m.SetPacketLink(network)
+		if faultMode != "" {
+			faults = &rdmafault.Injector{Link: network}
+			m.SetPacketLink(faults)
+		} else {
+			m.SetPacketLink(network)
+		}
 		return nil
 	}); err != nil {
 		return err

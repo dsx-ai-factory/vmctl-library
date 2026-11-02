@@ -1,5 +1,9 @@
 # Preliminary ConnectX-9 RDMA validation report
 
+The initial validation below is followed by the
+[out-of-order recovery report](connectx9-recovery-report.md), which supersedes
+the initial stop-and-wait and send-depth-one limitations.
+
 ## Result and scope
 
 Stock `ib_write_bw` completed five RDMA WRITEs at each of 256, 4097, and
@@ -99,7 +103,7 @@ all 2359 legacy mlx5 files unchanged.
   and modification semantics, resource pinning, and failure/flush behavior
   need further implementation or qualification. Some initialization probes
   are rejected even though the stock port becomes active.
-- Retry policy is currently fixed and stop-and-wait, rather than honoring all
+- The initial retry policy was fixed and stop-and-wait, rather than honoring all
   QPC timeout/retry parameters. Fault injection, sustained traffic, queue
   wraparound, CQ backpressure, and interoperability with physical NICs need
   dedicated acceptance tests. Existing roundtrip codec tests are not an

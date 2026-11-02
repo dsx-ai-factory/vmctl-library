@@ -2,10 +2,20 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/rc"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/roce"
+	"time"
+)
 
 type rdmaQP struct {
+	retired    bool
 	send       *rdmaSend
+	issued     uint32
+	last       time.Time
+	retries    int
+	window     rc.Window[roce.Packet]
 	receive    rdmaReceive
 	msn        uint32
 	context    [232]byte
@@ -61,12 +71,17 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 		for i := range qp.ring.pages {
 			qp.ring.pages[i] = binary.BigEndian.Uint64(in[272+i*8:])
 		}
-		for id = 0x400000; id < 0x400040; id++ {
-			if m.rdmaQPs[id] == nil {
-				m.rdmaQPs[id] = qp
-				binary.BigEndian.PutUint32(out[8:12], id)
-				return nil
-			}
+		// Do not recycle QPNs during this model's lifetime: delayed wire
+		// packets must never name a new connection after destroy/reset.
+		if m.nextRDMAQP < 0x400000 {
+			m.nextRDMAQP = 0x400000
+		}
+		if len(m.rdmaQPs) < 64 && m.nextRDMAQP < 0xffffff {
+			id = m.nextRDMAQP
+			m.nextRDMAQP++
+			m.rdmaQPs[id] = qp
+			binary.BigEndian.PutUint32(out[8:12], id)
+			return nil
 		}
 		m.resourceFailure(out, 0xf)
 		return nil
@@ -80,20 +95,29 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 	case 0x501:
 		delete(m.rdmaQPs, id)
 	case 0x50a:
+		if qp.state >= 2 {
+			qp.retired = true
+		}
 		qp.state = 0
 		qp.consumer = 0
+		qp.issued = 0
+		qp.last = time.Time{}
+		qp.retries = 0
+		qp.window.Reset(0)
 		qp.send = nil
 		qp.receive = rdmaReceive{}
 		qp.msn = 0
 	case 0x50b:
 		qp.state = 6
+		qp.window.Reset(qp.window.Next)
+		qp.receive = rdmaReceive{}
 	case 0x50d:
 		copy(out[16:], qp.context[:])
 		if len(out) > 16 {
 			qpSet(out[16:], 0, 4, uint64(qp.state))
 		}
 	case 0x502, 0x503, 0x504:
-		if len(in) < 256 || byte(op-0x502) != qp.state {
+		if len(in) < 256 || byte(op-0x502) != qp.state || qp.retired {
 			m.resourceFailure(out, 4)
 			return nil
 		}
@@ -110,6 +134,9 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 			}
 		case 0x504:
 			qpSet(qp.context[:], 0x3c8, 24, qpGet(c, 0x3c8, 24))
+		}
+		if op == 0x503 {
+			qp.window.Reset(uint32(qpGet(qp.context[:], 0x4a8, 24)))
 		}
 		qp.state++
 	default:

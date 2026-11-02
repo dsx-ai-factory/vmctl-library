@@ -26,6 +26,7 @@ class DependencyTests(unittest.TestCase):
         deps = dependencies("devices/connectx9")
         self.assertIn(PREFIX + "shared/mlx5/protocol", deps)
         self.assertIn(PREFIX + "shared/mlx5/roce", deps)
+        self.assertIn(PREFIX + "shared/mlx5/rc", deps)
         self.assertFalse(any(d.startswith(PREFIX + "devices/bf3") or
                              d.startswith(PREFIX + "devices/mlx5") for d in deps))
 

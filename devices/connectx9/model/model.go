@@ -32,6 +32,7 @@ type Model struct {
 	rdmaRetry     *time.Timer
 	roceAddresses [128][32]byte
 	rdmaQPs       map[uint32]*rdmaQP
+	nextRDMAQP    uint32
 	// Mailbox storage is owned by this frontend and reused between commands.
 	// Input and output stay separate until dispatch and output DMA complete.
 	commandInBlocks  []mailbox

@@ -130,3 +130,95 @@ specific authorization described in the user's repository instructions.
 - [ ] Add loss/retry, sustained traffic, queue-wrap and CQ-backpressure tests.
 - [ ] Pin live-test inputs, resolve perftest payload parsing, and improve
   fixture readiness and interface discovery.
+
+## Spectrum X feature investigation
+
+Initial assessment on 2026-11-02. These are proposed priorities, not claims
+that the model implements the listed features. Keep the current direct
+Ethernet topology for endpoint work.
+
+| Priority | Candidate | Model work and acceptance criterion |
+| --- | --- | --- |
+| First | Reliable stock RDMA foundation | Increase outstanding WRITEs, validate queue wrap/CQ backpressure, QP error/flush and resource lifetime, and inject loss/duplicates. Verify data and completions under faults before adding specialized features. |
+| First | GPU memory registration and visibility | Trace a GPU allocation through DMA-BUF or peer-memory registration into NIC DMA. Check invalidation and GPU/NIC synchronization. Re-run the byte test on real RTX Pro memory when hardware is attached. This is a prerequisite for GPU workloads, not a Spectrum-X-specific algorithm. |
+| Next | Out-of-order receive/data placement | Investigate the stock configuration and transport format. Inject reordered segments and verify correct final placement, duplicate suppression, bounded receive state, and completion only after all required data arrives. Current stop-and-wait transport does not exercise this. |
+| Next | Congestion signals, pacing, and telemetry | Start with ECN/CNP semantics, per-QP pacing, observable counters and fault injection. Separately identify the selected Spectrum-X profile's RTT/probe and algorithm requirements. Generic RoCE congestion control alone is not Spectrum-X algorithm compatibility. |
+| After that | Multiple planes and failover | Add multiple logical links/queues only when evaluating NIC plane selection. Test congestion feedback, path loss, reordering, and recovery while preserving memory/completion correctness. Multiple physical ports alone do not establish hardware PLB support. |
+| Workload driven | QoS and isolation | Implement priority classification, queue scheduling, and PFC behavior only as required by the chosen profile. Test competing flows, pause/resume and isolation. A functional model cannot substantiate hardware performance claims. |
+| Alongside features | Stock configuration and observability | Choose exact driver, firmware-facing ABI, DOCA components and Spectrum-X profile. Implement the capabilities, configuration operations, counters and reset persistence those tools actually use. Do not acknowledge settings without implementing their effects. |
+| Later | DPA and ASTRA control | Define one concrete stock software workload and its required runtime/control interfaces. Preserve separate BlueField and ConnectX models; specify ownership, provisioning, reset and recovery. The initial feature list does not assume arbitrary DPA programs can run on the ConnectX-9 model. |
+
+Recommended next engineering experiment: concurrent stock WRITEs with an
+Ethernet fault injector, followed by out-of-order receive support. Investigate
+the GPU registration boundary in parallel with that work; real GPU migration
+may require generic device-SDK DMA changes, while mlx5 registration and RoCE
+mechanisms belong in the vendor library. Keep device policy and ASTRA ownership
+in their separate models. Extract memory/queue mechanisms before duplicating
+new behavior into BF3.
+
+### Evidence and unresolved compatibility choices
+
+- NVIDIA describes endpoint reordering/data placement as part of Spectrum-X
+  adaptive routing. This motivates the receiver work; it does not specify
+  enough wire details to implement a hardware-compatible extension by itself.
+  [Spectrum-X overview](https://developer.nvidia.com/blog/optimize-large-scale-ai-workloads-with-nvidia-spectrum-x/).
+- NVIDIA describes RTT/ECN-based congestion response and NIC plane selection
+  using queue and per-plane telemetry. Exact algorithms, configuration and
+  wire support must be tied to a software release.
+  [Spectrum-X control loops](https://developer.nvidia.com/blog/giga-scale-ai-ethernet-evolution-spectrum-x-ethernet-rewrites-rules/).
+- Network Operator 26.7 uses versioned external profiles for NIC tuning.
+  Its documentation labels ConnectX-9 Spectrum-X support Tech Preview and
+  requires profile coverage for device ID 1025; hardware multiplane also
+  depends on DOCA xPlane support for that NIC. This describes that operator
+  release, not a blanket statement about all ConnectX-9 software.
+  [NIC configuration](https://docs.nvidia.com/networking/display/kubernetes2670/spectrum-x/spectrum-x-configuration.html).
+- GPU memory registration, lifetime and ordering need explicit treatment.
+  The application chooses the GPU allocation; the NIC operates through the
+  registered address and key. Host-RAM success cannot prove that the emulated
+  DMA backend can access the physical GPU allocation.
+  [GPUDirect RDMA](https://docs.nvidia.com/cuda/gpudirect-rdma/index.html).
+
+Open decisions: which ConnectX-9 Spectrum-X software/profile version to target;
+which stock application should follow perftest (for example a selected NCCL
+collective); whether we need functional configuration/control compatibility,
+network-algorithm experiments, or both. Additional verbs and GPU-initiated
+networking should follow that application's actual requirements. No new
+commits, pushes or PR edits are part of this investigation.
+
+## Infra controller driven requirements and formal validation
+
+See [the source assessment](spectrum-x-infra-controller-assessment.md) for
+implementation references, the revised order, and the formal acceptance gate.
+
+- [ ] Resolve the BF4 ASTRA flavor's external `ra2.2-runtime` profile and stock
+  Weave/Xplane service versions before selecting the compatibility target.
+- [ ] Support stable CX9 host/DPU identities and ASTRA ownership activation,
+  including the platform Redfish and power-cycle boundary.
+- [ ] Qualify four-plane HWPLB configuration, one VF, and plane maintenance
+  with real forwarding effects, isolation, and verified recovery.
+- [ ] Trace and qualify stock Weave PF/VF/OVS tenant attachment behavior;
+  keep the S-VPC MQTT path separate from ASTRA.
+- [ ] Before implementing out-of-order recovery, build and check a TLA+ model
+  of windows, loss/reorder/duplicates, ACKs, DMA, completion, retry limits,
+  wrap, key/QP reuse and teardown. State liveness assumptions explicitly.
+- [ ] Map the checked model to the implementation and convert model traces
+  into deterministic regression tests; bounded TLC success alone does not
+  establish implementation correctness.
+
+## Out of order recovery implementation
+
+- [x] Check bounded TLA+ receive/ACK/retry and connection-lifetime models,
+  including expected failures for early ACK, duplicate replay and QPN reuse.
+- [x] Implement shared RC sequencing with a sixteen-packet window, ordered DMA,
+  cumulative ACKs and pipelined WQEs in ConnectX-9.
+- [x] Add regression coverage for holes, wrap, duplicate overlapping WRITEs,
+  invalidation, stale/unsent ACKs, retry exhaustion, CQ pressure and retirement.
+- [ ] Qualify plane withdrawal/resumption after implementing logical planes;
+  wire fault injection alone does not establish HWPLB or Xplane integration.
+
+See [the recovery report](connectx9-recovery-report.md) and the linked TLA+
+README for model assumptions and the mapping to implementation tests.
+
+- [x] Pass stock WRITEs with 32 host outstanding requests and 64 iterations
+  at 256/4097/65536 bytes in both directions, both normally and with verified
+  loss, duplication and reordering. Verify all cyclic receive slots and cleanup.

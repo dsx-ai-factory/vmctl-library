@@ -9,6 +9,12 @@ if offset<0 or offset+size>int(m[1]): raise SystemExit('Destination outside mapp
 expected=source[:size]
 if len(expected)!=size or len(set(expected))<2: raise SystemExit('Source must contain varied data')
 if buffer[:size]==expected: raise SystemExit('Source and destination initial payloads must differ')
-actual=buffer[offset:offset+size]
+# With the fixture's >=64 iterations, every cyclic receive slot is exercised.
+# Check the entire advertised receive half, not only the first message.
+span=max(4096,size)
+if offset!=span or offset+span>int(m[1]): raise SystemExit('Unexpected perftest receive layout')
+if span>size and (span%size or size!=256): raise SystemExit('Unsupported cyclic layout')
+expected=source[:span]
+actual=buffer[offset:offset+span]
 if actual!=expected: raise SystemExit(f'Data mismatch at offset {offset}: first64={actual[:64].hex()}, expected={expected[:64].hex()}')
-print(f'VERIFIED bytes={size} file_offset={offset} sha256={hashlib.sha256(actual).hexdigest()}')
+print(f'VERIFIED message_bytes={size} verified_bytes={span} file_offset={offset} sha256={hashlib.sha256(actual).hexdigest()}')

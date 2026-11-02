@@ -25,3 +25,8 @@ aligned and unaligned fields against an independent bit-by-bit reference.
 `roce` provides a bounded IPv4 RoCEv2 RC WRITE/ACK packet codec, including
 IP lengths/checksum, transport headers, padding, and invariant CRC. It owns
 no queues, retransmission policy, memory registrations, or device state.
+
+`rc` implements bounded receive-window and cumulative-ACK sequencing, without
+DMA or device policy. `spec/rc-recovery` contains the TLA+ safety/liveness
+models, negative variants and a reproducible TLC runner. ConnectX-9 consumes
+this mechanism; BF3 remains Ethernet-only.
