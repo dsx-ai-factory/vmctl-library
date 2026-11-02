@@ -1,0 +1,119 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+// SPDX-License-Identifier: Apache-2.0
+package model
+
+import "encoding/binary"
+
+type rdmaQP struct {
+	send       *rdmaSend
+	receive    rdmaReceive
+	msn        uint32
+	context    [232]byte
+	ring       dmaRing
+	sendOffset uint64
+	consumer   uint32
+	state      byte
+}
+
+func qpGet(c []byte, offset, width int) uint64 {
+	return getField(c, wireField{Offset: offset, Width: width})
+}
+func qpSet(c []byte, offset, width int, v uint64) {
+	setField(c, wireField{Offset: offset, Width: width}, v)
+}
+func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
+	if !m.initialized || len(in) < 16 || len(out) < 16 {
+		m.resourceFailure(out, 3)
+		return nil
+	}
+	id := binary.BigEndian.Uint32(in[8:12]) & 0xffffff
+	if op == 0x500 {
+		if len(in) < 272 {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		c := in[24:256]
+		transport := qpGet(c, 8, 8)
+		if transport != 0 && transport != 7 && transport != 4 {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		qp := &rdmaQP{}
+		copy(qp.context[:], c)
+		rqSize := uint64(0)
+		if qpGet(c, 0x565, 3) == 0 {
+			rqSize = uint64(1) << (qpGet(c, 0x49, 4) + qpGet(c, 0x4d, 3) + 4)
+		}
+		qp.sendOffset = rqSize
+		shift := uint(12 + qpGet(c, 0xa3, 5))
+		sqLog := uint(qpGet(c, 0x51, 4))
+		if shift > 30 || sqLog > 15 {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		total := rqSize + (uint64(1) << (sqLog + 6))
+		pages := (total + (1 << shift) - 1) >> shift
+		if uint64(len(in)-272) < pages*8 {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		qp.ring = dmaRing{pages: make([]uint64, pages), baseOffset: rqSize, pageShift: shift, logSize: sqLog, logStride: 6}
+		for i := range qp.ring.pages {
+			qp.ring.pages[i] = binary.BigEndian.Uint64(in[272+i*8:])
+		}
+		for id = 0x400000; id < 0x400040; id++ {
+			if m.rdmaQPs[id] == nil {
+				m.rdmaQPs[id] = qp
+				binary.BigEndian.PutUint32(out[8:12], id)
+				return nil
+			}
+		}
+		m.resourceFailure(out, 0xf)
+		return nil
+	}
+	qp := m.rdmaQPs[id]
+	if qp == nil {
+		m.resourceFailure(out, 5)
+		return nil
+	}
+	switch op {
+	case 0x501:
+		delete(m.rdmaQPs, id)
+	case 0x50a:
+		qp.state = 0
+		qp.consumer = 0
+		qp.send = nil
+		qp.receive = rdmaReceive{}
+		qp.msn = 0
+	case 0x50b:
+		qp.state = 6
+	case 0x50d:
+		copy(out[16:], qp.context[:])
+		if len(out) > 16 {
+			qpSet(out[16:], 0, 4, uint64(qp.state))
+		}
+	case 0x502, 0x503, 0x504:
+		if len(in) < 256 || byte(op-0x502) != qp.state {
+			m.resourceFailure(out, 4)
+			return nil
+		}
+		c := in[24:256]
+		switch op {
+		case 0x502:
+			for _, f := range [][2]int{{0x28, 24}, {0x490, 3}} {
+				qpSet(qp.context[:], f[0], f[1], qpGet(c, f[0], f[1]))
+			}
+		case 0x503:
+			copy(qp.context[24:68], c[24:68])
+			for _, f := range [][2]int{{0x40, 3}, {0xa8, 24}, {0x4a8, 24}, {0x490, 3}} {
+				qpSet(qp.context[:], f[0], f[1], qpGet(c, f[0], f[1]))
+			}
+		case 0x504:
+			qpSet(qp.context[:], 0x3c8, 24, qpGet(c, 0x3c8, 24))
+		}
+		qp.state++
+	default:
+		m.resourceFailure(out, 2)
+	}
+	return nil
+}

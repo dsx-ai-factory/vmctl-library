@@ -57,6 +57,15 @@ class WorkspaceTests(unittest.TestCase):
         files = self.plan("examples")
         self.assertEqual(files["library/nvswitch/arm64/build-inputs.sh"].read_text(), "stage")
 
+    def test_bf3_and_shared_protocol_are_available_together(self):
+        self.add(self.library, "devices/bf3/go.mod", "bf3")
+        self.add(self.library, "shared/mlx5/protocol/wire.go", "protocol")
+        self.add(self.core, "shared/mlx5/retired.go", "stale")
+        files = self.plan("library")
+        self.assertIn("devices/bf3/go.mod", files)
+        self.assertIn("shared/mlx5/protocol/wire.go", files)
+        self.assertNotIn("shared/mlx5/retired.go", files)
+
     def test_standalone_example_replaces_its_entire_core_tree(self):
         self.add(self.core, "examples/nico-netris/retired/recipe", "old")
         self.add(self.example, "run-demo.py", "current")

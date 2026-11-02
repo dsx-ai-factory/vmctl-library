@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+version: "0.5"
+name: bf3-ethernet
+networks:
+  bf3-ethernet-fabric:
+    mtu: 9216
+devices:
+  nic:
+    build: ../../../../build/bf3/cmd/bf3
+vms:
+  bf3-ethernet-host:
+    image: library/ubuntu-26.04-amd64:latest
+    arch: x86_64
+    accelerator: kvm
+    cpu_model: host
+    cpus: 1
+    memory_mib: 1024
+    nics: []
+    wait_ready: true
+    devices:
+      nic:
+        source: nic
+        port: host
+  bf3-ethernet-dpu:
+    image: library/ubuntu-26.04-amd64:latest
+    arch: x86_64
+    accelerator: kvm
+    cpu_model: host
+    cpus: 2
+    memory_mib: 2048
+    nics: []
+    allow_egress: true
+    wait_ready: true
+    devices:
+      nic:
+        source: nic
+        port: dpu
+        network: bf3-ethernet-fabric
+  bf3-ethernet-peer:
+    image: library/ubuntu-26.04-amd64:latest
+    arch: x86_64
+    accelerator: kvm
+    cpu_model: host
+    cpus: 1
+    memory_mib: 1024
+    nics:
+      - network: bf3-ethernet-fabric
+        mac: "02:00:00:44:00:01"
+    wait_ready: true
