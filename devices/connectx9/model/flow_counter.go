@@ -6,9 +6,9 @@ package model
 import "encoding/binary"
 
 const flowCounterLimit = 32768
-const flowCounterIDLimit = 2 * flowCounterLimit // Bounded alignment gaps; capacity counts occupied slots.
+const flowCounterIDLimit = 2 * flowCounterLimit
 const flowCounterBulk = 128
-const flowCounterMaxLog = 15 // GENERAL_DEVICE_2 PD/log allocation; total capacity unchanged.
+const flowCounterMaxLog = 15
 
 type flowCounter struct {
 	owner           uint16
@@ -117,10 +117,7 @@ func (m *Model) flowCounterCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		if m.stcReferences(0x14, id, counter.count) {
-			m.resourceFailure(out, 6)
-			return nil
-		}
+
 		for _, table := range m.tables {
 			for _, entry := range table.entries {
 				if entry.counter >= id && entry.counter < id+counter.count {
@@ -145,16 +142,17 @@ func (m *Model) flowCounterCommand(op uint16, in, out []byte) error {
 			return nil
 		}
 		count = 1
-	} else if id%4 != 0 || id >= flowCounterIDLimit || count > flowCounterIDLimit-id {
-		m.resourceFailure(out, 3)
-		return nil
+	} else {
+		if id%4 != 0 || id >= flowCounterIDLimit || count > flowCounterIDLimit-id {
+			m.resourceFailure(out, 3)
+			return nil
+		}
 	}
 	if len(out) < 16+int(count)*16 {
 		m.resourceFailure(out, 0x51)
 		return nil
 	}
-	// Validate the whole range before returning or clearing any counters. A
-	// sparse bulk read may include unallocated IDs, never a foreign owner.
+
 	for n := uint32(0); n < count; n++ {
 		if counter := m.flowCounters[id+n]; counter != nil && counter.owner != uid {
 			m.resourceFailure(out, 3)

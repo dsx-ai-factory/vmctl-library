@@ -22,7 +22,7 @@ func TestDEVXUserMemoryLifecycle(t *testing.T) {
 	}
 	id := binary.BigEndian.Uint32(created[8:12])
 	memory := m.userMemory[id]
-	if memory.owner != uid || memory.pageShift != 12 || memory.pages[0] != 0x20003 {
+	if memory.owner != uid || memory.PageShift != 12 || memory.Pages[0] != 0x20003 {
 		t.Fatalf("wrong retained memory: %+v", memory)
 	}
 	destroyCtx := make([]byte, 16)

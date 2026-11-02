@@ -18,13 +18,15 @@ def dependencies(module):
 class DependencyTests(unittest.TestCase):
     def test_bf3_uses_shared_protocol_without_legacy_model(self):
         deps = dependencies("devices/bf3")
-        self.assertIn(PREFIX + "shared/mlx5/protocol", deps)
+        for package in ("protocol", "command", "dma", "queue", "ethernet"):
+            self.assertIn(PREFIX + "shared/mlx5/" + package, deps)
         self.assertFalse(any(d == PREFIX + "devices/mlx5" or
                              d.startswith(PREFIX + "devices/mlx5/") for d in deps))
 
     def test_connectx9_uses_shared_without_bf3_or_legacy(self):
         deps = dependencies("devices/connectx9")
-        self.assertIn(PREFIX + "shared/mlx5/protocol", deps)
+        for package in ("protocol", "command", "dma", "queue", "ethernet"):
+            self.assertIn(PREFIX + "shared/mlx5/" + package, deps)
         self.assertIn(PREFIX + "shared/mlx5/roce", deps)
         self.assertIn(PREFIX + "shared/mlx5/rc", deps)
         self.assertFalse(any(d.startswith(PREFIX + "devices/bf3") or

@@ -9,13 +9,14 @@ import (
 	"encoding/binary"
 	"errors"
 	"math/bits"
-	"slices"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/usage"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/command"
+
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/usage"
 )
 
 const (
@@ -31,8 +32,7 @@ const (
 type Model struct {
 	// Mailbox storage is owned by this frontend and reused between commands.
 	// Input and output stay separate until dispatch and output DMA complete.
-	commandInBlocks  []mailbox
-	commandOutBlocks []mailbox
+	commandTransport command.Transport
 	preboot          prebootState
 	// givenPages holds page addresses the driver gave with MANAGE_PAGES.
 	givenPages        []uint64
@@ -189,10 +189,10 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 		return nil
 	}
 	word := bits.ReverseBytes32(uint32(value & 0xffffffff))
-	pageShift := uint(12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
+	PageShift := uint(12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
 	if offset >= 8192 {
-		doorbell := offset & ((1 << pageShift) - 1)
-		uar := uint32((offset >> pageShift) & 0xffffffff)
+		doorbell := offset & ((1 << PageShift) - 1)
+		uar := uint32((offset >> PageShift) & 0xffffffff)
 		if m.resourceRetired(resourceKey{0x802, uar}) {
 			return nil
 		}
@@ -268,6 +268,10 @@ func (m *Model) Reset() {
 }
 
 func dmaFailure(operation string, cause error) error {
+	var transportError *command.DMAError
+	if errors.As(cause, &transportError) {
+		operation, cause = transportError.Operation, transportError.Cause
+	}
 	return &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "mlx5 command DMA failed",
 		Fields: []diagnostic.Field{{Label: "operation", Value: operation}}, Cause: cause}
 }
@@ -310,112 +314,25 @@ func (m *Model) execute(address uint64) error {
 	return nil
 }
 
-func (m *Model) complete(address uint64, descriptor *[commandStride]byte, status byte) error {
-	descriptor[63] = status << 1
-	descriptor[61] = 0
-	descriptor[61] = ^xor(descriptor[:])
-	// Payload and signature precede ownership. Never release a command whose
-	// output could not be written. Do not overwrite the driver's input fields.
-	if err := m.memory.Write(address+32, descriptor[32:63]); err != nil {
-		return dmaFailure("write command completion", err)
-	}
-	if err := m.memory.Write(address+63, descriptor[63:]); err != nil {
-		return dmaFailure("release command ownership", err)
-	}
-	return nil
-}
-
-func (m *Model) command(d *[commandStride]byte) (byte, error) {
-	if d[0] != 7 {
-		return 0x10, nil // invalid command transport
-	}
-	if xor(d[:]) != 0xff {
-		return 1, nil
-	}
-	inLength, outLength := binary.BigEndian.Uint32(d[4:8]), binary.BigEndian.Uint32(d[56:60])
-	if inLength < 16 || inLength > maxCommandSize {
-		return 7, nil
-	}
-	if outLength < 8 || outLength > maxCommandSize {
-		return 8, nil
-	}
-	inBlocks, status, err := m.mailboxes(&m.commandInBlocks, binary.BigEndian.Uint64(d[8:16]), inLength-16, d[60], 5)
-	if err != nil || status != 0 {
-		return status, err
-	}
-	outBlocks, status, err := m.mailboxes(&m.commandOutBlocks, binary.BigEndian.Uint64(d[48:56]), max(outLength, 16)-16, d[60], 4)
-	if err != nil || status != 0 {
-		return status, err
-	}
-	input, output := make([]byte, int(inLength)), make([]byte, int(outLength))
-	copy(input, d[16:32])
-	for i, block := range inBlocks {
-		copy(input[16+i*512:], block.data[:512])
-	}
-	if err := m.dispatch(input, output); err != nil {
-		return 6, err
-	}
-	copy(d[32:48], output)
-	for i := range outBlocks {
-		block := &outBlocks[i]
-		clear(block.data[:512])
-		copy(block.data[:512], output[16+i*512:])
-		block.data[574] = ^xor(block.data[512:574])
-		block.data[575] = ^xor(block.data[:575])
-		if err := m.memory.Write(block.address, block.data[:]); err != nil {
-			return 6, dmaFailure("write output mailbox", err)
-		}
-	}
-	return 0, nil
-}
-
-type mailbox struct {
-	address uint64
-	data    [576]byte
-}
-
 // Inspect both chains before dispatch, so malformed output cannot cause a
 // state-changing firmware command to run. The message length bounds traversal;
 // repeated/cyclic blocks and aliased descriptor memory are rejected separately.
-func (m *Model) mailboxes(storage *[]mailbox, address uint64, length uint32, token, alignmentStatus byte) ([]mailbox, byte, error) {
-	count := (int(length) + 511) / 512
-	*storage = slices.Grow((*storage)[:0], count)[:count]
-	blocks := *storage
-	for i := range count {
-		if address == 0 || address%1024 != 0 || address > ^uint64(0)-575 {
-			return nil, alignmentStatus, nil
-		}
-		if address >= m.queue && address-m.queue < commandSlots*commandStride {
-			return nil, 0x10, nil
-		}
-		// At most 128 blocks: avoid a per-command visited-address map.
-		for j := 0; j < i; j++ {
-			if blocks[j].address == address {
-				return nil, 0x10, nil
-			}
-		}
-		block := &blocks[i]
-		block.address = address
-		if err := m.memory.Read(address, block.data[:]); err != nil {
-			return nil, 6, dmaFailure("read command mailbox", err)
-		}
-		if binary.BigEndian.Uint32(block.data[568:572]) != uint32(i) {
-			return nil, 3, nil
-		}
-		if block.data[573] != token {
-			return nil, 2, nil
-		}
-		address = binary.BigEndian.Uint64(block.data[560:568])
+
+func (m *Model) complete(address uint64, descriptor *[commandStride]byte, status byte) error {
+	m.commandTransport.Memory = m.memory
+	if err := m.commandTransport.Complete(address, descriptor, status); err != nil {
+		return dmaFailure("complete command", err)
 	}
-	// Linux caches oversized input chains. Ignore unused tail blocks, as length
-	// is authoritative; do not traverse, read or write the tail.
-	return blocks, 0, nil
+	return nil
+}
+func (m *Model) command(d *[commandStride]byte) (byte, error) {
+	m.commandTransport.Memory, m.commandTransport.Queue = m.memory, m.queue
+	status, err := m.commandTransport.Command(d, m.dispatch)
+	var transportError *command.DMAError
+	if errors.As(err, &transportError) {
+		return status, dmaFailure("command transport", err)
+	}
+	return status, err
 }
 
-func xor(data []byte) byte {
-	var result byte
-	for _, b := range data {
-		result ^= b
-	}
-	return result
-}
+var xor = command.XOR

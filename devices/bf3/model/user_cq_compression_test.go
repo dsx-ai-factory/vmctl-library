@@ -52,7 +52,7 @@ func TestUserCQStockDPDKBasicCompression(t *testing.T) {
 			set(in[16:80], "cqc", "cqe_comp_en", compression)
 			id := mustCommand(t, m, 0x400, in)
 			cq := m.cqs[id]
-			if cq.ring.pageShift != 12 || cq.doorbell != 0x40040 {
+			if cq.ring.PageShift != 12 || cq.doorbell != 0x40040 {
 				t.Fatalf("CQ lost registered UMEM geometry: %+v", cq)
 			}
 			// Basic compression permits ordinary CQEs. DPDK's mlx5_rx.c

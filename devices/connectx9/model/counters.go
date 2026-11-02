@@ -5,10 +5,6 @@ package model
 
 import "encoding/binary"
 
-// Firmware counters are always present, independent of optional profiling.
-// They belong to the function's serialized model callback, just like its queues.
-// Classes are unicast, multicast and broadcast; priorities are VLAN PCP (zero
-// for untagged traffic). No PHY, pause, collision or wire-error events are modeled.
 type trafficCount struct{ packets, octets uint64 }
 type directionCounters struct {
 	total    trafficCount
@@ -38,7 +34,7 @@ func (c *directionCounters) record(frame []byte) {
 		count.packets++
 		count.octets += uint64(len(frame))
 	}
-	// Ethernet size buckets include the FCS, which packet transport omits.
+
 	for i, limit := range [...]int{64, 127, 255, 511, 1023, 1518, 2047, 4095, 8191, 10239} {
 		if len(frame)+4 <= limit {
 			c.sizes[i]++
@@ -75,8 +71,7 @@ func (m *Model) portCounters(write bool, in, out []byte) {
 		return
 	}
 	p := in[16:272]
-	// Only reads of the single software port are supported. Reject clear/write,
-	// alternate namespaces and malformed selectors without changing counters.
+
 	if write || p[0] != 0 || p[1] != 1 || p[2] != 0 || p[3]&0xc0 != 0 || !allZero(p[4:7]) || p[7] > 7 || !allZero(p[8:]) {
 		out[0] = 3
 		return

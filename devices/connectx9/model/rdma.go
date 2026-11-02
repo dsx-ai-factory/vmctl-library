@@ -4,9 +4,10 @@ package model
 
 import (
 	"encoding/binary"
+	"time"
+
 	"github.com/nvidia-dev/vmctl/shared/mlx5/rc"
 	"github.com/nvidia-dev/vmctl/shared/mlx5/roce"
-	"time"
 )
 
 type rdmaQP struct {
@@ -62,14 +63,14 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 			return nil
 		}
 		total := rqSize + (uint64(1) << (sqLog + 6))
-		pages := (total + (1 << shift) - 1) >> shift
-		if uint64(len(in)-272) < pages*8 {
+		Pages := (total + (1 << shift) - 1) >> shift
+		if uint64(len(in)-272) < Pages*8 {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		qp.ring = dmaRing{pages: make([]uint64, pages), baseOffset: rqSize, pageShift: shift, logSize: sqLog, logStride: 6}
-		for i := range qp.ring.pages {
-			qp.ring.pages[i] = binary.BigEndian.Uint64(in[272+i*8:])
+		qp.ring = dmaRing{Pages: make([]uint64, Pages), BaseOffset: rqSize, PageShift: shift, LogSize: sqLog, LogStride: 6}
+		for i := range qp.ring.Pages {
+			qp.ring.Pages[i] = binary.BigEndian.Uint64(in[272+i*8:])
 		}
 		// Do not recycle QPNs during this model's lifetime: delayed wire
 		// packets must never name a new connection after destroy/reset.

@@ -92,11 +92,11 @@ func TestUserCQRejectsInvalidMemory(t *testing.T) {
 			case "overflow":
 				binary.BigEndian.PutUint64(in[80:88], ^uint64(0)-127)
 			case "write permission":
-				m.userMemory[id].pages[1] &^= 2
+				m.userMemory[id].Pages[1] &^= 2
 			case "doorbell bounds":
 				set(in[16:80], "cqc", "dbr_addr", 8192)
 			case "doorbell permission":
-				m.userMemory[id].pages[0] &^= 1
+				m.userMemory[id].Pages[0] &^= 1
 			case "raw physical":
 				in[92] = 0
 			case "uar owner":

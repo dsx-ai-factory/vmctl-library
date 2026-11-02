@@ -65,19 +65,19 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	pd := get32(ctx, "mkc", "pd")
 	mid := binary.BigEndian.Uint32(in[100:104])
 	memory := m.userMemory[mid]
-	if !allZero(clean) || get(ctx, "mkc", "access_mode_1_0") != 1 || get(ctx, "mkc", "qpn") != 0xffffff || !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != uid || memory == nil || memory.owner != uid || get(ctx, "mkc", "log_page_size") != uint64(memory.pageShift) {
+	if !allZero(clean) || get(ctx, "mkc", "access_mode_1_0") != 1 || get(ctx, "mkc", "qpn") != 0xffffff || !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != uid || memory == nil || memory.owner != uid || get(ctx, "mkc", "log_page_size") != uint64(memory.PageShift) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
 	start, length := get(ctx, "mkc", "start_addr"), get(ctx, "mkc", "len")
 	offset := binary.BigEndian.Uint64(in[104:112])
 	mapped, ok := umemExtent(memory, offset, length)
-	if !ok || length == 0 || start > ^uint64(0)-length || start&((1<<memory.pageShift)-1) != mapped&((1<<memory.pageShift)-1) {
+	if !ok || length == 0 || start > ^uint64(0)-length || start&((1<<memory.PageShift)-1) != mapped&((1<<memory.PageShift)-1) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	pages := ((mapped & ((1 << memory.pageShift) - 1)) + length + (1 << memory.pageShift) - 1) >> memory.pageShift
-	words := (pages + 1) / 2
+	Pages := ((mapped & ((1 << memory.PageShift) - 1)) + length + (1 << memory.PageShift) - 1) >> memory.PageShift
+	words := (Pages + 1) / 2
 	if uint64(binary.BigEndian.Uint32(in[96:100])) != words || get(ctx, "mkc", "translations_octword_size") != words {
 		m.resourceFailure(out, 3)
 		return nil
@@ -120,16 +120,7 @@ func (m *Model) receiveKeyRange(uid uint16, key, pd uint32, address, length uint
 		return true
 	}
 	first := registered.offset + address - start
-	last := first + length - 1
-	if last>>memory.pageShift >= uint64(len(memory.pages)) {
-		return false
-	}
-	for _, page := range memory.pages[first>>memory.pageShift : (last>>memory.pageShift)+1] {
-		if page&2 == 0 {
-			return false
-		}
-	}
-	return true
+	return memory.mapping().Range(first, length, 2)
 }
 
 func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data []byte) (bool, error) {
@@ -142,18 +133,11 @@ func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data
 	}
 	memory := m.userMemory[registered.memory]
 	offset := registered.offset + address - get(m.mkeys[key>>8], "mkc", "start_addr")
-	size := uint64(1) << memory.pageShift
-	for len(data) > 0 {
-		chunk := min(uint64(len(data)), size-(offset&(size-1)))
-		n := int(chunk) // #nosec G115 -- chunk is bounded by len(data).
-		physical := (memory.pages[offset>>memory.pageShift] &^ uint64(3)) + (offset & (size - 1))
-		if err := m.memory.Write(physical, data[:n]); err != nil {
-			return false, dmaFailure("write registered receive data", err)
-		}
-		offset += chunk
-		data = data[n:]
+	ok, err := memory.mapping().Transfer(m.memory, offset, data, true)
+	if err != nil {
+		return false, dmaFailure("write registered receive data", err)
 	}
-	return true, nil
+	return ok, nil
 }
 
 // Ordinary ibv_reg_mr registrations use trusted kernel CREATE_MKEY/UMR,

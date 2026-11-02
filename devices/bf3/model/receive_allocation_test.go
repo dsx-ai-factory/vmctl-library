@@ -21,8 +21,8 @@ func receiveAllocationFixture(tb testing.TB, size int, stride uint) (*Model, *me
 		set(key, "mkc", name, value)
 	}
 	m.mkeys[1] = key
-	m.cqs[1] = &completionQueue{doorbell: 0x30000, ring: dmaRing{pages: []uint64{0x40000}, pageShift: 12, logSize: 2, logStride: 6}}
-	rq := &nicObject{doorbell: 0x30004, context: make([]byte, 256), ring: dmaRing{pages: []uint64{0x50000}, pageShift: 12, logSize: 2, logStride: stride}}
+	m.cqs[1] = &completionQueue{doorbell: 0x30000, ring: dmaRing{Pages: []uint64{0x40000}, PageShift: 12, LogSize: 2, LogStride: 6}}
+	rq := &nicObject{doorbell: 0x30004, context: make([]byte, 256), ring: dmaRing{Pages: []uint64{0x50000}, PageShift: 12, LogSize: 2, LogStride: stride}}
 	set(rq.context, "rqc", "cqn", 1)
 	set(rq.context[48:], "wq", "pd", 1)
 	frame := make([]byte, size)
@@ -138,7 +138,7 @@ func TestRegisteredReceiveAllocation(t *testing.T) {
 			t.Fatalf("registered receive %t %v", consumed, err)
 		}
 		if !bytes.Equal(mem.data[0x60ffa:0x61000], frame[:6]) || !bytes.Equal(mem.data[0x64000:0x64000+len(frame)-6], frame[6:]) {
-			t.Fatal("registered receive crossed wrong physical pages")
+			t.Fatal("registered receive crossed wrong physical Pages")
 		}
 	})
 	if n != 0 {
@@ -148,7 +148,7 @@ func TestRegisteredReceiveAllocation(t *testing.T) {
 
 func TestReceiveCompletionNotificationAllocation(t *testing.T) {
 	m, mem, rq, frame := receiveAllocationFixture(t, 1500, 6)
-	eq := &eventQueue{pages: []uint64{0x70000}, pageShift: 12, logSize: 2}
+	eq := &eventQueue{Pages: []uint64{0x70000}, PageShift: 12, LogSize: 2}
 	m.eqs[0] = eq
 	cq := m.cqs[1]
 	n := testing.AllocsPerRun(1000, func() {

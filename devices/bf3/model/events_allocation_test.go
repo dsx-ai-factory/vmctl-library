@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 // A down port still drains incoming packets and reschedules receive work.

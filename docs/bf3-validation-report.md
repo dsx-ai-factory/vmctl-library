@@ -95,3 +95,6 @@ Logs are retained under `/home/awrenn/.local/state/codex-tmux/`:
 - `vmctl-bf3-ethernet-dmfs.log`: passing live Ethernet acceptance run.
 
 The live fixture removes its own VMs and stack on success or failure.
+
+Subsequent shared-library extraction and fresh live validation are recorded in
+the [shared cleanup report](shared-mlx5-cleanup-report.md).

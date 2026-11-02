@@ -5,11 +5,12 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/pkg/device"
 	"slices"
 
+	"github.com/nvidia-dev/vmctl/pkg/device"
+
 	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 // PacketLink connects a function to the DPU function. False applies backpressure;
@@ -108,7 +109,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	if pending == 0 {
 		return false, nil
 	}
-	if pending > uint32(1)<<sq.ring.logSize {
+	if pending > uint32(1)<<sq.ring.LogSize {
 		setField(sq.context, sqcState, 3)
 		return false, nil
 	}
@@ -399,7 +400,7 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 		m.countOutOfBuffer(rq)
 		return false, nil
 	}
-	if pending > uint32(1)<<rq.ring.logSize {
+	if pending > uint32(1)<<rq.ring.LogSize {
 		m.stats.Add(statistics.RXInvalidProducer, 1)
 		return true, nil
 	}
@@ -413,8 +414,8 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 		m.countOutOfBuffer(rq)
 		return false, nil
 	}
-	wqe := m.packetDMA.receiveWQE[:1<<rq.ring.logStride]
-	if err := m.ringTransfer(rq.ring, uint64(rq.consumer)<<rq.ring.logStride, wqe, false); err != nil {
+	wqe := m.packetDMA.receiveWQE[:1<<rq.ring.LogStride]
+	if err := m.ringTransfer(rq.ring, uint64(rq.consumer)<<rq.ring.LogStride, wqe, false); err != nil {
 		return true, err
 	}
 	pd := get32Field(wq, wqPd)

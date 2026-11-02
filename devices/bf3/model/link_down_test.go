@@ -7,9 +7,9 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
 	"github.com/nvidia-dev/vmctl/devices/bf3/packet"
 	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 type discardableTestLink struct{ testLink }

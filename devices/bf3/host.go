@@ -16,7 +16,7 @@ import (
 
 	"github.com/nvidia-dev/vmctl/devices/bf3/control"
 	"github.com/nvidia-dev/vmctl/devices/bf3/firmware"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/asynclog"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/asynclog"
 	"github.com/nvidia-dev/vmctl/devices/bf3/management"
 	"github.com/nvidia-dev/vmctl/devices/bf3/model"
 	"github.com/nvidia-dev/vmctl/devices/bf3/packet"

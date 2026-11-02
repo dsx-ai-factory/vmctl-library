@@ -5,13 +5,14 @@ package model
 
 import (
 	"errors"
-	"github.com/nvidia-dev/vmctl/shared/mlx5/roce"
 	"slices"
 	"time"
 
+	"github.com/nvidia-dev/vmctl/shared/mlx5/roce"
+
 	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/limits"
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/statistics"
 	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 type waitReason byte
@@ -33,8 +34,6 @@ const (
 	workHairpin
 )
 
-// SFs share the PF dispatch/DMA owner. VFs have their own scheduler, even when
-// their packet transport is shared: a PF callback must never perform VF DMA.
 type packetWork struct {
 	model *Model
 	sq    *nicObject
@@ -43,9 +42,6 @@ type packetWork struct {
 }
 
 func (m *Model) dispatchOwner() *Model {
-	if m.sf != nil {
-		return m.parent
-	}
 	return m
 }
 
@@ -129,20 +125,6 @@ func (m *Model) resumeCompletion(id uint32) {
 	}
 }
 
-func (m *Model) resumeTransport() {
-	owner := m.dispatchOwner()
-	for work, reason := range owner.blocked {
-		if reason == waitTransport {
-			delete(owner.blocked, work)
-			owner.schedule(work)
-		}
-	}
-}
-
-// HandleEvents services only announced queues and incoming packets. A single
-// bounded budget covers the PF and its SFs; remaining ready work requests a
-// continuation. A polling driver can release CQ space through guest RAM alone,
-// so completion-blocked sends also receive a bounded retry notification.
 func (m *Model) HandleEvents() error {
 	owner := m.dispatchOwner()
 	if owner.completionRetry != nil {
@@ -172,33 +154,14 @@ func (m *Model) HandleEvents() error {
 			owner.schedule(work)
 		}
 	}
-	// A peer notification may announce this attachment's RX or restored TX
-	// capacity. An empty RX check never reads guest memory or another SF.
+
 	owner.schedule(packetWork{model: m, kind: workReceive})
-	result := m.handleHostFunctions()
+	var result error
 	if m.pendingPortChange {
 		m.pendingPortChange = false
 		result = errors.Join(result, m.notifyPortChange(m.portWasUp))
 	}
-	if m.pendingHostPolicy {
-		m.pendingHostPolicy = false
-		owner := m
-		if m.parent != nil {
-			owner = m.parent
-		}
-		result = errors.Join(result, owner.applyHostPolicy(m, m.function))
-	}
-	if m.preboot.active {
-		m.cancelPacketWork()
-		return errors.Join(result, m.handlePreboot())
-	}
-	if m.embedded && m.hostFunctions != nil && m.hostFunctions.gate && m.fdbRoot != 0 {
-		for function, link := range m.hostFunctions.links {
-			if link != nil && uint16(function) <= m.hostFunctions.count && m.hostFunctions.ports[function].enabled {
-				owner.schedule(packetWork{model: m, id: uint32(function), kind: workHostReceive})
-			}
-		}
-	}
+
 	for budget := 0; budget < 64 && len(owner.ready) != 0; budget++ {
 		work := owner.ready[0]
 		owner.ready[0] = packetWork{}
@@ -226,25 +189,6 @@ func (m *Model) HandleEvents() error {
 func (w packetWork) run() (bool, error) {
 	m := w.model
 	switch w.kind {
-	case workHostReceive:
-		if w.id > MaxVFs || m.hostFunctions == nil || m.hostFunctions.links[w.id] == nil {
-			return false, nil
-		}
-		if m.switchDepth >= limits.SoftwareQueueDepth {
-			if m.blocked == nil {
-				m.blocked = make(map[packetWork]waitReason)
-			}
-			m.blocked[w] = waitTransport
-			return false, nil
-		}
-		frame, ok := m.hostFunctions.links[w.id].TryReceive()
-		if ok {
-			m.hostFunctions.ports[w.id].counters.tx.record(frame)
-			m.enqueueSwitchConsume(uint16(w.id), 0, frame)
-		}
-		return ok, nil
-	case workHairpin:
-		return m.processHairpin(w.id, w.sq), nil
 	case workSend:
 		kind := uint16(0x904)
 		if w.sq.registrationOnly {
@@ -266,59 +210,6 @@ func (w packetWork) run() (bool, error) {
 			owner.blocked[w] = w.sq.wait
 		}
 		return progress, nil
-	case workSwitch:
-		// Round-robin across flow queues starting after the last one served,
-		// trying each once: a destination that cannot take one flow's packet
-		// right now must never block delivery to unrelated flows queued
-		// behind it. forwardSwitch always reports every packet consumed now
-		// (it drops and counts instead of holding), so in practice every
-		// attempt below succeeds on the first flow tried; the loop and the
-		// final blocked-fallback stay as defense in depth for any future
-		// destination type that needs to hold instead of drop.
-		var errs error
-		for i := 0; i < len(m.switchFlowOrder); i++ {
-			idx := (m.switchNextFlow + i) % len(m.switchFlowOrder)
-			q := m.switchFlows[m.switchFlowOrder[idx]]
-			if q == nil || len(q.packets) == 0 {
-				continue
-			}
-			var consumed bool
-			var err error
-			if q.packets[0].owned {
-				consumed, err = m.forwardSwitchConsume(q.packets[0])
-			} else {
-				consumed, err = m.forwardSwitch(q.packets[0])
-			}
-			errs = errors.Join(errs, err)
-			if !consumed {
-				continue
-			}
-			if !q.packets[0].owned {
-				m.releaseSwitchFrame(q.packets[0].frame)
-			}
-			q.packets[0] = switchPacket{}
-			if len(q.packets) == 1 {
-				q.packets = q.packets[:0]
-			} else {
-				q.packets = q.packets[1:]
-			}
-			m.switchDepth--
-			m.switchNextFlow = (idx + 1) % len(m.switchFlowOrder)
-			if len(q.packets) == 0 {
-				m.pruneEmptySwitchFlows()
-			}
-			m.stats.Queue(uint64(m.switchDepth)) // #nosec G115 -- switchDepth only ever moves by matched +1/-1 pairs bounded by SoftwareQueueDepth; never negative.
-			m.resumeTransport()
-			return m.switchDepth != 0, errs
-		}
-		if m.switchDepth != 0 {
-			owner := m.dispatchOwner()
-			if owner.blocked == nil {
-				owner.blocked = make(map[packetWork]waitReason)
-			}
-			owner.blocked[w] = waitTransport
-		}
-		return false, errs
 	default:
 		if m.link == nil {
 			return false, nil
@@ -341,14 +232,7 @@ func (w packetWork) run() (bool, error) {
 		if roce.IsPacket(frame) {
 			return true, m.receiveRDMA(frame)
 		}
-		if m.fdbRoot != 0 {
-			owned := frame
-			receivedFrame = nil
-			if !m.enqueueSwitchConsume(0xffff, 0, owned) {
-				m.stats.Add(statistics.SwitchIngressFull, 1)
-			}
-			return true, nil
-		}
+
 		rqn, flowTag, registerB, frame, match, err := m.steerPacket(packetMatch(frame), frame, 0)
 		if err != nil {
 			m.tracePacketDrop(err)

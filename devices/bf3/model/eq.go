@@ -7,16 +7,19 @@ import (
 	"encoding/binary"
 	"math/bits"
 
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/dma"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/queue"
+
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 const MSIXVectors = 228
 
 type eventQueue struct {
 	context            [64]byte
-	pages              []uint64
-	pageShift, logSize uint
+	Pages              []uint64
+	PageShift, LogSize uint
 	uar                uint32
 	vector             uint
 	mask               [4]uint64
@@ -143,24 +146,24 @@ func (m *Model) eqCommand(op uint16, in, out []byte) error {
 		return nil
 	}
 	ctx := in[16:80]
-	eq := &eventQueue{logSize: uint(get(ctx, "eqc", "log_eq_size")), pageShift: uint(12 + get(ctx, "eqc", "log_page_size")), uar: get32(ctx, "eqc", "uar_page"), vector: uint(get(ctx, "eqc", "intr"))}
-	if eq.logSize < 1 || eq.logSize > 15 || eq.pageShift > 30 || eq.vector >= MSIXVectors || !m.resources[resourceKey{0x802, eq.uar}] || get(ctx, "eqc", "page_offset") != 0 || get(ctx, "eqc", "consumer_counter") != 0 || get(ctx, "eqc", "producer_counter") != 0 {
+	eq := &eventQueue{LogSize: uint(get(ctx, "eqc", "log_eq_size")), PageShift: uint(12 + get(ctx, "eqc", "log_page_size")), uar: get32(ctx, "eqc", "uar_page"), vector: uint(get(ctx, "eqc", "intr"))}
+	if eq.LogSize < 1 || eq.LogSize > 15 || eq.PageShift > 30 || eq.vector >= MSIXVectors || !m.resources[resourceKey{0x802, eq.uar}] || get(ctx, "eqc", "page_offset") != 0 || get(ctx, "eqc", "consumer_counter") != 0 || get(ctx, "eqc", "producer_counter") != 0 {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	count := max(1, (uint64(64)<<eq.logSize)>>eq.pageShift)
+	count := max(1, (uint64(64)<<eq.LogSize)>>eq.PageShift)
 	if uint64(len(in)) != 272+count*8 {
 		m.resourceFailure(out, 0x50)
 		return nil
 	}
-	eq.pages = make([]uint64, count)
-	for i := range eq.pages {
+	eq.Pages = make([]uint64, count)
+	for i := range eq.Pages {
 		address := binary.BigEndian.Uint64(in[272+i*8:])
-		if address == 0 || address&((1<<eq.pageShift)-1) != 0 || address > ^uint64(0)-(1<<eq.pageShift)+1 {
+		if address == 0 || address&((1<<eq.PageShift)-1) != 0 || address > ^uint64(0)-(1<<eq.PageShift)+1 {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		eq.pages[i] = address
+		eq.Pages[i] = address
 	}
 	for i := range eq.mask {
 		eq.mask[i] = binary.BigEndian.Uint64(in[88+i*8:])
@@ -226,22 +229,18 @@ func (m *Model) postEventSubtype(kind, subtype byte, data [32]byte) error {
 }
 
 func (m *Model) emitEvent(eq *eventQueue, kind, subtype byte, data [32]byte) error {
-	if eq.producer-eq.consumer >= uint32(1)<<eq.logSize {
+	if eq.producer-eq.consumer >= uint32(1)<<eq.LogSize {
 		return &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "mlx5 event queue is full"}
 	}
 	m.packetDMA.event = [64]byte{}
 	event := m.packetDMA.event[:]
 	event[1], event[3] = kind, subtype
 	copy(event[32:], data[:])
-	event[63] = byte((eq.producer >> eq.logSize) & 1)
-	offset := uint64(eq.producer&((1<<eq.logSize)-1)) * 64
-	address := eq.pages[offset>>eq.pageShift] + (offset & ((1 << eq.pageShift) - 1))
-	if err := m.memory.Write(address, event[:63]); err != nil {
-		return dmaFailure("write event payload", err)
+	ring := dma.Ring{Pages: eq.Pages, PageShift: eq.PageShift, LogSize: eq.LogSize, LogStride: 6}
+	if err := queue.Publish(m.memory, ring, eq.producer, event); err != nil {
+		return dmaFailure("publish event", err)
 	}
-	if err := m.memory.Write(address+63, event[63:]); err != nil {
-		return dmaFailure("release event ownership", err)
-	}
+
 	eq.producer++
 	m.notifyEQ(eq)
 	return nil

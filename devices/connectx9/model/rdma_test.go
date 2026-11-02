@@ -218,7 +218,7 @@ func TestRDMAPipelineLossRetryAndCQBackpressure(t *testing.T) {
 	sender, sm, sl := packetFixture(t)
 	receiver, rm, rl := packetFixture(t)
 	set(receiver.mkeys[1], "mkc", "rw", 1)
-	q := &rdmaQP{state: 3, ring: dmaRing{pages: []uint64{0x70000}, pageShift: 12, logSize: 3, logStride: 6}}
+	q := &rdmaQP{state: 3, ring: dmaRing{Pages: []uint64{0x70000}, PageShift: 12, LogSize: 3, LogStride: 6}}
 	qpSet(q.context[:], 0x28, 24, 1)
 	qpSet(q.context[:], 0x40, 3, 4)
 	qpSet(q.context[:], 0xa8, 24, 24)
@@ -305,7 +305,6 @@ func TestRDMAPipelineLossRetryAndCQBackpressure(t *testing.T) {
 	if q.send != nil || sender.cqs[1].producer != 6 || !bytes.Equal(rm.data[0x60000:0x60018], sm.data[0x80000:0x80018]) {
 		t.Fatal("completion/data after retry")
 	}
-
 }
 
 func TestRDMARetryExhaustionAndFlush(t *testing.T) {

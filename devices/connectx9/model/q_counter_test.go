@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 // Regression for the stock 7.0 kernel switchdev crash: mlx5_ib's Q-counter

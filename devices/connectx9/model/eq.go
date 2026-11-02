@@ -5,18 +5,20 @@ package model
 
 import (
 	"encoding/binary"
-	"math/bits"
 
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/dma"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/queue"
+
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 const MSIXVectors = 228
 
 type eventQueue struct {
 	context            [64]byte
-	pages              []uint64
-	pageShift, logSize uint
+	Pages              []uint64
+	PageShift, LogSize uint
 	uar                uint32
 	vector             uint
 	mask               [4]uint64
@@ -27,9 +29,7 @@ type eventQueue struct {
 func (m *Model) resetResources() {
 	m.rdmaQPs = make(map[uint32]*rdmaQP)
 	m.roceAddresses = [128][32]byte{}
-	m.stats.Add(statistics.ResetDrops, uint64(m.switchDepth)) // #nosec G115 -- Matched enqueue/dequeue accounting keeps switchDepth nonnegative and bounded by SoftwareQueueDepth.
 	for _, obj := range m.objects {
-		m.stats.Add(statistics.ResetDrops, uint64(len(obj.hairpinPackets)))
 		if len(obj.pending) > obj.sent {
 			m.stats.Add(statistics.ResetDrops, uint64(len(obj.pending)-obj.sent)) // #nosec G115 -- sent is a nonnegative slice cursor; the enclosing guard makes this difference positive.
 		}
@@ -37,7 +37,6 @@ func (m *Model) resetResources() {
 
 	m.packetDMA = new(packetDMAScratch)
 	m.receiveVLAN = nil
-	m.preboot = prebootState{}
 	m.givenPages = nil
 	m.counters = ethernetCounters{}
 	m.vportCounterBase = ethernetCounters{}
@@ -49,29 +48,12 @@ func (m *Model) resetResources() {
 	m.qCounterOutOfBuffer = make(map[uint32]uint64)
 	m.eqs = make(map[byte]*eventQueue)
 	m.tables = make(map[uint32]*flowTable)
-	m.modifyHeaders = make(map[uint32]*modifyHeader)
-	m.hwsLeaves = make(map[resourceKey]*hwsLeaf)
-	m.activeRQT = nil
-	m.activeSTCUsage = nil
 	m.resourceLife = make(map[resourceKey]*resourceLifetime)
 	m.retiredSlots = make(map[resourceKey]bool)
-	m.ingressRoots = make(map[uint16]uint32)
-	m.managerC0Pass = false
 	m.meters = make(map[uint32]*meterObject)
 	m.flowCounters = make(map[uint32]*flowCounter)
-	m.rootTable, m.fdbRoot, m.txRoot = 0, 0, 0
-	// Reset consumes queued packets and releases frontend-local caches.
-	for _, q := range m.switchFlows {
-		for _, p := range q.packets {
-			m.releaseSwitchPacket(p)
-		}
-	}
-	m.switchQueuePool = nil
-	m.switchBuffers = nil
-	m.switchFlows, m.switchFlowOrder, m.switchNextFlow, m.switchDepth = nil, nil, 0, 0
-	if m.sf == nil {
-		m.stats.Queue(0)
-	}
+	m.rootTable, m.txRoot = 0, 0
+	m.stats.Queue(0)
 	m.stats.Add(statistics.Resets, 1)
 	m.cancelPacketWork()
 	m.mkeys = make(map[uint32][]byte)
@@ -82,34 +64,14 @@ func (m *Model) resetResources() {
 	m.nextNICIDs = make(map[uint16]uint32)
 	m.pending = 0
 	m.pendingHigh = [3]uint64{}
-	m.pendingSFs = 0
 	m.userContexts = make(map[uint16]bool)
 	m.userMemory = make(map[uint32]*userMemory)
 	m.hostEndian = 0
 }
 
-// MSIXPending transfers interrupt requests to the frontend on its owning thread.
-func (m *Model) MSIXPending() uint64 { return m.MSIXPendingWord(0) }
 func (m *Model) MSIXPendingWord(word uint32) uint64 {
 	if word >= 4 {
 		return 0
-	}
-	// Notifications identify dirty SFs. Collect all four words together so
-	// idle BAR accesses never scan the full SF array, and high-word reads
-	// do not repeat work already done for the low word.
-	for m.pendingSFs != 0 {
-		slot := bits.TrailingZeros64(m.pendingSFs)
-		m.pendingSFs &^= uint64(1) << slot
-		child := m.sfs[slot].model
-		if child == nil {
-			continue
-		}
-		m.pending |= child.pending
-		child.pending = 0
-		for i := range m.pendingHigh {
-			m.pendingHigh[i] |= child.pendingHigh[i]
-			child.pendingHigh[i] = 0
-		}
 	}
 	if word == 0 {
 		pending := m.pending
@@ -145,24 +107,24 @@ func (m *Model) eqCommand(op uint16, in, out []byte) error {
 		return nil
 	}
 	ctx := in[16:80]
-	eq := &eventQueue{logSize: uint(get(ctx, "eqc", "log_eq_size")), pageShift: uint(12 + get(ctx, "eqc", "log_page_size")), uar: get32(ctx, "eqc", "uar_page"), vector: uint(get(ctx, "eqc", "intr"))}
-	if eq.logSize < 1 || eq.logSize > 15 || eq.pageShift > 30 || eq.vector >= MSIXVectors || !m.resources[resourceKey{0x802, eq.uar}] || get(ctx, "eqc", "page_offset") != 0 || get(ctx, "eqc", "consumer_counter") != 0 || get(ctx, "eqc", "producer_counter") != 0 {
+	eq := &eventQueue{LogSize: uint(get(ctx, "eqc", "log_eq_size")), PageShift: uint(12 + get(ctx, "eqc", "log_page_size")), uar: get32(ctx, "eqc", "uar_page"), vector: uint(get(ctx, "eqc", "intr"))}
+	if eq.LogSize < 1 || eq.LogSize > 15 || eq.PageShift > 30 || eq.vector >= MSIXVectors || !m.resources[resourceKey{0x802, eq.uar}] || get(ctx, "eqc", "page_offset") != 0 || get(ctx, "eqc", "consumer_counter") != 0 || get(ctx, "eqc", "producer_counter") != 0 {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	count := max(1, (uint64(64)<<eq.logSize)>>eq.pageShift)
+	count := max(1, (uint64(64)<<eq.LogSize)>>eq.PageShift)
 	if uint64(len(in)) != 272+count*8 {
 		m.resourceFailure(out, 0x50)
 		return nil
 	}
-	eq.pages = make([]uint64, count)
-	for i := range eq.pages {
+	eq.Pages = make([]uint64, count)
+	for i := range eq.Pages {
 		address := binary.BigEndian.Uint64(in[272+i*8:])
-		if address == 0 || address&((1<<eq.pageShift)-1) != 0 || address > ^uint64(0)-(1<<eq.pageShift)+1 {
+		if address == 0 || address&((1<<eq.PageShift)-1) != 0 || address > ^uint64(0)-(1<<eq.PageShift)+1 {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		eq.pages[i] = address
+		eq.Pages[i] = address
 	}
 	for i := range eq.mask {
 		eq.mask[i] = binary.BigEndian.Uint64(in[88+i*8:])
@@ -202,15 +164,9 @@ func (m *Model) notifyEQ(eq *eventQueue) {
 		} else {
 			m.pendingHigh[eq.vector/64-1] |= uint64(1) << (eq.vector % 64)
 		}
-		if m.sf != nil {
-			m.parent.pendingSFs |= uint64(1) << (m.function - SFBaseID)
-		}
+
 		eq.armed = false
 	}
-}
-
-func (m *Model) postEvent(kind byte, data [32]byte) error {
-	return m.postEventSubtype(kind, 0, data)
 }
 
 func (m *Model) postEventSubtype(kind, subtype byte, data [32]byte) error {
@@ -228,22 +184,18 @@ func (m *Model) postEventSubtype(kind, subtype byte, data [32]byte) error {
 }
 
 func (m *Model) emitEvent(eq *eventQueue, kind, subtype byte, data [32]byte) error {
-	if eq.producer-eq.consumer >= uint32(1)<<eq.logSize {
+	if eq.producer-eq.consumer >= uint32(1)<<eq.LogSize {
 		return &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "mlx5 event queue is full"}
 	}
 	m.packetDMA.event = [64]byte{}
 	event := m.packetDMA.event[:]
 	event[1], event[3] = kind, subtype
 	copy(event[32:], data[:])
-	event[63] = byte((eq.producer >> eq.logSize) & 1)
-	offset := uint64(eq.producer&((1<<eq.logSize)-1)) * 64
-	address := eq.pages[offset>>eq.pageShift] + (offset & ((1 << eq.pageShift) - 1))
-	if err := m.memory.Write(address, event[:63]); err != nil {
-		return dmaFailure("write event payload", err)
+	ring := dma.Ring{Pages: eq.Pages, PageShift: eq.PageShift, LogSize: eq.LogSize, LogStride: 6}
+	if err := queue.Publish(m.memory, ring, eq.producer, event); err != nil {
+		return dmaFailure("publish event", err)
 	}
-	if err := m.memory.Write(address+63, event[63:]); err != nil {
-		return dmaFailure("release event ownership", err)
-	}
+
 	eq.producer++
 	m.notifyEQ(eq)
 	return nil

@@ -1,32 +1,38 @@
-# Shared mlx5 protocol library
+# Shared mlx5 mechanisms
 
-This Go module provides protocol mechanisms for the new BF3 and
-ConnectX-9 device models. It is not part of vmctl's generic device SDK.
-The legacy `devices/mlx5` and mock GPU do not depend on it.
+This independent Go module serves the separate BF3 and ConnectX-9 models.
+It does not depend on the generic device SDK or either model. Legacy mlx5
+and the mock GPU do not import it. There is no shared whole-device model
+and no product-mode flag.
 
-`protocol` contains the public mlx5 wire layouts and field codec harvested
-from the existing model. It provides named field lookup, pre-resolved fields
-for hot paths, big-endian field reads and writes, section slicing, and layout
-sizes. It owns no model state and currently has no dependencies.
+| Package | Responsibility |
+| --- | --- |
+| `protocol` | mlx5 layouts and field codecs |
+| `command` | Command queue entries, validated mailbox chains, checksums and completion publication |
+| `dma` | Ring geometry, registered-memory translation, access/range checks and UMR preparation |
+| `queue` | CQ/EQ payload-before-owner publication and consumer-distance arithmetic |
+| `ethernet` | Packet parsing, checksums, segmentation and RSS hashing |
+| `roce` | Bounded IPv4 RoCEv2 RC WRITE/ACK framing and invariant CRC |
+| `rc` | Bounded receive-window and cumulative-ACK sequencing |
+| `asynclog`, `commandcapture`, `statistics`, `usage` | Common instrumentation |
+| `testdma` | Native DMA test support |
 
-Layout names and field definitions are developer constants, not guest inputs.
-Unknown names and invalid output buffers panic as programming errors. Reads
-from truncated buffers retain the original codec's zero result; callers must
-validate command lengths before interpreting fields. Field offsets and widths
-must be valid nonnegative protocol constants.
+Each model owns capabilities, command dispatch, resource allocation and
+lifetime, protection-domain ownership, queue state, interrupts, topology and
+lifecycle. The library operates on supplied buffers, memory interfaces and
+resource views. Models adapt SDK DMA and errors at their boundary; sharing
+translation does not transfer resource ownership into the library.
 
-Each consumer owns capabilities, validation policy, resource state, command
-dispatch, topology, and lifecycle. Further extractions should introduce small
-mechanism-specific APIs, not a shared whole-device model or product mode flags.
+BF3 consumes Ethernet mechanisms and remains Ethernet-only. ConnectX-9 also
+consumes RoCE/RC mechanisms. Protocol layout names are developer constants;
+unknown names panic, and callers must validate guest command lengths before
+using the codec. DMA and mailbox helpers validate guest-provided geometry
+and chains before executing the corresponding transfers or dispatch.
 
-Run `go -C shared/mlx5 test ./...` from the library root. Codec tests compare
-aligned and unaligned fields against an independent bit-by-bit reference.
+Run `go -C shared/mlx5 test -race ./...` from the library root. Both model
+suites and live stock-driver fixtures cover integration. The TLA+ models in
+`spec/rc-recovery` validate bounded sequencing/lifetime properties under the
+assumptions recorded there; they do not prove arbitrary implementation code.
 
-`roce` provides a bounded IPv4 RoCEv2 RC WRITE/ACK packet codec, including
-IP lengths/checksum, transport headers, padding, and invariant CRC. It owns
-no queues, retransmission policy, memory registrations, or device state.
-
-`rc` implements bounded receive-window and cumulative-ACK sequencing, without
-DMA or device policy. `spec/rc-recovery` contains the TLA+ safety/liveness
-models, negative variants and a reproducible TLC runner. ConnectX-9 consumes
-this mechanism; BF3 remains Ethernet-only.
+See [the cleanup report](../../docs/shared-mlx5-cleanup-report.md) for extraction
+scope, validation, source counts and remaining limitations.

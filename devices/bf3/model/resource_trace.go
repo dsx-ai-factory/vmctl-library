@@ -74,7 +74,7 @@ func (m *Model) traceResourceInventory() {
 		add("cq id=%d uid=%d umem=%d doorbell_umem=%d", id, cq.owner, cq.umem, cq.doorbellUMEM)
 	}
 	for id, mem := range m.userMemory {
-		add("umem id=%d uid=%d pages=%d", id, mem.owner, len(mem.pages))
+		add("umem id=%d uid=%d Pages=%d", id, mem.owner, len(mem.Pages))
 	}
 	for id, key := range m.registeredKeys {
 		add("registered_key id=%d uid=%d memory=%d", id, key.owner, key.memory)

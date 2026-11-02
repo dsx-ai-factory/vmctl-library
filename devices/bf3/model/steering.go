@@ -7,8 +7,9 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"slices"
+
+	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 
 type flowTable struct {
@@ -444,100 +445,6 @@ func validMatchMask(mask []byte) bool {
 	return true
 }
 
-func packetMatchOuter(frame []byte) [512]byte {
-	var match [512]byte
-	if len(frame) < 14 {
-		return match
-	}
-	const layout = "fte_match_set_lyr_2_4"
-	set(match[:], layout, "dmac_47_16", uint64(binary.BigEndian.Uint32(frame[:4])))
-	set(match[:], layout, "dmac_15_0", uint64(binary.BigEndian.Uint16(frame[4:6])))
-	set(match[:], layout, "smac_47_16", uint64(binary.BigEndian.Uint32(frame[6:10])))
-	set(match[:], layout, "smac_15_0", uint64(binary.BigEndian.Uint16(frame[10:12])))
-	ether := binary.BigEndian.Uint16(frame[12:14])
-	ip := 14
-	if (ether == 0x8100 || ether == 0x88a8) && len(frame) >= 18 {
-		name := "cvlan_tag"
-		if ether == 0x88a8 {
-			name = "svlan_tag"
-		}
-		set(match[:], layout, name, 1)
-		tag := uint64(binary.BigEndian.Uint16(frame[14:16]))
-		set(match[:], layout, "first_vid", tag&0xfff)
-		set(match[:], layout, "first_cfi", tag>>12&1)
-		set(match[:], layout, "first_prio", tag>>13)
-		ether = binary.BigEndian.Uint16(frame[16:18])
-		ip = 18
-	}
-	set(match[:], layout, "ethertype", uint64(ether))
-	var protocol byte
-	if ether == 0x800 && len(frame) >= ip+20 && frame[ip]>>4 == 4 {
-		set(match[:], layout, "ip_version", 4)
-		set(match[:], layout, "ttl_hoplimit", uint64(frame[ip+8]))
-		protocol = frame[ip+9]
-		set(match[:], layout, "ip_dscp", uint64(frame[ip+1]>>2))
-		set(match[:], layout, "ip_ecn", uint64(frame[ip+1]&3))
-		header := int(frame[ip]&15) * 4
-		total := int(binary.BigEndian.Uint16(frame[ip+2:]))
-		if header >= 20 && total >= header && total <= len(frame)-ip {
-			copy(match[44:48], frame[ip+12:ip+16])
-			copy(match[60:64], frame[ip+16:ip+20])
-		}
-		if binary.BigEndian.Uint16(frame[ip+6:ip+8])&0x3fff != 0 {
-			set(match[:], layout, "frag", 1)
-		}
-	} else if ether == 0x86dd && len(frame) >= ip+40 && frame[ip]>>4 == 6 {
-		set(match[:], layout, "ip_version", 6)
-		set(match[:], layout, "ttl_hoplimit", uint64(frame[ip+7]))
-		protocol = frame[ip+6]
-		// Empty IPv6 payloads still have valid base addresses, including
-		// the temporary NAT64 header before later actions restore its length.
-		if int(binary.BigEndian.Uint16(frame[ip+4:])) <= len(frame)-ip-40 {
-			copy(match[32:48], frame[ip+8:ip+24])
-			copy(match[48:64], frame[ip+24:ip+40])
-		}
-		traffic := (frame[ip]&15)<<4 | frame[ip+1]>>4
-		set(match[:], layout, "ip_dscp", uint64(traffic>>2))
-		set(match[:], layout, "ip_ecn", uint64(traffic&3))
-	}
-	set(match[:], layout, "ip_protocol", uint64(protocol))
-	// Transport fields require a complete, unfragmented IP datagram and a
-	// valid direct TCP/UDP header. Ethernet padding is never a port source.
-	_, end, l4, transport, valid := boundedIP(frame)
-	if valid && validTransportHeader(frame, l4, end, transport) {
-		prefix := "tcp"
-		if transport == 17 {
-			prefix = "udp"
-		}
-		set(match[:], layout, prefix+"_sport", uint64(binary.BigEndian.Uint16(frame[l4:])))
-		set(match[:], layout, prefix+"_dport", uint64(binary.BigEndian.Uint16(frame[l4+2:])))
-		if transport == 6 {
-			set(match[:], layout, "tcp_flags", uint64(binary.BigEndian.Uint16(frame[l4+12:])&0x1ff))
-			set(match[256:], "fte_match_set_misc3", "outer_tcp_seq_num", uint64(binary.BigEndian.Uint32(frame[l4+4:l4+8])))
-		}
-	}
-	// The shared TCP/ICMP selector starts with ICMP type and code. Require
-	// the complete base ICMP header within IP bounds, never Ethernet padding.
-	if valid && end-l4 >= 8 {
-		prefix := ""
-		if ether == 0x800 && transport == 1 {
-			prefix = "icmp"
-		} else if ether == 0x86dd && transport == 58 {
-			prefix = "icmpv6"
-		}
-		if prefix != "" {
-			set(match[256:], "fte_match_set_misc3", prefix+"_type", uint64(frame[l4]))
-			set(match[256:], "fte_match_set_misc3", prefix+"_code", uint64(frame[l4+1]))
-		}
-	}
-	// AH/ESP SPI is parser-owned misc state. Honor IP and security-header
-	// bounds independently of the legacy transport parser; padding is not IP.
-	if spi, ok := outerIPSecSPI(frame, ip, ether); ok {
-		set(match[64:], "fte_match_set_misc", "outer_esp_spi", uint64(spi))
-	}
-	return match
-}
-
 // matchesFlow compares match against a rule's mask and value 8 bytes at a
 // time, visiting only the group's precomputed significant words. A
 // zero-masked byte can never affect the result, so visiting only spans where
@@ -781,60 +688,4 @@ func (m *Model) resolveTIR(hit *flowEntry, match [512]byte) (uint32, uint32) {
 	count := get(rqt.context, "rqtc", "rqt_actual_size")
 	hash := rssHash(tir.context, match)
 	return binary.BigEndian.Uint32(rqt.context[240+(uint64(hash)&(count-1))*4:]) & 0xffffff, hit.flowTag
-}
-
-func rssHash(tir []byte, match [512]byte) uint32 {
-	selector := section(tir, "tirc", "rx_hash_field_selector_outer")
-	inner := section(tir, "tirc", "rx_hash_field_selector_inner")
-	if get(inner, "rx_hash_field_select", "selected_fields") != 0 {
-		selector = inner
-		copy(match[:64], match[128:192])
-		set(match[64:], "fte_match_set_misc", "outer_esp_spi", get(match[64:], "fte_match_set_misc", "inner_esp_spi"))
-	}
-	fields := get(selector, "rx_hash_field_select", "selected_fields")
-	tuple := make([]byte, 0, 36)
-	ip6 := get(selector, "rx_hash_field_select", "l3_prot_type") != 0
-	if fields&1 != 0 {
-		if ip6 {
-			tuple = append(tuple, match[32:48]...)
-		} else {
-			tuple = append(tuple, match[44:48]...)
-		}
-	}
-	if fields&2 != 0 {
-		if ip6 {
-			tuple = append(tuple, match[48:64]...)
-		} else {
-			tuple = append(tuple, match[60:64]...)
-		}
-	}
-	offset := 20
-	if get(selector, "rx_hash_field_select", "l4_prot_type") != 0 {
-		offset = 28
-	}
-	if fields&4 != 0 {
-		tuple = append(tuple, match[offset:offset+2]...)
-	}
-	if fields&8 != 0 {
-		tuple = append(tuple, match[offset+2:offset+4]...)
-	}
-	if fields&16 != 0 {
-		var spi [4]byte
-		binary.BigEndian.PutUint32(spi[:], get32(match[64:], "fte_match_set_misc", "outer_esp_spi"))
-		tuple = append(tuple, spi[:]...)
-	}
-	key := section(tir, "tirc", "rx_hash_toeplitz_key")
-	if len(tuple)*8+32 > len(key)*8 {
-		return 0 // Unsupported overlong tuple; owned TIR validation rejects it.
-	}
-	window := binary.BigEndian.Uint32(key[:4])
-	var hash uint32
-	for bit := 0; bit < len(tuple)*8; bit++ {
-		if tuple[bit/8]&(1<<uint(7-bit%8)) != 0 {
-			hash ^= window
-		}
-		next := bit + 32
-		window = window<<1 | uint32((key[next/8]>>uint(7-next%8))&1)
-	}
-	return hash
 }

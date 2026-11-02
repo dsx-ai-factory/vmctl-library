@@ -6,8 +6,9 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/testdma"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/shared/mlx5/testdma"
 )
 
 type borrowedMemory struct{ *memory }
@@ -25,7 +26,7 @@ func TestReceiveNativeDMABuffers(t *testing.T) {
 	m, mem, rq, frame := receiveAllocationFixture(t, 1500, 6)
 	m.memory = borrowedMemory{mem}
 	receiveAllocationCycle(t, m, mem, rq, frame, frame)
-	eq := &eventQueue{pages: []uint64{0x70000}, pageShift: 12, logSize: 2}
+	eq := &eventQueue{Pages: []uint64{0x70000}, PageShift: 12, LogSize: 2}
 	if err := m.emitEvent(eq, 1, 0, [32]byte{}); err != nil {
 		t.Fatal(err)
 	}

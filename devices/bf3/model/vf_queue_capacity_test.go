@@ -24,7 +24,7 @@ func vfQueueFixture(t *testing.T, pf *Model, mem *memory, index uint16) (*Model,
 	return vf, eq, pd
 }
 
-// These allocation-only requests reuse backing pages: the tests never arm the
+// These allocation-only requests reuse backing Pages: the tests never arm the
 // queues or submit packets. All resources go through the firmware dispatcher.
 func vfCQRequest(eq byte) []byte {
 	in := make([]byte, 280)

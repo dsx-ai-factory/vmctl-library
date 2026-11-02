@@ -13,7 +13,7 @@ import (
 	"sync"
 
 	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 	"github.com/nvidia-dev/vmctl/devices/bf3/management"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"

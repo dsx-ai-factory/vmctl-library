@@ -4,7 +4,7 @@ package bf3
 
 import (
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/asynclog"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/asynclog"
 	"github.com/nvidia-dev/vmctl/pkg/device/native"
 	"log"
 	"sync"

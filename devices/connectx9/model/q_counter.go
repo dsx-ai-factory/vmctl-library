@@ -5,26 +5,14 @@ package model
 
 import "encoding/binary"
 
-// qCounterLimit bounds per-function Q counter allocation. Counter ID 0 is
-// reserved, matching the flow-counter and resource allocators elsewhere in
-// this package.
 const qCounterLimit = 64
 
-// qCounterQueryOutSize is the wire size of query_q_counter_out: a status
-// header followed by RoCE/transport statistics fields. Only out_of_buffer
-// (offset 0x30, struct mlx5_ifc_query_q_counter_out_bits) is live; every
-// other field is untracked RoCE/transport state and reads zero.
 const qCounterQueryOutSize = 256
 
-// qCounterOutOfBufferOffset is out_of_buffer's byte offset within
-// query_q_counter_out, a 32-bit counter per Linux v6.12 mlx5_ifc.h.
 const qCounterOutOfBufferOffset = 0x30
 
-// countOutOfBuffer records an RQ receive dropped for lack of a posted WQE or
-// completion space against the RQ's bound Q counter, if any, matching real
-// mlx5 hardware's rx_out_of_buffer semantics.
 func (m *Model) countOutOfBuffer(rq *nicObject) {
-	id := uint32(get(rq.context, "rqc", "counter_set_id")) // #nosec G115 -- counter_set_id is an 8-bit wire field.
+	id := uint32(get(rq.context, "rqc", "counter_set_id"))
 	if id == 0 || !m.qCounters[id] {
 		return
 	}

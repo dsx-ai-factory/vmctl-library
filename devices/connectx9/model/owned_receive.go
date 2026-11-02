@@ -8,8 +8,6 @@ import (
 	"encoding/binary"
 )
 
-// OFED qp.c creates cyclic RQs with kernel-pinned PAS and the PD's UID,
-// then a direct TIR with that UID. DevX UMEM RQ rings are a separate mode.
 func (m *Model) ownedReceiveCommand(op uint16, in, out []byte) error {
 	if len(out) < 16 {
 		m.resourceFailure(out, 0x51)
@@ -27,8 +25,7 @@ func (m *Model) ownedReceiveCommand(op uint16, in, out []byte) error {
 	}
 
 	if kind == 0x908 {
-		obj := m.objects[resourceKey{kind, binary.BigEndian.Uint32(in[8:12]) & 0xffffff}]
-		if action == 0 && len(in) >= 272 && get(in[32:], "rqc", "hairpin") == 1 || action != 0 && obj != nil && obj.hairpin {
+		if action == 0 && len(in) >= 272 && get(in[32:], "rqc", "hairpin") == 1 {
 			return m.nicCommand(op, in, out)
 		}
 	}
@@ -114,9 +111,11 @@ func (m *Model) ownedReceiveCommand(op uint16, in, out []byte) error {
 				m.resourceFailure(out, 3)
 				return nil
 			}
-		} else if in[8] != 0 {
-			m.resourceFailure(out, 3)
-			return nil
+		} else {
+			if in[8] != 0 {
+				m.resourceFailure(out, 3)
+				return nil
+			}
 		}
 	}
 	return m.nicCommand(op, in, out)

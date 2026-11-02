@@ -22,7 +22,7 @@ func TestOwnedReceiveKernelRegisteredMR(t *testing.T) {
 		t.Fatalf("kernel MTT receive failed: CQE=%x frame=%x", mem.data[0x40000:0x40040], got)
 	}
 	if !allZero(mem.data[0x61000:0x61040]) {
-		t.Fatal("DMA assumed contiguous physical pages")
+		t.Fatal("DMA assumed contiguous physical Pages")
 	}
 }
 

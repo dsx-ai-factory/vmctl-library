@@ -4,8 +4,9 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/commandcapture"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/shared/mlx5/commandcapture"
 )
 
 func TestDispatchCapture(t *testing.T) {

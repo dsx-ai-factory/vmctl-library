@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/bf3/internal/usage"
+import "github.com/nvidia-dev/vmctl/shared/mlx5/usage"
 
 type stcUse struct {
 	entry *hwsEntry

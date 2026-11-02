@@ -55,14 +55,14 @@ func (m *Model) kernelReceiveResource(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 0x50)
 		return nil
 	}
-	var logSize, logStride, logPage uint
+	var LogSize, LogStride, logPage uint
 	var pd, cq, xrcd uint32
 	var doorbell uint64
 	if kind == 0x705 {
 		// xrc_srqc: log size at bit 4, stride at 0x25, PD at 0xc8.
 		c := in[16:80]
-		logSize = uint(c[0] & 15)
-		logStride = uint(c[4]&7) + 4
+		LogSize = uint(c[0] & 15)
+		LogStride = uint(c[4]&7) + 4
 		logPage = uint(c[16] & 63)
 		pd = binary.BigEndian.Uint32(c[24:28]) & 0xffffff
 		cq = binary.BigEndian.Uint32(c[8:12]) & 0xffffff
@@ -74,8 +74,8 @@ func (m *Model) kernelReceiveResource(op uint16, in, out []byte) error {
 		}
 	} else {
 		wq := in[80:]
-		logSize = uint(get(wq, "wq", "log_wq_sz"))
-		logStride = uint(get(wq, "wq", "log_wq_stride"))
+		LogSize = uint(get(wq, "wq", "log_wq_sz"))
+		LogStride = uint(get(wq, "wq", "log_wq_stride"))
 		logPage = uint(get(wq, "wq", "log_wq_pg_sz"))
 		pd = get32(wq, "wq", "pd")
 		doorbell = get(wq, "wq", "dbr_addr")
@@ -84,8 +84,8 @@ func (m *Model) kernelReceiveResource(op uint16, in, out []byte) error {
 			return nil
 		}
 	}
-	ring, ok := parseRing(in[272:], logPage, logSize, logStride)
-	if !ok || logSize != 1 || logStride != 5 || doorbell&7 != 0 || !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != 0 {
+	ring, ok := parseRing(in[272:], logPage, LogSize, LogStride)
+	if !ok || LogSize != 1 || LogStride != 5 || doorbell&7 != 0 || !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != 0 {
 		m.resourceFailure(out, 3)
 		return nil
 	}

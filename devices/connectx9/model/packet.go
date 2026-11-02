@@ -5,24 +5,19 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/pkg/device"
 	"slices"
 
+	"github.com/nvidia-dev/vmctl/pkg/device"
+
 	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/limits"
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
-// PacketLink connects a function to the DPU function. False applies backpressure;
-// TryTransmit borrows and implementations copy queued data. TryReceive transfers
-// exclusive frame ownership. Optional device.PacketConsumer sends transfer it
-// onward without copying. Neither operation blocks the frontend callback.
 type PacketLink interface {
 	TryTransmit([]byte) bool
 	TryReceive() ([]byte, bool)
 }
 
-// transmitResult retains compatibility with legacy PacketLink implementations.
-// Native transport, uplink and SF links expose the precise admission result.
 func transmitResult(link PacketLink, frame []byte) device.SendResult {
 	if detailed, ok := link.(interface {
 		TransmitResult([]byte) device.SendResult
@@ -35,21 +30,6 @@ func transmitResult(link PacketLink, frame []byte) device.SendResult {
 	return device.SendFull
 }
 
-func countTransmitDrop(stats *statistics.Counters, result device.SendResult) {
-	switch result {
-	case device.SendFull:
-		stats.Add(statistics.QueueFullDrops, 1)
-	case device.SendDisconnected:
-		stats.Add(statistics.TXDisconnectedDrops, 1)
-	case device.SendInvalid:
-		stats.Add(statistics.TXInvalidDrops, 1)
-	}
-}
-
-// Fields touched on every packet resolve once here instead of on every
-// transmit()/receive() call; the fastest packet path is called once per
-// frame, and a map lookup by (layout, name) on every field access is
-// measurable at that rate.
 var (
 	wqDbrAddr = field("wq", "dbr_addr")
 	wqPd      = field("wq", "pd")
@@ -59,8 +39,6 @@ var (
 	rqcVsd    = field("rqc", "vsd")
 )
 
-// Keep DMA buffers in a separate pointer-free allocation for native cgo
-// borrowing. An SQ owns its scratch and packet storage across callback retries.
 type sendDMAScratch struct {
 	producer [4]byte
 	control  [16]byte
@@ -71,7 +49,7 @@ func (m *Model) SetPacketLink(link PacketLink) {
 	m.link = link
 	if gated, ok := link.(interface{ SetReceiveReady(func() bool) }); ok {
 		// Preboot owns its own receive rings before the normal HCA is ready.
-		gated.SetReceiveReady(func() bool { return m.preboot.active || m.linkUp() })
+		gated.SetReceiveReady(func() bool { return m.linkUp() })
 	}
 }
 
@@ -83,13 +61,10 @@ func (m *Model) discardLinkPackets() {
 
 func (sq *nicObject) sendRunnable() bool {
 	state := getField(sq.context, sqcState)
-	return !sq.hairpin && (state == 1 || sq.registrationOnly && state == 3)
+	return (state == 1 || sq.registrationOnly && state == 3)
 }
 
 func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
-	if sq.hairpin {
-		return false, nil
-	} // Device-memory queues never read host WQEs.
 	sq.wait = waitNone
 	wq := sq.context[48:]
 	if sq.txDMA == nil {
@@ -97,7 +72,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	}
 	producer := sq.txDMA.producer[:]
 	doorbell := getField(wq, wqDbrAddr)
-	if sq.nonWire || sq.registrationOnly || sq.umem != 0 {
+	if sq.registrationOnly || sq.umem != 0 {
 		doorbell = sq.doorbell
 	}
 	if err := m.memory.Read(doorbell+4, producer[:]); err != nil {
@@ -108,7 +83,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	if pending == 0 {
 		return false, nil
 	}
-	if pending > uint32(1)<<sq.ring.logSize {
+	if pending > uint32(1)<<sq.ring.LogSize {
 		setField(sq.context, sqcState, 3)
 		return false, nil
 	}
@@ -126,12 +101,8 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 		return false, err
 	}
 	opcode := ctrl[3]
-	// Internal NOPs bootstrap mlx5e receive polling before it raises the
-	// port. Complete them without carrier while retaining packet backpressure.
-	// Switchdev representor SQs share the PF's command/DMA context, but
-	// connect to independent virtual ports. Check carrier at the FDB
-	// destination instead of stopping all of them with the PF uplink.
-	if !sq.nonWire && !sq.registrationOnly && opcode != 0 && opcode != 0x2d && m.fdbRoot == 0 && m.txRoot == 0 && !m.linkUp() {
+
+	if !sq.registrationOnly && opcode != 0 && opcode != 0x2d && m.txRoot == 0 && !m.linkUp() {
 		sq.wait = waitLink
 		m.stats.Add(statistics.TXLinkWaits, 1)
 		return false, nil
@@ -142,17 +113,6 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 		return m.failSend(id, sq, ctrl[:], min(max(blocks, 1), pending), 5)
 	}
 	valid := (!sq.registrationOnly || opcode == 0x25) && ds > 0 && blocks <= pending && binary.BigEndian.Uint32(ctrl[4:8])>>8 == id && uint32(binary.BigEndian.Uint16(ctrl[1:3])) == sq.consumer&0xffff
-	var commit func()
-	if sq.nonWire {
-		allowedFlags := byte(0x0c)
-		if opcode == 0x2c && ctrl[0] == 0 {
-			// OFED hws/send.c uses INITIATOR_SMALL (0x20) after dependent
-			// ARG writes. This SQ commits each WQE before advancing its
-			// consumer, so the next GTA entry already observes those writes.
-			allowedFlags |= 0x20
-		}
-		valid = valid && (opcode == 0 && ds == 1 && allZero(ctrl[12:]) || (opcode == 0x2c || opcode == 0x2d) && ds == 8) && ctrl[7]&0xc0 == 0 && (ctrl[0] == 0 || opcode == 0x2c && ctrl[0] == 1 || opcode == 0x2d && (ctrl[0] == flowCounterASOOpmod || ctrl[0] == 2)) && allZero(ctrl[8:11]) && ctrl[11]&^allowedFlags == 0
-	}
 
 	if sq.pending == nil && valid && opcode != 0 {
 		wqe := sq.txDMA.wqe[:ds*16]
@@ -160,30 +120,17 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 			return false, err
 		}
 		var frames [][]byte
-		if sq.nonWire && opcode == 0x2c {
-			if ctrl[0] == 1 {
-				commit, valid = m.prepareARG(sq, wqe)
-			} else {
-				var validationErr error
-				commit, validationErr = m.prepareGTA(sq, wqe)
-				valid = validationErr == nil
-				if validationErr != nil {
-					// The error CQE below is the terminal protocol response.
-					m.traceValidationError(validationErr)
-				}
-			}
-		} else if opcode == 0x25 {
+
+		// The error CQE below is the terminal protocol response.
+
+		if opcode == 0x25 {
 			valid, err = m.applyUMR(sq, wqe)
-		} else if sq.nonWire && opcode == 0x2d {
-			if ctrl[0] == 2 {
-				commit, valid = m.prepareMeterASO(sq, wqe)
-			} else {
-				commit, valid, err = m.prepareCounterASO(sq, wqe)
-			}
-		} else if opcode == 0x2d {
-			valid = m.writeMeterASO(sq, wqe)
 		} else {
-			frames, valid, err = m.sendFrames(sq, wqe)
+			if opcode == 0x2d {
+				valid = m.writeMeterASO(sq, wqe)
+			} else {
+				frames, valid, err = m.sendFrames(sq, wqe)
+			}
 		}
 		if err != nil {
 			return false, err
@@ -198,7 +145,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 			sq.sent = 0
 		}
 	}
-	if !valid || opcode != 0 && opcode != 0x0a && opcode != 0x0e && opcode != 0x2d && opcode != 0x25 && !(sq.nonWire && opcode == 0x2c) {
+	if !valid || opcode != 0 && opcode != 0x0a && opcode != 0x0e && opcode != 0x2d && opcode != 0x25 {
 		if sq.registrationOnly {
 			return m.failSend(id, sq, ctrl[:], min(max(blocks, 1), pending), 2)
 		}
@@ -207,33 +154,21 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 		event[55] = 2
 		binary.BigEndian.PutUint32(event[56:60], uint32(opcode)<<24|id)
 		binary.BigEndian.PutUint16(event[60:62], uint16(sq.consumer&0xffff))
-		if sq.nonWire {
-			before := m.cqs[cqn].producer
-			err := m.completePacket(cqn, event)
-			if m.cqs[cqn].producer != before {
-				setField(sq.context, sqcState, 3)
-			}
-			return false, err
-		}
+
 		setField(sq.context, sqcState, 3)
 		return false, m.completePacket(cqn, event)
 	}
 	for sq.sent < len(sq.pending) {
 		// TX steering may retire DROP without carrier. Only surviving frames
 		// wait here, retaining their evaluated bytes and counter transaction.
-		if m.fdbRoot == 0 && !m.linkUp() {
+		if !m.linkUp() {
 			sq.wait = waitLink
 			m.stats.Add(statistics.TXLinkWaits, 1)
 			return false, nil
 		}
 		queued := false
-		if m.fdbRoot != 0 {
-			if sq.sent < len(sq.pendingTX) {
-				queued = m.enqueueSwitchPacket(switchPacket{source: m.managerVport(), sqn: id, frame: sq.pending[sq.sent], metadata: &sq.pendingTX[sq.sent].metadata, registerB: sq.pendingTX[sq.sent].registerB, flowTag: sq.pendingTX[sq.sent].flowTag})
-			} else {
-				queued = m.enqueueSwitch(m.managerVport(), id, sq.pending[sq.sent])
-			}
-		} else {
+
+		{
 			result := transmitResult(m.link, sq.pending[sq.sent])
 			queued = result == device.SendQueued
 			if result == device.SendDisconnected {
@@ -260,32 +195,22 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	sq.pendingTX = nil
 	sq.sent = 0
 	counter := sq.consumer
-	if !sq.nonWire {
-		sq.consumer += blocks
-	}
+
+	sq.consumer += blocks
+
 	if ctrl[11]&0x8 != 0 {
 		var event [64]byte
 		binary.BigEndian.PutUint32(event[56:60], uint32(opcode)<<24|id)
 		binary.BigEndian.PutUint16(event[60:62], uint16(counter&0xffff))
-		before := m.cqs[cqn].producer
 		err := m.completePacket(cqn, event)
 		// CQ ownership publication commits a non-wire WQE. Notification failure
 		// after publication must not replay it; earlier DMA failure remains retryable.
-		if sq.nonWire && m.cqs[cqn].producer != before {
-			if commit != nil {
-				commit()
-			}
-			sq.consumer += blocks
-		}
+
 		if err != nil {
 			return false, err
 		}
-	} else if sq.nonWire {
-		if commit != nil {
-			commit()
-		}
-		sq.consumer += blocks
 	}
+
 	return true, nil
 }
 
@@ -306,9 +231,6 @@ func (m *Model) failSend(id uint32, sq *nicObject, ctrl []byte, blocks uint32, s
 	return true, nil
 }
 
-// sendFrames borrows SQ-owned storage until the next call for this SQ. Accepted
-// link/switch sends copy their input before returning; backpressure retains the
-// current batch in sq.pending and must not call sendFrames again.
 func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 	if len(wqe) < 32 {
 		return nil, false, nil
@@ -325,9 +247,7 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 	if inline > 2 {
 		dataOffset += ((inline - 2 + 15) / 16) * 16
 	}
-	// Validate all fragments before DMA and size the frame once. Growing the
-	// slice for each fragment repeatedly copies jumbo/TSO packets and creates
-	// avoidable garbage while the frontend holds its callback lock.
+
 	pd := get32Field(sq.context[48:], wqPd)
 	total := inline
 	for offset := dataOffset; offset+16 <= len(wqe); offset += 16 {
@@ -372,21 +292,11 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 	return sq.txFrames, true, nil
 }
 
-// receive delivers frame into rq's next posted WQE. The first return value
-// reports whether the frame was consumed: false means the RQ has no posted
-// WQE or its CQ is momentarily full, and the caller may hold the frame for
-// retry instead of treating it as delivered. Every other drop (malformed
-// producer, protection fault, undersized buffer) is a guest-driver condition
-// that retrying cannot fix, so it counts as consumed.
 func (m *Model) receive(rq *nicObject, frame []byte, flowTag uint32) (bool, error) {
 	return m.receiveMetadata(rq, frame, flowTag, 0)
 }
 
-// CQE flow_table_metadata is full32-bit register B, independent of flow_tag.
 func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB uint32) (bool, error) {
-	if rq.hairpin {
-		return false, nil
-	} // Hairpin delivery requires full packet metadata, never DMA.
 	wireFrame := frame
 	wq := rq.context[48:]
 	producer := m.packetDMA.receiveProducer[:]
@@ -399,7 +309,7 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 		m.countOutOfBuffer(rq)
 		return false, nil
 	}
-	if pending > uint32(1)<<rq.ring.logSize {
+	if pending > uint32(1)<<rq.ring.LogSize {
 		m.stats.Add(statistics.RXInvalidProducer, 1)
 		return true, nil
 	}
@@ -413,8 +323,8 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 		m.countOutOfBuffer(rq)
 		return false, nil
 	}
-	wqe := m.packetDMA.receiveWQE[:1<<rq.ring.logStride]
-	if err := m.ringTransfer(rq.ring, uint64(rq.consumer)<<rq.ring.logStride, wqe, false); err != nil {
+	wqe := m.packetDMA.receiveWQE[:1<<rq.ring.LogStride]
+	if err := m.ringTransfer(rq.ring, uint64(rq.consumer)<<rq.ring.LogStride, wqe, false); err != nil {
 		return true, err
 	}
 	pd := get32Field(wq, wqPd)
@@ -430,8 +340,7 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 		frame = m.receiveVLAN
 		remaining = frame
 	}
-	// Preflight every posted fragment before any registered receive DMA.
-	// An invalid later fragment must not partially overwrite earlier buffers.
+
 	left := len(remaining)
 	for offset := 0; offset+16 <= len(wqe) && left > 0; offset += 16 {
 		ds := wqe[offset : offset+16]

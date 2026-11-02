@@ -13,7 +13,7 @@ func TestUMRErrorFlushesRecoveryBarrier(t *testing.T) {
 	delete(m.objects, resourceKey{0x904, 1})
 	m.objects[resourceKey{0x500, 1}] = sq
 	sq.registrationOnly = true
-	sq.ring.logSize = 3
+	sq.ring.LogSize = 3
 	// A well-framed UMR with an invalid key gets an error completion.
 	post := func(counter uint16) {
 		w := mem.data[0x50000+int(counter)*64:][:128]

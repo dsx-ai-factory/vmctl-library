@@ -4,9 +4,10 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
-	"github.com/nvidia-dev/vmctl/pkg/device"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 func TestTransmitDropReasons(t *testing.T) {

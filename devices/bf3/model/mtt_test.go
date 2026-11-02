@@ -40,7 +40,7 @@ func TestUMRRegistersTranslatedPacketMemory(t *testing.T) {
 	id := mustCommand(t, m, 0x200, in)
 	sq := m.objects[resourceKey{0x904, 1}]
 	sq.registrationOnly = true
-	sq.ring.logSize = 3
+	sq.ring.LogSize = 3
 	w := mem.data[0x50000:0x50090]
 	w[3] = 0x25
 	binary.BigEndian.PutUint32(w[4:], 1<<8|9)
@@ -110,7 +110,7 @@ func TestUMRRegistersTranslatedPacketMemory(t *testing.T) {
 		t.Fatal("valid cross-page transfer rejected")
 	}
 	if mem.data[0x60ffe] != 1 || mem.data[0x60fff] != 2 || mem.data[0x90000] != 3 || mem.data[0x90001] != 4 {
-		t.Fatal("MTT mapping did not cross noncontiguous pages")
+		t.Fatal("MTT mapping did not cross noncontiguous Pages")
 	}
 	for _, tc := range []struct {
 		key, pd uint32

@@ -6,12 +6,13 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/pkg/device"
 	"slices"
 	"time"
 
+	"github.com/nvidia-dev/vmctl/pkg/device"
+
 	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 // flowKey identifies one 5-tuple, or for non-IP traffic one Ethernet

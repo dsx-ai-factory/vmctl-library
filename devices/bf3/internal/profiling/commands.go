@@ -4,7 +4,7 @@ package profiling
 
 import (
 	"encoding/json"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/commandcapture"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/commandcapture"
 	"log"
 	"net/http"
 	"strconv"

@@ -6,6 +6,8 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
+
+	"github.com/nvidia-dev/vmctl/shared/mlx5/dma"
 )
 
 type commandShape struct{ input, output int }
@@ -110,8 +112,8 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 	ctx := section(in, "create_mkey_in", "memory_key_mkey_entry")
 	mode := get(ctx, "mkc", "access_mode_1_0")
 	physical := mode == 0 && get(ctx, "mkc", "free") == 0 && get(ctx, "mkc", "length64") == 1
-	pages := get(ctx, "mkc", "translations_octword_size") * 2
-	mtt := mode == 1 && get(ctx, "mkc", "free") == 1 && get(ctx, "mkc", "umr_en") == 1 && get(ctx, "mkc", "length64") == 0 && pages > 0 && pages <= 65536
+	Pages := get(ctx, "mkc", "translations_octword_size") * 2
+	mtt := mode == 1 && get(ctx, "mkc", "free") == 1 && get(ctx, "mkc", "umr_en") == 1 && get(ctx, "mkc", "length64") == 0 && Pages > 0 && Pages <= 65536
 	if (!physical && !mtt) || get(ctx, "mkc", "access_mode_4_2") != 0 || get(ctx, "mkc", "qpn") != 0xffffff || !m.resources[resourceKey{0x800, get32(ctx, "mkc", "pd")}] || len(in) != 272 || get(in, "create_mkey_in", "mkey_umem_valid") != 0 || get(in, "create_mkey_in", "translations_octword_actual_size") != 0 {
 		m.resourceFailure(out, 3)
 		return
@@ -120,7 +122,7 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 		if m.mkeys[id] == nil {
 			m.mkeys[id] = bytes.Clone(ctx)
 			if mtt {
-				m.mkeyPages[id] = make([]uint64, pages)
+				m.mkeyPages[id] = make([]uint64, Pages)
 			}
 			binary.BigEndian.PutUint32(out[8:12], id)
 			return
@@ -130,15 +132,7 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 }
 
 func (m *Model) keyAllows(key, pd uint32, write bool) bool {
-	ctx := m.mkeys[key>>8]
-	if ctx == nil || get(ctx, "mkc", "free") != 0 || get(ctx, "mkc", "mkey_7_0") != uint64(key&255) || get(ctx, "mkc", "pd") != uint64(pd) {
-		return false
-	}
-	permission := "lr"
-	if write {
-		permission = "lw"
-	}
-	return get(ctx, "mkc", permission) != 0
+	return (dma.Keys{Contexts: m.mkeys, Pages: m.mkeyPages}).Allows(key, pd, write)
 }
 
 func (m *Model) cqCommand(op uint16, in, out []byte) {
@@ -176,20 +170,20 @@ func (m *Model) cqCommand(op uint16, in, out []byte) {
 		return
 	}
 	ctx := in[16:80]
-	logStride := uint(get(ctx, "cqc", "cqe_sz")) + 6
-	ring, ok := parseRing(in[272:], uint(get(ctx, "cqc", "log_page_size")), uint(get(ctx, "cqc", "log_cq_size")), logStride)
+	LogStride := uint(get(ctx, "cqc", "cqe_sz")) + 6
+	ring, ok := parseRing(in[272:], uint(get(ctx, "cqc", "log_page_size")), uint(get(ctx, "cqc", "log_cq_size")), LogStride)
 	doorbell := get(ctx, "cqc", "dbr_addr")
 	var umem, dbUMEM uint32
 	if uid != 0 && get(in, "create_cq_in", "cq_umem_valid") != 0 {
 		umem = get32(in, "create_cq_in", "cq_umem_id")
 		dbUMEM = get32(ctx, "cqc", "dbr_umem_id")
-		ring, ok = m.userRing(uid, umem, get(in, "create_cq_in", "cq_umem_offset"), uint(get(ctx, "cqc", "log_cq_size")), logStride, 2)
+		ring, ok = m.userRing(uid, umem, get(in, "create_cq_in", "cq_umem_offset"), uint(get(ctx, "cqc", "log_cq_size")), LogStride, 2)
 		db, dbOK := m.userRing(uid, dbUMEM, doorbell, 0, 3, 1)
-		if !dbOK || len(db.pages) != 1 || len(in) != 272 || get(in, "create_cq_in", "cq_umem_valid") != 1 || get(ctx, "cqc", "dbr_umem_valid") != 1 || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid {
+		if !dbOK || len(db.Pages) != 1 || len(in) != 272 || get(in, "create_cq_in", "cq_umem_valid") != 1 || get(ctx, "cqc", "dbr_umem_valid") != 1 || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid {
 			m.resourceFailure(out, 3)
 			return
 		}
-		doorbell = db.pages[0] + db.baseOffset
+		doorbell = db.Pages[0] + db.BaseOffset
 	} else if get(in, "create_cq_in", "cq_umem_valid") != 0 || get(ctx, "cqc", "dbr_umem_valid") != 0 {
 		m.resourceFailure(out, 3)
 		return
@@ -199,7 +193,7 @@ func (m *Model) cqCommand(op uint16, in, out []byte) {
 	// full CQE per completion without aggregating mini-CQEs. Stock DPDK enables
 	// this mode by default. Enhanced layouts require validity-iteration polling
 	// instead of the owner bit and are not implemented.
-	if !ok || logStride > 7 || eqn > 255 || m.eqs[byte(eqn)] == nil || !m.resources[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid || get(ctx, "cqc", "page_offset") != 0 || get(ctx, "cqc", "cqe_compression_layout") != 0 || get(ctx, "cqc", "dbr_addr")&7 != 0 {
+	if !ok || LogStride > 7 || eqn > 255 || m.eqs[byte(eqn)] == nil || !m.resources[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid || get(ctx, "cqc", "page_offset") != 0 || get(ctx, "cqc", "cqe_compression_layout") != 0 || get(ctx, "cqc", "dbr_addr")&7 != 0 {
 		m.resourceFailure(out, 3)
 		return
 	}
@@ -334,11 +328,11 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 			dbUMEM = get32(wq, "wq", "dbr_umem_id")
 			ring, ok = m.userRing(uid, umem, get(wq, "wq", "wq_umem_offset"), uint(get(wq, "wq", "log_wq_sz")), uint(get(wq, "wq", "log_wq_stride")), 1)
 			db, dbOK := m.userRing(uid, dbUMEM, doorbell, 0, 3, 1)
-			if !dbOK || len(db.pages) != 1 || len(in) != 272 || get(wq, "wq", "dbr_umem_valid") != 1 {
+			if !dbOK || len(db.Pages) != 1 || len(in) != 272 || get(wq, "wq", "dbr_umem_valid") != 1 {
 				m.resourceFailure(out, 3)
 				return
 			}
-			doorbell = db.pages[0] + db.baseOffset
+			doorbell = db.Pages[0] + db.BaseOffset
 		} else if get(wq, "wq", "wq_umem_valid") != 0 || get(wq, "wq", "dbr_umem_valid") != 0 {
 			m.resourceFailure(out, 3)
 			return
@@ -347,7 +341,7 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 			m.resourceFailure(out, 3)
 			return
 		}
-		if kind == 0x904 && (ring.logStride != 6 || !m.resources[resourceKey{0x802, get32(wq, "wq", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(wq, "wq", "uar_page")}] != uid) {
+		if kind == 0x904 && (ring.LogStride != 6 || !m.resources[resourceKey{0x802, get32(wq, "wq", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(wq, "wq", "uar_page")}] != uid) {
 			m.resourceFailure(out, 3)
 			return
 		}

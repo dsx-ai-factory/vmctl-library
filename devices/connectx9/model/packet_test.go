@@ -282,7 +282,7 @@ func TestReceiveScattersAcrossFlaggedBuffers(t *testing.T) {
 		t.Run(fmt.Sprintf("flags-%x", flags), func(t *testing.T) {
 			m, mem, _ := packetFixture(t)
 			rq := m.objects[resourceKey{0x908, 1}]
-			rq.ring.logStride = 6
+			rq.ring.LogStride = 6
 			// mlx5e posts four fragments for MTU 9216, with the start-padding
 			// flag in bit 31 of each byte_count. That flag is not capacity.
 			capacities := []int{1664, 2048, 2048, 3478}
@@ -447,7 +447,7 @@ func TestDestroyLastRootFlowTableAllowsHCATeardown(t *testing.T) {
 func TestStockDriverSixteenBlockSendWQE(t *testing.T) {
 	m, mem, link := packetFixture(t)
 	sq := m.objects[resourceKey{0x904, 1}]
-	sq.ring.logSize = 5
+	sq.ring.LogSize = 5
 	frame := ethernetFrame()
 	copy(mem.data[0x60000:], frame)
 	wqe := mem.data[0x50000:0x50400]

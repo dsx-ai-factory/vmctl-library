@@ -14,8 +14,6 @@ type registeredKey struct {
 	offset uint64
 }
 
-// DPDK create_mkey_in overlays UMEM ID/offset at bytes100/104; OFED devx.c
-// sets mkey_umem_valid. Only bounded MTT mappings are accepted, never PA/KLM.
 func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	if len(out) < 16 {
 		m.resourceFailure(out, 0x51)
@@ -65,19 +63,19 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	pd := get32(ctx, "mkc", "pd")
 	mid := binary.BigEndian.Uint32(in[100:104])
 	memory := m.userMemory[mid]
-	if !allZero(clean) || get(ctx, "mkc", "access_mode_1_0") != 1 || get(ctx, "mkc", "qpn") != 0xffffff || !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != uid || memory == nil || memory.owner != uid || get(ctx, "mkc", "log_page_size") != uint64(memory.pageShift) {
+	if !allZero(clean) || get(ctx, "mkc", "access_mode_1_0") != 1 || get(ctx, "mkc", "qpn") != 0xffffff || !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != uid || memory == nil || memory.owner != uid || get(ctx, "mkc", "log_page_size") != uint64(memory.PageShift) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
 	start, length := get(ctx, "mkc", "start_addr"), get(ctx, "mkc", "len")
 	offset := binary.BigEndian.Uint64(in[104:112])
 	mapped, ok := umemExtent(memory, offset, length)
-	if !ok || length == 0 || start > ^uint64(0)-length || start&((1<<memory.pageShift)-1) != mapped&((1<<memory.pageShift)-1) {
+	if !ok || length == 0 || start > ^uint64(0)-length || start&((1<<memory.PageShift)-1) != mapped&((1<<memory.PageShift)-1) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	pages := ((mapped & ((1 << memory.pageShift) - 1)) + length + (1 << memory.pageShift) - 1) >> memory.pageShift
-	words := (pages + 1) / 2
+	Pages := ((mapped & ((1 << memory.PageShift) - 1)) + length + (1 << memory.PageShift) - 1) >> memory.PageShift
+	words := (Pages + 1) / 2
 	if uint64(binary.BigEndian.Uint32(in[96:100])) != words || get(ctx, "mkc", "translations_octword_size") != words {
 		m.resourceFailure(out, 3)
 		return nil
@@ -94,8 +92,6 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	return nil
 }
 
-// Validate the entire extent and all page permissions before any packet DMA.
-// This follows the existing MTT preflight/page-split design, scoped to owned UMEM.
 func (m *Model) receiveKeyRange(uid uint16, key, pd uint32, address, length uint64) bool {
 	if !m.keyAllows(key, pd, true) || address > ^uint64(0)-length {
 		return false
@@ -120,16 +116,7 @@ func (m *Model) receiveKeyRange(uid uint16, key, pd uint32, address, length uint
 		return true
 	}
 	first := registered.offset + address - start
-	last := first + length - 1
-	if last>>memory.pageShift >= uint64(len(memory.pages)) {
-		return false
-	}
-	for _, page := range memory.pages[first>>memory.pageShift : (last>>memory.pageShift)+1] {
-		if page&2 == 0 {
-			return false
-		}
-	}
-	return true
+	return memory.mapping().Range(first, length, 2)
 }
 
 func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data []byte) (bool, error) {
@@ -142,25 +129,13 @@ func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data
 	}
 	memory := m.userMemory[registered.memory]
 	offset := registered.offset + address - get(m.mkeys[key>>8], "mkc", "start_addr")
-	size := uint64(1) << memory.pageShift
-	for len(data) > 0 {
-		chunk := min(uint64(len(data)), size-(offset&(size-1)))
-		n := int(chunk) // #nosec G115 -- chunk is bounded by len(data).
-		physical := (memory.pages[offset>>memory.pageShift] &^ uint64(3)) + (offset & (size - 1))
-		if err := m.memory.Write(physical, data[:n]); err != nil {
-			return false, dmaFailure("write registered receive data", err)
-		}
-		offset += chunk
-		data = data[n:]
+	ok, err := memory.mapping().Transfer(m.memory, offset, data, true)
+	if err != nil {
+		return false, dmaFailure("write registered receive data", err)
 	}
-	return true, nil
+	return ok, nil
 }
 
-// Ordinary ibv_reg_mr registrations use trusted kernel CREATE_MKEY/UMR,
-// while their consumers may be DevX queues in the user's protection domain.
-// Permit only a live user's own PD and a bounded translated registration;
-// physical-address keys cannot cross this boundary. Keep full extent/page
-// preflight so a later protected page cannot cause partial packet DMA.
 func (m *Model) userKernelMTTWriteRange(uid uint16, key, pd uint32, address, length uint64) bool {
 	ctx := m.mkeys[key>>8]
 	return uid != 0 && m.userContexts[uid] && m.resources[resourceKey{0x800, pd}] && m.resourceOwners[resourceKey{0x800, pd}] == uid && ctx != nil && get(ctx, "mkc", "access_mode_1_0") == 1 && len(m.mkeyPages[key>>8]) != 0 && m.keyRange(key, pd, address, length, true)

@@ -127,3 +127,6 @@ lkey/rkey, work-request address, and DMA translation. Validate DMA-BUF or
 peer-memory registration, PCIe/IOMMU reachability, lifetime, synchronization,
 and vmctl's ability to expose that allocation to the emulated NIC. The
 host-RAM test does not establish that this migration will work unchanged.
+
+Subsequent shared-library extraction and fresh live validation are recorded in
+the [shared cleanup report](shared-mlx5-cleanup-report.md).

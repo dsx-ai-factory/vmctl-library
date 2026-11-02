@@ -49,7 +49,8 @@ Both limitations require implementation work, not just a stack configuration.
   default hardware steering on Linux 7.0.
 - [ ] Cover rejected initialization probes and qualify the RDMA driver.
 - [ ] Make live test package inputs reproducible without per-run apt downloads.
-- [ ] Extract further memory/queue mechanisms as the SuperNIC needs them.
+- [x] Extract shared command, memory, queue, Ethernet/RSS and instrumentation
+  mechanisms; see [cleanup report](shared-mlx5-cleanup-report.md).
 
 ## First milestone implementation and qualification
 
@@ -122,12 +123,12 @@ specific authorization described in the user's repository instructions.
 
 ## Model cleanup after the first transfers
 
-- [ ] Prune unused BF3 internals from ConnectX-9 and extract focused shared
-  memory-registration and queue mechanisms; currently only field codecs and
-  RoCE framing are shared.
+- [x] Prune inactive BF3 control/HWS/hairpin internals from ConnectX-9 and
+  extract focused command, memory, queue and packet mechanisms.
 - [ ] Resolve IPv6 capability mismatch, unsupported probes, QP resource pinning,
   and full query/error/flush semantics before widening compatibility claims.
-- [ ] Add loss/retry, sustained traffic, queue-wrap and CQ-backpressure tests.
+- [x] Add bounded loss/retry, queue-wrap and CQ-backpressure tests.
+- [ ] Qualify long-duration sustained traffic beyond the current acceptance runs.
 - [ ] Pin live-test inputs, resolve perftest payload parsing, and improve
   fixture readiness and interface discovery.
 
@@ -141,20 +142,21 @@ Ethernet topology for endpoint work.
 | --- | --- | --- |
 | First | Reliable stock RDMA foundation | Increase outstanding WRITEs, validate queue wrap/CQ backpressure, QP error/flush and resource lifetime, and inject loss/duplicates. Verify data and completions under faults before adding specialized features. |
 | First | GPU memory registration and visibility | Trace a GPU allocation through DMA-BUF or peer-memory registration into NIC DMA. Check invalidation and GPU/NIC synchronization. Re-run the byte test on real RTX Pro memory when hardware is attached. This is a prerequisite for GPU workloads, not a Spectrum-X-specific algorithm. |
-| Next | Out-of-order receive/data placement | Investigate the stock configuration and transport format. Inject reordered segments and verify correct final placement, duplicate suppression, bounded receive state, and completion only after all required data arrives. Current stop-and-wait transport does not exercise this. |
+| Next | Out-of-order receive/data placement | Investigate the stock configuration and transport format. Inject reordered segments and verify correct final placement, duplicate suppression, bounded receive state, and completion only after all required data arrives. Bounded reordered reception with ordered DMA is implemented; hardware-specific out-of-order placement remains unqualified. |
 | Next | Congestion signals, pacing, and telemetry | Start with ECN/CNP semantics, per-QP pacing, observable counters and fault injection. Separately identify the selected Spectrum-X profile's RTT/probe and algorithm requirements. Generic RoCE congestion control alone is not Spectrum-X algorithm compatibility. |
 | After that | Multiple planes and failover | Add multiple logical links/queues only when evaluating NIC plane selection. Test congestion feedback, path loss, reordering, and recovery while preserving memory/completion correctness. Multiple physical ports alone do not establish hardware PLB support. |
 | Workload driven | QoS and isolation | Implement priority classification, queue scheduling, and PFC behavior only as required by the chosen profile. Test competing flows, pause/resume and isolation. A functional model cannot substantiate hardware performance claims. |
 | Alongside features | Stock configuration and observability | Choose exact driver, firmware-facing ABI, DOCA components and Spectrum-X profile. Implement the capabilities, configuration operations, counters and reset persistence those tools actually use. Do not acknowledge settings without implementing their effects. |
 | Later | DPA and ASTRA control | Define one concrete stock software workload and its required runtime/control interfaces. Preserve separate BlueField and ConnectX models; specify ownership, provisioning, reset and recovery. The initial feature list does not assume arbitrary DPA programs can run on the ConnectX-9 model. |
 
-Recommended next engineering experiment: concurrent stock WRITEs with an
-Ethernet fault injector, followed by out-of-order receive support. Investigate
+The concurrent stock WRITE and fault-injection experiment now passes. The
+next experiment is logical-plane withdrawal/resumption, following the infra
+controller assessment. Investigate
 the GPU registration boundary in parallel with that work; real GPU migration
 may require generic device-SDK DMA changes, while mlx5 registration and RoCE
 mechanisms belong in the vendor library. Keep device policy and ASTRA ownership
-in their separate models. Extract memory/queue mechanisms before duplicating
-new behavior into BF3.
+in their separate models. Shared memory/queue mechanisms are now extracted; new device policy remains
+in its owning model.
 
 ### Evidence and unresolved compatibility choices
 
@@ -198,10 +200,10 @@ implementation references, the revised order, and the formal acceptance gate.
   with real forwarding effects, isolation, and verified recovery.
 - [ ] Trace and qualify stock Weave PF/VF/OVS tenant attachment behavior;
   keep the S-VPC MQTT path separate from ASTRA.
-- [ ] Before implementing out-of-order recovery, build and check a TLA+ model
+- [x] Build and check bounded TLA+ models
   of windows, loss/reorder/duplicates, ACKs, DMA, completion, retry limits,
   wrap, key/QP reuse and teardown. State liveness assumptions explicitly.
-- [ ] Map the checked model to the implementation and convert model traces
+- [x] Map the checked model to the implementation and convert model traces
   into deterministic regression tests; bounded TLC success alone does not
   establish implementation correctness.
 

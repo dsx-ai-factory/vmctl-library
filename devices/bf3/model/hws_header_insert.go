@@ -4,6 +4,7 @@ package model
 
 import (
 	"encoding/binary"
+
 	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 	"github.com/nvidia-dev/vmctl/pkg/device"
 )

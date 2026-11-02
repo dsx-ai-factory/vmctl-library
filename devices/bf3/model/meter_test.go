@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
 func createMeter(t *testing.T, m *Model, pd uint32, log byte) uint32 {

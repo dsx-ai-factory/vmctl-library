@@ -4,7 +4,7 @@
 package packet
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/statistics"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 	"github.com/nvidia-dev/vmctl/pkg/device"
 	"testing"
 )

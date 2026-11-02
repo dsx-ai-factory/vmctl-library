@@ -7,8 +7,9 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 )
 
 func replacementPattern(uid uint16) []byte {

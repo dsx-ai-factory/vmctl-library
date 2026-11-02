@@ -6,6 +6,7 @@ package model
 import (
 	"encoding/binary"
 	"fmt"
+
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 

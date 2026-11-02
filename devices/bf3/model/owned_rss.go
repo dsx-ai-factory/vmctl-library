@@ -4,7 +4,8 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/usage"
+
+	"github.com/nvidia-dev/vmctl/shared/mlx5/usage"
 )
 
 // A TIR's entire indirection table must satisfy the installing RTC's receive

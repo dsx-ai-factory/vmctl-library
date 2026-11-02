@@ -3,14 +3,12 @@
 
 package model
 
-import "encoding/binary"
+import (
+	"encoding/binary"
 
-// Memory borrows buffers synchronously on the model's frontend thread. Retain
-// DMA scratch on the model so passing slices through that interface does not
-// heap-allocate one buffer per packet. RX and CQ reads use separate storage.
-// Allocate this pointer-free object separately: native DMA passes generic
-// pointers to C, which checks the entire backing allocation for Go pointers.
-// Receive ring constructors bound descriptor strides to at most 256 bytes.
+	"github.com/nvidia-dev/vmctl/shared/mlx5/queue"
+)
+
 type packetDMAScratch struct {
 	event              [64]byte
 	receiveProducer    [4]byte
@@ -26,7 +24,7 @@ func (m *Model) armCQ(uar uint32, doorbell [8]byte) error {
 		return nil
 	}
 	ci := binary.BigEndian.Uint32(doorbell[:]) & 0xffffff
-	if cq.pending(ci) > uint32(1)<<cq.ring.logSize {
+	if cq.pending(ci) > uint32(1)<<cq.ring.LogSize {
 		return nil
 	}
 	cq.armConsumer = ci
@@ -62,30 +60,19 @@ func (m *Model) cqAvailable(id uint32) (bool, error) {
 		return false, dmaFailure("read completion consumer", err)
 	}
 	ci := binary.BigEndian.Uint32(db[:]) & 0xffffff
-	return cq.pending(ci) < uint32(1)<<cq.ring.logSize, nil
+	return cq.pending(ci) < uint32(1)<<cq.ring.LogSize, nil
 }
 
 func (m *Model) completePacket(id uint32, event [64]byte) error {
 	cq := m.cqs[id]
 	m.packetDMA.completion = event
-	cqe := m.packetDMA.completion[:]
-	cqe[63] = cqe[63]&0xf0 | byte((cq.producer>>cq.ring.logSize)&1)
-	offset := (uint64(cq.producer&((1<<cq.ring.logSize)-1)) << cq.ring.logStride) + (1 << cq.ring.logStride) - 64
-	if err := m.ringTransfer(cq.ring, offset, cqe[:63], true); err != nil {
-		return err
-	}
-	if err := m.ringTransfer(cq.ring, offset+63, cqe[63:], true); err != nil {
-		return err
+	if err := queue.Publish(m.memory, cq.ring, cq.producer, m.packetDMA.completion[:]); err != nil {
+		return dmaFailure("publish completion", err)
 	}
 	cq.producer++
 	return m.notifyCQ(id, cq)
 }
 
-// pending compares the low 16 counter bits shared by DPDK's uint16 CQ
-// consumer and Linux's 24-bit consumer. Both ring constructors limit CQs to
-// 2^15 entries, so a 16-bit distance preserves the full/empty distinction
-// across either consumer rollover. The producer remains full width for CQE
-// ownership and firmware queries.
 func (cq *completionQueue) pending(consumer uint32) uint32 {
-	return (cq.producer - consumer) & 0xffff
+	return queue.Pending(cq.producer, consumer)
 }

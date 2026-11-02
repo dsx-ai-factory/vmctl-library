@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/commandcapture"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/commandcapture"
 )
 
 const (
@@ -638,11 +638,11 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 	m.resourceFailure(out, 0xf)
 }
 
-// maxGivenPages bounds the driver pages a function holds, which is 8 MiB of
-// addresses; the device itself never requests pages.
+// maxGivenPages bounds the driver Pages a function holds, which is 8 MiB of
+// addresses; the device itself never requests Pages.
 const maxGivenPages = 1 << 20
 
-// managePages accepts pages that the driver gives, returns them when it takes
+// managePages accepts Pages that the driver gives, returns them when it takes
 // them back, and acknowledges allocation-failure notices. QUERY_PAGES reports
 // no demand, but some drivers still give that count, including an empty
 // boot-page give, which real firmware accepts.

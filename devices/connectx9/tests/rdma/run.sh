@@ -32,10 +32,17 @@ for size in 256 4097 65536; do
  for direction in forward reverse; do
   source=connectx9-a;destination=connectx9-b;ip=198.18.9.2
   if [[ $direction == reverse ]];then source=connectx9-b;destination=connectx9-a;ip=198.18.9.1;fi
-  for node in "$source" "$destination";do vm shell "$node" -- sudo bash -c 'truncate -s 8388608 /tmp/mock-gpu.bin; python3 -c '"'"'from pathlib import Path; Path("/tmp/source-pattern.txt").write_text(",".join("0x%08x" % ((i*2654435761+0x11223344)&0xffffffff) for i in range(16384)))'"'"'; printf "0xa5a5a5a5" > /tmp/destination-pattern.txt';done
+  # Use stock perftest's default buffer initialization. Its payload-file parser
+  # can collapse a varied requested pattern to a single byte; preserve the
+  # actual source as the byte oracle instead of relying on that parser.
+  # Give the receiver a constant sentinel: packaged perftest may initialize
+  # both endpoints with identical default bytes. Its actual sentinel is saved.
+  for node in "$source" "$destination"; do
+   vm shell "$node" -- sudo bash -c 'truncate -s 0 /tmp/mock-gpu.bin; truncate -s 8388608 /tmp/mock-gpu.bin; printf 0xa5a5a5a5 > /tmp/destination-pattern.txt'
+  done
   vm shell "$destination" -- sudo timeout 180 stdbuf -oL ib_write_bw -d "${rdma[$destination]}" -x 1 -s "$size" -n "$iterations" -t "$depth" -I 0 --mmap=/tmp/mock-gpu.bin --payload_file_path=/tmp/destination-pattern.txt > "$evidence/${direction}-${size}-server.log" 2>&1 & server=$!
   sleep 1
-  vm shell "$source" -- sudo timeout 175 stdbuf -oL ib_write_bw -d "${rdma[$source]}" -x 1 -s "$size" -n "$iterations" -t "$depth" -I 0 --mmap=/tmp/mock-gpu.bin --payload_file_path=/tmp/source-pattern.txt "$ip" > "$evidence/${direction}-${size}-client.log" 2>&1
+  vm shell "$source" -- sudo timeout 175 stdbuf -oL ib_write_bw -d "${rdma[$source]}" -x 1 -s "$size" -n "$iterations" -t "$depth" -I 0 --mmap=/tmp/mock-gpu.bin "$ip" > "$evidence/${direction}-${size}-client.log" 2>&1
   wait "$server"
   vm shell "$destination" -- sudo cat /tmp/mock-gpu.bin > "$evidence/${direction}-${size}-received.bin"
   vm shell "$source" -- sudo cat /tmp/mock-gpu.bin > "$evidence/${direction}-${size}-source.bin"

@@ -6,15 +6,12 @@ package model
 import (
 	"encoding/binary"
 	"sync"
-	"time"
 )
 
 const meterObjectType = 0x24
 const meterObjectMaxLog = 13
 const meterObjectLimit = 1 << meterObjectMaxLog
 
-// Each ASO object contains two independent meters. The command namespace and
-// protection domain belong to this function, just like its queues and mkeys.
 type meterObject struct {
 	// mu protects both parameter slots and their credits. Resource lookup and
 	// lifetime still require the native PF-family callback guard.
@@ -120,18 +117,7 @@ func (m *Model) meterCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		if m.stcReferences(0x12, id, obj.count) {
-			m.resourceFailure(out, 6)
-			return nil
-		}
-		for _, table := range m.tables {
-			for _, entry := range table.entries {
-				if entry.meter != nil && entry.meter.id >= id && entry.meter.id < id+obj.count {
-					m.resourceFailure(out, 6)
-					return nil
-				}
-			}
-		}
+
 		for n := uint32(0); n < obj.count; n++ {
 			delete(m.meters, id+n)
 		}
@@ -142,9 +128,6 @@ func (m *Model) meterCommand(op uint16, in, out []byte) error {
 	return nil
 }
 
-// writeMeterASO implements the byte-mask, unconditional write used to program
-// representor meters. Validate the entire update before changing either meter.
-// Other ASO operations fail explicitly rather than completing a partial write.
 func (m *Model) writeMeterASO(sq *nicObject, wqe []byte) bool {
 	commit, valid := m.prepareMeterASO(sq, wqe)
 	if valid {
@@ -184,9 +167,7 @@ func (m *Model) prepareMeterASO(sq *nicObject, wqe []byte) (func(), bool) {
 			return nil, false
 		}
 	}
-	// Only the selected bytes are applied at commit: another update must not
-	// be overwritten by the snapshot used for validation. The family guard
-	// serializes command validation, completion publication, and retirement.
+
 	return func() {
 		obj.mu.Lock()
 		defer obj.mu.Unlock()
@@ -203,28 +184,5 @@ func (m *Model) prepareMeterASO(sq *nicObject, wqe []byte) (func(), bool) {
 	}, true
 }
 
-// meterCredit uses bytes as tokens. Packet mode charges 128 bytes per packet;
-// CIR is encoded in bits/s, while CBS is encoded in bytes. Elapsed time comes
-// from a monotonic clock supplied by the packet-processing boundary.
 type meterCredit struct {
-	tokens  float64
-	updated time.Time
-}
-
-func (c meterCredit) consume(parameters []byte, cost float64, now time.Time) (meterCredit, bool) {
-	capacity := float64(uint64(parameters[9]) << parameters[8])
-	if c.updated.IsZero() {
-		c.tokens = capacity
-	} else if now.After(c.updated) {
-		rate := float64(uint64(parameters[11])*1_000_000_000) / float64(uint64(1)<<parameters[10])
-		c.tokens = min(capacity, c.tokens+now.Sub(c.updated).Seconds()*rate)
-	}
-	if now.After(c.updated) {
-		c.updated = now
-	}
-	if c.tokens < cost {
-		return c, false
-	}
-	c.tokens -= cost
-	return c, true
 }

@@ -6,6 +6,8 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
+
+	"github.com/nvidia-dev/vmctl/shared/mlx5/dma"
 )
 
 type commandShape struct{ input, output int }
@@ -21,9 +23,6 @@ var nicCommands = map[uint16]commandShape{
 }
 
 type nicObject struct {
-	hairpin                              bool
-	hairpinPackets                       []hairpinPacket
-	hairpinBytes                         int
 	qpState                              byte
 	registrationOnly                     bool
 	reservedReceiveCQ                    uint32
@@ -110,8 +109,8 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 	ctx := section(in, "create_mkey_in", "memory_key_mkey_entry")
 	mode := get(ctx, "mkc", "access_mode_1_0")
 	physical := mode == 0 && get(ctx, "mkc", "free") == 0 && get(ctx, "mkc", "length64") == 1
-	pages := get(ctx, "mkc", "translations_octword_size") * 2
-	mtt := mode == 1 && get(ctx, "mkc", "free") == 1 && get(ctx, "mkc", "umr_en") == 1 && get(ctx, "mkc", "length64") == 0 && pages > 0 && pages <= 65536
+	Pages := get(ctx, "mkc", "translations_octword_size") * 2
+	mtt := mode == 1 && get(ctx, "mkc", "free") == 1 && get(ctx, "mkc", "umr_en") == 1 && get(ctx, "mkc", "length64") == 0 && Pages > 0 && Pages <= 65536
 	if (!physical && !mtt) || get(ctx, "mkc", "access_mode_4_2") != 0 || get(ctx, "mkc", "qpn") != 0xffffff || !m.resources[resourceKey{0x800, get32(ctx, "mkc", "pd")}] || len(in) != 272 || get(in, "create_mkey_in", "mkey_umem_valid") != 0 || get(in, "create_mkey_in", "translations_octword_actual_size") != 0 {
 		m.resourceFailure(out, 3)
 		return
@@ -120,7 +119,7 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 		if m.mkeys[id] == nil {
 			m.mkeys[id] = bytes.Clone(ctx)
 			if mtt {
-				m.mkeyPages[id] = make([]uint64, pages)
+				m.mkeyPages[id] = make([]uint64, Pages)
 			}
 			binary.BigEndian.PutUint32(out[8:12], id)
 			return
@@ -130,15 +129,7 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 }
 
 func (m *Model) keyAllows(key, pd uint32, write bool) bool {
-	ctx := m.mkeys[key>>8]
-	if ctx == nil || get(ctx, "mkc", "free") != 0 || get(ctx, "mkc", "mkey_7_0") != uint64(key&255) || get(ctx, "mkc", "pd") != uint64(pd) {
-		return false
-	}
-	permission := "lr"
-	if write {
-		permission = "lw"
-	}
-	return get(ctx, "mkc", permission) != 0
+	return (dma.Keys{Contexts: m.mkeys, Pages: m.mkeyPages}).Allows(key, pd, write)
 }
 
 func (m *Model) cqCommand(op uint16, in, out []byte) {
@@ -176,30 +167,29 @@ func (m *Model) cqCommand(op uint16, in, out []byte) {
 		return
 	}
 	ctx := in[16:80]
-	logStride := uint(get(ctx, "cqc", "cqe_sz")) + 6
-	ring, ok := parseRing(in[272:], uint(get(ctx, "cqc", "log_page_size")), uint(get(ctx, "cqc", "log_cq_size")), logStride)
+	LogStride := uint(get(ctx, "cqc", "cqe_sz")) + 6
+	ring, ok := parseRing(in[272:], uint(get(ctx, "cqc", "log_page_size")), uint(get(ctx, "cqc", "log_cq_size")), LogStride)
 	doorbell := get(ctx, "cqc", "dbr_addr")
 	var umem, dbUMEM uint32
 	if uid != 0 && get(in, "create_cq_in", "cq_umem_valid") != 0 {
 		umem = get32(in, "create_cq_in", "cq_umem_id")
 		dbUMEM = get32(ctx, "cqc", "dbr_umem_id")
-		ring, ok = m.userRing(uid, umem, get(in, "create_cq_in", "cq_umem_offset"), uint(get(ctx, "cqc", "log_cq_size")), logStride, 2)
+		ring, ok = m.userRing(uid, umem, get(in, "create_cq_in", "cq_umem_offset"), uint(get(ctx, "cqc", "log_cq_size")), LogStride, 2)
 		db, dbOK := m.userRing(uid, dbUMEM, doorbell, 0, 3, 1)
-		if !dbOK || len(db.pages) != 1 || len(in) != 272 || get(in, "create_cq_in", "cq_umem_valid") != 1 || get(ctx, "cqc", "dbr_umem_valid") != 1 || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid {
+		if !dbOK || len(db.Pages) != 1 || len(in) != 272 || get(in, "create_cq_in", "cq_umem_valid") != 1 || get(ctx, "cqc", "dbr_umem_valid") != 1 || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid {
 			m.resourceFailure(out, 3)
 			return
 		}
-		doorbell = db.pages[0] + db.baseOffset
-	} else if get(in, "create_cq_in", "cq_umem_valid") != 0 || get(ctx, "cqc", "dbr_umem_valid") != 0 {
-		m.resourceFailure(out, 3)
-		return
+		doorbell = db.Pages[0] + db.BaseOffset
+	} else {
+		if get(in, "create_cq_in", "cq_umem_valid") != 0 || get(ctx, "cqc", "dbr_umem_valid") != 0 {
+			m.resourceFailure(out, 3)
+			return
+		}
 	}
 	eqn := get(ctx, "cqc", "c_eqn_or_apu_element")
-	// Basic compression permits ordinary CQEs; completePacket publishes one
-	// full CQE per completion without aggregating mini-CQEs. Stock DPDK enables
-	// this mode by default. Enhanced layouts require validity-iteration polling
-	// instead of the owner bit and are not implemented.
-	if !ok || logStride > 7 || eqn > 255 || m.eqs[byte(eqn)] == nil || !m.resources[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid || get(ctx, "cqc", "page_offset") != 0 || get(ctx, "cqc", "cqe_compression_layout") != 0 || get(ctx, "cqc", "dbr_addr")&7 != 0 {
+
+	if !ok || LogStride > 7 || eqn > 255 || m.eqs[byte(eqn)] == nil || !m.resources[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(ctx, "cqc", "uar_page")}] != uid || get(ctx, "cqc", "page_offset") != 0 || get(ctx, "cqc", "cqe_compression_layout") != 0 || get(ctx, "cqc", "dbr_addr")&7 != 0 {
 		m.resourceFailure(out, 3)
 		return
 	}
@@ -238,7 +228,7 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 		m.resourceFailure(out, 5)
 		return
 	}
-	if m.hairpinCommand(kind, action, layout, uid, id, obj, in, out) {
+	if m.rejectHairpinCommand(kind, action, layout, uid, id, obj, in, out) {
 		return
 	}
 	if action == 2 {
@@ -312,18 +302,9 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 			clean[0] &^= 0x10
 			clean[1] &^= 1
 			set(clean, "sqc", "cqn", 0)
-			if !m.sfSupported || m.switchID == 0 || ctx[0] != 0x10 || ctx[1] != 1 || !allZero(clean) {
-				m.resourceFailure(out, 3)
-				return
-			}
-			clean = bytes.Clone(wq[:192])
-			for _, name := range []string{"wq_type", "pd", "uar_page", "dbr_addr", "log_wq_stride", "log_wq_sz", "log_wq_pg_sz"} {
-				set(clean, "wq", name, 0)
-			}
-			if !allZero(clean) {
-				m.resourceFailure(out, 3)
-				return
-			}
+
+			m.resourceFailure(out, 3)
+			return
 		}
 		cq := get32(ctx, layout, "cqn")
 		var ok bool
@@ -334,20 +315,22 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 			dbUMEM = get32(wq, "wq", "dbr_umem_id")
 			ring, ok = m.userRing(uid, umem, get(wq, "wq", "wq_umem_offset"), uint(get(wq, "wq", "log_wq_sz")), uint(get(wq, "wq", "log_wq_stride")), 1)
 			db, dbOK := m.userRing(uid, dbUMEM, doorbell, 0, 3, 1)
-			if !dbOK || len(db.pages) != 1 || len(in) != 272 || get(wq, "wq", "dbr_umem_valid") != 1 {
+			if !dbOK || len(db.Pages) != 1 || len(in) != 272 || get(wq, "wq", "dbr_umem_valid") != 1 {
 				m.resourceFailure(out, 3)
 				return
 			}
-			doorbell = db.pages[0] + db.baseOffset
-		} else if get(wq, "wq", "wq_umem_valid") != 0 || get(wq, "wq", "dbr_umem_valid") != 0 {
-			m.resourceFailure(out, 3)
-			return
+			doorbell = db.Pages[0] + db.BaseOffset
+		} else {
+			if get(wq, "wq", "wq_umem_valid") != 0 || get(wq, "wq", "dbr_umem_valid") != 0 {
+				m.resourceFailure(out, 3)
+				return
+			}
 		}
 		if !ok || get(wq, "wq", "wq_type") != 1 || (!m.resources[resourceKey{0x800, get32(wq, "wq", "pd")}] && !(kind == 0x908 && get(wq, "wq", "pd") == 0)) || m.resources[resourceKey{0x800, get32(wq, "wq", "pd")}] && m.resourceOwners[resourceKey{0x800, get32(wq, "wq", "pd")}] != uid || m.cqs[cq] == nil || m.cqs[cq].owner != uid || get(ctx, layout, "state") != 0 || get(wq, "wq", "page_offset") != 0 || get(wq, "wq", "dbr_addr")&7 != 0 {
 			m.resourceFailure(out, 3)
 			return
 		}
-		if kind == 0x904 && (ring.logStride != 6 || !m.resources[resourceKey{0x802, get32(wq, "wq", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(wq, "wq", "uar_page")}] != uid) {
+		if kind == 0x904 && (ring.LogStride != 6 || !m.resources[resourceKey{0x802, get32(wq, "wq", "uar_page")}] || m.resourceOwners[resourceKey{0x802, get32(wq, "wq", "uar_page")}] != uid) {
 			m.resourceFailure(out, 3)
 			return
 		}
@@ -377,20 +360,19 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 				m.resourceFailure(out, 3)
 				return
 			}
-		} else if mode == 1 {
-			if target := m.objects[resourceKey{0x916, get32(ctx, layout, "indirect_table")}]; target == nil || target.owner != uid {
+		} else {
+			if mode == 1 {
+				if target := m.objects[resourceKey{0x916, get32(ctx, layout, "indirect_table")}]; target == nil || target.owner != uid {
+					m.resourceFailure(out, 3)
+					return
+				}
+			} else {
 				m.resourceFailure(out, 3)
 				return
 			}
-		} else {
-			m.resourceFailure(out, 3)
-			return
 		}
 	case 0x916:
-		if action == 1 && m.hwsRQTActive(id) {
-			m.resourceFailure(out, 6)
-			return
-		}
+
 		count := get(ctx, layout, "rqt_actual_size")
 		maximum := get(ctx, layout, "rqt_max_size")
 		if action == 1 {
@@ -415,9 +397,7 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 	}
 	if action == 1 {
 		obj.context = ctx
-		if kind == 0x900 {
-			m.refreshTIRUsage(id)
-		}
+
 		return
 	}
 	if id := m.allocateNICID(kind); id != 0 {
@@ -435,9 +415,6 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 
 func (m *Model) objectReferenced(kind uint16, id uint32) bool {
 	if kind == 0x900 {
-		if m.stcReferences(0x81, id, 1) {
-			return true
-		}
 		for _, table := range m.tables {
 			for _, entry := range table.entries {
 				if entry.kind == 2 && entry.destination == id {
@@ -447,9 +424,6 @@ func (m *Model) objectReferenced(kind uint16, id uint32) bool {
 		}
 	}
 	for key, obj := range m.objects {
-		if obj.hairpin && ((kind == 0x908 && key.kind == 0x904 && get32(obj.context, "sqc", "hairpin_peer_rq") == id) || (kind == 0x904 && key.kind == 0x908 && get32(obj.context, "rqc", "hairpin_peer_sq") == id)) {
-			return true
-		}
 		if kind == 0x912 && key.kind == 0x904 && get(obj.context, "sqc", "tis_num_0") == uint64(id) {
 			return true
 		}
@@ -472,8 +446,6 @@ func (m *Model) objectReferenced(kind uint16, id uint32) bool {
 	return false
 }
 
-// allocateNICID preserves lowest-free-ID allocation without scanning the occupied
-// prefix again for every queue. Deletion rewinds the hint, and reset clears it.
 func (m *Model) allocateNICID(kind uint16) uint32 {
 	if m.nextNICIDs == nil {
 		m.nextNICIDs = make(map[uint16]uint32)

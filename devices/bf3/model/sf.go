@@ -5,6 +5,7 @@ package model
 
 import (
 	"encoding/binary"
+
 	"github.com/nvidia-dev/vmctl/pkg/device"
 
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"

@@ -6,8 +6,9 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/pkg/device"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/pkg/device"
 )
 
 type holdingPacketSink struct{ frame []byte }

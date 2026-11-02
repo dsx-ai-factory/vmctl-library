@@ -109,7 +109,7 @@ func TestFlowCounterASOProtection(t *testing.T) {
 			case "overflow":
 				binary.BigEndian.PutUint64(w[16:], ^uint64(0))
 			case "permission":
-				m.userMemory[mid].pages[1] &^= 2
+				m.userMemory[mid].Pages[1] &^= 2
 			case "operand":
 				w[29] = 0x11
 			case "opmod":

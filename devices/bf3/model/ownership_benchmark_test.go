@@ -4,8 +4,9 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/pkg/device"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/pkg/device"
 )
 
 // Exercise queue admission, flow lifetime, steering and delivery, not just lookup.

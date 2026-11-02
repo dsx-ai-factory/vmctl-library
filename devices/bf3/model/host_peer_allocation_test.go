@@ -4,8 +4,9 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/pkg/device"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/pkg/device"
 )
 
 type reusableHostPeers struct{ *hostFunctionPeers }

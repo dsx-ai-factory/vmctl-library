@@ -6,9 +6,10 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/hex"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 	"os"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 )
 
 func insertHeader67(t *testing.T) []byte {

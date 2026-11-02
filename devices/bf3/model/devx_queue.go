@@ -123,41 +123,41 @@ func (m *Model) devxQueueCommand(op uint16, in, out []byte) error {
 	}
 	ringID, dbID := binary.BigEndian.Uint32(wq[44:48]), binary.BigEndian.Uint32(wq[40:44])
 	ringMem, dbMem := m.userMemory[ringID], m.userMemory[dbID]
-	logSize := uint(get(wq, "wq", "log_wq_sz"))
-	if ringMem == nil || dbMem == nil || ringMem.owner != uid || dbMem.owner != uid || logSize > 15 {
+	LogSize := uint(get(wq, "wq", "log_wq_sz"))
+	if ringMem == nil || dbMem == nil || ringMem.owner != uid || dbMem.owner != uid || LogSize > 15 {
 		m.resourceFailure(out, 3)
 		return nil
 	}
 	offset := binary.BigEndian.Uint64(wq[48:56])
-	size := uint64(1) << (logSize + 6)
+	size := uint64(1) << (LogSize + 6)
 	// The supported cyclic ring starts on a registered page boundary. Doorbell
 	// offsets may be any aligned eight-byte extent within one pinned page.
 	start, ok := umemExtent(ringMem, offset, size)
-	if !ok || start&((uint64(1)<<ringMem.pageShift)-1) != 0 {
+	if !ok || start&((uint64(1)<<ringMem.PageShift)-1) != 0 {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	ring := dmaRing{pageShift: ringMem.pageShift, logSize: logSize, logStride: 6}
-	count := (size + (uint64(1) << ring.pageShift) - 1) >> ring.pageShift
+	ring := dmaRing{PageShift: ringMem.PageShift, LogSize: LogSize, LogStride: 6}
+	count := (size + (uint64(1) << ring.PageShift) - 1) >> ring.PageShift
 	for n := uint64(0); n < count; n++ {
-		page := ringMem.pages[(start>>ring.pageShift)+n]
+		page := ringMem.Pages[(start>>ring.PageShift)+n]
 		if page&1 == 0 {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		ring.pages = append(ring.pages, page&^3)
+		ring.Pages = append(ring.Pages, page&^3)
 	}
 	dbStart, ok := umemExtent(dbMem, get(wq, "wq", "dbr_addr"), 8)
-	if !ok || dbStart&7 != 0 || (dbStart&((uint64(1)<<dbMem.pageShift)-1))+8 > uint64(1)<<dbMem.pageShift {
+	if !ok || dbStart&7 != 0 || (dbStart&((uint64(1)<<dbMem.PageShift)-1))+8 > uint64(1)<<dbMem.PageShift {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	dbPage := dbMem.pages[dbStart>>dbMem.pageShift]
+	dbPage := dbMem.Pages[dbStart>>dbMem.PageShift]
 	if dbPage&1 == 0 {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	doorbell := (dbPage &^ 3) + (dbStart & ((uint64(1) << dbMem.pageShift) - 1))
+	doorbell := (dbPage &^ 3) + (dbStart & ((uint64(1) << dbMem.PageShift) - 1))
 	for id := uint32(1); id <= m.objectLimit(0x904); id++ {
 		key := resourceKey{0x904, id}
 		if m.objects[key] == nil {
@@ -171,10 +171,5 @@ func (m *Model) devxQueueCommand(op uint16, in, out []byte) error {
 }
 
 func umemExtent(memory *userMemory, offset, size uint64) (uint64, bool) {
-	total := uint64(len(memory.pages)) << memory.pageShift
-	if offset > ^uint64(0)-uint64(memory.offset) {
-		return 0, false
-	}
-	start := offset + uint64(memory.offset)
-	return start, start <= total && size <= total-start
+	return memory.mapping().Extent(offset, size)
 }

@@ -32,7 +32,7 @@ func TestCompletionConsumerRolloverCapacity(t *testing.T) {
 				m, mem, _ := packetFixture(t)
 				cq := m.cqs[1]
 				cq.producer = producer
-				cq.ring.logSize = size
+				cq.ring.LogSize = size
 				capacity := uint32(1) << size
 				for _, pending := range []uint32{0, 1, capacity - 1, capacity} {
 					ci := (producer - pending) & mask

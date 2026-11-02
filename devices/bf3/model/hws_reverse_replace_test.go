@@ -7,8 +7,9 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 )
 
 // Predicted from actual vendor binary; not a live-captured request.

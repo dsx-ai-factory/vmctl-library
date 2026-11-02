@@ -4,8 +4,9 @@ package model
 
 import (
 	"bytes"
-	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 	"testing"
+
+	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
 )
 
 func TestSwitchBufferOwnershipAndConsumedRelease(t *testing.T) {

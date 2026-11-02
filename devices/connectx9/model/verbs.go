@@ -4,9 +4,6 @@ package model
 
 import "encoding/binary"
 
-// queryEthernetPKeys exposes the default partition identity that the verbs core
-// queries even for raw Ethernet. It does not enable InfiniBand or RDMA traffic.
-// pkey_table_size=0 encodes 128 entries; Ethernet uses only entry zero.
 func (m *Model) queryEthernetPKeys(in, out []byte) error {
 	if len(in) != 16 {
 		m.resourceFailure(out, 0x50)
@@ -40,8 +37,6 @@ func (m *Model) queryEthernetPKeys(in, out []byte) error {
 	return nil
 }
 
-// userContextCommand implements the bounded ownership context used by DEVX.
-// Capability flags remain zero; dispatch permits only implemented owned objects.
 func (m *Model) userContextCommand(op uint16, in, out []byte) error {
 	size := 16
 	if op == 0xa04 {
@@ -99,12 +94,7 @@ func (m *Model) userContextCommand(op uint16, in, out []byte) error {
 				return nil
 			}
 		}
-		for _, header := range m.modifyHeaders {
-			if header.owner == uid {
-				m.resourceFailure(out, 6)
-				return nil
-			}
-		}
+
 		for _, meter := range m.meters {
 			if meter.owner == uid {
 				m.resourceFailure(out, 6)
@@ -117,12 +107,7 @@ func (m *Model) userContextCommand(op uint16, in, out []byte) error {
 				return nil
 			}
 		}
-		for _, leaf := range m.hwsLeaves {
-			if leaf.owner == uid {
-				m.resourceFailure(out, 6)
-				return nil
-			}
-		}
+
 		for _, cq := range m.cqs {
 			if cq.owner == uid {
 				m.resourceFailure(out, 6)

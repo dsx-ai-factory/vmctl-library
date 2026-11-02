@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/commandcapture"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/commandcapture"
 )
 
 const (
@@ -22,8 +22,6 @@ const (
 	opQueryQCounter   = 0x773
 )
 
-// dispatch validates complete command buffers before changing function state.
-// Unimplemented commands and capability groups fail with BAD_OP.
 func (m *Model) dispatch(input, output []byte) (err error) {
 	if finish := commandcapture.Begin(m.CaptureAttachment, get32(m.caps[:], "cmd_hca_cap", "vhca_id"), input, len(output)); finish != nil {
 		defer func() { finish(output, err) }()
@@ -89,17 +87,15 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	if opcode >= 0xa00 && opcode <= 0xa03 && modifier == meterObjectType {
 		return m.meterCommand(opcode, input, output)
 	}
-	if opcode >= 0xa00 && opcode <= 0xa03 && hwsLeafType(modifier) {
-		return m.hwsLeafCommand(opcode, input, output)
+	if opcode >= 0xa00 && opcode <= 0xa03 && isSteeringObject(modifier) {
+		return m.rejectSteeringObject(opcode, input, output)
 	}
 	if binary.BigEndian.Uint16(input[2:4]) == sharedSteeringUID {
 		if _, ok := flowCommands[opcode]; ok {
 			return m.flowCommand(opcode, input, output)
 		}
 	}
-	// Dispatch owned userspace objects without erasing their UID. Only generic
-	// read-only capability queries are normalized below; privileged switch roots
-	// and ingress configuration remain kernel-only.
+
 	if uid := binary.BigEndian.Uint16(input[2:4]); uid != 0 {
 		sharedResource := uid == 0xffff && (opcode == 0x301 || opcode == 0x302 || opcode == 0x303 ||
 			opcode == opAllocQCounter || opcode == opDeallocQCounter || opcode == opQueryQCounter)
@@ -162,7 +158,6 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	case 0x100:
 		defer func() {
 			if input[8] == 0 && input[9] == 0 && binary.BigEndian.Uint16(input[10:12]) == 0 {
-				m.experimentalHWSGates(modifier>>1, output)
 			}
 		}()
 		minOut = 4112
@@ -203,7 +198,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return m.qCounterCommand(opcode, input, output)
 		}
 		if opcode == opAllocSF || opcode == opDeallocSF || opcode == opQueryVHCA || opcode == opModifyVHCA {
-			return m.sfCommand(opcode, input, output)
+			return m.rejectSFCommand(opcode, input, output)
 		}
 		if opcode == 0x750 || opcode == 0x751 || opcode == 0x754 || opcode == 0x755 || opcode == 0x770 {
 			return m.portCommand(opcode, input, output)
@@ -238,63 +233,28 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	switch opcode {
 	case opEnableHCA, opDisableHCA:
 		function := binary.BigEndian.Uint16(input[10:12])
-		if m.embedded && function == 0 && input[8] == 0 && input[9] == 0 {
-			m.hostFunctions.gate = opcode == opEnableHCA
-			m.hostFunctions.gateDirty = true
-			m.hostFunctionsChanged()
-			return nil
-		}
 		flag := byte(0)
-		if m.embedded && function == 0 {
-			flag = 0x80
-		}
+
 		if input[8] != flag || input[9] != 0 {
 			m.resourceFailure(output, 3)
 			return nil
 		}
 		if function != 0 {
-			if m.sfFor(function) != nil {
-				return m.enableSF(function, opcode == opEnableHCA, output)
-			}
 			m.setVFEnabled(function, opcode == opEnableHCA, output)
 			return nil
 		}
-		if m.sf != nil && (m.sf.state < sfActive || opcode == opEnableHCA && m.sf.state == sfTeardown) {
-			m.resourceFailure(output, 4)
-			return nil
-		}
-		if m.parent != nil && m.sf == nil && !m.parent.vfEnabled[m.function-1] {
-			m.resourceFailure(output, 4)
-			return nil
-		}
-		if opcode == opDisableHCA {
-			for _, enabled := range m.vfEnabled {
-				if enabled {
-					m.resourceFailure(output, 6)
-					return nil
-				}
-			}
-		}
+
 		if m.enabled == (opcode == opEnableHCA) || opcode == opDisableHCA && m.initialized {
 			m.resourceFailure(output, 4)
 			return nil
 		}
 		m.enabled = opcode == opEnableHCA
-		m.hostFunctionsChanged()
+
 		if !m.enabled {
 			m.issi = 0
 			m.resetResources()
 		}
-		if m.sf != nil {
-			state := byte(sfInUse)
-			if !m.enabled {
-				state = sfActive
-				if m.sf.state == sfTeardown {
-					state = sfAllocated
-				}
-			}
-			return m.parent.setSFState(m.function, state)
-		}
+
 	case opQueryISSI:
 		binary.BigEndian.PutUint16(output[10:12], m.issi)
 		binary.BigEndian.PutUint32(output[108:112], 2)
@@ -312,9 +272,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		flag := uint32(0)
-		if m.embedded {
-			flag = 0x80000000
-		}
+
 		if modifier < 1 || modifier > 3 || binary.BigEndian.Uint32(input[8:12]) != flag {
 			m.resourceFailure(output, 3)
 		}
@@ -324,26 +282,11 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		if modifier>>1 == 0x20 || modifier>>1 == 0x1b {
-			m.hwsCapabilityQuery(modifier>>1, input, output)
+			m.queryExtendedCaps(modifier>>1, input, output)
 			return nil
 		}
 		if input[8] != 0 || binary.BigEndian.Uint16(input[10:12]) != 0 {
-			function := binary.BigEndian.Uint16(input[10:12])
-			if sf := m.sfFor(function); sf != nil && sf.model != nil && sf.state != sfInvalid && input[8] == 0x80 && input[9] == 0 && modifier>>1 == 0 {
-				caps := sf.model.caps
-				if modifier&1 == 0 {
-					caps = sf.model.maximumCaps()
-				}
-				copy(output[16:], caps[:])
-				return nil
-			}
-			if !m.embedded || m.hostFunctions == nil || input[8] != 0x80 || input[9] != 0 || binary.BigEndian.Uint16(input[10:12]) > m.hostFunctions.total || modifier>>1 != 0 {
-				m.resourceFailure(output, 3)
-				return nil
-			}
-			caps := generalCaps()
-			set(caps[:], "cmd_hca_cap", "vhca_id", uint64(binary.BigEndian.Uint16(input[10:12]))+1)
-			copy(output[16:], caps[:])
+			m.resourceFailure(output, 3)
 			return nil
 		}
 		switch modifier >> 1 {
@@ -367,30 +310,15 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			for name, value := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": 128, "log_max_ft_num": 6, "log_max_destination": 0, "log_max_flow": 12} {
 				set(properties, "flow_table_prop_layout", name, value)
 			}
-			if m.sfSupported {
-				set(properties, "flow_table_prop_layout", "log_max_ft_num", m.objectLimitLog(0x930))
-			}
+
 			for _, sectionName := range []string{"ft_field_support", "ft_field_bitmask_support"} {
-				if m.sfSupported {
-					set(section(properties, "flow_table_prop_layout", sectionName), "flow_table_fields_supported", "source_eswitch_port", 1)
-					if m.switchID != 0 {
-						set(section(properties, "flow_table_prop_layout", sectionName), "flow_table_fields_supported", "metadata_reg_c_0", 1)
-					}
-				}
 				supported := section(properties, "flow_table_prop_layout", sectionName)
 				for _, name := range []string{"outer_dmac", "outer_smac", "outer_ether_type", "outer_ip_version", "outer_first_prio", "outer_first_cfi", "outer_first_vid", "outer_sip", "outer_dip", "outer_frag", "outer_ip_protocol", "outer_ip_ecn", "outer_ip_dscp", "outer_udp_sport", "outer_udp_dport", "outer_tcp_sport", "outer_tcp_dport", "outer_tcp_flags"} {
 					set(supported, "flow_table_fields_supported", name, 1)
 				}
 			}
 		case 12:
-			if !m.sfSupported {
-				m.resourceFailure(output, 2)
-				break
-			}
-			// QoS meter allocation: single-object granularity, ranges up to
-			// 8192 objects, 8192 objects per function. Other QoS features absent.
-			output[16+37] = meterObjectMaxLog
-			output[16+38] = meterObjectMaxLog
+			m.resourceFailure(output, 2)
 		case 8, 9:
 			m.switchCaps(modifier>>1, output)
 		default:
@@ -414,7 +342,6 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		}
 		expected := make([]byte, 4112)
 		copy(expected[16:272], m.caps[:])
-		m.experimentalHWSGates(0, expected)
 		if !bytes.Equal(proposed, expected[16:272]) || !allZero(input[272:]) {
 			m.resourceFailure(output, 3)
 			return nil
@@ -426,7 +353,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		m.initialized = true
-		m.hostFunctionsChanged()
+
 	case 0x103:
 		if !m.initialized {
 			m.resourceFailure(output, 4)
@@ -436,12 +363,12 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			m.resourceFailure(output, 3)
 			return nil
 		}
-		if len(m.eqs) != 0 || len(m.resources) != 0 || len(m.mkeys) != 0 || len(m.cqs) != 0 || len(m.objects) != 0 || len(m.tables) != 0 || len(m.qCounters) != 0 || len(m.meters) != 0 || len(m.flowCounters) != 0 || len(m.modifyHeaders) != 0 || len(m.hwsLeaves) != 0 || len(m.retiredSlots) != 0 {
+		if len(m.eqs) != 0 || len(m.resources) != 0 || len(m.mkeys) != 0 || len(m.cqs) != 0 || len(m.objects) != 0 || len(m.tables) != 0 || len(m.qCounters) != 0 || len(m.meters) != 0 || len(m.flowCounters) != 0 || len(m.retiredSlots) != 0 {
 			m.resourceFailure(output, 6)
 			return nil
 		}
 		m.initialized = false
-		m.hostFunctionsChanged()
+
 	case 0x101:
 		if !m.initialized {
 			m.resourceFailure(output, 4)
@@ -583,7 +510,7 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 			return
 		}
 		if kind == 0x800 {
-			if m.rtcReferences(0x800, id) {
+			if m.counterReferences(0x800, id) {
 				m.resourceFailure(out, 6)
 				return
 			}
@@ -666,24 +593,15 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 	m.resourceFailure(out, 0xf)
 }
 
-// maxGivenPages bounds the driver pages a function holds, which is 8 MiB of
-// addresses; the device itself never requests pages.
 const maxGivenPages = 1 << 20
 
-// managePages accepts pages that the driver gives, returns them when it takes
-// them back, and acknowledges allocation-failure notices. QUERY_PAGES reports
-// no demand, but some drivers still give that count, including an empty
-// boot-page give, which real firmware accepts.
 func (m *Model) managePages(modifier uint16, input, output []byte) {
 	if !m.enabled {
 		m.resourceFailure(output, 4)
 		return
 	}
 	flag := uint32(0)
-	if m.embedded {
-		flag = 0x80000000
-	}
-	// Pages belong to this function; function_id is zero.
+
 	if binary.BigEndian.Uint32(input[8:12]) != flag {
 		m.resourceFailure(output, 3)
 		return

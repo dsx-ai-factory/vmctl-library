@@ -74,7 +74,7 @@ func TestOwnedReceiveNoncontiguousDMA(t *testing.T) {
 		t.Fatal(err)
 	}
 	if mem.data[0x4003f] != 0x20 || !bytes.Equal(mem.data[0x60ffa:0x61000], frame[:6]) || !bytes.Equal(mem.data[0x64000:0x64000+len(frame)-6], frame[6:]) || !allZero(mem.data[0x61000:0x61040]) {
-		t.Fatal("owned receive did not translate noncontiguous pages")
+		t.Fatal("owned receive did not translate noncontiguous Pages")
 	}
 }
 
@@ -85,7 +85,7 @@ func TestOwnedReceiveProtectionPreflight(t *testing.T) {
 			key, address := kid<<8|0x77, uint64(0x100000ffa)
 			switch bad {
 			case "read_only_page":
-				m.userMemory[mid].pages[1] &^= 2
+				m.userMemory[mid].Pages[1] &^= 2
 			case "read_only_key":
 				set(m.mkeys[kid], "mkc", "lw", 0)
 			case "outside":

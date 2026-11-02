@@ -5,7 +5,7 @@ for a bounded IPv4 RoCEv2 reliable-connected RDMA WRITE example. Each VM has
 one NIC attached directly to a managed Ethernet segment. No DPU VM is required.
 PCI identity alone does not establish full ConnectX-9 hardware compatibility.
 
-The entrypoint is `cmd/connectx9`. Shared wire fields and RoCE packet encoding
+The entrypoint is `cmd/connectx9`. Shared command, memory, queue, Ethernet and RoCE mechanisms
 live in `shared/mlx5`; the model owns its capabilities, resources, queues, and
 DMA policy. BF3 is a separate model. Legacy mlx5 remains independent.
 
@@ -27,12 +27,18 @@ stack on exit. Run from a detached session for durable logs.
 `--mmap=/tmp/mock-gpu.bin` supplies registered host memory standing in for GPU
 data. The existing mock GPU does not implement data memory, and this fixture
 does not attach it or demonstrate CUDA/GPUDirect. Perftest initializes the
-source from a patterned payload file; the verifier compares the actual bytes
-because the stock tool's payload parser can alter the requested pattern.
+source using stock default initialization. The destination uses a constant
+payload-file sentinel because default initialization can match at both ends.
+The verifier requires varied source bytes, checks that the sentinel differs,
+and compares actual captured bytes; payload-file parsing can alter a pattern.
 
 See [the validation report](../../docs/connectx9-validation-report.md) and
 [the task tracker](../../docs/spectrum-x-todo.md) for capability gaps, GPU
-migration questions, and remaining shared-library extraction work.
+migration questions, and the [shared cleanup report](../../docs/shared-mlx5-cleanup-report.md).
+
+The model is a single host PF. BF3 embedded-CPU control, subfunctions,
+eswitch/HWS engines and hairpin execution have been removed. Unsupported
+commands remain explicitly rejected; this is a deliberately bounded profile.
 
 ## Out of order recovery
 

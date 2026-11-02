@@ -110,3 +110,6 @@ source predates that error-path-only correction. Legacy mlx5 still matches all
   DMA reachability and synchronization remain open. IPv6, other verbs,
   programmable congestion control and stock ASTRA/Weave/Xplane remain separate
   qualification work.
+
+Subsequent shared-library extraction and fresh live validation are recorded in
+the [shared cleanup report](shared-mlx5-cleanup-report.md).

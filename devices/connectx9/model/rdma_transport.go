@@ -5,9 +5,10 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
+	"time"
+
 	"github.com/nvidia-dev/vmctl/shared/mlx5/rc"
 	"github.com/nvidia-dev/vmctl/shared/mlx5/roce"
-	"time"
 )
 
 const maxRDMAWrite = 1 << 20
@@ -67,7 +68,7 @@ func (m *Model) prepareRDMA(id uint32, q *rdmaQP) (*rdmaSend, error) {
 		return nil, nil
 	}
 	s := &rdmaSend{blocks: 1, counter: q.issued}
-	if pending > uint32(1)<<q.ring.logSize {
+	if pending > uint32(1)<<q.ring.LogSize {
 		s.failure = 1
 		return s, nil
 	}
@@ -164,8 +165,6 @@ func (m *Model) prepareRDMA(id uint32, q *rdmaQP) (*rdmaSend, error) {
 	return s, nil
 }
 
-// pumpRDMA pipelines up to eight WQEs and sixteen packets per QP. Completion
-// remains ordered, and retry retransmits only the unacknowledged prefix/window.
 func (m *Model) pumpRDMA() error {
 	if m.rdmaRetry != nil {
 		m.rdmaRetry.Stop()
@@ -292,8 +291,7 @@ func (m *Model) receiveRDMA(frame []byte) error {
 	if q == nil || q.state < 2 || q.state > 3 || qpGet(q.context[:], 8, 8) != 0 {
 		return nil
 	}
-	// A configured path binds replies/data to its peer. Zero is used only by
-	// isolated model fixtures without a configured address path.
+
 	if !allZero(q.context[62:68]) && !bytes.Equal(p.SourceMAC[:], q.context[62:68]) {
 		return nil
 	}
@@ -361,7 +359,7 @@ func (m *Model) receiveRDMA(frame []byte) error {
 		q.window.Commit()
 		qpSet(q.context[:], 0x4a8, 24, uint64(q.window.Next))
 	}
-	// ACK only the retired prefix, never an out-of-order buffered packet.
+
 	psn := (q.window.Next - 1) & rc.Mask
 	if syndrome != 0x1f {
 		psn = q.window.Next
@@ -377,8 +375,6 @@ func (m *Model) receiveRDMA(frame []byte) error {
 	return nil
 }
 
-// applyRDMA is called only at the receive frontier. Validate the complete
-// registration at FIRST, and revalidate permissions at each DMA segment.
 func (m *Model) applyRDMA(q *rdmaQP, p roce.Packet) (byte, error) {
 	r := q.receive
 	first := p.Opcode == roce.WriteFirst || p.Opcode == roce.WriteOnly
