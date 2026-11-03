@@ -135,8 +135,11 @@ func (m *Model) HandleEvents() error {
 	defer func() {
 		owner.dispatching = false
 		if owner.notifier != nil {
+			if len(owner.remoteVportPending) > 0 || len(owner.functionChangePending) > 0 || len(owner.portChangePending) > 0 {
+				owner.completionRetry = time.AfterFunc(10*time.Millisecond, owner.notifier.Notify)
+			}
 			for _, reason := range owner.blocked {
-				if reason == waitCompletion {
+				if reason == waitCompletion && owner.completionRetry == nil {
 					// The timer only requests dispatch. All DMA and model state
 					// access remain on the owning frontend's event thread.
 					owner.completionRetry = time.AfterFunc(10*time.Millisecond, owner.notifier.Notify)
@@ -148,6 +151,15 @@ func (m *Model) HandleEvents() error {
 			owner.notifier.Notify()
 		}
 	}()
+	if err := m.flushManagementEvent(m.functionChangePending, 0x0e); err != nil {
+		return err
+	}
+	if err := m.flushManagementEvent(m.remoteVportPending, 0x0d); err != nil {
+		return err
+	}
+	if err := m.flushPortChanges(); err != nil {
+		return err
+	}
 	for work, reason := range owner.blocked {
 		if reason == waitCompletion || reason == waitTransport || reason == waitLink && work.model.linkUp() {
 			delete(owner.blocked, work)
@@ -157,10 +169,6 @@ func (m *Model) HandleEvents() error {
 
 	owner.schedule(packetWork{model: m, kind: workReceive})
 	var result error
-	if m.pendingPortChange {
-		m.pendingPortChange = false
-		result = errors.Join(result, m.notifyPortChange(m.portWasUp))
-	}
 
 	for budget := 0; budget < 64 && len(owner.ready) != 0; budget++ {
 		work := owner.ready[0]

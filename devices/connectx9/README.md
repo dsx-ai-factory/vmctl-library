@@ -36,9 +36,28 @@ See [the validation report](../../docs/connectx9-validation-report.md) and
 [the task tracker](../../docs/spectrum-x-todo.md) for capability gaps, GPU
 migration questions, and the [shared cleanup report](../../docs/shared-mlx5-cleanup-report.md).
 
-The model is a single host PF. BF3 embedded-CPU control, subfunctions,
-eswitch/HWS engines and hairpin execution have been removed. Unsupported
-commands remain explicitly rejected; this is a deliberately bounded profile.
+The default profile remains a single host PF. An optional `management: ecpf`
+profile now exposes a distinct management ECPF and gates host traffic through
+its stock-driver enable/disable lifecycle. Its Ethernet uplink belongs on the
+`ecpf` attachment; the managed host exchanges packets over the native peer link.
+See the [managed-uplink report](../../docs/connectx9-managed-uplink-report.md).
+The ECPF also exposes authenticated, read-only host vport observations; see
+the [remote-vport report](../../docs/connectx9-remote-vport-report.md).
+The ECPF now owns packet forwarding and a bounded kernel FDB path, including
+manager queue delivery. See the [FDB packet-path report](../../docs/connectx9-fdb-packet-path-report.md)
+for model tests and the remaining prerequisites for stock switchdev discovery.
+Remote list observation and manager event subscriptions are described in the
+[vport lists/events report](../../docs/connectx9-vport-lists-events-report.md).
+Host vport administrative policy is separate from HCA enable; see the
+[policy report](../../docs/connectx9-vport-policy-report.md).
+It does not yet provide ASTRA
+representors, multi-plane topology, eswitch/HWS engines, subfunctions or hairpin
+execution. Unsupported commands remain explicitly rejected.
+
+See the [ECPF report](../../docs/connectx9-ecpf-report.md) and
+[ARM64 stock-driver fixture](tests/ecpf/README.md). The ECPF control protocol is
+in `shared/mlx5/functioncontrol`; native peer authentication and model policy
+remain in this device. BF3 and legacy mlx5 remain separate.
 
 ## Out of order recovery
 
@@ -71,3 +90,68 @@ and [recovery report](../../docs/connectx9-recovery-report.md). QPNs are not
 recycled within a model instance, and a retired RC QP must be replaced rather
 than reactivated. Full hardware lifecycle, retry-parameter and IPv6 fidelity
 remain outside this feature's qualification.
+
+The ECPF can query the actual host PF’s current/maximum general HCA capabilities
+through authenticated observations. See the [capability report](../../docs/connectx9-host-capabilities-report.md)
+for validation and the remaining stock switchdev prerequisites.
+
+Host inventory changes now queue ECPF EQ notifications; ESW context queries
+cover manager, host and uplink selectors. See the [discovery report](../../docs/connectx9-eswitch-discovery-report.md)
+for the distinction between model event tests and stock live query coverage.
+
+Remote GENERAL_2 and explicit manager-NIC read selectors are implemented; see
+the [follow-up report](../../docs/connectx9-general2-manager-report.md).
+
+Manager ESW and uplink administrative states have independent packet-path
+gates; see the [local state report](../../docs/connectx9-local-esw-state-report.md).
+
+Port-change notifications retain bounded per-EQ DOWN/recovery state under
+backpressure; see the [retry report](../../docs/connectx9-port-event-retry-report.md).
+
+Host CVLAN policy supports insertion-if-absent and stripping in the managed
+packet path; see the [CVLAN report](../../docs/connectx9-cvlan-report.md) for
+command scope and model versus live validation.
+
+Uplink NIC context queries expose local port MAC/MTU independently of host
+observations; see the [uplink context report](../../docs/connectx9-uplink-context-report.md).
+
+ECPF ESW/FDB capability queries describe the implemented bounded subset;
+see the [capability and capacity report](../../docs/connectx9-switch-capabilities-report.md).
+General management flags default to disabled. The managed device may opt in
+with `eswitch_manager: "true"`; only its ECPF gains those capabilities.
+The `mac` parameter identifies the host PF. The ECPF defaults to a distinct
+locally administered MAC (toggle the final byte by `0x80`); `ecpf_mac` may
+explicitly override it with a distinct nonzero unicast address. Both functions
+retain the same system GUID derived from `mac`. This prevents a Linux bridge
+from treating host traffic as locally sourced on its own uplink.
+
+Host maximum capabilities describe the configured slot even before host boot;
+current capabilities still require an authenticated live observation. See the
+[boot-order report](../../docs/connectx9-boot-capabilities-report.md).
+
+FDB levels now cover stock mlx5 slow-path table placement independently of NIC
+levels; see the [FDB level report](../../docs/connectx9-fdb-level-report.md).
+
+Stock FDB vport destinations may explicitly name the local ECPF VHCA owner;
+foreign owners remain rejected. See the [owner report](../../docs/connectx9-vport-owner-report.md).
+
+The ECPF profile omits a separate ECPF representor while preserving the external
+host PF representor and physical uplink. Controller-first stock
+switchdev initializes with the opt-in profile. Per-vport ingress metadata is
+implemented; [stock bridge qualification](../../docs/connectx9-ingress-metadata-report.md)
+passes 768 WRITEs with controller rebind and offloaded FDB entries. The [stock forwarding fixture](tests/switchdev/README.md)
+exercises representor RDMA and controller driver rebind.
+See the [representor profile report](../../docs/connectx9-representor-profile-report.md).
+
+FDB VLAN push/pop and matched-rule counters support stock TC hardware redirect
+installation. Packet editing is shared in `shared/mlx5/ethernet`; NIC/DEVX
+authority remains unchanged. See the [FDB VLAN report](../../docs/connectx9-fdb-vlan-report.md)
+for model and live qualification status.
+
+The opt-in `planes: "2"` profile adds `host1`/`ecpf1` alongside `host`/`ecpf`
+and requires `management: ecpf`. The second pair toggles MAC bit `0x40` in the
+last byte, uses native port 2 and distinct VHCA IDs, while retaining the common
+system GUID. Peer authority, DMA and queues remain isolated per pair. This
+provides explicit uplinks for stock Xplane's software pipeline; it does not
+claim hardware shared-FDB or multipath offload. See the
+[two-plane fixture](tests/xplane/README.md).

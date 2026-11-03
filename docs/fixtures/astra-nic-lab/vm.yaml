@@ -1,0 +1,62 @@
+version: '0.6'
+name: astra-nic-lab
+networks:
+  astra-plane0:
+    mtu: 9216
+  astra-bf3-wire:
+    mtu: 9216
+devices:
+  bf3:
+    build: /home/dt-admin/astra-lab/source/bf3/cmd/bf3
+  cx9-control:
+    build: /home/dt-admin/astra-lab/source/connectx9/cmd/connectx9
+    parameters:
+      mac: '02:00:00:09:40:01'
+  cx9-peer:
+    build: /home/dt-admin/astra-lab/source/connectx9/cmd/connectx9
+    parameters:
+      mac: '02:00:00:09:40:02'
+vms:
+  astra-control:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 4
+    memory_mib: 8192
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      bf3: {source: bf3, port: dpu, network: astra-bf3-wire}
+      cx9: {source: cx9-control, port: host, network: astra-plane0}
+  astra-host:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 2
+    memory_mib: 2048
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      bf3: {source: bf3, port: host}
+  astra-peer:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 2
+    memory_mib: 2048
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      cx9: {source: cx9-peer, port: host, network: astra-plane0}
+    nics:
+      - network: astra-bf3-wire
+        mac: '02:00:00:44:40:02'

@@ -3,6 +3,11 @@
 package model
 
 func (m *Model) flowTableMaxLogSize(kind byte) uint64 {
+	// Stock bridge groups partition a 2^20-slot FDB address space. Tables are
+	// sparse maps; this does not raise the 4096 installed-rule budget.
+	if kind == 4 && m.embedded {
+		return 20
+	}
 	return 16
 }
 
@@ -32,4 +37,13 @@ func (m *Model) freeFlowTableID(kind byte) uint32 {
 		}
 	}
 	return 0
+}
+
+// FDB priorities in stock mlx5 place the slow path above level 127. Levels
+// are labels, not preallocated tables; retain the existing per-kind budget.
+func (m *Model) flowTableLevelLimit(kind byte) uint64 {
+	if kind == 4 && m.embedded {
+		return 255
+	}
+	return 128
 }

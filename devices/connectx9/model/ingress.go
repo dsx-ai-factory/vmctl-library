@@ -6,28 +6,76 @@ package model
 import "encoding/binary"
 
 func (m *Model) flowVport(in []byte) (uint16, bool) {
-	return 0, in[8] == 0 && in[9] == 0 && binary.BigEndian.Uint16(in[10:12]) == 0 && (in[16] == 0 || in[16] == 1)
+	if in[16] == 3 {
+		return m.eswContextVport(in)
+	}
+	return 0, in[8] == 0 && in[9] == 0 && binary.BigEndian.Uint16(in[10:12]) == 0 && (in[16] == 0 || in[16] == 1 || in[16] == 4 && m.embedded)
 }
 
+// ESW context belongs to the manager. Only host CVLAN policy is writable;
+// manager C0 pass-through is explicit. Steering ICM addresses remain absent.
 func (m *Model) eswVportCommand(op uint16, in, out []byte) error {
 	minIn, minOut := 16, 272
 	if op == 0x753 {
 		minIn, minOut = 272, 16
 	}
 	if len(in) < minIn {
-		m.resourceFailure(out, 0x50)
-	} else {
-		if len(out) < minOut {
-			m.resourceFailure(out, 0x51)
-		} else {
-			if !m.initialized {
-				m.resourceFailure(out, 4)
-			} else {
-				m.resourceFailure(out, 3)
+		out[0] = 0x50
+		return nil
+	}
+	if len(out) < minOut {
+		out[0] = 0x51
+		return nil
+	}
+	if !m.initialized {
+		out[0] = 4
+		return nil
+	}
+	port, valid := m.eswContextVport(in)
+	if !valid || len(in) != minIn || !allZero(in[4:8]) {
+		out[0] = 3
+		return nil
+	}
+	if op == 0x753 {
+		if binary.BigEndian.Uint32(in[12:16]) == 0x10 {
+			if in[16] != 0 || in[17]&^byte(1) != 0 || !allZero(in[18:]) || port != managerVport && in[17] != 0 {
+				out[0] = 3
+				return nil
 			}
+			if port == managerVport {
+				m.managerC0Pass = in[17] != 0
+			}
+			return nil
 		}
+		return m.modifyHostCVLAN(port, in, out)
+	}
+	if !allZero(in[12:16]) {
+		out[0] = 3
+		return nil
+	}
+	clear(out[16:272])
+	if port == managerVport && m.managerC0Pass {
+		out[17] = 1
+	}
+	if port == hostVport {
+		m.hostCVLAN.encode(out[16:272])
 	}
 	return nil
+}
+
+func (m *Model) eswContextVport(in []byte) (uint16, bool) {
+	if !m.embedded || in[9] != 0 {
+		return 0, false
+	}
+	port := binary.BigEndian.Uint16(in[10:12])
+	switch in[8] {
+	case 0:
+		return managerVport, port == 0
+	case 0x80:
+		return port, managedDestination(uint32(port))
+	default:
+		return 0, false
+	}
 }
 
 func validFirmwareFlowCommand(op uint16, in []byte) bool {

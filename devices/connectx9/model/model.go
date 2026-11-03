@@ -15,6 +15,7 @@ import (
 
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/functioncontrol"
 	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
@@ -29,10 +30,29 @@ const (
 )
 
 type Model struct {
-	rdmaRetry     *time.Timer
-	roceAddresses [128][32]byte
-	rdmaQPs       map[uint32]*rdmaQP
-	nextRDMAQP    uint32
+	ingressRoots          map[uint16]uint32
+	modifyHeaders         map[uint32]*ingressMetadata
+	managerC0Pass         bool
+	embedded              bool
+	plane                 uint8
+	eswitchManager        bool
+	managedHost           bool
+	hostEnabled           bool
+	hostAdmin             byte
+	remoteAdmin           byte
+	hostCVLAN             cvlanPolicy
+	hostAdminPublisher    func(byte)
+	deviceGUID            uint64
+	hostGate              func(bool)
+	remoteVport           functioncontrol.VportSnapshot
+	remoteVportPresent    bool
+	remoteVportEvents     [256]byte
+	remoteVportPending    map[byte]*eventQueue
+	functionChangePending map[byte]*eventQueue
+	rdmaRetry             *time.Timer
+	roceAddresses         [128][32]byte
+	rdmaQPs               map[uint32]*rdmaQP
+	nextRDMAQP            uint32
 	// Mailbox storage is owned by this frontend and reused between commands.
 	// Input and output stay separate until dispatch and output DMA complete.
 	commandTransport command.Transport
@@ -42,8 +62,7 @@ type Model struct {
 	vportCounterBase  ethernetCounters
 	statistics        *statistics.Collection
 	stats             *statistics.Counters
-	pendingPortChange bool
-	portWasUp         bool
+	portChangePending map[byte]*portChange
 	port              portState
 	resourceLife      map[resourceKey]*resourceLifetime
 	retiredSlots      map[resourceKey]bool
@@ -52,6 +71,9 @@ type Model struct {
 	tables            map[uint32]*flowTable
 	rootTable         uint32
 	txRoot            uint32
+	fdbRoot           uint32
+	managedHostLink   PacketLink
+	managedUplink     PacketLink
 	notifier          device.Notifier
 	completionRetry   *time.Timer
 	dispatching       bool
@@ -110,7 +132,7 @@ func (m *Model) Read(offset uint64, size uint32) uint64 {
 	if size != 4 || offset%4 != 0 || offset >= BARSize {
 		return 0
 	}
-	available := true
+	available := m.functionAvailable()
 	var value uint32
 	switch offset {
 	case 0x1fc:
@@ -118,7 +140,9 @@ func (m *Model) Read(offset uint64, size uint32) uint64 {
 			value |= 1 << 31
 		}
 
-		// ECPU in the initialization segment.
+		if m.embedded {
+			value |= 1 << 23
+		} // ECPU in the initialization segment.
 
 	case 0x04:
 		value = 5 << 16 // command interface revision, not a claimed firmware release
@@ -187,6 +211,10 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 }
 
 func (m *Model) Reset() {
+	m.remoteVportPresent = false
+	if m.embedded {
+		m.setHostGate(false)
+	}
 	if m.rdmaRetry != nil {
 		m.rdmaRetry.Stop()
 		m.rdmaRetry = nil

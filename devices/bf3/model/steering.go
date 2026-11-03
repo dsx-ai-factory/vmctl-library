@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/steering"
 	"slices"
 
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
@@ -37,15 +38,7 @@ type flowGroup struct {
 // significantWords returns the byte offset of every 8-byte span of mask that
 // is not all zero. mask is always 512 bytes (match_criteria's fixed wire
 // width), so this never leaves a partial trailing span unexamined.
-func significantWords(mask []byte) []int {
-	var words []int
-	for i := 0; i+8 <= len(mask); i += 8 {
-		if binary.BigEndian.Uint64(mask[i:i+8]) != 0 {
-			words = append(words, i)
-		}
-	}
-	return words
-}
+func significantWords(mask []byte) []int { return steering.SignificantWords(mask) }
 
 type flowEntry struct {
 	actionSTE    *actionSTEJump
@@ -452,15 +445,7 @@ func validMatchMask(mask []byte) bool {
 // across the mostly-unmasked bytes a real rule leaves as "don't care" in the
 // 512-byte match_criteria/match_value structs.
 func matchesFlow(match *[512]byte, words []int, mask, value []byte) bool {
-	for _, i := range words {
-		maskWord := binary.BigEndian.Uint64(mask[i : i+8])
-		matchWord := binary.BigEndian.Uint64(match[i : i+8])
-		valueWord := binary.BigEndian.Uint64(value[i : i+8])
-		if matchWord&maskWord != valueWord&maskWord {
-			return false
-		}
-	}
-	return true
+	return steering.Matches(match, words, mask, value)
 }
 
 func (m *Model) lookupFlow(table uint32, match [512]byte) (*flowEntry, error) {

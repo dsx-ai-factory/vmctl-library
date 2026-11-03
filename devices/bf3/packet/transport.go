@@ -7,24 +7,24 @@ package packet
 
 import (
 	"bytes"
-	"encoding/binary"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/peerpacket"
 	"slices"
 	"strconv"
 	"sync"
 
 	"github.com/nvidia-dev/vmctl/devices/bf3/internal/limits"
-	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 	"github.com/nvidia-dev/vmctl/devices/bf3/management"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
 )
 
-const MaxFrame = limits.MaxFrame
+const MaxFrame = peerpacket.MaxFrame
 
 // Reject builds against an older SDK that cannot carry one complete jumbo frame.
 var _ [device.MaxMessageSize - 16 - MaxFrame]byte
 
-var magic = []byte{'M', 'L', 'X', '5', 'P', 'K', 'T', 1}
+var magic = []byte(peerpacket.Magic)
 
 type Router struct {
 	channels     [5]channel
@@ -218,40 +218,11 @@ func (c channel) TryReceive() (device.Message, bool) {
 	return device.Message{}, false
 }
 
-func encode(function uint16, frame []byte) []byte {
-	return encodeInto(nil, function, frame)
-}
-
-// encodeInto reuses caller-owned scratch. Peers.TrySend copies the payload
-// before returning, so the scratch can be reused immediately after that call.
+func encode(function uint16, frame []byte) []byte { return peerpacket.Encode(function, frame) }
 func encodeInto(wire []byte, function uint16, frame []byte) []byte {
-	if len(frame) < 14 || len(frame) > MaxFrame || function > 63 {
-		return nil
-	}
-	size := 16 + len(frame)
-	if cap(wire) < size {
-		wire = make([]byte, size)
-	} else {
-		wire = wire[:size]
-	}
-	clear(wire[12:16])
-	copy(wire, magic)
-	binary.LittleEndian.PutUint16(wire[8:10], function)
-	binary.LittleEndian.PutUint16(wire[10:12], uint16(len(frame)&0xffff))
-	copy(wire[16:], frame)
-	return wire
+	return peerpacket.EncodeInto(wire, function, frame)
 }
-func decode(wire []byte) (uint16, []byte, bool) {
-	if len(wire) < 30 || len(wire) > 16+MaxFrame || !bytes.Equal(wire[:8], magic) || binary.LittleEndian.Uint32(wire[12:16]) != 0 {
-		return 0, nil, false
-	}
-	fn := binary.LittleEndian.Uint16(wire[8:10])
-	length := int(binary.LittleEndian.Uint16(wire[10:12]))
-	if fn > 63 || length != len(wire)-16 {
-		return 0, nil, false
-	}
-	return fn, wire[16:], true
-}
+func decode(wire []byte) (uint16, []byte, bool) { return peerpacket.Decode(wire) }
 func peerFor(peers device.Peers, port string) device.PeerID {
 	var id device.PeerID
 	for _, peer := range peers.List() {
@@ -704,10 +675,7 @@ func (c *Client) TransmitConsume(frame []byte) device.SendResult {
 		copy(wire[16:], frame)
 		device.ReleasePacketConsume(frame)
 	}
-	copy(wire, magic)
-	clear(wire[12:16])
-	binary.LittleEndian.PutUint16(wire[8:10], c.function)
-	binary.LittleEndian.PutUint16(wire[10:12], uint16(size)) // #nosec G115 -- frame length is validated above as 14..MaxFrame (9238), within uint16.
+	wire = peerpacket.EncodeInto(wire, c.function, wire[16:])
 	return device.SendConsume(c.peers, peer, wire)
 }
 

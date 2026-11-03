@@ -11,13 +11,14 @@ import (
 )
 
 type portState struct {
-	context    [256]byte
-	lists      [3][]byte
-	admin      byte
-	vportAdmin byte
-	eswAdmin   byte
-	mtu        uint16
-	mac        [6]byte
+	context     [256]byte
+	lists       [3][]byte
+	admin       byte
+	vportAdmin  byte
+	eswAdmin    byte
+	uplinkAdmin byte
+	mtu         uint16
+	mac         [6]byte
 }
 
 func (m *Model) SetMAC(mac [6]byte) {
@@ -28,17 +29,20 @@ func (m *Model) SetMAC(mac [6]byte) {
 func (m *Model) initPort() {
 	mac := m.port.mac
 	nodeGUID := uint64(0x0200000000000001)
+	if m.deviceGUID != 0 {
+		nodeGUID = m.deviceGUID
+	}
 
 	if mac == [6]byte{} {
 		mac = [6]byte{2, 0, 0, 0, 0, 1}
 	}
-	m.port = portState{admin: 1, vportAdmin: 2, eswAdmin: 2, mtu: 1522}
+	m.port = portState{admin: 1, vportAdmin: 2, eswAdmin: 2, uplinkAdmin: 2, mtu: 1522}
 	m.SetMAC(mac)
 	set(m.port.context[:], "nic_vport_context", "mtu", 1522)
-	set(m.port.context[:], "nic_vport_context", "system_image_guid", 0x0200000000000001)
+	set(m.port.context[:], "nic_vport_context", "system_image_guid", nodeGUID)
 
 	set(m.port.context[:], "nic_vport_context", "node_guid", nodeGUID)
-	set(m.port.context[:], "nic_vport_context", "port_guid", 0x0200000000000001)
+	set(m.port.context[:], "nic_vport_context", "port_guid", nodeGUID)
 }
 
 func (m *Model) portCommand(op uint16, in, out []byte) error {
@@ -69,11 +73,17 @@ func (m *Model) portCommand(op uint16, in, out []byte) error {
 		return nil
 	}
 	modifier := binary.BigEndian.Uint16(in[6:8])
-	if modifier != 0 {
+	if m.embedded && (op == 0x750 || op == 0x751) && (modifier == 2 || modifier == 1 && (in[8] == 0 || binary.BigEndian.Uint16(in[10:12]) == managerVport)) {
+		return m.localESWState(op, in, out)
+	}
+	if modifier != 0 && !(modifier == 1 && m.embedded && in[8] == 0x80 && (op == 0x750 || op == 0x751)) {
 		out[0] = 3
 		return nil
 	}
 
+	if in[8]&0x80 != 0 {
+		return m.remoteVportCommand(op, in, out)
+	}
 	if in[8] != 0 || binary.BigEndian.Uint16(in[10:12]) != 0 {
 		out[0] = 3
 		return nil
@@ -279,16 +289,14 @@ func (m *Model) portRegister(id uint16, write bool, in, out []byte) {
 }
 
 func (m *Model) linkUp() bool {
-	return m.port.admin == 1 && m.port.vportAdmin != 0 && m.port.eswAdmin != 0 && m.link != nil
+	return m.transportAvailable() && m.port.admin == 1 && m.port.vportAdmin != 0 && m.port.eswAdmin != 0 && m.link != nil
 }
 
 func (m *Model) notifyPortChange(wasUp bool) error {
 	if wasUp == m.linkUp() {
 		return nil
 	}
-	subtype := byte(1)
 	if m.linkUp() {
-		subtype = 4 // ACTIVE
 		owner := m.dispatchOwner()
 		if owner.notifier != nil {
 			owner.notifier.Notify()
@@ -297,7 +305,12 @@ func (m *Model) notifyPortChange(wasUp bool) error {
 	} else {
 		m.discardLinkPackets()
 	}
-	var data [32]byte
-	data[8] = 1 << 4
-	return m.postEventSubtype(9, subtype, data)
+	m.queuePortChange(m.linkUp())
+	return m.flushPortChanges()
+}
+
+func (m *Model) notifyVportObservation() {
+	if m.managedHost && m.notifier != nil {
+		m.notifier.Notify()
+	}
 }

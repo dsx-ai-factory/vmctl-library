@@ -12,6 +12,7 @@ and no product-mode flag.
 | `dma` | Ring geometry, registered-memory translation, access/range checks and UMR preparation |
 | `queue` | CQ/EQ payload-before-owner publication and consumer-distance arithmetic |
 | `ethernet` | Packet parsing, checksums, segmentation and RSS hashing |
+| `steering` | Masked firmware match comparison and cached nonzero mask spans |
 | `roce` | Bounded IPv4 RoCEv2 RC WRITE/ACK framing and invariant CRC |
 | `rc` | Bounded receive-window and cumulative-ACK sequencing |
 | `asynclog`, `commandcapture`, `statistics`, `usage` | Common instrumentation |
@@ -36,3 +37,27 @@ assumptions recorded there; they do not prove arbitrary implementation code.
 
 See [the cleanup report](../../docs/shared-mlx5-cleanup-report.md) for extraction
 scope, validation, source counts and remaining limitations.
+
+`functioncontrol` supplies a small host-enable control-message codec and
+challenge/grant state, first consumed by the CX9 ECPF profile. Its version-two
+State message carries HCA enable and eswitch administrative policy atomically.
+It has no SDK or
+DMA dependency; the device adapter must authenticate peers before applying
+messages. BF3 and CX9 also share its fixed `QUERY_ESW_FUNCTIONS` inventory
+response encoder. BF3 retains its existing peer protocol, VF lifecycle and
+function-change events; CX9 currently exposes a single PF with zero VFs.
+
+`queue.ReservedReceiveIDs` gives BF3 and CX9 disjoint bounded XRC SRQ/RMP
+numbers, matching the stock driver's shared SRQN lookup table. Resource ownership
+and teardown remain inside each model.
+
+`peerpacket` supplies the Ethernet wire codec used by BF3 and CX9 peer
+transports. It contains no SDK or DMA dependency; each adapter authenticates
+peer identity and owns its packet queues.
+
+`functioncontrol.VportSnapshot` carries observed host NIC context and state
+with a handshake nonce, bounded UC/MC/VLAN lists and observed current/maximum
+general and GENERAL_2 HCA capabilities (version-four wire format, 2840 bytes). Older snapshot
+formats are rejected; paired attachments must use the matching package.
+CX9 consumes this codec; BF3 retains its existing
+richer host-function exchange. It contains no DMA or remote-write operation.

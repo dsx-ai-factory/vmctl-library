@@ -46,6 +46,9 @@ type sendDMAScratch struct {
 }
 
 func (m *Model) SetPacketLink(link PacketLink) {
+	if link != nil && m.managedHost {
+		link = &functionLink{m: m, link: link}
+	}
 	m.link = link
 	if gated, ok := link.(interface{ SetReceiveReady(func() bool) }); ok {
 		// Preboot owns its own receive rings before the normal HCA is ready.
@@ -168,7 +171,10 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 		}
 		queued := false
 
-		{
+		if m.embedded && m.managedUplink != nil {
+			m.forwardManaged(managerVport, id, sq.pending[sq.sent])
+			queued = true // Firmware drops complete the SQ; they are not transport stalls.
+		} else {
 			result := transmitResult(m.link, sq.pending[sq.sent])
 			queued = result == device.SendQueued
 			if result == device.SendDisconnected {

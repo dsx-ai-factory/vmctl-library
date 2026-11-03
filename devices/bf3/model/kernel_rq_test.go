@@ -24,12 +24,7 @@ func TestKernelUMRReceiveResourceLifecycle(t *testing.T) {
 	if out := firmware(t, m, 0x705, bad, 16); out[0] != 3 {
 		t.Fatal("accepted oversized reserved SRQ")
 	}
-	free := make([]byte, 16)
-	binary.BigEndian.PutUint32(free[8:12], id)
-	mustCommand(t, m, 0x706, free)
-	if out := firmware(t, m, 0x706, free, 16); out[0] != 5 {
-		t.Fatal("double destroy accepted")
-	}
+	xrcID := id
 	in = make([]byte, 280)
 	for name, v := range map[string]uint64{"log_wq_sz": 1, "log_wq_stride": 5, "pd": 1, "dbr_addr": 0x30080} {
 		set(in[80:], "wq", name, v)
@@ -37,6 +32,15 @@ func TestKernelUMRReceiveResourceLifecycle(t *testing.T) {
 	in[33] = 0x10 // RMP ready
 	binary.BigEndian.PutUint64(in[272:], 0x70000)
 	id = mustCommand(t, m, 0x90c, in)
+	if id == xrcID {
+		t.Fatal("XRC SRQ and RMP alias the stock driver's SRQN table")
+	}
+	free := make([]byte, 16)
+	binary.BigEndian.PutUint32(free[8:12], xrcID)
+	mustCommand(t, m, 0x706, free)
+	if out := firmware(t, m, 0x706, free, 16); out[0] != 5 {
+		t.Fatal("double destroy accepted")
+	}
 	binary.BigEndian.PutUint32(free[8:12], id)
 	mustCommand(t, m, 0x90e, free)
 }

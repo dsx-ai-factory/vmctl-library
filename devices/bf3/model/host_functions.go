@@ -9,6 +9,7 @@ import (
 	"errors"
 
 	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/functioncontrol"
 )
 
 // hostFunctions exchanges runtime state between the two PCI frontends. The host
@@ -169,29 +170,15 @@ func (m *Model) discardHostFunction(function uint16) {
 }
 
 func (m *Model) queryHostFunctions(in, out []byte) error {
-	if len(in) != 16 {
-		out[0] = 0x50
-		return nil
-	}
-	if len(out) < 128 {
-		out[0] = 0x51
-		return nil
-	}
-	if !m.embedded || m.hostFunctions == nil {
-		out[0] = 2
-		return nil
-	}
-	if !allZero(in[6:]) {
-		out[0] = 3
-		return nil
-	}
 	h := m.hostFunctions
-	h.reported = h.count
-	binary.BigEndian.PutUint16(out[18:], h.count)
-	binary.BigEndian.PutUint16(out[20:], h.total)
-	if !h.gate {
-		out[17] |= 1
+	var inventory functioncontrol.Inventory
+	if h != nil {
+		inventory = functioncontrol.Inventory{Enabled: h.gate, NumVFs: h.count, TotalVFs: h.total}
 	}
+	if !functioncontrol.QueryInventory(in, out, m.embedded && h != nil, inventory) {
+		return nil
+	}
+	h.reported = h.count
 	h.barrier = false
 	if h.count == 0 && h.desired != 0 {
 		h.count = h.desired

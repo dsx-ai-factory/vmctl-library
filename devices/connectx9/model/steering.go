@@ -7,6 +7,9 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/limits"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/ethernet"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/steering"
 	"slices"
 
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
@@ -33,21 +36,15 @@ type flowGroup struct {
 	words []int
 }
 
-func significantWords(mask []byte) []int {
-	var words []int
-	for i := 0; i+8 <= len(mask); i += 8 {
-		if binary.BigEndian.Uint64(mask[i:i+8]) != 0 {
-			words = append(words, i)
-		}
-	}
-	return words
-}
+func significantWords(mask []byte) []int { return steering.SignificantWords(mask) }
 
 type flowEntry struct {
 	// Explicit STC0x87 transition; never inferred from source metadata.
 	branches []uint32 // Bounded FDB FLOW_TABLE replication destinations.
 	// HWS TAG action, including an explicit zero.
 
+	vlanPush     uint32
+	vlanPush2    uint32
 	modifyHeader uint32
 	counter      uint32
 	group        uint32
@@ -79,8 +76,8 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 	uid, owned := m.steeringOwner(in)
 
 	vport, valid := m.flowVport(in)
-	if !owned || !valid || uid != 0 && (op == 0x92f) ||
-		(uid != 0) && !(validFirmwareFlowCommand(op, in)) {
+	if !owned || !valid || uid != 0 && (op == 0x92f || in[16] == 4 || in[16] == 3) ||
+		(uid != 0 || in[16] == 3) && !(validFirmwareFlowCommand(op, in)) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
@@ -103,16 +100,16 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 	switch op {
 	case 0x930:
 		ctx := in[24:64]
-		maxLevel := uint64(128)
-
-		// DPDK HWS mlx5dr_table.c uses the advertised max_ft_level
-		// itself for the terminal FDB default-miss table (inclusive).
+		maxLevel := m.flowTableLevelLimit(in[16])
 
 		unsupportedFlags := byte(0xf0)
 
 		// Linux bridge enables reformatting on all FDB tables. This is
 		// permission for individual rules to request edits, not an edit
 		// itself; unsupported reformat actions still fail SET_FTE.
+		if uid == 0 && in[16] == 4 && m.embedded {
+			unsupportedFlags &^= 0x80
+		}
 
 		if get(ctx, "flow_table_context", "log_size") > m.flowTableMaxLogSize(in[16]) || get(ctx, "flow_table_context", "level") >= maxLevel || ctx[0]&unsupportedFlags != 0 {
 			m.resourceFailure(out, 3)
@@ -135,7 +132,21 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		}
 		m.resourceFailure(out, 0xf)
 	case 0x92f:
-
+		if in[16] == 3 {
+			if mod == 1 {
+				delete(m.ingressRoots, vport)
+			} else {
+				m.ingressRoots[vport] = id
+			}
+			break
+		}
+		if in[16] == 4 {
+			m.fdbRoot = id
+			if mod == 1 {
+				m.fdbRoot = 0
+			}
+			break
+		}
 		if mod == 1 {
 			if in[16] == 1 {
 				m.txRoot = 0
@@ -172,12 +183,18 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			}
 		}
 		delete(m.tables, id)
+		if ft.kind == 3 && m.ingressRoots[ft.vport] == id {
+			delete(m.ingressRoots, ft.vport)
+		}
 
 		if m.txRoot == id {
 			m.txRoot = 0
 		}
 		if m.rootTable == id {
 			m.rootTable = 0
+		}
+		if m.fdbRoot == id {
+			m.fdbRoot = 0
 		}
 	case 0x93c:
 		// MODIFY_FLOW_TABLE places its context at byte 24, like CREATE.
@@ -201,7 +218,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		end := get32(in, "create_flow_group_in", "end_flow_index")
 		mask := section(in, "create_flow_group_in", "match_criteria")
 		enabled := get(in, "create_flow_group_in", "match_criteria_enable")
-		if start > end || uint64(end) >= uint64(1)<<get(ft.context, "flow_table_context", "log_size") || (enabled > 1) || !m.validFlowMask(mask) {
+		if start > end || uint64(end) >= uint64(1)<<get(ft.context, "flow_table_context", "log_size") || !m.validTableMask(ft.kind, enabled, mask) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -252,8 +269,8 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		count := get(ctx, "flow_context", "destination_list_size")
 		action := get(ctx, "flow_context", "action")
 		counters := get(ctx, "flow_context", "flow_counter_list_size")
-		baseAction := action &^ (uint64(8) | 0x4000 | 0x40)
-		if group == nil || index < group.start || index > group.end || count > 16 || count > 1 || get(ctx, "flow_context", "extended_destination") != 0 || counters > 1 || baseAction != 2 && baseAction != 4 && !((ft.kind == 1) && baseAction == 1) || uint64(len(in)) != 832+(count+counters)*8 || (action&8 != 0) != (counters == 1) || (baseAction != 4 && count != 0) {
+		baseAction := action &^ (uint64(8) | 0x4000 | 0x40 | 0xd80)
+		if group == nil || index < group.start || index > group.end || count > 16 || count > 1 || get(ctx, "flow_context", "extended_destination") != 0 || counters > 1 || baseAction != 2 && baseAction != 4 && !((ft.kind == 1 || ft.kind == 3) && baseAction == 1) || uint64(len(in)) != 832+(count+counters)*8 || (action&8 != 0) != (counters == 1) || (baseAction != 4 && count != 0) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -266,10 +283,37 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			return nil
 		}
 		entry := &flowEntry{group: groupID, value: bytes.Clone(section(ctx, "flow_context", "match_value")), action: action, flowTag: get32(ctx, "flow_context", "flow_tag")}
-		modifyID := get32(ctx, "flow_context", "modify_header_id")
-		if action&0x40 != 0 {
+		if action&0xd80 != 0 && (ft.kind != 4 || baseAction != 4) || action&0x400 != 0 && action&0x80 == 0 || action&0x800 != 0 && action&0x100 == 0 {
 			m.resourceFailure(out, 3)
 			return nil
+		}
+		entry.vlanPush = get32(ctx, "flow_context", "push_vlan")
+		if action&0x100 != 0 {
+			if !ethernet.ValidVLANHeader(entry.vlanPush) {
+				m.resourceFailure(out, 3)
+				return nil
+			}
+		} else if entry.vlanPush != 0 {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		entry.vlanPush2 = get32(ctx, "flow_context", "push_vlan_2")
+		if action&0x800 != 0 {
+			if !ethernet.ValidVLANHeader(entry.vlanPush2) {
+				m.resourceFailure(out, 3)
+				return nil
+			}
+		} else if entry.vlanPush2 != 0 {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		modifyID := get32(ctx, "flow_context", "modify_header_id")
+		if action&0x40 != 0 {
+			if ft.kind != 3 || uid != 0 || baseAction != 1 || m.modifyHeaders[modifyID] == nil {
+				m.resourceFailure(out, 3)
+				return nil
+			}
+			entry.modifyHeader = modifyID
 		} else {
 			if modifyID != 0 {
 				m.resourceFailure(out, 3)
@@ -286,7 +330,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			}
 		}
 		if counters == 1 {
-			if ft.kind != 1 {
+			if ft.kind != 1 && ft.kind != 4 {
 				m.resourceFailure(out, 3)
 				return nil
 			}
@@ -331,13 +375,12 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				entry.destination = binary.BigEndian.Uint32(dest[:4]) & 0xffffff
 				switch entry.kind {
 				case 0:
-					if entry.destination > 65535 {
+					// The common check above permits only our local VHCA when
+					// owner-valid is set. Without it, owner bytes must be zero.
+					if ft.kind != 4 || !m.embedded || !managedDestination(entry.destination) || dest[4] == 0 && !allZero(dest[6:]) {
 						m.resourceFailure(out, 3)
 						return nil
 					}
-
-					m.resourceFailure(out, 3)
-					return nil
 
 				case 1:
 					next := m.tables[entry.destination]
@@ -368,7 +411,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			old := ft.entries[index]
 			mask := in[27]
 			if entry.group != old.group || !bytes.Equal(entry.value, old.value) ||
-				mask&1 == 0 && (entry.action != old.action || entry.modifyHeader != old.modifyHeader) ||
+				mask&1 == 0 && (entry.action != old.action || entry.modifyHeader != old.modifyHeader || entry.vlanPush != old.vlanPush || entry.vlanPush2 != old.vlanPush2) ||
 				mask&2 == 0 && entry.flowTag != old.flowTag ||
 				mask&4 == 0 && (entry.kind != old.kind || entry.destination != old.destination || !slices.Equal(entry.branches, old.branches)) {
 				m.resourceFailure(out, 3)
@@ -403,15 +446,7 @@ func validMatchMask(mask []byte) bool {
 }
 
 func matchesFlow(match *[512]byte, words []int, mask, value []byte) bool {
-	for _, i := range words {
-		maskWord := binary.BigEndian.Uint64(mask[i : i+8])
-		matchWord := binary.BigEndian.Uint64(match[i : i+8])
-		valueWord := binary.BigEndian.Uint64(value[i : i+8])
-		if matchWord&maskWord != valueWord&maskWord {
-			return false
-		}
-	}
-	return true
+	return steering.Matches(match, words, mask, value)
 }
 
 type flowEnd byte
@@ -458,6 +493,37 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 		if effects != nil {
 			effects.apply(m, hit, &match)
 		}
+		if header := m.modifyHeaders[hit.modifyHeader]; header != nil {
+			header.action.Apply(&match)
+		}
+		if hit.action&0xd80 != 0 {
+			if packet == nil {
+				return nil, match, flowInvalid, invalid("missing packet for VLAN edit")
+			}
+			// Pop outer tags before pushing in action order. PUSH_2 is the new outer
+			// tag after PUSH has already inserted its tag.
+			edits := []struct {
+				enabled bool
+				pop     bool
+				push    uint32
+			}{
+				{hit.action&0x80 != 0, true, 0}, {hit.action&0x400 != 0, true, 0},
+				{hit.action&0x100 != 0, false, hit.vlanPush}, {hit.action&0x800 != 0, false, hit.vlanPush2},
+			}
+			for _, edit := range edits {
+				if !edit.enabled {
+					continue
+				}
+				frame, ok := ethernet.EditVLAN(packet.frame, edit.pop, edit.push, limits.MaxFrame)
+				if !ok {
+					return nil, match, flowDrop, nil
+				}
+				packet.frame = frame
+			}
+			outer := packetMatch(packet.frame)
+			copy(match[:64], outer[:64])
+		}
+
 		// RTC ALWAYS applies after this STE's actions and before the next
 		// lookup. STC IGNORE inherits it; explicit STC reparse remains valid.
 

@@ -873,6 +873,18 @@ var wireLayouts = map[string]wireLayout{
 		"bth_opcode":        {0xe, 1},
 		"tunnel_header_0_1": {0x10, 1},
 	}},
+	"flow_table_eswitch_cap": {size: 4096, fields: map[string]Field{
+		"fdb_to_vport_reg_c_id":                 {0, 8},
+		"flow_table_properties_esw_acl_ingress": {0x400, 512},
+		"flow_table_properties_nic_esw_fdb":     {0x200, 512},
+	}},
+	"e_switch_cap": {size: 4096, fields: map[string]Field{
+		"esw_uplink_ingress_acl":          {8, 1},
+		"vport_cvlan_strip":               {0x1, 1},
+		"vport_cvlan_insert_if_not_exist": {0x3, 1},
+		"esw_functions_changed":           {0x19, 1},
+		"ecpf_vport_exists":               {0x1b, 1},
+	}},
 	"flow_table_nic_cap": {size: 4096, fields: map[string]Field{
 		"nic_rx_multi_path_tirs":                      {0x0, 1},
 		"nic_rx_multi_path_tirs_fts":                  {0x1, 1},

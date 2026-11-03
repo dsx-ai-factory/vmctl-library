@@ -3,7 +3,10 @@
 
 package model
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/steering"
+)
 
 // metadataSet represents bounded SET/COPY operations on supported C registers. These actions
 // operate on packet metadata, never on guest Ethernet bytes.
@@ -110,61 +113,14 @@ func (m *Model) modifyHeaderCommand(op uint16, in, out []byte) error {
 	return nil
 }
 
-// PRM modification field IDs; match misc2 stores C7..C0 in reverse order.
-func metadataRegister(field uint16) (int, bool) {
-	switch field {
-	case 0x51:
-		return 236, true
-	case 0x52:
-		return 232, true
-	case 0x53:
-		return 228, true
-	case 0x54:
-		return 224, true
-	case 0x55:
-		return 220, true
-	case 0x56:
-		return 216, true
-	case 0x57:
-		return 212, true
-	case 0x58:
-		return 208, true
-	}
-	return 0, false
-}
+// Device-specific HWS sources remain below; ordinary firmware register actions
+// share the same parser with the ConnectX models.
+func metadataRegister(field uint16) (int, bool) { return steering.MetadataRegister(field) }
 func parseMetadataAction(a []byte) (metadataSet, bool) {
-	var result metadataSet
-	if len(a) != 8 || a[2]&0xe0 != 0 || a[3]&0xe0 != 0 {
-		return result, false
-	}
-	n := uint32(a[3])
-	if n == 0 {
-		n = 32
-	}
-	offset := uint32(a[2])
-	if offset+n > 32 {
-		return result, false
-	}
-	field := binary.BigEndian.Uint16(a[:2]) & 0xfff
-	at, ok := metadataRegister(field)
-	if !ok {
-		return result, false
-	}
-	mask := ^uint32(0) >> (32 - n)
-	switch a[0] >> 4 {
-	case 1:
-		result = metadataSet{mask: mask << offset, value: (binary.BigEndian.Uint32(a[4:]) & mask) << offset, dst: at}
-	case 3:
-		dst, valid := metadataRegister(binary.BigEndian.Uint16(a[4:6]))
-		dstoff := uint32(a[6])
-		if !valid || a[6]&0xe0 != 0 || a[7] != 0 || dstoff+n > 32 {
-			return result, false
-		}
-		result = metadataSet{mask: mask << dstoff, dst: dst, src: at, srcShift: offset, dstShift: dstoff, copy: true}
-	default:
-		return result, false
-	}
-	return result, true
+	action, valid := steering.ParseMetadataAction(a)
+	return metadataSet{mask: action.Mask, value: action.Value, dst: action.Destination,
+		src: action.Source, srcShift: action.SourceShift, dstShift: action.DestinationShift,
+		copy: action.Copy}, valid
 }
 
 // The observed HWS COPY C1->B restores full-width software RX metadata.

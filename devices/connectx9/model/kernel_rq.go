@@ -5,6 +5,7 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/queue"
 )
 
 func (m *Model) kernelReceiveResource(op uint16, in, out []byte) error {
@@ -86,7 +87,8 @@ func (m *Model) kernelReceiveResource(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	for id := uint32(1); id <= 2; id++ {
+	first, last := queue.ReservedReceiveIDs(kind)
+	for id := first; id <= last; id++ {
 		key := resourceKey{kind, id}
 		if m.objects[key] == nil {
 			m.objects[key] = &nicObject{context: bytes.Clone(in[16:272]), ring: ring, doorbell: doorbell, reservedPD: pd, reservedCQ: cq, reservedXRCD: xrcd}

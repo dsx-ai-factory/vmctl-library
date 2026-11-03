@@ -3,17 +3,12 @@
 
 package model
 
-func (m *Model) queryHostFunctions(in, out []byte) error {
-	if len(in) != 16 {
-		out[0] = 0x50
-		return nil
-	}
-	if len(out) < 128 {
-		out[0] = 0x51
-		return nil
-	}
+import "github.com/nvidia-dev/vmctl/shared/mlx5/functioncontrol"
 
-	out[0] = 2
+func (m *Model) queryHostFunctions(in, out []byte) error {
+	// This profile has one host PF and no VFs. The disabled bit reports the
+	// same policy that ENABLE/DISABLE_HCA sends to the separately owned host.
+	functioncontrol.QueryInventory(in, out, m.embedded, functioncontrol.Inventory{Enabled: m.hostEnabled})
 	return nil
 }
 
@@ -53,8 +48,8 @@ func (m *Model) queryExtendedCaps(group uint16, in, out []byte) {
 		return
 	}
 	if group == 0x20 {
-		// All optional cap-2 extensions are absent: jumbo SELECT, cross-VHCA,
-		// generate-WQE, header reformat and extended general-object advertising.
+		caps := m.general2Caps()
+		copy(out[16:], caps[:])
 		return
 	}
 
@@ -92,19 +87,35 @@ func (m *Model) rejectSFCommand(op uint16, in, out []byte) error {
 	return nil
 }
 
-func (m *Model) maximumCaps() [256]byte {
+// hostMaximumCaps describes the configured physical host slot, independently
+// of whether its guest frontend has booted or enabled the HCA.
+func (m *Model) hostMaximumCaps() [256]byte {
 	caps := generalCaps()
-	set(caps[:], "cmd_hca_cap", "vhca_id", 1)
+	set(caps[:], "cmd_hca_cap", "vhca_id", 1+2*uint64(m.plane))
+	set(caps[:], "cmd_hca_cap", "native_port_num", 1+uint64(m.plane))
+	return caps
+}
+
+func (m *Model) maximumCaps() [256]byte {
+	caps := m.hostMaximumCaps()
+	if m.embedded {
+		set(caps[:], "cmd_hca_cap", "vhca_id", 2+2*uint64(m.plane))
+		// Stock aging queries align their base to four counters. Advertising zero
+		// here means a one-counter query and prevents progress for IDs 1..3.
+		set(caps[:], "cmd_hca_cap", "log_max_flow_counter_bulk", 7)
+		set(caps[:], "cmd_hca_cap", "max_flow_counter_15_0", flowCounterLimit)
+		if m.eswitchManager {
+			set(caps[:], "cmd_hca_cap", "eswitch_manager", 1)
+			set(caps[:], "cmd_hca_cap", "vport_group_manager", 1)
+		}
+		set(caps[:], "cmd_hca_cap", "roce", 0)
+		set(caps[:], "cmd_hca_cap", "rc", 0)
+	}
 	return caps
 }
 
 func (m *Model) objectLimit(kind uint16) uint32 {
 	return 64
-}
-
-func (m *Model) switchCaps(group uint16, out []byte) {
-	out[0] = 2
-	return
 }
 
 func (m *Model) Close() {
@@ -113,24 +124,6 @@ func (m *Model) Close() {
 
 func (m *Model) setVFEnabled(function uint16, enabled bool, out []byte) {
 	m.resourceFailure(out, 3)
-}
-
-func (m *Model) modifyHeaderCommand(op uint16, in, out []byte) error {
-	if len(in) < 16 {
-		m.resourceFailure(out, 0x50)
-		return nil
-	}
-	if len(out) < 16 {
-		m.resourceFailure(out, 0x51)
-		return nil
-	}
-	if !m.initialized {
-		m.resourceFailure(out, 4)
-		return nil
-	}
-
-	m.resourceFailure(out, 3)
-	return nil
 }
 
 func (m *Model) rejectHairpinCommand(kind uint16, action int, layout string, uid uint16, id uint32, obj *nicObject, in, out []byte) bool {
@@ -156,3 +149,10 @@ func (m *Model) validFlowMask(mask []byte) bool {
 
 const hwsRTC = 0x41
 const sharedSteeringUID uint16 = 0xffff
+
+// GENERAL_2 is immutable in this profile, so current and maximum agree. Keep
+// local responses and host observations sourced from the same definition.
+func (m *Model) general2Caps() [256]byte {
+	// No migration, cross-VHCA objects, generate-WQE or extended reformat support.
+	return [256]byte{}
+}

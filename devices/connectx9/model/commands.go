@@ -31,6 +31,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	defer func() {
 		if output[0] == 0 {
 			m.recordResourceMutation(opcode, modifier, input, output)
+			if opcode >= 0x102 && opcode <= 0x105 || opcode == 0x109 || opcode == 0x751 || opcode == 0x755 || opcode == 0x805 && modifier == 0 {
+				m.notifyVportObservation()
+			}
 		}
 	}()
 	if m.ResourceTrace != nil {
@@ -127,6 +130,12 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			}
 			if (opcode >= 0x900 && opcode <= 0x90b) || (opcode >= 0x916 && opcode <= 0x919) || opcode == 0x400 || opcode == 0x401 || opcode == 0x402 || opcode == 0x912 || opcode == 0x914 || opcode == 0x915 {
 				return m.nicCommand(opcode, input, output)
+			}
+			if opcode == 0x750 || opcode == 0x754 {
+				return m.portCommand(opcode, input, output)
+			}
+			if opcode == 0x740 {
+				return m.queryHostFunctions(input, output)
 			}
 			if opcode == 0x752 {
 				return m.eswVportCommand(opcode, input, output)
@@ -234,7 +243,17 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	case opEnableHCA, opDisableHCA:
 		function := binary.BigEndian.Uint16(input[10:12])
 		flag := byte(0)
-
+		if m.embedded {
+			if function == 0 && input[8] == 0 && input[9] == 0 {
+				if !m.initialized || m.hostGate == nil || !allZero(input[12:]) {
+					m.resourceFailure(output, 4)
+					return nil
+				}
+				m.setHostGate(opcode == opEnableHCA)
+				return nil
+			}
+			flag = 0x80
+		}
 		if input[8] != flag || input[9] != 0 {
 			m.resourceFailure(output, 3)
 			return nil
@@ -251,6 +270,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		m.enabled = opcode == opEnableHCA
 
 		if !m.enabled {
+			if m.embedded && m.hostGate != nil {
+				m.setHostGate(false)
+			}
 			m.issi = 0
 			m.resetResources()
 		}
@@ -272,6 +294,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		flag := uint32(0)
+		if m.embedded {
+			flag = 0x80000000
+		}
 
 		if modifier < 1 || modifier > 3 || binary.BigEndian.Uint32(input[8:12]) != flag {
 			m.resourceFailure(output, 3)
@@ -280,6 +305,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		if !m.enabled {
 			m.resourceFailure(output, 4)
 			return nil
+		}
+		if input[8] != 0 {
+			return m.remoteCapabilities(input, output)
 		}
 		if modifier>>1 == 0x20 || modifier>>1 == 0x1b {
 			m.queryExtendedCaps(modifier>>1, input, output)
@@ -307,12 +335,15 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			}
 		case 7:
 			properties := section(output[16:], "flow_table_nic_cap", "flow_table_properties_nic_receive")
-			for name, value := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": 128, "log_max_ft_num": 6, "log_max_destination": 0, "log_max_flow": 12} {
+			for name, value := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": m.flowTableLevelLimit(0), "log_max_ft_num": 6, "log_max_destination": 0, "log_max_flow": 12} {
 				set(properties, "flow_table_prop_layout", name, value)
 			}
 
 			for _, sectionName := range []string{"ft_field_support", "ft_field_bitmask_support"} {
 				supported := section(properties, "flow_table_prop_layout", sectionName)
+				if m.embedded {
+					set(supported, "flow_table_fields_supported", "metadata_reg_c_0", 1)
+				}
 				for _, name := range []string{"outer_dmac", "outer_smac", "outer_ether_type", "outer_ip_version", "outer_first_prio", "outer_first_cfi", "outer_first_vid", "outer_sip", "outer_dip", "outer_frag", "outer_ip_protocol", "outer_ip_ecn", "outer_ip_dscp", "outer_udp_sport", "outer_udp_dport", "outer_tcp_sport", "outer_tcp_dport", "outer_tcp_flags"} {
 					set(supported, "flow_table_fields_supported", name, 1)
 				}
@@ -320,7 +351,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		case 12:
 			m.resourceFailure(output, 2)
 		case 8, 9:
-			m.switchCaps(modifier>>1, output)
+			m.switchCaps(modifier>>1, input, output)
 		default:
 			m.resourceFailure(output, 2)
 		}
@@ -363,7 +394,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			m.resourceFailure(output, 3)
 			return nil
 		}
-		if len(m.eqs) != 0 || len(m.resources) != 0 || len(m.mkeys) != 0 || len(m.cqs) != 0 || len(m.objects) != 0 || len(m.tables) != 0 || len(m.qCounters) != 0 || len(m.meters) != 0 || len(m.flowCounters) != 0 || len(m.retiredSlots) != 0 {
+		if len(m.eqs) != 0 || len(m.resources) != 0 || len(m.mkeys) != 0 || len(m.cqs) != 0 || len(m.objects) != 0 || len(m.tables) != 0 || len(m.qCounters) != 0 || len(m.meters) != 0 || len(m.flowCounters) != 0 || len(m.modifyHeaders) != 0 || len(m.retiredSlots) != 0 {
 			m.resourceFailure(output, 6)
 			return nil
 		}
@@ -601,6 +632,9 @@ func (m *Model) managePages(modifier uint16, input, output []byte) {
 		return
 	}
 	flag := uint32(0)
+	if m.embedded {
+		flag = 0x80000000
+	}
 
 	if binary.BigEndian.Uint32(input[8:12]) != flag {
 		m.resourceFailure(output, 3)

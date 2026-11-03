@@ -53,6 +53,16 @@ func (m *Model) resetResources() {
 	m.meters = make(map[uint32]*meterObject)
 	m.flowCounters = make(map[uint32]*flowCounter)
 	m.rootTable, m.txRoot = 0, 0
+	m.fdbRoot = 0
+	m.ingressRoots = make(map[uint16]uint32)
+	m.modifyHeaders = make(map[uint32]*ingressMetadata)
+	m.managerC0Pass = false
+	m.hostCVLAN = cvlanPolicy{}
+	m.setRemoteAdmin(2)
+	m.remoteVportEvents = [256]byte{}
+	m.remoteVportPending = nil
+	m.functionChangePending = nil
+	m.portChangePending = nil
 	m.stats.Queue(0)
 	m.stats.Add(statistics.Resets, 1)
 	m.cancelPacketWork()

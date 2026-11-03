@@ -22,7 +22,7 @@ func (m *Model) resourceFailure(out []byte, status byte) {
 			site += " " + f.Name()
 		}
 	}
-	m.ResourceTrace("mlx5 resource-reject status=%#x site=%s counters=%d/%d contexts=%d resources=%d objects=%d umem=%d mkeys=%d cqs=%d tables=%d", status, site, len(m.flowCounters), flowCounterLimit, len(m.userContexts), len(m.resources), len(m.objects), len(m.userMemory), len(m.mkeys)+len(m.registeredKeys), len(m.cqs), len(m.tables))
+	m.ResourceTrace("mlx5 resource-reject status=%#x site=%s counters=%d/%d contexts=%d resources=%d objects=%d umem=%d mkeys=%d cqs=%d tables=%d metadata_headers=%d", status, site, len(m.flowCounters), flowCounterLimit, len(m.userContexts), len(m.resources), len(m.objects), len(m.userMemory), len(m.mkeys)+len(m.registeredKeys), len(m.cqs), len(m.tables), len(m.modifyHeaders))
 }
 
 func (m *Model) traceResourceInventory() {
@@ -48,6 +48,12 @@ func (m *Model) traceResourceInventory() {
 		}
 	}
 
+	for id, header := range m.modifyHeaders {
+		add("metadata-header id=%d kind=3 uid=0 c0_mask=%#x c0_value=%#x", id, header.action.Mask, header.action.Value)
+	}
+	for port, table := range m.ingressRoots {
+		add("ingress-root vport=%d table=%d", port, table)
+	}
 	for id, table := range m.tables {
 		add("table id=%d uid=%d kind=%d vport=%d rtcs=%v groups=%d entries=%d", id, table.owner, table.kind, table.vport, table.rtcs, len(table.groups), len(table.entries))
 		for index, e := range table.entries {
