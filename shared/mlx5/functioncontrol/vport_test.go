@@ -14,11 +14,16 @@ func TestVportSnapshotWireValidation(t *testing.T) {
 	v.MaximumCaps[0] = 0xbb
 	v.CurrentCaps2[255] = 0xcc
 	v.MaximumCaps2[0] = 0xdd
+	v.Counters[0] = [4]uint64{1, 0x123456789abcdef0, 3, 4}
+	v.Counters[2] = [4]uint64{5, 6, 7, 8}
 	v.Counts = [3]byte{64, 1, 64}
 	v.Lists[0][511] = 0xa5
 	v.Lists[1][7] = 0x55
 	v.Lists[2][255] = 0x77
 	b := v.Encode()
+	if string(b[2848:2856]) != "\x12\x34\x56\x78\x9a\xbc\xde\xf0" {
+		t.Fatal("counter wire layout truncated or reordered")
+	}
 	if got, ok := DecodeVport(b[:]); !ok || got != v {
 		t.Fatal("snapshot corrupted")
 	}
@@ -35,7 +40,7 @@ func TestVportSnapshotWireValidation(t *testing.T) {
 		}
 	}
 	old := b
-	copy(old[:8], "MLX5VP03")
+	copy(old[:8], "MLX5VP04")
 	if _, ok := DecodeVport(old[:]); ok {
 		t.Fatal("older snapshot accepted")
 	}

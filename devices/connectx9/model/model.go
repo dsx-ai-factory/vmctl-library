@@ -43,6 +43,7 @@ type Model struct {
 	hostCVLAN             cvlanPolicy
 	hostAdminPublisher    func(byte)
 	deviceGUID            uint64
+	hostFactoryMAC        [6]byte
 	hostGate              func(bool)
 	remoteVport           functioncontrol.VportSnapshot
 	remoteVportPresent    bool

@@ -105,6 +105,13 @@ func setup(s *native.Setup) error {
 				wake.Notify()
 			}
 		})
+		if manager {
+			hostMAC := [6]byte(mac)
+			hostMAC[5] ^= plane << 6
+			if err := m.ConfigureHostMAC(hostMAC); err != nil {
+				return err
+			}
+		}
 		m.SetHostAdminPublisher(control.SetAdmin)
 	}
 	m.ConfigureESwitchManager(eswitch == "true")

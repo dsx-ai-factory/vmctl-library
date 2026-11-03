@@ -19,6 +19,7 @@ func TestVportSnapshotsAuthenticateCoalesceAndWithdraw(t *testing.T) {
 	v.MaximumCaps[0] = 8
 	v.CurrentCaps2[255] = 17
 	v.MaximumCaps2[0] = 18
+	v.Counters[0] = [4]uint64{1, 0x123456789, 3, 4}
 	v.Context[246] = 2
 	v.Context[251] = 9
 	v.Counts[1] = 1
@@ -27,15 +28,17 @@ func TestVportSnapshotsAuthenticateCoalesceAndWithdraw(t *testing.T) {
 	poll(t, h)
 	poll(t, e)
 	got, ok := e.RemoteVport()
-	if !ok || got.Context != v.Context || got.Lists != v.Lists || got.Counts != v.Counts || !got.Up || !got.CapsValid || got.CurrentCaps != v.CurrentCaps || got.MaximumCaps != v.MaximumCaps || got.CurrentCaps2 != v.CurrentCaps2 || got.MaximumCaps2 != v.MaximumCaps2 {
+	if !ok || got.Context != v.Context || got.Lists != v.Lists || got.Counts != v.Counts || !got.Up || !got.CapsValid || got.CurrentCaps != v.CurrentCaps || got.MaximumCaps != v.MaximumCaps || got.CurrentCaps2 != v.CurrentCaps2 || got.MaximumCaps2 != v.MaximumCaps2 || got.Counters != v.Counters {
 		t.Fatal("missing host observation")
 	}
 	old := got.Encode()
 	hp.full = true
 	v.Context[251] = 10
+	v.Counters[0][0] = 10
 	h.SetLocalVport(v)
 	poll(t, h)
 	v.Context[251] = 11
+	v.Counters[0][0] = 11
 	h.SetLocalVport(v)
 	poll(t, h)
 	got, _ = e.RemoteVport()
@@ -46,7 +49,7 @@ func TestVportSnapshotsAuthenticateCoalesceAndWithdraw(t *testing.T) {
 	poll(t, h)
 	poll(t, e)
 	got, _ = e.RemoteVport()
-	if got.Context[251] != 11 {
+	if got.Context[251] != 11 || got.Counters != v.Counters {
 		t.Fatal("latest update lost")
 	}
 	// Manager reset invalidates observations until the new challenge is served.

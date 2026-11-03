@@ -47,18 +47,44 @@ func putCounter(out []byte, offset int, value uint64) {
 	binary.BigEndian.PutUint64(out[offset:offset+8], value)
 }
 
-func (m *Model) queryVportCounters(in, out []byte) {
-	for class, offset := range [...]int{144, 176, 112} {
+func (m *Model) vportCounters() [3][4]uint64 {
+	var counters [3][4]uint64
+	for class := range counters {
 		rx, tx := m.counters.rx.class[class], m.counters.tx.class[class]
 		brx, btx := m.vportCounterBase.rx.class[class], m.vportCounterBase.tx.class[class]
-		putCounter(out, offset, rx.packets-brx.packets)
-		putCounter(out, offset+8, rx.octets-brx.octets)
-		putCounter(out, offset+16, tx.packets-btx.packets)
-		putCounter(out, offset+24, tx.octets-btx.octets)
+		counters[class] = [4]uint64{rx.packets - brx.packets, rx.octets - brx.octets, tx.packets - btx.packets, tx.octets - btx.octets}
 	}
+	return counters
+}
+
+func writeVportCounters(out []byte, counters [3][4]uint64) {
+	for class, offset := range [...]int{144, 176, 112} {
+		for field, value := range counters[class] {
+			putCounter(out, offset+field*8, value)
+		}
+	}
+}
+
+func (m *Model) queryVportCounters(in, out []byte) {
+	writeVportCounters(out, m.vportCounters())
 	if in[24]&0x80 != 0 {
 		m.vportCounterBase = m.counters
 	}
+}
+
+// Remote statistics are read-only observations of the authenticated paired PF.
+// Clearing another frontend's counters would require a separate scoped command.
+func (m *Model) queryRemoteVportCounters(in, out []byte) error {
+	if !m.embedded || len(in) != 32 || !allZero(in[2:8]) || in[8] != 0x80 || !allZero(in[9:]) {
+		out[0] = 3
+		return nil
+	}
+	if !m.remoteVportPresent {
+		out[0] = 5
+		return nil
+	}
+	writeVportCounters(out, m.remoteVport.Counters)
+	return nil
 }
 
 func (m *Model) portCounters(write bool, in, out []byte) {

@@ -14,7 +14,8 @@ profile definition. It currently has no optional extensions, so both current
 and maximum values are zero. The shared snapshot codec carries two separate
 256-byte arrays, permitting tests to distinguish the paths and avoiding an
 implicit assumption that future current/maximum values must agree. Snapshot
-version four is 2840 bytes and rejects older versions. Matching packages must
+version four was 2840 bytes. The subsequent NICo S-VPC counter extension uses
+version five (2936 bytes), rejecting older versions. Matching packages must
 be used on both attachments. Peer authentication, nonce binding, reset
 withdrawal and backpressure coalescing cover the new fields unchanged.
 

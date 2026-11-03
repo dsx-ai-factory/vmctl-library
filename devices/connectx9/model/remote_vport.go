@@ -15,6 +15,7 @@ func (m *Model) LocalVport() functioncontrol.VportSnapshot {
 	v.MaximumCaps = m.maximumCaps()
 	v.CurrentCaps2 = m.general2Caps()
 	v.MaximumCaps2 = m.general2Caps()
+	v.Counters = m.vportCounters()
 	for k, list := range m.port.lists {
 		size := 8
 		if k == 2 {
@@ -35,6 +36,9 @@ func (m *Model) SetRemoteVport(v functioncontrol.VportSnapshot, present bool) {
 // remoteVportCommand addresses the authenticated host PF only. Queries use
 // observations; kernel event/policy writes affect manager-owned state, never DMA.
 func (m *Model) remoteVportCommand(op uint16, in, out []byte) error {
+	if op == 0x770 {
+		return m.queryRemoteVportCounters(in, out)
+	}
 	if m.embedded && in[8] == 0x80 && binary.BigEndian.Uint16(in[10:12]) == uplinkVport {
 		return m.uplinkNICQuery(op, in, out)
 	}
@@ -59,11 +63,20 @@ func (m *Model) remoteVportCommand(op uint16, in, out []byte) error {
 		out[0] = 3
 		return nil
 	}
-	if !m.remoteVportPresent {
+	if !m.remoteVportPresent && m.hostFactoryMAC == [6]byte{} {
 		out[0] = 5
 		return nil
 	}
 	v := m.remoteVport
+	if !m.remoteVportPresent {
+		// Physical slot identity exists independently of its guest driver.
+		v = functioncontrol.VportSnapshot{Admin: 2}
+		copy(v.Context[246:252], m.hostFactoryMAC[:])
+		set(v.Context[:], "nic_vport_context", "mtu", 1522)
+		for _, name := range []string{"system_image_guid", "node_guid", "port_guid"} {
+			set(v.Context[:], "nic_vport_context", name, m.deviceGUID)
+		}
+	}
 	if op == 0x750 {
 		out[15] = v.Admin << 4
 		if v.Up && m.hostEnabled && m.remoteAdmin != 0 {

@@ -18,13 +18,15 @@ type VportSnapshot struct {
 	MaximumCaps  [256]byte
 	CurrentCaps2 [256]byte
 	MaximumCaps2 [256]byte
+	// Unicast, multicast and broadcast; RX packets/bytes, TX packets/bytes.
+	Counters [3][4]uint64
 }
 
-const VportSize = 2840
+const VportSize = 2936
 
 func (v VportSnapshot) Encode() [VportSize]byte {
 	var b [VportSize]byte
-	copy(b[:8], "MLX5VP04")
+	copy(b[:8], "MLX5VP05")
 	binary.BigEndian.PutUint64(b[8:16], v.Nonce)
 	b[16] = v.Admin
 	if v.Up {
@@ -42,10 +44,15 @@ func (v VportSnapshot) Encode() [VportSize]byte {
 	for k := range v.Lists {
 		copy(b[280+k*512:], v.Lists[k][:])
 	}
+	for class, counters := range v.Counters {
+		for field, value := range counters {
+			binary.BigEndian.PutUint64(b[2840+class*32+field*8:], value)
+		}
+	}
 	return b
 }
 func DecodeVport(b []byte) (VportSnapshot, bool) {
-	if len(b) != VportSize || string(b[:8]) != "MLX5VP04" || b[16] > 2 || b[17] > 1 || b[21] > 1 {
+	if len(b) != VportSize || string(b[:8]) != "MLX5VP05" || b[16] > 2 || b[17] > 1 || b[21] > 1 {
 		return VportSnapshot{}, false
 	}
 	for _, v := range b[22:24] {
@@ -62,6 +69,11 @@ func DecodeVport(b []byte) (VportSnapshot, bool) {
 	copy(v.MaximumCaps[:], b[2072:2328])
 	copy(v.CurrentCaps2[:], b[2328:2584])
 	copy(v.MaximumCaps2[:], b[2584:2840])
+	for class := range v.Counters {
+		for field := range v.Counters[class] {
+			v.Counters[class][field] = binary.BigEndian.Uint64(b[2840+class*32+field*8:])
+		}
+	}
 	copy(v.Context[:], b[24:280])
 	copy(v.Counts[:], b[18:21])
 	for k := range v.Lists {

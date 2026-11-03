@@ -7,6 +7,16 @@ import (
 	"github.com/nvidia-dev/vmctl/pkg/device"
 )
 
+// ConfigureHostMAC sets the paired physical slot's factory identity before probe.
+// It grants no access to the host frontend's DMA, current capabilities or queues.
+func (m *Model) ConfigureHostMAC(mac [6]byte) error {
+	if !m.embedded || m.enabled || mac == [6]byte{} || mac[0]&1 != 0 {
+		return fmt.Errorf("invalid or late host factory MAC configuration")
+	}
+	m.hostFactoryMAC = mac
+	return nil
+}
+
 // ConfigurePlane selects an immutable physical uplink before driver probe.
 // Each frontend still has one local port and owns only its own DMA/resources.
 func (m *Model) ConfigurePlane(plane uint8) error {

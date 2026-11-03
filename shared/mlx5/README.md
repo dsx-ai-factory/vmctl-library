@@ -57,7 +57,8 @@ peer identity and owns its packet queues.
 
 `functioncontrol.VportSnapshot` carries observed host NIC context and state
 with a handshake nonce, bounded UC/MC/VLAN lists and observed current/maximum
-general and GENERAL_2 HCA capabilities (version-four wire format, 2840 bytes). Older snapshot
+general and GENERAL_2 HCA capabilities, plus per-class host packet/byte counters
+(version-five wire format, 2936 bytes). Older snapshot
 formats are rejected; paired attachments must use the matching package.
 CX9 consumes this codec; BF3 retains its existing
 richer host-function exchange. It contains no DMA or remote-write operation.

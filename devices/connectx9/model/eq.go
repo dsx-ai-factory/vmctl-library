@@ -60,6 +60,7 @@ func (m *Model) resetResources() {
 	m.hostCVLAN = cvlanPolicy{}
 	m.setRemoteAdmin(2)
 	m.remoteVportEvents = [256]byte{}
+	m.remoteVportPresent = false
 	m.remoteVportPending = nil
 	m.functionChangePending = nil
 	m.portChangePending = nil

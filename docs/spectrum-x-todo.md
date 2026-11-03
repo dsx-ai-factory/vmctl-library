@@ -412,3 +412,57 @@ chart inspection, control interfaces and deployment papercuts.
 
 See [two-plane report](connectx9-xplane-two-plane-report.md) for evidence,
 software-datapath limits and fixture papercuts. Real RTX Pro memory remains open.
+
+## NICo S-VPC demo
+
+Use NICo features and their stock services to expose device gaps. The lab
+adapter is sufficient to drive those experiments; full onboarding is useful
+when a feature needs it, rather than a prerequisite for every device test.
+
+- [x] Resume the spark4 NICo controller and verify REST/Core connectivity.
+- [x] Add a small DPA VNI pool through the stock admin CLI.
+- [x] Create two Spectrum-X partitions through NICo REST and wait for inventory
+  reconciliation: `cx9-svpc-demo-a`/12006 and `cx9-svpc-demo-b`/12007.
+- [x] Exercise an explicit lab adapter from NICo's allocated VNIs to stock Weave
+  OVS attachments on two independent CX9 host/ECPF pairs: same-partition pings,
+  cross-partition isolation, withdrawal, recovery and Weave restart passed.
+- [x] Capture VXLAN VNI 12006 on the modeled wire and verify 384 overlay RDMA
+  WRITEs with six destination-buffer comparisons using host-RAM mock buffers.
+- [ ] Onboard the modeled hosts/NICs as actual NICo-managed ASTRA interfaces;
+  the existing standalone device fixtures are not yet registered endpoints.
+- [ ] Drive stock Weave attachments from the NICo DPU agent and verify revision
+  acknowledgement, same-partition RDMA, cross-partition isolation and withdrawal.
+- [ ] Add overlapping-address tenant pairs and restart/reconciliation checks.
+
+Device gaps exposed by this workload (2026-11-03):
+
+- [ ] CX9 hardware steering: stock DOCA rejects the uplink after
+  QUERY_HCA_CAP `0x100`, opmod `0x37` fails. Implement the required bounded
+  HWS resources and execution before enabling their capability gates. The
+  rebuilt package reproduces this failure on the unused second plane; the
+  probe restores software mode and the working overlay afterward.
+- [x] Host representor Ethernet statistics: remote QUERY_VPORT_COUNTER `0x770`
+  now reads the authenticated paired host's per-class packet/byte counters.
+  Foreign selectors, remote clears, unauthorized roles and disconnected/reset
+  peers are rejected. Live stock `ethtool -S` shows positive `vport_*` values;
+  model/codec/peer tests and model/peer race tests pass. RDMA-specific vport
+  counters remain a separate gap.
+- [x] Host identity before frontend initialization: the ECPF knows its configured
+  physical host MAC independently of the live host observation. Stock Linux
+  discovers both planes' factory MACs with the host VM stopped, then the host
+  starts and the packet/RDMA matrix passes. The fallback does not fabricate
+  carrier, capabilities or counters. Snapshot version 5 requires matched peers.
+- [x] Rebuild both endpoint packages and rerun the full software acceptance
+  matrix: all six packet phases and 384 RDMA WRITEs/six buffer comparisons pass.
+  Add `resume.sh` to restore the prepared fixture after reboot, including OVS
+  software flags and volatile Weave/DHCP directories.
+
+The command-failure inventory is saved as
+`/home/awrenn/tmp/nico-svpc-demo/evidence/device-command-failures.json`.
+Other rejected initialization probes in that inventory are leads, not yet
+classified device defects.
+
+See the [S-VPC example](https://github.com/NVIDIA/vmctl-examples/blob/codex/nico-image-fetch/examples/nico-svpc/README.md) for the exercised
+partition stage and the [software packet lab](https://github.com/NVIDIA/vmctl-examples/blob/codex/nico-image-fetch/examples/nico-svpc/PACKET-LAB.md)
+for the adapter, observed datapath results and setup papercuts. The full NICo
+instance/DPU-agent workflow is distinct from this adapter's acceptance checks.
