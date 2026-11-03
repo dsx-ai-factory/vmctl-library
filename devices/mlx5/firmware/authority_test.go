@@ -5,6 +5,7 @@ package firmware
 
 import (
 	"bytes"
+	"context"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
@@ -356,4 +357,43 @@ func generation(a *Authority) uint64 {
 		return c.Generation
 	}
 	return 0
+}
+
+// A local PCI function's ACCESS_REG reaches the same management registers as
+// the ICMD gateway, executed by the authority worker that owns the store.
+func TestAuthorityAccessExecutesManagementRegisters(t *testing.T) {
+	n := testNetwork()
+	a := startTestAuthority(t, testfs.New(t), packet.NewRouter(n["dpu"]))
+	defer a.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	mgir := make([]byte, 160)
+	status, err := a.Access(ctx, control.DPU, 0x9020, false, mgir)
+	if err != nil || status != 0 {
+		t.Fatalf("MGIR: status %d, err %v", status, err)
+	}
+	if !bytes.Equal(mgir[48:62], []byte("VMCTL_SOFTWARE")) {
+		t.Fatalf("MGIR PSID: %q", mgir[48:64])
+	}
+	mnvgc := make([]byte, 16)
+	if status, err := a.Access(ctx, control.DPU, 0x9034, true, mnvgc); err != nil || status != 6 {
+		t.Fatalf("MNVGC SET: status %d, err %v; want method not supported", status, err)
+	}
+	if status, err := a.Access(ctx, control.DPU, 0x1234, false, make([]byte, 16)); err != nil || status != 4 {
+		t.Fatalf("unknown register: status %d, err %v", status, err)
+	}
+}
+
+func TestAuthorityAccessFailsAfterClose(t *testing.T) {
+	n := testNetwork()
+	a := startTestAuthority(t, testfs.New(t), packet.NewRouter(n["dpu"]))
+	until(t, func() bool { return a.current.Load() != nil })
+	if err := a.Close(); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	if _, err := a.Access(ctx, control.DPU, 0x9020, false, make([]byte, 160)); err == nil {
+		t.Fatal("access after close succeeded")
+	}
 }

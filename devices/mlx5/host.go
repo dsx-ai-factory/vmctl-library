@@ -6,6 +6,7 @@
 package mlx5
 
 import (
+	"context"
 	"encoding/binary"
 	"errors"
 	"log"
@@ -178,6 +179,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 		if s.Port() == "dpu" {
 			authority = &firmware.Authority{BootParameters: &parameters}
 			authority.SetNotifier(notifier)
+			m.RegisterAccess = authorityRegisterAccess(authority)
 			authorityRouter, controlRouter, err = firmware.LocalAuthority(router, s.Peers(), notifier)
 			if err != nil {
 				return err
@@ -515,4 +517,43 @@ func declareClientHardware(s *native.Setup, m *model.Model, deviceID uint16, tim
 		return err
 	}
 	return nil
+}
+
+// registerAccessTimeout bounds an ACCESS_REG call into the local authority,
+// the same deadline the ICMD gateway gives a register request.
+const registerAccessTimeout = 2 * time.Second
+
+// authorityRegisterAccess lets the primary DPU function's ACCESS_REG command
+// execute management registers at the authority in this process, as its ICMD
+// gateway does. Only the dpu attachment owns the authority; other functions
+// keep answering these registers as unsupported.
+func authorityRegisterAccess(authority *firmware.Authority) func(uint16, bool, []byte) (byte, bool) {
+	return func(reg uint16, write bool, data []byte) (byte, bool) {
+		if !management.Supported(reg) {
+			return 0, false
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), registerAccessTimeout)
+		defer cancel()
+		status, err := authority.Access(ctx, control.DPU, reg, write, data)
+		if err != nil {
+			if errors.Is(err, context.DeadlineExceeded) {
+				return 0x6, true // RESOURCE_BUSY: the authority did not answer in time.
+			}
+			log.Printf("warning: ACCESS_REG %#x: %v", reg, err)
+			return 0x1, true // INTERNAL_ERR
+		}
+		return registerCommandStatus(status), true
+	}
+}
+
+// registerCommandStatus maps a register status to an mlx5 command status.
+func registerCommandStatus(status byte) byte {
+	switch status {
+	case 0:
+		return 0
+	case 4, 6: // unsupported register or method
+		return 0x2 // BAD_OP
+	default:
+		return 0x3 // BAD_PARAM
+	}
 }

@@ -105,6 +105,12 @@ type Model struct {
 	// CaptureAttachment identifies the owning native attachment in opt-in captures.
 	CaptureAttachment string
 
+	// RegisterAccess executes an ACCESS_REG register this function does not
+	// model itself, such as NV configuration at the device's management
+	// authority. data is the register's wire payload, updated in place. It
+	// returns the command status and whether it handled the register.
+	RegisterAccess func(reg uint16, write bool, data []byte) (status byte, handled bool)
+
 	// Trace observes bounded command metadata; nil disables tracing.
 	Trace               func(opcode, modifier uint16, input []byte, outputSize int, status byte)
 	memory              device.Memory

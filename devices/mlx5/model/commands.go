@@ -494,6 +494,20 @@ func (m *Model) accessRegister(input, output []byte) error {
 		m.resourceFailure(output, 3)
 		return nil
 	}
+	if m.RegisterAccess != nil && len(output) >= len(input) {
+		// Management registers (NV configuration, MGIR, MCAM and others)
+		// reach the device authority through ACCESS_REG as well as through
+		// the ICMD gateway; MFT uses whichever path its access method allows.
+		data := bytes.Clone(input[16:])
+		if status, handled := m.RegisterAccess(id, modifier == 0, data); handled {
+			if status != 0 {
+				m.resourceFailure(output, status)
+				return nil
+			}
+			copy(output[16:], data)
+			return nil
+		}
+	}
 	switch id {
 	case 0x5008:
 		m.portCounters(modifier == 0, input, output)
