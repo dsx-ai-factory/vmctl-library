@@ -161,6 +161,55 @@ func TestPeerRestartChallengesNewIncarnation(t *testing.T) {
 	}
 }
 
+func TestRepeatedFunctionResetRejectsOldTrafficInBothDirections(t *testing.T) {
+	a, b, ap, bp := cablePair(t)
+	for _, reset := range []*cable{a, b, a, b} {
+		oldA := a.envelope(cableData, []byte("old A"))
+		oldB := b.envelope(cableData, []byte("old B"))
+		oldHelloA := a.envelope(cableHello, nil)
+		oldHelloB := b.envelope(cableHello, nil)
+		// Exercise both an admitted receive and a packet waiting in the peer
+		// transport. Neither may survive reset and the new handshake.
+		if got := a.Transmit([]byte("queued A")); got != device.SendQueued {
+			t.Fatalf("queue A: %d", got)
+		}
+		if got := b.Transmit([]byte("queued B")); got != device.SendQueued {
+			t.Fatalf("queue B: %d", got)
+		}
+		poll(t, reset)
+		reset.Reset()
+		connect(t, a, b)
+		ap.input = append(ap.input, device.Message{From: bp.id, Data: oldHelloB}, device.Message{From: bp.id, Data: oldB})
+		bp.input = append(bp.input, device.Message{From: ap.id, Data: oldHelloA}, device.Message{From: ap.id, Data: oldA})
+		poll(t, a)
+		poll(t, b)
+		if !a.Connected() || !b.Connected() {
+			t.Fatal("old hello disturbed the recovered connection")
+		}
+		for _, c := range []*cable{a, b} {
+			if data, ok := c.Receive(); ok {
+				t.Fatalf("reset admitted old traffic on %s: %q", c.port, data)
+			}
+		}
+		if got := a.Transmit([]byte("new A")); got != device.SendQueued {
+			t.Fatalf("send A after reset: %d", got)
+		}
+		if got := b.Transmit([]byte("new B")); got != device.SendQueued {
+			t.Fatalf("send B after reset: %d", got)
+		}
+		poll(t, a)
+		poll(t, b)
+		for _, receive := range []struct {
+			c    *cable
+			want string
+		}{{a, "new B"}, {b, "new A"}} {
+			if got, ok := receive.c.Receive(); !ok || string(got) != receive.want {
+				t.Fatalf("fresh transfer on %s: %q %v", receive.c.port, got, ok)
+			}
+		}
+	}
+}
+
 func TestDisconnectAndReconnectRequireNewHandshake(t *testing.T) {
 	a, b, ap, bp := cablePair(t)
 	old := b.envelope(cableData, []byte("old"))

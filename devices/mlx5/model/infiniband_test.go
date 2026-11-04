@@ -49,6 +49,14 @@ func ibFirmwareFixture(t *testing.T, guid uint64) (*Model, *memory) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	ibInitializeFirmwareFixture(t, m)
+	return m, mem
+}
+
+// Reuse the same model when testing a driver's resource initialization after
+// function reset. The device attachment and board identity must survive it.
+func ibInitializeFirmwareFixture(t *testing.T, m *Model) {
+	t.Helper()
 	eq := createTestEQ(t, m)
 	mustCommand(t, m, 0x800, make([]byte, 16))
 	key := make([]byte, 272)
@@ -64,7 +72,6 @@ func ibFirmwareFixture(t *testing.T, guid uint64) (*Model, *memory) {
 		binary.BigEndian.PutUint64(in[272:], uint64(0x40000+i*4096))
 		mustCommand(t, m, 0x400, in)
 	}
-	return m, mem
 }
 
 // Byte-level QPC fixture, independent of ibQPFields: 8 receive descriptors,

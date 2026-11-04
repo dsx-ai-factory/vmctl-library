@@ -404,6 +404,42 @@ fault qualification by themselves.
 
 ## Recorded validation
 
+### PCI function reset candidate, AMD64, 2026-11-04
+
+Core revision [`83e0cd9a`](https://github.com/NVIDIA/vmctl/commit/83e0cd9a34b7a845013617f870dea7e7e2ef76ec)
+adds guest-visible PCIe Function Level Reset (FLR).
+The quiesced reset profile passed in two AMD64 Linux/KVM guests: three resets
+per endpoint, six resets total. Each reset selected only `flr` through the
+kernel's `reset_method` interface, completed the sysfs reset, and restored the
+original method list. No bus-reset fallback was used.
+
+The workflow stops OpenSM and unbinds the affected driver before resetting,
+then rebinds that driver and starts a fresh OpenSM sweep. Node/port GUIDs and
+guest boot identities remained stable; unrelated PCI bindings and management
+network state matched their baselines. Forty-two content-checked transfer
+pairs passed: six before reset and six after each reset, covering RDMA
+READ/WRITE and UD in both placements. Both fixture guests were removed, and
+the inner runtime identity and empty VM inventory matched their baselines.
+The disposable outer VM was also removed, preserving the host daemon and its
+empty VM inventory. An independent audit verified all 472 command results,
+84 endpoint payload records, and exact source/runtime identities. Existing
+optional vendor-management and unsupported IPoIB/SRQ warnings remain.
+
+Core callback tests cover FLR trigger widths, IRQ and deferred-callback reset,
+PF/VF reset scope, and terminal event failure. Removing the FLR dispatch makes
+the new C regression fail; the candidate passes. Linux library module tests and
+reset race tests also passed, including stale memory keys, queued writes,
+unpublished completions, cable generations, and fresh resource reuse.
+
+The [candidate validation record](../validation/infiniband-pci-flr-20261104.json)
+identifies the tested source manifest, frontend source hash, runtime BuildID,
+binaries, image layers and reports. This result requires that core candidate;
+the earlier installed runtime below did not expose FLR. It qualifies quiesced
+AMD64 reset and recovery only. Live-driver/in-flight guest reset, uninterrupted
+Ethernet traffic, ARM64 guest FLR, and guest SR-IOV reset remain unqualified.
+No upstream compatibility suite was rerun by this reset profile, and it does
+not broaden the supported InfiniBand transports or application workloads.
+
 ### Upstream compatibility extension, 2026-11-04
 
 The selected direct-link profiles passed on native AMD64 and ARM64 Linux/KVM
@@ -454,7 +490,8 @@ The basic runs used matching source, probe and image identities within each
 architecture. The final audit reparsed raw outputs/XML, verified hashes and
 exits, and kept the function-reset exclusion separate from passing checks.
 
-The installed native frontend exposes bus reset without explicit FLR/AF-FLR.
+The installed native frontend used for this record exposed bus reset without
+explicit FLR/AF-FLR.
 Both function-reset probes therefore remained unqualified and performed no
 reset; they did not substitute a bus reset. Full InfiniBand qualification is
 not claimed. Multicast/IPoIB, RDMA CM, application SRQs/XRC/DC, GPU/NCCL/RoCE,
