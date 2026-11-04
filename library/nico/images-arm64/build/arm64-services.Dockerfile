@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
 # Install unmodified, checksum-pinned MFT, matching the DPU kernel package.
 FROM ubuntu:24.04 AS mft-runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
