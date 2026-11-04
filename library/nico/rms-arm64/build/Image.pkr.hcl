@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 
 # Adds the Rack Management Service to an ARM64 NICo control-plane image. The
 # parent is the caller's: build with `vm image build --from <control plane>`.

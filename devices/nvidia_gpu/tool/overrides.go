@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -67,14 +68,19 @@ func writeOverrides(outputPath, sysfs string) error {
 // writeAtomically replaces path with contents, so readers never see a
 // partial file.
 func writeAtomically(path string, contents []byte, what string) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil { // #nosec G301 G703 -- The CLI operator selects the output directory; public mock profiles require traversal by unprivileged guest readers.
 		return fmt.Errorf("cannot create the %s directory\n  directory: %s\n  system error: %w", what, filepath.Dir(path), err)
 	}
-	temporary := path + ".tmp"
-	if err := os.WriteFile(temporary, contents, 0o644); err != nil {
-		return fmt.Errorf("cannot write the %s\n  file: %s\n  system error: %w", what, temporary, err)
+	temporary, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".tmp-*")
+	if err != nil {
+		return fmt.Errorf("cannot stage the %s\n  file: %s\n  system error: %w", what, path, err)
 	}
-	if err := os.Rename(temporary, path); err != nil {
+	defer os.Remove(temporary.Name())
+	_, writeErr := temporary.Write(contents)
+	if err := errors.Join(writeErr, temporary.Chmod(0o644), temporary.Close()); err != nil {
+		return fmt.Errorf("cannot write the %s\n  file: %s\n  system error: %w", what, temporary.Name(), err)
+	}
+	if err := os.Rename(temporary.Name(), path); err != nil { // #nosec G703 -- Publish our exclusive temporary file to the output path explicitly selected by the local CLI operator.
 		return fmt.Errorf("cannot install the %s\n  file: %s\n  system error: %w", what, path, err)
 	}
 	return nil

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package main
 
@@ -66,7 +66,7 @@ func readBoundGPUs(root string) ([]boundGPU, error) {
 
 func readBoundGPU(dir, address string) (boundGPU, error) {
 	read := func(name string) (string, error) {
-		data, err := os.ReadFile(filepath.Join(dir, name))
+		data, err := os.ReadFile(filepath.Join(dir, name)) // #nosec G304 G703 -- Read fixed attribute names beneath the operator-selected sysfs driver entry; kernel PCI entries intentionally use symlinks.
 		if err != nil {
 			return "", fmt.Errorf("cannot read simulated GPU attribute\n  attribute: %s\n  system error: %w", filepath.Join(dir, name), err)
 		}
@@ -99,13 +99,13 @@ func readBoundGPU(dir, address string) (boundGPU, error) {
 		bits int
 		set  func(uint64)
 	}{
-		{"gpu_index", 32, func(v uint64) { gpu.index = uint32(v) }},
-		{"module_id", 8, func(v uint64) { gpu.moduleID = uint8(v) }},
-		{"slot_number", 8, func(v uint64) { gpu.tray.SlotNumber = uint8(v) }},
-		{"tray_index", 8, func(v uint64) { gpu.tray.TrayIndex = uint8(v) }},
-		{"host_id", 8, func(v uint64) { gpu.tray.HostID = uint8(v) }},
-		{"fabric_state", 8, func(v uint64) { gpu.fabric.state = uint8(v) }},
-		{"fabric_clique_id", 32, func(v uint64) { gpu.fabric.cliqueID = uint32(v) }},
+		{"gpu_index", 32, func(v uint64) { gpu.index = uint32(v) }},                  // #nosec G115 -- The loop calls this setter only after ParseUint succeeds with this field's matching destination bit width.
+		{"module_id", 8, func(v uint64) { gpu.moduleID = uint8(v) }},                 // #nosec G115 -- The loop calls this setter only after ParseUint succeeds with this field's matching destination bit width.
+		{"slot_number", 8, func(v uint64) { gpu.tray.SlotNumber = uint8(v) }},        // #nosec G115 -- The loop calls this setter only after ParseUint succeeds with this field's matching destination bit width.
+		{"tray_index", 8, func(v uint64) { gpu.tray.TrayIndex = uint8(v) }},          // #nosec G115 -- The loop calls this setter only after ParseUint succeeds with this field's matching destination bit width.
+		{"host_id", 8, func(v uint64) { gpu.tray.HostID = uint8(v) }},                // #nosec G115 -- The loop calls this setter only after ParseUint succeeds with this field's matching destination bit width.
+		{"fabric_state", 8, func(v uint64) { gpu.fabric.state = uint8(v) }},          // #nosec G115 -- The loop calls this setter only after ParseUint succeeds with this field's matching destination bit width.
+		{"fabric_clique_id", 32, func(v uint64) { gpu.fabric.cliqueID = uint32(v) }}, // #nosec G115 -- The loop calls this setter only after ParseUint succeeds with this field's matching destination bit width.
 	}
 	for _, field := range fields {
 		value, err := number(field.name, field.bits)
@@ -128,7 +128,7 @@ func writeProfile(basePath, outputPath, sysfs string) error {
 	if err != nil {
 		return err
 	}
-	base, err := os.ReadFile(basePath)
+	base, err := os.ReadFile(basePath) // #nosec G304 G703 -- The local CLI operator explicitly selects the base profile with --base.
 	if err != nil {
 		return fmt.Errorf("cannot read the base mock NVML profile\n  expected file: %s\n  system error: %w", basePath, err)
 	}

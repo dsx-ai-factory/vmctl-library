@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Native DOCA initializer; DPF retains ownership of service ports and flows.
 set -euo pipefail
 root=${NICO_NATIVE_ROOT:-}

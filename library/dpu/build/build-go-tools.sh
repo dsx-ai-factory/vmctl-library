@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Compile the source-only payload inside the ARM64 DPU image build.
 set -euo pipefail
 source_dir=${1:-/tmp/dpu-go-source}

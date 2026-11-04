@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Install shared native runtime; site configuration belongs to the consumer.
 set -euo pipefail
 test -x /usr/bin/flint && /usr/bin/flint -v

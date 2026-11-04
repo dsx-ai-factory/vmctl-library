@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 #
 # The RMS API server image, as nv-rms's own Dockerfile builds its release
 # stage, with the toolchain and runtime images pinned by digest.

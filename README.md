@@ -1,6 +1,6 @@
 <!--
 SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-SPDX-License-Identifier: Apache-2.0
+SPDX-License-Identifier: MIT
 -->
 
 # Component library
@@ -46,3 +46,17 @@ component and lab guide for supported configurations and runtime limitations.
 The default OCI namespace for publishing artifacts is
 `nvcr.io/0494871591892252/devtech-core`. Build or acquire the parent images
 required by the selected recipe.
+
+## Licensing and contributions
+
+First-party source is licensed under [MIT](LICENSE). This project is currently
+not accepting contributions; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Source dependencies are separate projects and retain their own licenses:
+
+| Source dependency | Repository | License at the recorded pin |
+| --- | --- | --- |
+| `deps/vmctl` | [source](https://github.com/NVIDIA/vmctl) | [MIT](deps/vmctl/LICENSE) |
+
+The embedded Mokka GB200 fixture retains [Apache-2.0](third_party/k8s-test-infra/LICENSE).
+See [third-party notices](THIRD_PARTY_NOTICES.md) for its source and attribution.

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! Certificate material NVOS imports.
 //!
@@ -9,6 +9,8 @@
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, SecondsFormat, Utc};
+use rustls::pki_types::pem::PemObject;
+use rustls::pki_types::{PrivateKeyDer, pem};
 use x509_parser::pem::Pem;
 
 /// What NVOS reports about a certificate.
@@ -76,9 +78,9 @@ pub fn inspect(pem: &str, what: &str) -> Result<CertificateInfo, CertificateErro
 
 /// Checks that `pem` holds a private key.
 pub fn check_private_key(pem: &str, what: &str) -> Result<(), CertificateError> {
-    match rustls_pemfile::private_key(&mut pem.as_bytes()) {
-        Ok(Some(_)) => Ok(()),
-        Ok(None) => Err(CertificateError::NoPrivateKey(what.to_string())),
+    match PrivateKeyDer::from_pem_slice(pem.as_bytes()) {
+        Ok(_) => Ok(()),
+        Err(pem::Error::NoItemsFound) => Err(CertificateError::NoPrivateKey(what.to_string())),
         Err(error) => Err(CertificateError::Invalid {
             what: what.to_string(),
             detail: error.to_string(),
@@ -134,6 +136,15 @@ mod tests {
         assert!(matches!(
             check_private_key(&cert, "client.key"),
             Err(CertificateError::NoPrivateKey(_))
+        ));
+    }
+
+    #[test]
+    fn rejects_malformed_private_key_pem() {
+        let malformed = "-----BEGIN PRIVATE KEY-----\n%%%\n-----END PRIVATE KEY-----\n";
+        assert!(matches!(
+            check_private_key(malformed, "client.key"),
+            Err(CertificateError::Invalid { .. })
         ));
     }
 }
