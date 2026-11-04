@@ -71,11 +71,11 @@ func (m *Model) patternCommand(op, uid uint16, in, out []byte) error {
 
 func patternFieldWidth(f uint16) uint32 {
 	switch f {
-	case 0x15, 0x16, 0x51, 0x53, 0x55, 0x56:
+	case 1, 4, 0x15, 0x16, 0x51, 0x53, 0x55, 0x56:
 		return 32
-	case 0x11d, 3:
+	case 2, 5, 8, 9, 0xb, 0xc, 0x11d, 3:
 		return 16
-	case 0x4a:
+	case 0xa, 0x4a:
 		return 8
 	case 6:
 		return 6
@@ -134,11 +134,15 @@ func validPatternOp(a [8]byte) bool {
 	}
 	switch op {
 	case 1:
-		// Only address SET and existing metadata registers are implemented.
-		return (field == 0x15 || field == 0x16 || field == 3 && a[2] == 0 && a[3] == 16 || patternRegister(field) >= 0) && allZero(a[4:])
+		// Nonstructural Ethernet/IPv4/transport SETs and metadata registers.
+		return (packetSetField(field) || field == 0x15 || field == 0x16 || field == 3 && a[2] == 0 && a[3] == 16 || patternRegister(field) >= 0) && allZero(a[4:])
+	case 2:
+		// PRM ADD TTL wraps within the eight-bit field. The routing policy
+		// must separately match/drop expired packets.
+		return field == 0xa && a[2] == 0 && a[3] == 8 && allZero(a[4:])
 	case 3:
 		dst := binary.BigEndian.Uint16(a[4:6])
-		return field != 3 && a[4]&0xf0 == 0 && a[6]&0xe0 == 0 && a[7] == 0 && patternRegister(dst) >= 0 && uint32(a[6])+length <= 32
+		return !packetSetField(field) && field != 3 && a[4]&0xf0 == 0 && a[6]&0xe0 == 0 && a[7] == 0 && patternRegister(dst) >= 0 && uint32(a[6])+length <= 32
 	}
 	return false
 }
@@ -217,11 +221,12 @@ func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) bool {
 	frame := append([]byte(nil), p.frame...)
 	next := *match
 	ip := -1
+	transport := false
 	for _, a := range ops {
 		f := binary.BigEndian.Uint16(a[:2]) & 0xfff
-		if a[0]>>4 != 6 && f != 3 && patternRegister(f) < 0 {
+		if a[0]>>4 != 6 && f != 3 && f != 1 && f != 2 && f != 4 && f != 5 && patternRegister(f) < 0 {
 			ip = 0
-			break
+			transport = transport || f != 0xa
 		}
 	}
 	l4, cs := -1, -1
@@ -248,19 +253,21 @@ func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) bool {
 			return false
 		}
 		l4 = ip + 20
-		switch frame[ip+9] {
-		case 17:
-			if total < 28 || int(binary.BigEndian.Uint16(frame[l4+4:l4+6])) != total-20 {
+		if transport {
+			switch frame[ip+9] {
+			case 17:
+				if total < 28 || int(binary.BigEndian.Uint16(frame[l4+4:l4+6])) != total-20 {
+					return false
+				}
+				cs = l4 + 6
+			case 6:
+				if total < 40 || frame[l4+12]>>4 < 5 || int(frame[l4+12]>>4)*4 > total-20 {
+					return false
+				}
+				cs = l4 + 16
+			default:
 				return false
 			}
-			cs = l4 + 6
-		case 6:
-			if total < 40 || frame[l4+12]>>4 < 5 || int(frame[l4+12]>>4)*4 > total-20 {
-				return false
-			}
-			cs = l4 + 16
-		default:
-			return false
 		}
 	}
 	for i, a := range ops {
@@ -275,7 +282,7 @@ func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) bool {
 		}
 		mask := uint32(0xffffffff) >> (32 - length)
 		var value uint32
-		if opcode == 1 {
+		if opcode == 1 || opcode == 2 {
 			value = binary.BigEndian.Uint32(args[i*8+4:i*8+8]) & mask
 		} else {
 			if reg := patternRegister(field); reg >= 0 {
@@ -306,6 +313,79 @@ func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) bool {
 		if reg := patternRegister(field); reg >= 0 {
 			old := binary.BigEndian.Uint32(next[reg : reg+4])
 			binary.BigEndian.PutUint32(next[reg:reg+4], old & ^(mask<<shift) | value<<shift)
+			continue
+		}
+		if packetSetField(field) {
+			// All edits remain private until the whole pattern succeeds. In
+			// particular a protocol mismatch cannot publish preceding MAC SETs.
+			at, size, name := 0, 0, ""
+			switch field {
+			case 1:
+				at, size, name = 6, 4, "smac_47_16"
+			case 2:
+				at, size, name = 10, 2, "smac_15_0"
+			case 4:
+				at, size, name = 0, 4, "dmac_47_16"
+			case 5:
+				at, size, name = 4, 2, "dmac_15_0"
+			case 0xa:
+				at, size, name = ip+8, 1, "ttl_hoplimit"
+			case 8, 9, 0xb, 0xc:
+				if (field == 8 || field == 9) && frame[ip+9] != 6 || (field == 0xb || field == 0xc) && frame[ip+9] != 17 {
+					return false
+				}
+				at, size = l4, 2
+				if field == 9 || field == 0xc {
+					at += 2
+				}
+				switch field {
+				case 8:
+					name = "tcp_sport"
+				case 9:
+					name = "tcp_dport"
+				case 0xb:
+					name = "udp_sport"
+				case 0xc:
+					name = "udp_dport"
+				}
+			}
+			if at < 0 || len(frame) < at+size || len(frame) < 14 {
+				return false
+			}
+			var old uint32
+			switch size {
+			case 1:
+				old = uint32(frame[at])
+			case 2:
+				old = uint32(binary.BigEndian.Uint16(frame[at:]))
+			case 4:
+				old = binary.BigEndian.Uint32(frame[at:])
+			}
+			updated := old & ^(mask<<shift) | value<<shift
+			if opcode == 2 {
+				updated = (old + value) & mask
+			}
+			if field == 0xa {
+				binary.BigEndian.PutUint16(frame[ip+10:], checksumDelta(binary.BigEndian.Uint16(frame[ip+10:]), old<<8, updated<<8))
+			} else if field == 8 || field == 9 || field == 0xb || field == 0xc {
+				check := binary.BigEndian.Uint16(frame[cs:])
+				if frame[ip+9] != 17 || check != 0 {
+					check = checksumDelta(check, old, updated)
+					if frame[ip+9] == 17 && check == 0 {
+						check = 0xffff
+					}
+					binary.BigEndian.PutUint16(frame[cs:], check)
+				}
+			}
+			switch size {
+			case 1:
+				frame[at] = byte(updated)
+			case 2:
+				binary.BigEndian.PutUint16(frame[at:], uint16(updated))
+			case 4:
+				binary.BigEndian.PutUint32(frame[at:], updated)
+			}
+			set(next[:], "fte_match_set_lyr_2_4", name, uint64(updated))
 			continue
 		}
 		at := ip + 12
@@ -947,4 +1027,14 @@ func (p *flowPacket) restoreIPv4Fields(args []byte, match *[512]byte) bool {
 	p.frame, p.owned = result, true
 	*match = next
 	return true
+}
+
+// Field numbers from mlx5 PRM / DPDK mlx5_prm.h. This intentionally excludes
+// structural fields, inner headers, and protocol conversion.
+func packetSetField(field uint16) bool {
+	switch field {
+	case 1, 2, 4, 5, 8, 9, 0xa, 0xb, 0xc:
+		return true
+	}
+	return false
 }
