@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -eu
 ready=${VM_NICO_READY_FILE:-/run/vm-nico-control-plane-ready}
 bootstrap=${VM_NICO_BOOTSTRAP_FILE:-/var/lib/cloud/instance/sem/config_scripts_user}

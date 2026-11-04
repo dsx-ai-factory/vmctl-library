@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: GPL-2.0-only
+// SPDX-License-Identifier: MIT
 /*
  * Stub driver for the vmctl simulated GB200 GPU. It binds to the simulated
  * PCI function under the driver name "nvidia", which is how GPU inventory
@@ -268,4 +268,4 @@ static struct pci_driver nvsim_driver = {
 module_pci_driver(nvsim_driver);
 
 MODULE_DESCRIPTION("vmctl simulated GB200 GPU stub driver");
-MODULE_LICENSE("GPL");
+MODULE_LICENSE("Dual MIT/GPL");

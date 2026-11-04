@@ -173,20 +173,22 @@ func TestInfiniBandPDAndCQCapacityBounds(t *testing.T) {
 	for _, ib := range []bool{false, true} {
 		t.Run(fmt.Sprintf("InfiniBand=%t", ib), func(t *testing.T) {
 			var m *Model
-			wantPDs, wantCQs, logLimit := 63, 64, uint64(6)
+			wantPDs, wantCQs, logLimit, logCQ := 63, 4096, uint64(6), uint64(12)
 			if ib {
 				m, _ = ibFirmwareFixture(t, 0x998)
-				wantPDs, wantCQs, logLimit = 128, 128, 7
+				wantPDs, wantCQs, logLimit, logCQ = 128, 128, 7, 7
 			} else {
 				m, _, _ = packetFixture(t)
 			}
-			caps := generalCaps()
-			if ib {
-				caps = infiniBandCaps()
-			}
+			// The Ethernet host PF scales CQs with its completion vectors;
+			// InfiniBand retains its independently bounded resource pools.
 			for _, name := range []string{"log_max_pd", "log_max_cq", "log_max_qp", "log_max_uctx", "log_max_transport_domain"} {
-				if get(caps[:], "cmd_hca_cap", name) != logLimit {
-					t.Fatalf("incorrect %s capability", name)
+				want := logLimit
+				if name == "log_max_cq" {
+					want = logCQ
+				}
+				if got := get(m.caps[:], "cmd_hca_cap", name); got != want {
+					t.Fatalf("%s capability = %d, want %d", name, got, want)
 				}
 			}
 			countResources := func(kind uint16) int {

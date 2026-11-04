@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Runs inside the image builder, after vm's source-input cache lookup.
 set -euo pipefail
 [[ $# == 2 ]] || { echo "usage: $0 REVISION_FILE OUTPUT" >&2; exit 2; }

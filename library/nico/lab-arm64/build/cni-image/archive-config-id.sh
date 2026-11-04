@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -euo pipefail
 [[ $# == 1 && -f $1 ]] || { echo 'usage: archive-config-id.sh DOCKER_ARCHIVE_GZIP' >&2; exit 2; }
 # Docker's containerd-backed store can report a manifest ID where Podman

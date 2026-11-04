@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package control
 
@@ -52,5 +52,16 @@ func TestFlavorGlobalPCIRequest(t *testing.T) {
 	config, err := store.Configuration(t.Context())
 	if err != nil || !config.Saved.SRIOV || config.Saved.VFs != 16 {
 		t.Fatalf("saved VF allocation: %+v %v", config, err)
+	}
+}
+
+func TestFlavorPFPCIReservesFewerSFs(t *testing.T) {
+	store, _ := openTestStore(t, ZeroTrust)
+	for total, want := range map[uint32]byte{30: 0, 63: 0, 64: 7} {
+		data := nvProfile(NVPFPCI)
+		binary.BigEndian.PutUint32(data, 10<<24|1<<23|total)
+		if _, status, err := store.NVConfig(t.Context(), DPU, NVPFPCI, true, false, data); err != nil || status != want {
+			t.Fatalf("PF_TOTAL_SF=%d: status %d %v, want %d", total, status, err, want)
+		}
 	}
 }

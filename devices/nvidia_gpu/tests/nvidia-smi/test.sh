@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 #
 # Boots the udev fixture's VM (one simulated GB200 tray), builds the stub
 # driver, installs the guest NVML stack (guest/mokka/build.sh), the tray tool

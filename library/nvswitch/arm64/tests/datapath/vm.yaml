@@ -1,5 +1,5 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 
 # Two compute trays cabled to an NVLink switch tray. Each GPU has its own
 # point-to-point network to the switch, as each GB200 GPU has its own NVLinks.

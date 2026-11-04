@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 #
 # NMX-C partitions reach the GPUs: a simulated GB200 tray whose GPUs each
 # have their own NVLink to the simulated switch tray (library/nvswitch). The

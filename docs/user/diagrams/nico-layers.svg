@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="650" viewBox="0 0 1100 650" role="img" aria-labelledby="title desc">
 <!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved. -->
-<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- SPDX-License-Identifier: MIT -->
 <title id="title">NICo images · shared layers, different roles</title><desc id="desc">Arrows mean “build a child image”, not network traffic.</desc>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#78909a" stroke-width="1.6"/></marker></defs>
 <style>text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#203d49}.sub{fill:#59717c}.line{fill:none;stroke:#78909a;stroke-width:2;marker-end:url(#arrow)}</style>

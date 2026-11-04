@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -eu
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 work=$(mktemp -d)
@@ -17,7 +17,7 @@ export TEST_CALLS="$work/calls"
 cat > "$work/ip" <<'MOCK'
 #!/bin/sh
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -eu
 printf '%s\n' "ip:$*" >> "$TEST_CALLS"
 [ "$*" = "-d link show dev $5" ] || exit 99
@@ -27,7 +27,7 @@ MOCK
 cat > "$work/microk8s" <<'MOCK'
 #!/bin/sh
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -eu
 printf '%s\n' "microk8s:$*" >> "$TEST_CALLS"
 case "$*" in
@@ -47,7 +47,7 @@ MOCK
 cat > "$work/published" <<'MOCK'
 #!/bin/sh
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -eu
 printf '%s\n' published >> "$TEST_CALLS"
 [ "${FAIL_CHECK:-}" != published ]

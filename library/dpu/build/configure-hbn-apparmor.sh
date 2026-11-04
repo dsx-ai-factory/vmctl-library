@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -eu
 # Privileged containerd HBN processes may carry the named "runc (unconfined)"
 # profile until FRR's executable profiles attach. AppArmor matches that peer as
