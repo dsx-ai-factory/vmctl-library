@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! The NVUE and NMX-C listeners on real sockets: TLS, client-certificate
 //! enforcement after an mTLS binding, and the NMX-C port following the

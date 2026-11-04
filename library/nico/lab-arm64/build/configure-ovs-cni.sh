@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 set -euo pipefail
 [[ $# -le 1 ]] || { echo 'usage: configure-ovs-cni.sh [REGISTRY/IMAGE@sha256:DIGEST]' >&2; exit 2; }
 if [[ $# == 1 ]]; then

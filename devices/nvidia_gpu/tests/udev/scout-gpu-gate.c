@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 //
 // Counts GPUs the way NICo's Scout decides whether to run nvidia-smi
 // (crates/host-support/src/hardware_enumeration.rs at infra-controller

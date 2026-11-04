@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Called at image construction and launch, after site-config writers and before NICo starts.
 # Does not publish charts, restart workloads or patch DPF/Argo-owned objects.
 set -euo pipefail

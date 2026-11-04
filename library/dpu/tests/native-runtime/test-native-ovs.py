@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 import json, os, pathlib, subprocess, tempfile, unittest
 SCRIPT = pathlib.Path(os.environ.get('NATIVE_OVS_SCRIPT', pathlib.Path(__file__).resolve().parents[2] / 'build/native-ovs.sh'))
 MOCK = r'''#!/usr/bin/env python3
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 import os,sys,json,pathlib
 cmd=pathlib.Path(sys.argv[0]).name; a=sys.argv[1:]
 with open(os.environ['LOG'],'a') as f: f.write(json.dumps([cmd]+a)+'\n')

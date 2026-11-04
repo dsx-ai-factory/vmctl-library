@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 #
 # Boots an ARM64 Ubuntu VM with one simulated GB200 tray (four GPU functions),
 # builds the guest stub driver in it and checks that Scout's GPU gate, a

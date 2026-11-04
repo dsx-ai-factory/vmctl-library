@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 //! Fabric state for the GPUs: what each GPU learns from the fabric.
 //!
@@ -211,7 +211,8 @@ impl LinkSocket {
                 format!("invalid link MAC {}", link.mac),
             ))
         })?;
-        let fd = AsyncFd::new(fd).map_err(open_error)?;
+        // SAFETY: AsyncFd owns this OwnedFd, keeping its descriptor stable and open.
+        let fd = unsafe { AsyncFd::register(fd) }.map_err(|error| open_error(error.into()))?;
         Ok(Self { interface, mac, fd })
     }
 
