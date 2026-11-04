@@ -111,14 +111,19 @@ func TestInfiniBandRetainedClientResourceCapacity(t *testing.T) {
 	// then retain eighty complete PD/CQ/QP sets simultaneously.
 	for i := 0; i < 2; i++ {
 		mustCommand(t, m, 0x800, make([]byte, 16))
+		mustCommand(t, m, 0x816, make([]byte, 16))
 		mustCommand(t, m, 0x400, ibCapacityCQRequest(m))
 		ibCreateQP(t, m, 0, false)
 	}
 	baselineResources := len(m.resources)
-	type resources struct{ pd, cq, qp, cqUAR, qpUAR, uid uint32 }
+	type resources struct{ pd, cq, qp, cqUAR, qpUAR, uid, td uint32 }
 	var clients []resources
 	for i := 0; i < 80; i++ {
 		uid := mustCommand(t, m, 0xa04, make([]byte, 64))
+		// mlx5_ib_alloc_ucontext also retains a transport domain per open.
+		tdRequest := make([]byte, 16)
+		binary.BigEndian.PutUint16(tdRequest[2:4], uint16(uid))
+		td := mustCommand(t, m, 0x816, tdRequest)
 		// Pinned mlx5 opens a dynamic NC UAR for each context's CQ and a
 		// dynamic BF UAR for its first QP. Both fit the existing BAR budget.
 		cqUAR := mustCommand(t, m, 0x802, make([]byte, 16))
@@ -128,7 +133,7 @@ func TestInfiniBandRetainedClientResourceCapacity(t *testing.T) {
 		set(cqRequest[16:80], "cqc", "uar_page", uint64(cqUAR))
 		cq := mustCommand(t, m, 0x400, cqRequest)
 		qp := mustCommand(t, m, 0x500, ibCapacityQPRequest(pd, cq, qpUAR))
-		clients = append(clients, resources{pd, cq, qp, cqUAR, qpUAR, uid})
+		clients = append(clients, resources{pd, cq, qp, cqUAR, qpUAR, uid, td})
 	}
 	for _, client := range clients {
 		if q, err := m.ib.engine.QP(client.qp); err != nil || q.PD != client.pd {
@@ -140,10 +145,18 @@ func TestInfiniBandRetainedClientResourceCapacity(t *testing.T) {
 		if out := firmware(t, m, 0x801, req, 16); out[0] != 6 {
 			t.Fatal("live client PD was released")
 		}
+		contextRequest := make([]byte, 16)
+		binary.BigEndian.PutUint16(contextRequest[10:], uint16(client.uid))
+		if out := firmware(t, m, 0xa06, contextRequest, 16); out[0] != 6 || !m.userContexts[uint16(client.uid)] {
+			t.Fatal("context was released while its transport domain remained live")
+		}
 		for _, object := range []struct {
 			destroy uint16
 			id      uint32
-		}{{0x501, client.qp}, {0x401, client.cq}, {0x801, client.pd}, {0x803, client.cqUAR}, {0x803, client.qpUAR}} {
+		}{{0x501, client.qp}, {0x401, client.cq}, {0x801, client.pd}, {0x803, client.cqUAR}, {0x803, client.qpUAR}, {0x817, client.td}} {
+			if object.destroy == 0x817 {
+				binary.BigEndian.PutUint16(req[2:4], uint16(client.uid))
+			}
 			binary.BigEndian.PutUint32(req[8:], object.id)
 			mustCommand(t, m, object.destroy, req)
 		}
@@ -171,32 +184,34 @@ func TestInfiniBandPDAndCQCapacityBounds(t *testing.T) {
 			if ib {
 				caps = infiniBandCaps()
 			}
-			for _, name := range []string{"log_max_pd", "log_max_cq", "log_max_qp", "log_max_uctx"} {
+			for _, name := range []string{"log_max_pd", "log_max_cq", "log_max_qp", "log_max_uctx", "log_max_transport_domain"} {
 				if get(caps[:], "cmd_hca_cap", name) != logLimit {
 					t.Fatalf("incorrect %s capability", name)
 				}
 			}
-			countPDs := func() int {
+			countResources := func(kind uint16) int {
 				n := 0
 				for key := range m.resources {
-					if key.kind == 0x800 {
+					if key.kind == kind {
 						n++
 					}
 				}
 				return n
 			}
-			var lastPD uint32
-			for countPDs() < wantPDs {
-				lastPD = mustCommand(t, m, 0x800, make([]byte, 16))
-			}
-			if out := firmware(t, m, 0x800, make([]byte, 16), 16); out[0] != 0xf || countPDs() != wantPDs {
-				t.Fatal("PD exhaustion changed resources or returned the wrong status")
-			}
 			req := make([]byte, 16)
-			binary.BigEndian.PutUint32(req[8:], lastPD)
-			mustCommand(t, m, 0x801, req)
-			if id := mustCommand(t, m, 0x800, make([]byte, 16)); id != lastPD {
-				t.Fatal("PD destruction did not reclaim its capacity")
+			for _, kind := range []uint16{0x800, 0x816} {
+				var last uint32
+				for countResources(kind) < wantPDs {
+					last = mustCommand(t, m, kind, make([]byte, 16))
+				}
+				if out := firmware(t, m, kind, make([]byte, 16), 16); out[0] != 0xf || countResources(kind) != wantPDs {
+					t.Fatalf("resource %#x exhaustion changed inventory or returned the wrong status", kind)
+				}
+				binary.BigEndian.PutUint32(req[8:], last)
+				mustCommand(t, m, kind+1, req)
+				if id := mustCommand(t, m, kind, make([]byte, 16)); id != last {
+					t.Fatalf("resource %#x destruction did not reclaim its capacity", kind)
+				}
 			}
 			cqRequest := ibCapacityCQRequest(m)
 			var lastCQ uint32

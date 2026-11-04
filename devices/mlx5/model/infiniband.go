@@ -103,8 +103,9 @@ func infiniBandCaps() [256]byte {
 		"vport_counters": 0,
 		"log_max_msg":    20, "log_max_qp": infiniBandLogMaxResources, "log_max_qp_sz": 12,
 		"log_max_pd": infiniBandLogMaxResources, "log_max_cq": infiniBandLogMaxResources,
-		"log_max_uctx": infiniBandLogMaxResources,
-		"log_max_mkey": infiniBandLogMaxMKeys,
+		"log_max_uctx":             infiniBandLogMaxResources,
+		"log_max_transport_domain": infiniBandLogMaxResources,
+		"log_max_mkey":             infiniBandLogMaxMKeys,
 		// Legacy mlx5 QPs reserve 192 bytes of operation overhead before
 		// inline data, even when the requested operation is ordinary SEND.
 		"max_wqe_sz_sq": 512, "max_wqe_sz_rq": 128,

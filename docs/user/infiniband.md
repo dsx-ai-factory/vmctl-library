@@ -48,8 +48,8 @@ RC and UC messages are limited to 1 MiB and segmented at the QP's MTU; UD
 messages must fit the active port MTU. Supported MTUs are 256 through 4096 bytes.
 The device advertises 128 verbs QPs, with 127 ordinary QP slots and one slot
 reserved for the stock driver's UMR QP, 128 protection domains, 128 completion
-queues, 128 user contexts, 1,024
-maximum application work requests, and read/atomic depth 16. Execution within an
+queues, 128 user contexts and transport domains, 1,024 maximum application work
+requests, and read/atomic depth 16. Execution within an
 RC QP is serialized; the depth permits queued requests, not parallel hardware
 execution. Buffered requests and read replies are bounded to 8 MiB per HCA,
 with separate bounded packet/completion queues. Application capacity is lower
@@ -413,11 +413,14 @@ pass. A full native AMD64/ARM64 rerun of this combined source is pending;
 the older qualification records below do not establish that the new extension
 has passed every live gate.
 
-The preceding candidate passed 52 perftest pairs, 72 Pyverbs tests with six
-explicit allowed skips, and 61 of 63 selected Google tests on AMD64. The two
-remaining failures exposed the zero-timeout and retained-resource limits fixed
-in this extension; unchanged upstream tests must confirm those fixes. That
-candidate also passed driver unbind/rebind and 14 queue-stress pairs. PCI
+The latest completed upstream runs passed 52 perftest pairs and 62 of 63 selected
+Google tests on each architecture, including the formerly failing large READ.
+Pyverbs passed 70 tests with eight declared skips on AMD64 and 72 with six on
+ARM64. The final two-million-send Google test exposed a remaining per-context
+transport-domain limit; its allocation and advertised limit now match the other
+128-entry pools, with regression coverage for 80 retained clients and exhaustion
+recovery. The unchanged live test must still confirm that correction. Earlier
+AMD64 runs also passed driver unbind/rebind and 14 queue-stress pairs. PCI
 function reset remains unqualified because the installed native frontend does
 not expose FLR/AF-FLR. Public NICo coverage is limited to its unchanged IB
 discovery function and classifier tests, not a complete controller deployment.

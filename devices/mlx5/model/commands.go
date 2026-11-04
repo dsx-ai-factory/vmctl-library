@@ -624,8 +624,10 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 		return
 	}
 	limit := uint32(64)
-	if m.ib != nil && kind == 0x800 {
-		// PD zero is reserved; expose the full advertised IB object count.
+	if m.ib != nil && (kind == 0x800 || kind == 0x816) {
+		// PD and transport-domain zero are reserved. Stock mlx5 retains a
+		// transport domain per open context, so both need the advertised IB
+		// client capacity in addition to the kernel's persistent objects.
 		limit = infiniBandMaxResources + 1
 	}
 	if kind == 0x802 {
