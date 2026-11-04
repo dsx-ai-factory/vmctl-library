@@ -6,6 +6,7 @@
 package firmware
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"io/fs"
@@ -28,6 +29,22 @@ type Authority struct {
 	result         error
 	reported       bool
 	notifier       device.Notifier
+	requests       chan registerCall
+}
+
+// registerCall is one register access from a local PCI function's command
+// interface, executed by the worker that owns the store.
+type registerCall struct {
+	role  control.Role
+	reg   uint16
+	write bool
+	data  []byte
+	reply chan registerReply
+}
+
+type registerReply struct {
+	status byte
+	err    error
 }
 
 func (a *Authority) SetNotifier(n device.Notifier) { a.notifier = n }
@@ -44,6 +61,7 @@ func (a *Authority) Start(filesystem device.FileSystem, router *packet.Router) e
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	a.cancel, a.done = cancel, make(chan struct{})
+	a.requests = make(chan registerCall)
 	a.stopped = make(chan struct{})
 	go func() {
 		defer close(a.stopped)
@@ -84,6 +102,34 @@ func (a *Authority) Check() error {
 		return a.result
 	default:
 		return nil
+	}
+}
+
+// Access executes a management register GET or SET for a PCI function in this
+// process, such as an ACCESS_REG command on the primary DPU's own function. It
+// waits at most until ctx is done; data is updated in place on success. A
+// call that times out may still have been applied, as with an abandoned ICMD
+// transaction, so callers never retry it themselves.
+func (a *Authority) Access(ctx context.Context, role control.Role, reg uint16, write bool, data []byte) (byte, error) {
+	if a.requests == nil {
+		return 0, storageError("Device authority is not started", nil)
+	}
+	call := registerCall{role: role, reg: reg, write: write, data: bytes.Clone(data), reply: make(chan registerReply, 1)}
+	select {
+	case a.requests <- call:
+	case <-a.done:
+		return 0, storageError("Device authority has stopped", nil)
+	case <-ctx.Done():
+		return 0, ctx.Err()
+	}
+	select {
+	case reply := <-call.reply:
+		if reply.err == nil && reply.status == 0 {
+			copy(data, call.data)
+		}
+		return reply.status, reply.err
+	case <-ctx.Done():
+		return 0, ctx.Err()
 	}
 }
 
@@ -130,6 +176,14 @@ func (a *Authority) serve(ctx context.Context, store *control.Store, router *pac
 	var peerBuffer []device.PeerInfo
 	for {
 		progress := false
+		select {
+		case call := <-a.requests:
+			if err := a.access(ctx, store, call); err != nil {
+				return err
+			}
+			progress = true
+		default:
+		}
 		for i, peers := range channels {
 			if pending[i] == nil {
 				message, ok := peers.TryReceive()
@@ -211,8 +265,26 @@ func (a *Authority) serve(ctx context.Context, store *control.Store, router *pac
 				return storageError("Device authority peer notifications closed", nil)
 			}
 		case <-router.Changes():
+		case call := <-a.requests:
+			if err := a.access(ctx, store, call); err != nil {
+				return err
+			}
 		}
 	}
+}
+
+// access answers one local register call. A storage failure is terminal for
+// the worker, as it is for a peer request.
+func (a *Authority) access(ctx context.Context, store *control.Store, call registerCall) error {
+	status, err := management.Access(ctx, store, call.role, call.reg, call.write, call.data)
+	call.reply <- registerReply{status: status, err: err}
+	if err != nil {
+		return err
+	}
+	if call.write && status == 0 {
+		return a.publish(ctx, store)
+	}
+	return nil
 }
 
 func caller(peers []device.PeerInfo, id device.PeerID) control.Role {

@@ -29,6 +29,26 @@ func Handle(ctx context.Context, store *control.Store, role control.Role, reques
 	return response, nil
 }
 
+// Supported reports whether reg is a management register this authority
+// executes. Other register IDs stay with the PCI function's own model.
+func Supported(reg uint16) bool {
+	switch reg {
+	case 0x907f, 0x9060, 0x9061, 0x9062, 0x9063, 0x9064, 0x9033, 0x9034, 0x904a, 0x9020, 0x9030, 0x9024:
+		return true
+	}
+	return false
+}
+
+// Access executes one register GET or SET at the authority, as Handle does
+// for an ICMD mailbox. data is the register in its big-endian wire format and
+// is updated in place. The returned byte is the register status.
+func Access(ctx context.Context, store *control.Store, role control.Role, reg uint16, write bool, data []byte) (byte, error) {
+	if role != control.Host && role != control.DPU {
+		return 7, nil
+	}
+	return access(ctx, store, role, reg, write, data)
+}
+
 func access(ctx context.Context, store *control.Store, role control.Role, reg uint16, write bool, data []byte) (byte, error) {
 	// GET methods never write NV state. Unsupported registers/methods are
 	// explicit protocol errors, not successful zero-filled responses.

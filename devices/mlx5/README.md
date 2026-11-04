@@ -104,6 +104,10 @@ The model implements:
   reach a driver unwind bug when tearing an eswitch representor back down.
 - ACCESS_REG PPCNT (IEEE 802.3/RFC 2863/RFC 2819 software traffic counters) and NODE_DESC, both queried unconditionally by the
   stock driver during representor and RDMA device bring-up on kernel 7.0.
+- ACCESS_REG for the management registers the ICMD gateway serves (MCAM, MCQS/MCQI/MCC/MCDA/MQIS, MNVIA, MNVGC, MMHI,
+  MGIR, MNVQC and MNVDA) on the primary DPU function, executed by its in-process authority within a 2-second bound. MFT
+  uses this path when it cannot reach the PCI vendor capability, for example `mlxconfig -d 0000:03:00.0 q` from DPF's
+  DPU agent on a stock BFB. Other functions still answer these registers as unsupported (BAD_OP).
 - Embedded-CPU identity, `QUERY_ESW_FUNCTIONS`, remote host capability/vport
   queries, and native e-switch function-change events. PCI attachment publishes
   the complete enabled VF set; disconnect and last-VF removal withdraw it.
