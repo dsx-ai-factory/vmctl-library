@@ -115,8 +115,11 @@ stock kernel's UID-zero `QUERY_QP`, CQ-error event layout, and QP exhaustion
 status. See the [AMD64](../../docs/user/infiniband.md#broader-amd64-qualification-2026-10-30)
 and [ARM64](../../docs/user/infiniband.md#broader-arm64-qualification-2026-10-30)
 broader validation records for exact results and source/report/image identities.
-These remain selected cases, not complete IB-01 through IB-08 qualification;
-RShim coexistence, PCI function reset, and driver unbind/rebind remain unqualified.
+These historical runs covered selected cases rather than complete IB-01 through
+IB-08 qualification. They did not qualify RShim coexistence, PCI function reset,
+or driver unbind/rebind. The
+[current upstream compatibility record](../../docs/user/infiniband.md#upstream-compatibility-extension-2026-11-04)
+separately tracks the expanded profile and driver recovery.
 
 ## Required scope and boundaries
 
@@ -297,10 +300,10 @@ check both exit statuses and expected transfer counts, and retain both logs.
 
 After IB-09, use [rping][rping] with `-V` and bounded message counts over the
 guests' IPoIB addresses. Keep [perftest][perftest] RDMA-CM mode (`-R`) behind that
-gate. Check the pinned tool's dependencies before enabling additional test
-modes: its current data-validation mode requires atomic operations, which this
-initial profile defers. Use a content-validating verbs probe for initial
-READ/WRITE acceptance instead.
+gate. The pinned perftest runs provide completion and throughput smoke coverage;
+they do not validate complete buffer contents. Use the content-validating verbs
+probe for READ/WRITE integrity acceptance, and verify dependencies and assertions
+before enabling test modes from a different perftest version.
 
 ### Validation and evidence
 

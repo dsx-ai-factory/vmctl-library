@@ -406,24 +406,63 @@ fault qualification by themselves.
 
 ### Upstream compatibility extension, 2026-11-04
 
-The current extension adds UC, atomics, unicast global addressing, lazy memory
-translation tables, larger bounded resource pools, and corrected ACK timeout
-handling. Local model/transport regressions and all 104 host-safe example tests
-pass. A full native AMD64/ARM64 rerun of this combined source is pending;
-the older qualification records below do not establish that the new extension
-has passed every live gate.
+The selected direct-link profiles passed on native AMD64 and ARM64 Linux/KVM
+using stock guest drivers, OpenSM and providers. Both architectures tested the
+same 540 authored source files: library implementation
+`70eae1e4439e027cffe6f21002bd102374e46431` and example workflows
+`a960696a640c853980f99ec079f2e6396acb2a87`. The
+[machine-readable qualification record](../validation/infiniband-20261104.json)
+retains exact source, report, raw-artifact, image, binary and upstream revision
+identities, separate outcomes, and the independent audit's scope.
 
-The latest completed upstream runs passed 52 perftest pairs and 62 of 63 selected
-Google tests on each architecture, including the formerly failing large READ.
-Pyverbs passed 70 tests with eight declared skips on AMD64 and 72 with six on
-ARM64. The final two-million-send Google test exposed a remaining per-context
-transport-domain limit; its allocation and advertised limit now match the other
-128-entry pools, with regression coverage for 80 retained clients and exhaustion
-recovery. The unchanged live test must still confirm that correction. Earlier
-AMD64 runs also passed driver unbind/rebind and 14 queue-stress pairs. PCI
-function reset remains unqualified because the installed native frontend does
-not expose FLR/AF-FLR. Public NICo coverage is limited to its unchanged IB
-discovery function and classifier tests, not a complete controller deployment.
+| Check | AMD64 | ARM64 |
+|---|---|---|
+| Native module tests, race checks and vet | Passed | Passed |
+| Host-safe harness | 104 passed | 104 passed |
+| Expanded perftest | 52 pairs passed | 52 pairs passed |
+| Pyverbs | 71 passed, 7 declared skips | 72 passed, 6 declared skips |
+| Google rdma-unit-test | 63 passed | 63 passed |
+| Queue stress | 14 pairs passed | 14 pairs passed |
+| Driver unbind/rebind | Both endpoints recovered | Both endpoints recovered |
+| Broader resource, isolation, lifecycle, fault and Ethernet checks | 253 passed | 253 passed |
+| Standalone smoke | 36 passed | 36 passed |
+| NICo IB discovery | Both guest calls passed | Not run |
+| PCI function reset (FLR/AF-FLR) | Unqualified | Unqualified |
+
+The unchanged Google local-HCA loopback test completed 40 rounds of 50,000
+SENDs: two million sends on each architecture. Its durations were 258.095 seconds
+on AMD64 and 320.391 seconds on ARM64. Perftest pairs exercise both placements
+across the two guests. Queue stress verifies the requested 1,024-entry queues
+and 16 read/atomic credits; perftest results establish completion rather than
+whole-buffer integrity. Separate content-checking probes cover remote transfers
+and recovery, including 18 paired transfers per unbind/rebind run. The capacity
+probe advertised 128 QPs and repeatedly exhausted and recovered 124 usable
+application slots after driver/test reservations.
+
+The Pyverbs skips are explicit upstream conditions: five Ethernet raw-QP cases,
+a negative case requiring an empty GID slot, and, on AMD64, one UD resource case
+whose randomized flags selected unsupported multicast loopback blocking. The
+runner accepts only the declared case and exact reason; additional or unexpected
+skips fail the profile. The unchanged NICo discovery function matched actual
+PCI, GUID and sysfs evidence on both AMD64 guests; two pristine classifier tests
+also passed during image build. This does not qualify a full NICo controller
+or Scout deployment, or the helper on ARM64.
+
+All fixture cleanup passed. Final inventories and runtime identities matched
+their baselines, including all 14 pre-existing ARM64 VMs and their NICo stack.
+The basic runs used matching source, probe and image identities within each
+architecture. The final audit reparsed raw outputs/XML, verified hashes and
+exits, and kept the function-reset exclusion separate from passing checks.
+
+The installed native frontend exposes bus reset without explicit FLR/AF-FLR.
+Both function-reset probes therefore remained unqualified and performed no
+reset; they did not substitute a bus reset. Full InfiniBand qualification is
+not claimed. Multicast/IPoIB, RDMA CM, application SRQs/XRC/DC, GPU/NCCL/RoCE,
+larger fabrics and physical-hardware performance remain outside this profile.
+Boot logs retain optional vendor-probe/MAD and IPoIB initialization warnings.
+The expanded runs had no kernel crash/stack-trace or memory-key, transport-domain
+or UAR allocation failures; deliberately invalid operations retain their
+expected diagnostic errors.
 
 ### ARM64, 2026-10-30
 
