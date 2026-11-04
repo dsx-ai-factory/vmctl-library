@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package transport models bounded RC and UD operations on a virtual IB cable.
 // All methods, including Memory callbacks, run on the caller's frontend thread.

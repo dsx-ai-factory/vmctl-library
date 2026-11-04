@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package management implements the single-port HCA's subnet management agent.
 // Wire offsets follow Linux v6.12 include/rdma/ib_smi.h and ib_mad.h. It does
