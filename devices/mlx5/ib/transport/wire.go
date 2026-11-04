@@ -11,7 +11,7 @@ import (
 
 // Header layouts/opcodes follow Linux v6.12 include/rdma/ib_pack.h and
 // drivers/infiniband/sw/rxe/rxe_hdr.h. This virtual-cable encoding carries LRH,
-// BTH and transport headers, but no physical VCRC/ICRC. It is not a physical IB
+// optional GRH, BTH and transport headers, but no physical VCRC/ICRC. It is not a physical IB
 // wire format or RoCE packet. The authenticated peer envelope supplies framing.
 const (
 	OpSendFirst          uint8 = 0x00
@@ -28,6 +28,17 @@ const (
 	OpReadResponseLast   uint8 = 0x0f
 	OpReadResponseOnly   uint8 = 0x10
 	OpACK                uint8 = 0x11
+	OpAtomicACK          uint8 = 0x12
+	OpCompareSwap        uint8 = 0x13
+	OpFetchAdd           uint8 = 0x14
+	OpUCSendFirst        uint8 = 0x20
+	OpUCSendMiddle       uint8 = 0x21
+	OpUCSendLast         uint8 = 0x22
+	OpUCSendOnly         uint8 = 0x24
+	OpUCWriteFirst       uint8 = 0x26
+	OpUCWriteMiddle      uint8 = 0x27
+	OpUCWriteLast        uint8 = 0x28
+	OpUCWriteOnly        uint8 = 0x2a
 	OpUDSendOnly         uint8 = 0x64
 )
 
@@ -50,6 +61,7 @@ type Packet struct {
 	Opcode                uint8
 	SourceLID             uint16
 	DestinationLID        uint16
+	Route                 GlobalRoute
 	DestinationQPN        uint32
 	SourceQPN             uint32 // DETH only; connected source is determined by QP context.
 	PSN                   uint32
@@ -59,6 +71,9 @@ type Packet struct {
 	Solicited             bool
 	RemoteAddress         uint64
 	RemoteKey             uint32
+	Compare               uint64
+	SwapAdd               uint64
+	AtomicResult          uint64
 	Length                uint32
 	Syndrome              uint8
 	MSN                   uint32
@@ -67,11 +82,13 @@ type Packet struct {
 
 func headerFlags(op uint8) (reth, deth, aeth bool, err error) {
 	switch op {
-	case OpSendFirst, OpSendMiddle, OpSendLast, OpSendOnly, OpWriteMiddle, OpWriteLast, OpReadResponseMiddle:
-	case OpWriteFirst, OpWriteOnly, OpReadRequest:
+	case OpSendFirst, OpSendMiddle, OpSendLast, OpSendOnly, OpWriteMiddle, OpWriteLast, OpReadResponseMiddle,
+		OpUCSendFirst, OpUCSendMiddle, OpUCSendLast, OpUCSendOnly, OpUCWriteMiddle, OpUCWriteLast:
+	case OpWriteFirst, OpWriteOnly, OpReadRequest, OpUCWriteFirst, OpUCWriteOnly:
 		reth = true
-	case OpReadResponseFirst, OpReadResponseLast, OpReadResponseOnly, OpACK:
+	case OpReadResponseFirst, OpReadResponseLast, OpReadResponseOnly, OpACK, OpAtomicACK:
 		aeth = true
+	case OpCompareSwap, OpFetchAdd:
 	case OpUDSendOnly:
 		deth = true
 	default:
@@ -82,6 +99,9 @@ func headerFlags(op uint8) (reth, deth, aeth bool, err error) {
 
 // Marshal encodes one packet. Payloads are bounded by the maximum IB MTU.
 func Marshal(p Packet) ([]byte, error) {
+	if err := p.Route.Validate(); err != nil {
+		return nil, err
+	}
 	reth, deth, aeth, err := headerFlags(p.Opcode)
 	if err != nil {
 		return nil, err
@@ -89,10 +109,15 @@ func Marshal(p Packet) ([]byte, error) {
 	if p.DestinationQPN > PSNMask || p.SourceQPN > PSNMask || p.PSN > PSNMask || p.MSN > PSNMask || len(p.Payload) > 4096 {
 		return nil, failure(p.DestinationQPN, "InfiniBand packet field exceeds its limit", nil)
 	}
-	if (p.Opcode == OpReadRequest || p.Opcode == OpACK) && len(p.Payload) != 0 {
+	if (p.Opcode == OpReadRequest || p.Opcode == OpACK || p.Opcode >= OpAtomicACK && p.Opcode <= OpFetchAdd) && len(p.Payload) != 0 {
 		return nil, failure(p.DestinationQPN, "InfiniBand control packet has an unexpected payload", nil)
 	}
 	size := 20
+	grhSize := 0
+	if p.Route.Present {
+		grhSize = 40
+		size += grhSize
+	}
 	if reth {
 		size += 16
 	}
@@ -102,23 +127,35 @@ func Marshal(p Packet) ([]byte, error) {
 	if aeth {
 		size += 4
 	}
+	if p.Opcode == OpAtomicACK {
+		size += 8
+	} else if p.Opcode == OpCompareSwap || p.Opcode == OpFetchAdd {
+		size += 28
+	}
 	pad := (-len(p.Payload)) & 3
 	b := make([]byte, size+len(p.Payload)+pad)
 	b[1] = 2 // LRH next-header: BTH, no GRH.
+	if p.Route.Present {
+		b[1] = 3 // LRH next-header: GRH.
+		grh := p.grh(len(b) - 48)
+		copy(b[8:48], grh[:])
+	}
+	b[1] |= p.Route.ServiceLevel << 4
 	binary.BigEndian.PutUint16(b[2:4], p.DestinationLID)
 	binary.BigEndian.PutUint16(b[4:6], uint16(len(b)/4))
 	binary.BigEndian.PutUint16(b[6:8], p.SourceLID)
-	b[8], b[9] = p.Opcode, byte(pad<<4)
+	h := b[8+grhSize:]
+	h[0], h[1] = p.Opcode, byte(pad<<4)
 	if p.Solicited {
-		b[9] |= 0x80
+		h[1] |= 0x80
 	}
-	binary.BigEndian.PutUint16(b[10:12], p.PKey)
-	binary.BigEndian.PutUint32(b[12:16], p.DestinationQPN)
-	binary.BigEndian.PutUint32(b[16:20], p.PSN)
+	binary.BigEndian.PutUint16(h[2:4], p.PKey)
+	binary.BigEndian.PutUint32(h[4:8], p.DestinationQPN)
+	binary.BigEndian.PutUint32(h[8:12], p.PSN)
 	if p.AckRequest {
-		b[16] |= 0x80
+		h[8] |= 0x80
 	}
-	i := 20
+	i := 20 + grhSize
 	if reth {
 		binary.BigEndian.PutUint64(b[i:i+8], p.RemoteAddress)
 		binary.BigEndian.PutUint32(b[i+8:i+12], p.RemoteKey)
@@ -134,6 +171,16 @@ func Marshal(p Packet) ([]byte, error) {
 		binary.BigEndian.PutUint32(b[i:i+4], uint32(p.Syndrome)<<24|p.MSN)
 		i += 4
 	}
+	if p.Opcode == OpAtomicACK {
+		binary.BigEndian.PutUint64(b[i:i+8], p.AtomicResult)
+		i += 8
+	} else if p.Opcode == OpCompareSwap || p.Opcode == OpFetchAdd {
+		binary.BigEndian.PutUint64(b[i:i+8], p.RemoteAddress)
+		binary.BigEndian.PutUint32(b[i+8:i+12], p.RemoteKey)
+		binary.BigEndian.PutUint64(b[i+12:i+20], p.SwapAdd)
+		binary.BigEndian.PutUint64(b[i+20:i+28], p.Compare)
+		i += 28
+	}
 	copy(b[i:], p.Payload)
 	return b, nil
 }
@@ -141,18 +188,39 @@ func Marshal(p Packet) ([]byte, error) {
 // Parse validates framing and returns an owned packet; it never aliases data.
 func Parse(b []byte) (Packet, error) {
 	var p Packet
-	if len(b) < 20 || len(b) > 4140 || len(b)%4 != 0 {
+	if len(b) < 20 || len(b) > 4180 || len(b)%4 != 0 {
 		return p, failure(0, "invalid InfiniBand packet length", fmt.Errorf("received %d bytes", len(b)))
 	}
-	if b[0] != 0 || b[1] != 2 || binary.BigEndian.Uint16(b[4:6]) != uint16(len(b)/4) || b[9]&0x0f != 0 || b[12] != 0 || b[16]&0x7f != 0 {
+	if b[0] != 0 || b[1]&15 != 2 && b[1]&15 != 3 || binary.BigEndian.Uint16(b[4:6]) != uint16(len(b)/4) {
 		return p, failure(0, "invalid InfiniBand packet header", nil)
 	}
-	p.Opcode = b[8]
+	p.Route.ServiceLevel = b[1] >> 4
+	grhSize := 0
+	if b[1]&15 == 3 {
+		if len(b) < 60 || b[8]>>4 != 6 || b[14] != 0x1b || int(binary.BigEndian.Uint16(b[12:14])) != len(b)-48+4 {
+			return p, failure(0, "invalid InfiniBand global routing header", nil)
+		}
+		grhSize = 40
+		p.Route.Present = true
+		p.Route.TrafficClass = uint8(binary.BigEndian.Uint32(b[8:12]) >> 20)
+		p.Route.FlowLabel = binary.BigEndian.Uint32(b[8:12]) & 0xfffff
+		p.Route.HopLimit = b[15]
+		copy(p.Route.SourceGID[:], b[16:32])
+		copy(p.Route.DestinationGID[:], b[32:48])
+		if err := p.Route.Validate(); err != nil {
+			return Packet{}, err
+		}
+	}
+	h := b[8+grhSize:]
+	if h[1]&0x0f != 0 || h[4] != 0 || h[8]&0x7f != 0 {
+		return Packet{}, failure(0, "invalid InfiniBand packet header", nil)
+	}
+	p.Opcode = h[0]
 	reth, deth, aeth, err := headerFlags(p.Opcode)
 	if err != nil {
 		return p, err
 	}
-	i := 20
+	i := 20 + grhSize
 	if reth {
 		i += 16
 	}
@@ -162,16 +230,21 @@ func Parse(b []byte) (Packet, error) {
 	if aeth {
 		i += 4
 	}
-	pad := int(b[9] >> 4 & 3)
+	if p.Opcode == OpAtomicACK {
+		i += 8
+	} else if p.Opcode == OpCompareSwap || p.Opcode == OpFetchAdd {
+		i += 28
+	}
+	pad := int(h[1] >> 4 & 3)
 	if i+pad > len(b) || len(b)-i-pad > 4096 {
 		return p, failure(0, "truncated InfiniBand transport header", nil)
 	}
 	p.SourceLID, p.DestinationLID = binary.BigEndian.Uint16(b[6:8]), binary.BigEndian.Uint16(b[2:4])
-	p.DestinationQPN = binary.BigEndian.Uint32(b[12:16])
-	p.PSN = binary.BigEndian.Uint32(b[16:20]) & PSNMask
-	p.PKey = binary.BigEndian.Uint16(b[10:12])
-	p.AckRequest, p.Solicited = b[16]&0x80 != 0, b[9]&0x80 != 0
-	i = 20
+	p.DestinationQPN = binary.BigEndian.Uint32(h[4:8])
+	p.PSN = binary.BigEndian.Uint32(h[8:12]) & PSNMask
+	p.PKey = binary.BigEndian.Uint16(h[2:4])
+	p.AckRequest, p.Solicited = h[8]&0x80 != 0, h[1]&0x80 != 0
+	i = 20 + grhSize
 	if reth {
 		p.RemoteAddress = binary.BigEndian.Uint64(b[i : i+8])
 		p.RemoteKey = binary.BigEndian.Uint32(b[i+8 : i+12])
@@ -191,7 +264,17 @@ func Parse(b []byte) (Packet, error) {
 		p.MSN = binary.BigEndian.Uint32(b[i:i+4]) & PSNMask
 		i += 4
 	}
-	if (p.Opcode == OpReadRequest || p.Opcode == OpACK) && len(b)-pad != i {
+	if p.Opcode == OpAtomicACK {
+		p.AtomicResult = binary.BigEndian.Uint64(b[i : i+8])
+		i += 8
+	} else if p.Opcode == OpCompareSwap || p.Opcode == OpFetchAdd {
+		p.RemoteAddress = binary.BigEndian.Uint64(b[i : i+8])
+		p.RemoteKey = binary.BigEndian.Uint32(b[i+8 : i+12])
+		p.SwapAdd = binary.BigEndian.Uint64(b[i+12 : i+20])
+		p.Compare = binary.BigEndian.Uint64(b[i+20 : i+28])
+		i += 28
+	}
+	if (p.Opcode == OpReadRequest || p.Opcode == OpACK || p.Opcode >= OpAtomicACK && p.Opcode <= OpFetchAdd) && len(b)-pad != i {
 		return Packet{}, failure(p.DestinationQPN, "InfiniBand control packet has an unexpected payload", nil)
 	}
 	for _, v := range b[len(b)-pad:] {

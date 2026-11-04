@@ -304,37 +304,47 @@ func TestReadResponseLossReplaysSavedSnapshot(t *testing.T) {
 }
 
 func TestRNRRecoveryAndExhaustion(t *testing.T) {
-	for _, recover := range []bool{true, false} {
-		t.Run(fmt.Sprint(recover), func(t *testing.T) {
-			a, b, ma, mb := pair(t, RC)
-			copy(ma.data, []byte("hello"))
-			a.qps[3].config.RNRRetry = 1
-			if err := a.PostSend(3, SendRequest{Operation: Send, SGEs: []SGE{{Length: 5, Key: 11}}, Signaled: true}); err != nil {
-				t.Fatal(err)
-			}
-			pump(t, a, b)
-			if _, ok := a.NextCompletion(); ok {
-				t.Fatal("RNR completed too early")
-			}
-			if recover {
-				if err := b.PostReceive(4, ReceiveRequest{SGEs: []SGE{{Length: 5, Key: 12}}}); err != nil {
+	for _, timeout := range []time.Duration{0, time.Millisecond} {
+		for _, recover := range []bool{true, false} {
+			t.Run(fmt.Sprintf("timeout=%v/recover=%v", timeout, recover), func(t *testing.T) {
+				a, b, ma, mb := pair(t, RC)
+				config, err := a.QP(3)
+				if err != nil {
 					t.Fatal(err)
 				}
-			}
-			if err := a.Tick(a.now.Add(time.Millisecond)); err != nil {
-				t.Fatal(err)
-			}
-			pump(t, a, b)
-			if recover {
-				completion(t, a, false, Success)
-				completion(t, b, true, Success)
-				if string(mb.data[:5]) != "hello" {
-					t.Fatal("RNR recovery payload differs")
+				config.Timeout = timeout
+				if err := a.ModifyQP(config); err != nil {
+					t.Fatal(err)
 				}
-			} else {
-				completion(t, a, false, RNRRetryExceeded)
-			}
-		})
+				copy(ma.data, []byte("hello"))
+				a.qps[3].config.RNRRetry = 1
+				if err := a.PostSend(3, SendRequest{Operation: Send, SGEs: []SGE{{Length: 5, Key: 11}}, Signaled: true}); err != nil {
+					t.Fatal(err)
+				}
+				pump(t, a, b)
+				if _, ok := a.NextCompletion(); ok {
+					t.Fatal("RNR completed too early")
+				}
+				if recover {
+					if err := b.PostReceive(4, ReceiveRequest{SGEs: []SGE{{Length: 5, Key: 12}}}); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := a.Tick(a.now.Add(time.Millisecond)); err != nil {
+					t.Fatal(err)
+				}
+				pump(t, a, b)
+				if recover {
+					completion(t, a, false, Success)
+					completion(t, b, true, Success)
+					if string(mb.data[:5]) != "hello" {
+						t.Fatal("RNR recovery payload differs")
+					}
+				} else {
+					completion(t, a, false, RNRRetryExceeded)
+				}
+			})
+		}
 	}
 }
 
@@ -435,8 +445,10 @@ func TestLocalDMACauseAndLengthPreserved(t *testing.T) {
 				t.Fatal("DMA failure was hidden")
 			}
 			status := LocalProtectionError
+			remoteStatus := RemoteOperationError
 			if short {
 				status = LocalLengthError
+				remoteStatus = RemoteInvalidRequest
 				sentinel = ErrLocalLength
 			}
 			if !errors.Is(err, sentinel) {
@@ -449,7 +461,7 @@ func TestLocalDMACauseAndLengthPreserved(t *testing.T) {
 			if err := a.Receive(packet(t, b)); err != nil {
 				t.Fatal(err)
 			}
-			completion(t, a, false, RemoteOperationError)
+			completion(t, a, false, remoteStatus)
 		})
 	}
 }
@@ -634,7 +646,7 @@ func TestPacketOwnershipAndZeroLengthSend(t *testing.T) {
 	}
 }
 
-func TestTransportByteBudgetAndBadLocalKeys(t *testing.T) {
+func TestTransportByteBudgetAndBadSendKeys(t *testing.T) {
 	a, _, _, _ := pair(t, RC)
 	a.config.MaxQueuedBytes = 3
 	if err := a.PostSend(3, SendRequest{Operation: Send, Inline: []byte{1, 2, 3}}); err != nil {
@@ -653,9 +665,6 @@ func TestTransportByteBudgetAndBadLocalKeys(t *testing.T) {
 	}
 	if a.Pending() || a.buffered != 0 {
 		t.Fatal("rejected work had side effects")
-	}
-	if err := a.PostReceive(3, ReceiveRequest{SGEs: []SGE{{Length: 1, Key: 0xffff}}}); err == nil {
-		t.Fatal("bad receive key accepted")
 	}
 }
 

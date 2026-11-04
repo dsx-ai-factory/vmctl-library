@@ -392,7 +392,7 @@ func TestInfiniBandMaximumAdvertisedSendSGEs(t *testing.T) {
 		name   string
 		opcode byte
 		sges   int
-	}{{"send-15", 0x0a, 15}, {"write-14", 0x08, 14}, {"read-14", 0x10, 14}} {
+	}{{"send-31", 0x0a, 31}, {"write-30", 0x08, 30}, {"read-30", 0x10, 30}} {
 		t.Run(test.name, func(t *testing.T) {
 			a, am, b, bm, aq, _ := ibPair(t, 0)
 			var payload []byte
@@ -414,9 +414,9 @@ func TestInfiniBandMaximumAdvertisedSendSGEs(t *testing.T) {
 				ibSGE(bm.data[0x50000:], 0x70000, uint32(len(payload)))
 				binary.BigEndian.PutUint32(bm.data[0x30010:], 1)
 			}
-			w := am.data[0x50080:0x50180]
+			w := am.data[0x50080:0x50280]
 			w[3], w[11] = test.opcode, 8
-			binary.BigEndian.PutUint32(w[4:], aq<<8|16)
+			binary.BigEndian.PutUint32(w[4:], aq<<8|32)
 			offset := 16
 			if test.opcode != 0x0a {
 				offset = 32
@@ -426,7 +426,7 @@ func TestInfiniBandMaximumAdvertisedSendSGEs(t *testing.T) {
 			for i := 0; i < test.sges; i++ {
 				ibSGE(w[offset+16*i:], uint64(0x60000+1024*i), 513)
 			}
-			binary.BigEndian.PutUint32(am.data[0x30014:], 4)
+			binary.BigEndian.PutUint32(am.data[0x30014:], 8)
 			a.ringSQ(2, aq)
 			ibPump(t, a, b)
 			if a.cqs[1].producer != 1 || am.data[0x4003f] != 0 {
@@ -453,7 +453,7 @@ func TestInfiniBandMaximumAdvertisedSendSGEs(t *testing.T) {
 
 func TestInfiniBandSendAndReceiveDescriptorLimits(t *testing.T) {
 	for _, receive := range []bool{false, true} {
-		limit := 15
+		limit := 31
 		if receive {
 			limit = 8
 		}

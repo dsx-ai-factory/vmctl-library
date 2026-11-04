@@ -37,15 +37,57 @@ uses reserved XRCD handles during initialization. XRC data QPs remain explicitly
 unsupported. Likewise, the driver's default shared-receive resources exist for
 initialization; this does not provide application SRQ data traffic.
 
-The data path supports RC SEND/RECV, RDMA READ/WRITE, and UD unicast, including
-local delivery between QPs on one HCA. RC messages are limited to 1 MiB and
-segmented at the QP's MTU; UD messages must fit the active port MTU. Supported
-MTUs are 256 through 4096 bytes. The device advertises 64 QPs, including kernel
-and management reservations, and bounds buffered requests and read replies to
-8 MiB per HCA, with separate bounded packet queues. Application capacity is
-therefore lower than the total resource limits.
-Global routing headers, multicast, immediate-data operations, remote atomics,
-IPoIB, and RDMA CM are outside this profile.
+The data path supports RC SEND/RECV, RDMA READ/WRITE, eight-byte
+compare-and-swap/fetch-and-add, UC SEND/WRITE, and UD unicast. Local QPs and the
+authenticated cable peer can use LID addressing or unicast global address handles.
+UD receives reserve the standard 40-byte GRH prefix and report `IBV_WC_GRH` when
+a GRH is present. The global path validates both source and destination GIDs;
+multicast and routing between subnets are not implemented.
+
+RC and UC messages are limited to 1 MiB and segmented at the QP's MTU; UD
+messages must fit the active port MTU. Supported MTUs are 256 through 4096 bytes.
+The device advertises 128 verbs QPs, with 127 ordinary QP slots and one slot
+reserved for the stock driver's UMR QP, 128 protection domains, 128 completion
+queues, 128 user contexts, 1,024
+maximum application work requests, and read/atomic depth 16. Execution within an
+RC QP is serialized; the depth permits queued requests, not parallel hardware
+execution. Buffered requests and read replies are bounded to 8 MiB per HCA,
+with separate bounded packet/completion queues. Application capacity is lower
+than the total resource limits because the stock driver owns reserved resources.
+
+An ACK timeout of zero disables the RC acknowledgement timer, as required by
+the verbs interface. Finite timeout values retain bounded retries; explicit
+receiver-not-ready and sequence NAKs still trigger retries with the ACK timer
+disabled. Applications that select an infinite timeout remain responsible for
+cancelling stalled work or destroying the QP.
+
+The HCA supports 16,384 memory-key records, including the stock driver's cached
+registrations. An unused cached record reserves translation capacity without
+allocating a page table. Tables grow when the driver supplies mappings, with
+262,144 entries per key and 4,194,304 allocated table entries (32 MiB) across the HCA.
+Failed updates preserve the existing registration; destroying keys or resetting
+the HCA releases their table storage. These bounds are separate from the 1 MiB
+message limit and the 8 MiB buffered-data limit.
+
+Send descriptors can occupy up to 512 bytes, allowing ordinary inline SENDs
+through the stock mlx5 provider. Actual inline and scatter/gather limits depend
+on QP type and the provider's descriptor overhead; applications must use the
+capabilities returned when they create the QP.
+
+Atomics enforce the MR's remote-atomic permission independently of remote
+read/write permissions. They are serialized across QPs on one HCA, return the
+original value in host byte order, and replay cached replies after a lost ACK
+without executing the operation twice. They do not provide atomicity with guest
+CPU accesses or another HCA. UC retains unreliable delivery: local send completion
+does not establish receipt. Cable/QP lifetime retirement flushes UC work and
+requires fresh connected resources, without fabricating an RC retry error.
+
+Extended CQs support the stock `IGNORE_OVERRUN` option; ordinary CQs retain
+overrun events and QP failure behavior. Multicast, immediate-data operations,
+IPoIB, RDMA CM, application SRQs, XRC/DC traffic, and GPU/RoCE features remain
+outside this profile. The new upstream qualification workflow records each
+selected test, explicit skips, and the discovered tests outside its profile;
+passing a profile is not full InfiniBand or ConnectX hardware certification.
 
 ## Prepare the host
 
@@ -119,8 +161,9 @@ cleanup failure makes the run fail and appears separately in its report.
 4. Run the compiled `ib-conformance` probe in both directions. RDMA WRITE and
    READ verify all 8 KiB of the registered buffers after a 1 KiB transfer at an
    unaligned offset crossing a page boundary. UD verifies the payload, receive
-   length, and 40-byte reserved prefix with `IBV_WC_GRH` clear; this profile does
-   not generate a valid GRH. Negative scenarios exercise invalid lkey/rkey,
+   length, and 40-byte reserved prefix with `IBV_WC_GRH` clear. These
+   LID-only cases leave the reserved prefix unchanged; the upstream profile
+   separately exercises global address handles. Negative scenarios exercise invalid lkey/rkey,
    stale rkey, missing remote read/write permission, cross-PD access, an
    out-of-range write, and an incorrect UD Q_Key. Each requires the expected
    error completion or drop and verifies that unauthorized memory is unchanged.
@@ -360,6 +403,24 @@ regressions provide test infrastructure; they do not establish successful guest
 fault qualification by themselves.
 
 ## Recorded validation
+
+### Upstream compatibility extension, 2026-11-04
+
+The current extension adds UC, atomics, unicast global addressing, lazy memory
+translation tables, larger bounded resource pools, and corrected ACK timeout
+handling. Local model/transport regressions and all 104 host-safe example tests
+pass. A full native AMD64/ARM64 rerun of this combined source is pending;
+the older qualification records below do not establish that the new extension
+has passed every live gate.
+
+The preceding candidate passed 52 perftest pairs, 72 Pyverbs tests with six
+explicit allowed skips, and 61 of 63 selected Google tests on AMD64. The two
+remaining failures exposed the zero-timeout and retained-resource limits fixed
+in this extension; unchanged upstream tests must confirm those fixes. That
+candidate also passed driver unbind/rebind and 14 queue-stress pairs. PCI
+function reset remains unqualified because the installed native frontend does
+not expose FLR/AF-FLR. Public NICo coverage is limited to its unchanged IB
+discovery function and classifier tests, not a complete controller deployment.
 
 ### ARM64, 2026-10-30
 

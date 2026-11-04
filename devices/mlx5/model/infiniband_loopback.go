@@ -21,6 +21,9 @@ func (m *Model) validateInfiniBandLoopback(p transport.Packet) error {
 	if !p.Local || p.DestinationLID != lid || lid == 0 || lid == 0xffff {
 		return ibFailure("InfiniBand local packet address is no longer valid", nil)
 	}
+	if p.Route.Present && (!m.localInfiniBandGID(p.Route.DestinationGID) || !m.localInfiniBandGID(p.Route.SourceGID)) {
+		return ibFailure("InfiniBand local packet GID is no longer assigned to the port", nil)
+	}
 	if !p.SourceSMA && !m.ib.engine.CanTransmit(p) {
 		return ibFailure("InfiniBand local transmitter is no longer ready", nil)
 	}
@@ -35,7 +38,7 @@ func (m *Model) validateInfiniBandLoopback(p transport.Packet) error {
 	if !sourceOK || !destinationOK {
 		return ibFailure("stale InfiniBand local QP packet", fmt.Errorf("source QP %d generation %d destination QP %d generation %d", p.SourceQPN, p.SourceGeneration, p.DestinationQPN, p.DestinationGeneration))
 	}
-	if q := m.ib.qps[p.DestinationQPN]; q != nil && q.config.Type == transport.RC {
+	if q := m.ib.qps[p.DestinationQPN]; q != nil && q.config.Type != transport.UD {
 		if q.config.DestinationQPN != p.SourceQPN || s.localBound[p.DestinationQPN] != 0 && s.localBound[p.DestinationQPN] != p.SourceGeneration {
 			return ibFailure("InfiniBand local connected peer does not match", nil)
 		}

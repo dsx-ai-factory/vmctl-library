@@ -48,6 +48,9 @@ func (m *Model) applyUMR(sq *nicObject, w []byte) (bool, error) {
 	// fewer entries. Permit only the final alignment padding; it must be
 	// zero and must never extend the key's translation capacity.
 	capacity := uint64(len(pages))
+	if m.ib != nil {
+		capacity = get(old, "mkc", "translations_octword_size") * 2
+	}
 	padded := (capacity + 7) &^ uint64(7)
 	if offset > capacity || count > padded-offset {
 		return false, nil
@@ -74,7 +77,17 @@ func (m *Model) applyUMR(sq *nicObject, w []byte) (bool, error) {
 	if !allZero(data[entries*8:]) {
 		return false, nil
 	}
-	next := append([]uint64(nil), pages...)
+	materialized := uint64(len(pages))
+	if entries != 0 {
+		materialized = max(materialized, offset+entries)
+	}
+	if m.ib != nil && !m.canGrowInfiniBandMTT(materialized-uint64(len(pages))) {
+		return false, nil
+	}
+	// Copy before modifying so a failed upload or activation cannot change
+	// the published registration. make preserves empty reserved IB tables.
+	next := make([]uint64, materialized)
+	copy(next, pages)
 	for i := uint64(0); i < entries; i++ {
 		next[offset+i] = binary.BigEndian.Uint64(data[i*8:])
 	}
@@ -82,10 +95,15 @@ func (m *Model) applyUMR(sq *nicObject, w []byte) (bool, error) {
 		start, length := get(ctx, "mkc", "start_addr"), get(ctx, "mkc", "len")
 		shift := uint(get(ctx, "mkc", "log_page_size"))
 		size := uint64(1) << shift
-		if length == 0 || start > ^uint64(0)-length || length > uint64(len(next))*size-(start&(size-1)) {
+		if length == 0 || start > ^uint64(0)-length {
 			return false, nil
 		}
-		n := ((start & (size - 1)) + length + size - 1) >> shift
+		// Use the last-byte offset to avoid rounding overflow, and check
+		// materialized length before slicing a still-empty reserved table.
+		n := (((start & (size - 1)) + length - 1) >> shift) + 1
+		if n > uint64(len(next)) {
+			return false, nil
+		}
 		for _, p := range next[:n] {
 			if p & ^uint64(3) == 0 || p&(size-1) & ^uint64(3) != 0 || p & ^uint64(3) > ^uint64(0)-size+1 {
 				return false, nil
@@ -94,6 +112,22 @@ func (m *Model) applyUMR(sq *nicObject, w []byte) (bool, error) {
 	}
 	m.mkeys[id], m.mkeyPages[id] = ctx, next
 	return true, nil
+}
+
+// Descriptor reservations do not consume MTT RAM. Count only materialized
+// prefixes; destroy and reset reclaim them by removing the existing map entries.
+func (m *Model) canGrowInfiniBandMTT(growth uint64) bool {
+	if growth == 0 {
+		return true
+	}
+	used := growth
+	for _, pages := range m.mkeyPages {
+		used += uint64(len(pages))
+		if used > infiniBandMTTEntryBudget {
+			return false
+		}
+	}
+	return used <= infiniBandMTTEntryBudget
 }
 
 // keyRange checks the entire span before any packet DMA, including page access.

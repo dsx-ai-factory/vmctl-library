@@ -78,7 +78,7 @@ func decodeInfiniBandSGEs(data []byte, receive bool) ([]transport.SGE, error) {
 		return nil, ibFailure("InfiniBand scatter list is not descriptor-aligned", nil)
 	}
 	var sges []transport.SGE
-	limit := 15
+	limit := 31
 	if receive {
 		limit = 8
 	}
@@ -117,25 +117,8 @@ func (m *Model) postInfiniBandReceive(q *infiniBandQP) (bool, error) {
 		return false, err
 	}
 	sges, err := decodeInfiniBandSGEs(data, true)
-	if err == nil && q.config.Type == transport.UD {
-		// UD reserves 40 bytes for a GRH even when the packet has no GRH.
-		left := uint32(40)
-		for i := range sges {
-			n := min(left, sges[i].Length)
-			if sges[i].Address > ^uint64(0)-uint64(n) {
-				err = ibFailure("InfiniBand receive address overflows", nil)
-				break
-			}
-			sges[i].Address += uint64(n)
-			sges[i].Length -= n
-			left -= n
-		}
-		if left != 0 {
-			err = ibFailure("InfiniBand UD receive lacks its GRH reservation", nil)
-		}
-	}
 	if err == nil {
-		err = m.ib.engine.PostReceive(id, transport.ReceiveRequest{WorkID: work, SGEs: sges})
+		err = m.ib.engine.PostReceive(id, transport.ReceiveRequest{WorkID: work, SGEs: sges, ReserveGRH: q.config.Type == transport.UD})
 	}
 	if errors.Is(err, transport.ErrCapacity) {
 		return false, nil
@@ -171,7 +154,7 @@ func (m *Model) postInfiniBandSend(q *infiniBandQP, producer uint32) (bool, erro
 		}
 		return done, err
 	}
-	if ds == 0 || ds > 16 || blocks > (producer-q.sendConsumer)&0xffff || binary.BigEndian.Uint32(ctrl[4:8])>>8 != q.config.QPN || uint32(binary.BigEndian.Uint16(ctrl[1:3])) != q.sendConsumer&0xffff {
+	if ds == 0 || ds > 32 || blocks > (producer-q.sendConsumer)&0xffff || binary.BigEndian.Uint32(ctrl[4:8])>>8 != q.config.QPN || uint32(binary.BigEndian.Uint16(ctrl[1:3])) != q.sendConsumer&0xffff {
 		err := ibFailure("invalid InfiniBand send WQE", fmt.Errorf("QP %d counter %d opcode %#x segments %d", q.config.QPN, q.sendConsumer, opcode, ds))
 		done, completionErr := m.queueInfiniBandWorkFailure(q, transport.Completion{QPN: q.config.QPN, WorkID: work, Status: transport.LocalQPError, Err: err})
 		if !done {
@@ -223,6 +206,10 @@ func decodeInfiniBandSend(q *infiniBandQP, w []byte, work uint64) (transport.Sen
 		r.Operation = transport.Write
 	case 0x10:
 		r.Operation = transport.Read
+	case 0x11:
+		r.Operation = transport.CompareSwap
+	case 0x12:
+		r.Operation = transport.FetchAdd
 	default:
 		return r, ibFailure("unsupported InfiniBand work request opcode", fmt.Errorf("opcode %#x", w[3]))
 	}
@@ -231,24 +218,34 @@ func decodeInfiniBandSend(q *infiniBandQP, w []byte, work uint64) (transport.Sen
 			return r, ibFailure("invalid InfiniBand UD work request", nil)
 		}
 		av := w[16:64]
-		if binary.BigEndian.Uint32(av[28:32])&0x40000000 != 0 {
-			return r, ibFailure("InfiniBand global address handles are not supported", nil)
-		}
+		global := binary.BigEndian.Uint32(av[28:32])
+		r.Route = transport.GlobalRoute{Present: global&0x40000000 != 0, FlowLabel: global & 0xfffff,
+			TrafficClass: av[26], HopLimit: av[27], ServiceLevel: av[12] & 15}
+		r.SourceGIDIndex = uint16(global >> 20 & 0xff)
+		copy(r.Route.DestinationGID[:], av[32:48])
 		r.QKey = binary.BigEndian.Uint32(av[:4])
 		r.DestinationQPN = binary.BigEndian.Uint32(av[8:12]) & 0xffffff
 		r.DestinationLID = binary.BigEndian.Uint16(av[14:16])
 		offset = 64
-	} else if r.Operation == transport.Write || r.Operation == transport.Read {
+	} else if r.Operation != transport.Send {
 		if len(w) < 32 {
 			return r, ibFailure("InfiniBand remote work request lacks an address", nil)
 		}
 		r.RemoteAddress = binary.BigEndian.Uint64(w[16:24])
 		r.RemoteKey = binary.BigEndian.Uint32(w[24:28])
 		offset = 32
+		if r.Operation == transport.CompareSwap || r.Operation == transport.FetchAdd {
+			if q.config.Type != transport.RC || len(w) < 48 {
+				return r, ibFailure("invalid InfiniBand atomic work request", nil)
+			}
+			r.SwapAdd = binary.BigEndian.Uint64(w[32:40])
+			r.Compare = binary.BigEndian.Uint64(w[40:48])
+			offset = 48
+		}
 	}
 	if len(w) > offset && binary.BigEndian.Uint32(w[offset:offset+4])&0x80000000 != 0 {
 		length := int(binary.BigEndian.Uint32(w[offset:offset+4]) & 0x7fffffff)
-		if r.Operation == transport.Read || length > len(w)-offset-4 {
+		if r.Operation == transport.Read || r.Operation == transport.CompareSwap || r.Operation == transport.FetchAdd || length > len(w)-offset-4 {
 			return r, ibFailure("invalid InfiniBand inline work request", nil)
 		}
 		r.Inline = append([]byte{}, w[offset+4:offset+4+length]...)
@@ -377,7 +374,11 @@ func (m *Model) completeInfiniBand(c transport.Completion) (done bool, err error
 		}
 		binary.BigEndian.PutUint32(event[44:48], length)
 		binary.BigEndian.PutUint16(event[22:24], c.SourceLID)
-		binary.BigEndian.PutUint32(event[24:28], c.SourceQPN&0xffffff)
+		flags := c.SourceQPN&0xffffff | uint32(c.ServiceLevel&15)<<24
+		if c.GRH {
+			flags |= 1 << 28
+		}
+		binary.BigEndian.PutUint32(event[24:28], flags)
 	}
 	if c.Status != transport.Success {
 		event[63] = 0xd0

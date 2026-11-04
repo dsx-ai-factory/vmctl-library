@@ -23,7 +23,7 @@ const ibSessionHeader = 40
 const ibSessionMagic = "VMIBQP01"
 const ibSessionSnapshot = 1
 const ibSessionData = 2
-const ibSessionMaxQPs = 64
+const ibSessionMaxQPs = infiniBandMaxQPs
 
 type infiniBandSessions struct {
 	sequence     uint64
@@ -162,7 +162,7 @@ func (m *Model) receiveInfiniBandSession(b []byte) (transport.Packet, bool, erro
 		for _, id := range ids {
 			q := m.ib.qps[id]
 			old := s.peer[q.config.DestinationQPN]
-			if q.config.Type == transport.RC && q.config.State >= transport.RTR && q.config.State != transport.Error && old != 0 && s.bound[id] == old && old != next[q.config.DestinationQPN] {
+			if q.config.Type != transport.UD && q.config.State >= transport.RTR && q.config.State != transport.Error && old != 0 && s.bound[id] == old && old != next[q.config.DestinationQPN] {
 				if err := m.failInfiniBandQP(q, ibFailure("InfiniBand connected peer QP lifetime changed", fmt.Errorf("local QP %d peer QP %d", id, q.config.DestinationQPN))); err != nil {
 					return zero, false, err
 				}
@@ -177,6 +177,9 @@ func (m *Model) receiveInfiniBandSession(b []byte) (transport.Packet, bool, erro
 	p, err := transport.Parse(b[ibSessionHeader:])
 	if err != nil {
 		return zero, false, err
+	}
+	if p.Route.Present && !m.localInfiniBandGID(p.Route.DestinationGID) {
+		return zero, false, ibFailure("InfiniBand cable destination GID does not match the port", nil)
 	}
 	source, destination := binary.BigEndian.Uint32(b[12:16]), binary.BigEndian.Uint32(b[16:20])
 	if source > transport.PSNMask || destination != p.DestinationQPN || p.Opcode == transport.OpUDSendOnly && p.SourceQPN != source {
@@ -196,11 +199,11 @@ func (m *Model) receiveInfiniBandSession(b []byte) (transport.Packet, bool, erro
 	if !sourceOK || !destinationOK {
 		return zero, false, ibFailure("stale InfiniBand QP session packet", fmt.Errorf("source QP %d generation %d destination QP %d generation %d", source, p.SourceGeneration, destination, p.DestinationGeneration))
 	}
-	if q := m.ib.qps[destination]; q != nil && q.config.Type == transport.RC && q.config.DestinationQPN != source {
+	if q := m.ib.qps[destination]; q != nil && q.config.Type != transport.UD && q.config.DestinationQPN != source {
 		return zero, false, ibFailure("InfiniBand connected source QP does not match", fmt.Errorf("expected %d actual %d", q.config.DestinationQPN, source))
 	}
-	if q := m.ib.qps[destination]; q != nil && q.config.Type == transport.RC {
-		if q.config.DestinationLID == m.ib.port.Snapshot().LID {
+	if q := m.ib.qps[destination]; q != nil && q.config.Type != transport.UD {
+		if q.config.Route.Present && m.localInfiniBandGID(q.config.Route.DestinationGID) || !q.config.Route.Present && q.config.DestinationLID == m.ib.port.Snapshot().LID {
 			return zero, false, ibFailure("InfiniBand cable packet addressed to a local connection", nil)
 		}
 		if s.bound[destination] != 0 && s.bound[destination] != p.SourceGeneration {
@@ -225,9 +228,23 @@ func (m *Model) currentInfiniBandSession(b []byte) bool {
 	source, destination := binary.BigEndian.Uint32(b[12:16]), binary.BigEndian.Uint32(b[16:20])
 	sg, dg := binary.BigEndian.Uint64(b[20:28]), binary.BigEndian.Uint64(b[28:36])
 	if b[9]&1 == 0 {
-		p := transport.Packet{SourceQPN: source, Opcode: b[ibSessionHeader+8]}
-		if p.Opcode == transport.OpACK && len(b) >= ibSessionHeader+24 {
-			p.Syndrome = b[ibSessionHeader+20]
+		header := ibSessionHeader + 8
+		if b[ibSessionHeader+1]&15 == 3 {
+			header += 40
+		}
+		if len(b) < header+12 {
+			return false
+		}
+		if header == ibSessionHeader+48 {
+			var sourceGID [16]byte
+			copy(sourceGID[:], b[ibSessionHeader+16:ibSessionHeader+32])
+			if !m.localInfiniBandGID(sourceGID) {
+				return false
+			}
+		}
+		p := transport.Packet{SourceQPN: source, Opcode: b[header]}
+		if p.Opcode == transport.OpACK && len(b) >= header+16 {
+			p.Syndrome = b[header+12]
 		}
 		if !m.ib.engine.CanTransmit(p) {
 			return false
@@ -243,11 +260,24 @@ func (m *Model) bindInfiniBandSend(q *infiniBandQP, r *transport.SendRequest) er
 	destination := q.config.DestinationQPN
 	lid := q.config.DestinationLID
 	if q.config.Type == transport.UD {
+		if err := m.resolveInfiniBandGlobalRoute(&r.Route, r.SourceGIDIndex, &r.DestinationLID); err != nil {
+			return err
+		}
 		destination = r.DestinationQPN
 		lid = r.DestinationLID
 	}
 	localLID := m.ib.port.Snapshot().LID
 	r.Local = localLID != 0 && localLID != 0xffff && lid == localLID
+	route := q.config.Route
+	if q.config.Type == transport.UD {
+		route = r.Route
+	}
+	if route.Present {
+		if !m.localInfiniBandGID(route.SourceGID) {
+			return ibFailure("InfiniBand source GID is no longer assigned to the port", nil)
+		}
+		r.Local = r.Local && m.localInfiniBandGID(route.DestinationGID)
+	}
 	// The implicit SMA exists without a guest QP0. Classify only the four-byte
 	// MAD prefix here; PostSend immediately copies/validates the entire payload.
 	if q.config.Type == transport.UD && destination == 0 {
@@ -274,7 +304,7 @@ func (m *Model) bindInfiniBandSend(q *infiniBandQP, r *transport.SendRequest) er
 	}
 	if r.Local {
 		r.DestinationGeneration = s.local[destination]
-		if q.config.Type == transport.RC {
+		if q.config.Type != transport.UD {
 			s.localBound[q.config.QPN] = r.DestinationGeneration
 			delete(s.bound, q.config.QPN)
 		}
@@ -295,7 +325,7 @@ func (m *Model) bindInfiniBandSend(q *infiniBandQP, r *transport.SendRequest) er
 	}
 	delete(s.waiting, q.config.QPN)
 	r.DestinationGeneration = s.peer[destination]
-	if q.config.Type == transport.RC {
+	if q.config.Type != transport.UD {
 		s.bound[q.config.QPN] = r.DestinationGeneration
 		delete(s.localBound, q.config.QPN)
 	}

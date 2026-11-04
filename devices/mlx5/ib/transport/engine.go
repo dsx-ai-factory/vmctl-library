@@ -24,6 +24,13 @@ type sendWork struct {
 	rnrWait    bool
 }
 
+func (w *sendWork) armACKTimeout(now time.Time, timeout time.Duration) {
+	w.deadline = time.Time{}
+	if timeout != 0 {
+		w.deadline = now.Add(timeout)
+	}
+}
+
 type incoming struct {
 	operation Operation
 	receive   ReceiveRequest
@@ -41,14 +48,15 @@ type readReply struct {
 }
 
 type queuePair struct {
-	config     QPConfig
-	sendPSN    uint32
-	receivePSN uint32
-	msn        uint32
-	sends      []*sendWork
-	receives   []ReceiveRequest
-	incoming   *incoming
-	reply      *readReply
+	config      QPConfig
+	sendPSN     uint32
+	receivePSN  uint32
+	msn         uint32
+	sends       []*sendWork
+	receives    []ReceiveRequest
+	incoming    *incoming
+	reply       *readReply
+	atomicReply *atomicReply
 }
 
 // Engine uses at most MaxQPs*(QueueDepth+1)*MaxMessage bytes for buffered data,
@@ -95,13 +103,19 @@ func New(config Config, memory Memory) (*Engine, error) {
 	if config.MaxQPs < 1 || config.MaxQPs > 1024 || config.QueueDepth < 1 || config.QueueDepth > 1024 || config.MaxSGEs < 1 || config.MaxSGEs > 64 || config.MaxMessage < 1 || config.MaxMessage > 1<<20 || config.PacketQueue < 1 || config.PacketQueue > 4096 || config.CompletionQueue < 1 || config.CompletionQueue > 1<<20 || config.MaxQueuedBytes < config.MaxMessage || config.MaxQueuedBytes > 256<<20 {
 		return nil, failure(0, "invalid InfiniBand transport resource limits", nil)
 	}
+	config.GIDs = slices.Clone(config.GIDs)
 	return &Engine{config: config, memory: memory, qps: make(map[uint32]*queuePair), now: time.Now()}, nil
 }
 
 func (e *Engine) SetLID(lid uint16) { e.config.LID = lid }
 
+func (e *Engine) SetGIDs(gids [][16]byte) { e.config.GIDs = slices.Clone(gids) }
+
 func validateQP(c QPConfig) error {
-	if c.QPN > PSNMask || c.DestinationQPN > PSNMask || c.SendPSN > PSNMask || c.ReceivePSN > PSNMask || c.Type > UD || c.State > Error || !validMTU(c.MTU) || c.Retry > 7 || c.RNRRetry > 7 || c.Timeout < 0 || c.RNRTimeout > 31 {
+	if err := c.Route.Validate(); err != nil {
+		return failure(c.QPN, "invalid InfiniBand queue-pair route", err)
+	}
+	if c.QPN > PSNMask || c.DestinationQPN > PSNMask || c.SendPSN > PSNMask || c.ReceivePSN > PSNMask || c.Type > UC || c.State > Error || !validMTU(c.MTU) || c.Retry > 7 || c.RNRRetry > 7 || c.Timeout < 0 || c.RNRTimeout > 31 {
 		return failure(c.QPN, "invalid InfiniBand queue-pair configuration", nil)
 	}
 	return nil
@@ -119,9 +133,6 @@ func (e *Engine) CreateQP(c QPConfig) error {
 	}
 	if len(e.qps) >= e.config.MaxQPs {
 		return failure(c.QPN, "InfiniBand queue-pair capacity is exhausted", ErrCapacity)
-	}
-	if c.Timeout == 0 {
-		c.Timeout = 100 * time.Millisecond
 	}
 	e.qps[c.QPN] = &queuePair{config: c, sendPSN: c.SendPSN, receivePSN: c.ReceivePSN}
 	e.order = append(e.order, c.QPN)
@@ -153,9 +164,6 @@ func (e *Engine) ModifyQP(c QPConfig) error {
 	legal := c.State == Reset || c.State == Error || c.State == old.State || (old.State == Reset && c.State == Init) || (old.State == Init && c.State == RTR) || (old.State == RTR && c.State == RTS)
 	if !legal {
 		return failure(c.QPN, "invalid InfiniBand queue-pair state transition", fmt.Errorf("state %d to %d", old.State, c.State))
-	}
-	if c.Timeout == 0 {
-		c.Timeout = old.Timeout
 	}
 	if c.State == Error {
 		return e.fail(q, Flushed, failure(c.QPN, "InfiniBand queue pair entered ERROR", nil))
@@ -229,7 +237,11 @@ func (e *Engine) Disconnect() error {
 			}
 			continue
 		}
-		result = errors.Join(result, e.fail(q, RetryExceeded, failure(n, "InfiniBand peer disconnected", nil)))
+		status := RetryExceeded
+		if q.config.Type == UC {
+			status = Flushed
+		}
+		result = errors.Join(result, e.fail(q, status, failure(n, "InfiniBand peer disconnected", nil)))
 	}
 	return result
 }
@@ -267,8 +279,21 @@ func (e *Engine) PostReceive(qpn uint32, r ReceiveRequest) error {
 	if len(q.receives) >= e.config.QueueDepth {
 		return failure(qpn, "InfiniBand receive queue is full", ErrCapacity)
 	}
-	if _, err := e.validateSGEs(q, r.SGEs, LocalWrite); err != nil {
-		return err
+	// Admit bounded descriptors, then validate memory when an incoming packet
+	// consumes them. Re-registration can change a key's PD/access after posting;
+	// RC must report that failure to both the receiver and requesting peer.
+	if len(r.SGEs) > e.config.MaxSGEs {
+		return failure(qpn, "InfiniBand receive scatter/gather limit exceeded", nil)
+	}
+	var capacity uint64
+	for _, s := range r.SGEs {
+		capacity += uint64(s.Length)
+	}
+	if capacity > uint64(e.config.MaxMessage) {
+		return failure(qpn, "InfiniBand receive memory range exceeds its limit", nil)
+	}
+	if r.ReserveGRH && q.config.Type != UD {
+		return failure(qpn, "InfiniBand GRH reservation requires a UD queue pair", nil)
 	}
 	r.SGEs = slices.Clone(r.SGEs)
 	q.receives = append(q.receives, r)
@@ -286,10 +311,20 @@ func (e *Engine) PostSend(qpn uint32, r SendRequest) error {
 	if len(q.sends) >= e.config.QueueDepth {
 		return failure(qpn, "InfiniBand send queue is full", ErrCapacity)
 	}
-	if r.Operation > Read || q.config.Type == UD && r.Operation != Send || r.DestinationQPN > PSNMask {
+	route := q.config.Route
+	if q.config.Type == UD {
+		route = r.Route
+	}
+	if err := route.Validate(); err != nil {
+		return failure(qpn, "invalid InfiniBand send route", err)
+	}
+	if route.Present && !slices.Contains(e.config.GIDs, route.SourceGID) {
+		return failure(qpn, "InfiniBand source GID is no longer assigned to the port", nil)
+	}
+	if r.Operation > FetchAdd || q.config.Type == UD && r.Operation != Send || q.config.Type == UC && r.Operation > Write || r.DestinationQPN > PSNMask {
 		return failure(qpn, "unsupported InfiniBand work request", nil)
 	}
-	if r.Inline != nil && (r.Operation == Read || len(r.SGEs) != 0) {
+	if r.Inline != nil && (r.Operation >= Read || len(r.SGEs) != 0) {
 		return failure(qpn, "invalid inline InfiniBand work request", nil)
 	}
 	w := &sendWork{request: r}
@@ -306,7 +341,7 @@ func (e *Engine) PostSend(qpn uint32, r SendRequest) error {
 		w.length = uint32(len(w.data))
 	} else {
 		access := LocalRead
-		if r.Operation == Read {
+		if r.Operation >= Read {
 			access = LocalWrite
 		}
 		length, err := e.validateSGEs(q, r.SGEs, access)
@@ -314,7 +349,7 @@ func (e *Engine) PostSend(qpn uint32, r SendRequest) error {
 			return err
 		}
 		w.length = length
-		if r.Operation != Read {
+		if r.Operation < Read {
 			if e.buffered+int(length) > e.config.MaxQueuedBytes {
 				return failure(qpn, "InfiniBand buffered-byte limit exceeded", ErrCapacity)
 			}
@@ -329,6 +364,9 @@ func (e *Engine) PostSend(qpn uint32, r SendRequest) error {
 				offset += s.Length
 			}
 		}
+	}
+	if r.Operation >= CompareSwap && (w.length != 8 || r.RemoteAddress&7 != 0) {
+		return failure(qpn, "InfiniBand atomics require an eight-byte result and aligned remote address", nil)
 	}
 	if r.RemoteAddress > math.MaxUint64-uint64(w.length) {
 		return failure(qpn, "InfiniBand remote address overflows", nil)
@@ -449,7 +487,7 @@ func (e *Engine) completion(c Completion) error {
 }
 
 func (e *Engine) basePacket(q *queuePair) Packet {
-	return Packet{SourceLID: e.config.LID, SourceQPN: q.config.QPN, DestinationLID: q.config.DestinationLID, DestinationQPN: q.config.DestinationQPN, PSN: q.sendPSN, PKey: q.config.PKey}
+	return Packet{SourceLID: e.config.LID, SourceQPN: q.config.QPN, DestinationLID: q.config.DestinationLID, DestinationQPN: q.config.DestinationQPN, PSN: q.sendPSN, PKey: q.config.PKey, Route: q.config.Route}
 }
 
 func (e *Engine) progress() error {
@@ -502,6 +540,7 @@ func (e *Engine) progress() error {
 		p.Solicited = w.request.Solicited
 		if q.config.Type == UD {
 			p.Opcode = OpUDSendOnly
+			p.Route = w.request.Route
 			p.DestinationLID, p.DestinationQPN = w.request.DestinationLID, w.request.DestinationQPN
 			p.QKey = w.request.QKey
 			if p.QKey&0x80000000 != 0 {
@@ -516,8 +555,22 @@ func (e *Engine) progress() error {
 			}
 			continue
 		}
+		if q.config.Type == UC {
+			if err := e.progressUC(q, w, p); err != nil {
+				return err
+			}
+			e.nextQueue = (index + 1) % count
+			continue
+		}
 		p.AckRequest = true
-		if w.request.Operation == Read {
+		if w.request.Operation >= CompareSwap {
+			p.Opcode = OpCompareSwap
+			if w.request.Operation == FetchAdd {
+				p.Opcode = OpFetchAdd
+			}
+			p.RemoteAddress, p.RemoteKey = w.request.RemoteAddress, w.request.RemoteKey
+			p.Compare, p.SwapAdd = w.request.Compare, w.request.SwapAdd
+		} else if w.request.Operation == Read {
 			p.Opcode, p.RemoteAddress, p.RemoteKey, p.Length = OpReadRequest, w.request.RemoteAddress, w.request.RemoteKey, w.length
 			w.readPSN = q.sendPSN
 		} else {
@@ -537,7 +590,7 @@ func (e *Engine) progress() error {
 			}
 		}
 		w.packet = &p
-		w.deadline = e.now.Add(q.config.Timeout)
+		w.armACKTimeout(e.now, q.config.Timeout)
 		e.packets = append(e.packets, p)
 		e.nextQueue = (index + 1) % count
 	}
@@ -573,7 +626,9 @@ func (e *Engine) Tick(now time.Time) error {
 			continue
 		}
 		w := q.sends[0]
-		if w.packet == nil || now.Before(w.deadline) {
+		// A zero deadline disables only ACK timeout retransmission. RNR and
+		// sequence NAKs set their own deadline even when ACK timeout is zero.
+		if w.packet == nil || w.deadline.IsZero() || now.Before(w.deadline) {
 			continue
 		}
 		if !w.rnrWait && w.retries >= q.config.Retry {
@@ -589,7 +644,7 @@ func (e *Engine) Tick(now time.Time) error {
 			w.retries++
 		}
 		w.rnrWait = false
-		w.deadline = now.Add(q.config.Timeout)
+		w.armACKTimeout(now, q.config.Timeout)
 		e.packets = append(e.packets, *w.packet)
 	}
 	return e.progress()
@@ -618,6 +673,7 @@ func (e *Engine) fail(q *queuePair, status Status, cause error) error {
 	}
 	e.releaseBuffers(q)
 	q.sends, q.receives, q.incoming, q.reply = nil, nil, nil, nil
+	q.atomicReply = nil
 	return result
 }
 

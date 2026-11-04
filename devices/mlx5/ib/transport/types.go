@@ -34,6 +34,7 @@ const (
 	LocalWrite
 	RemoteRead
 	RemoteWrite
+	RemoteAtomic
 )
 
 // Memory validates an entire range before accessing it. Implementations must
@@ -50,6 +51,7 @@ type QPType uint8
 const (
 	RC QPType = iota
 	UD
+	UC
 )
 
 type State uint8
@@ -68,6 +70,8 @@ const (
 	Send Operation = iota
 	Write
 	Read
+	CompareSwap
+	FetchAdd
 )
 
 // Status values follow ib_wc_status for the implemented completion subset.
@@ -93,17 +97,20 @@ type SGE struct {
 }
 
 type SendRequest struct {
-	WorkID         uint64
-	Operation      Operation
-	SGEs           []SGE
-	Inline         []byte // Non-nil selects inline SEND/WRITE data, including an empty payload.
-	RemoteAddress  uint64
-	RemoteKey      uint32
-	DestinationQPN uint32 // UD only; RC uses QPConfig.
-	DestinationLID uint16 // UD only.
-	QKey           uint32 // UD only; high bit selects the local QP Q_Key.
-	Signaled       bool
-	Solicited      bool
+	WorkID           uint64
+	Operation        Operation
+	SGEs             []SGE
+	Inline           []byte // Non-nil selects inline SEND/WRITE data, including an empty payload.
+	RemoteAddress    uint64
+	RemoteKey        uint32
+	Compare, SwapAdd uint64      // Standard eight-byte atomic operands.
+	DestinationQPN   uint32      // UD only; RC uses QPConfig.
+	DestinationLID   uint16      // UD only.
+	SourceGIDIndex   uint16      // UD address-vector SGID table selector.
+	Route            GlobalRoute // UD only; connected QPs use QPConfig.
+	QKey             uint32      // UD only; high bit selects the local QP Q_Key.
+	Signaled         bool
+	Solicited        bool
 	// Opaque adapter-owned lifecycle tokens. They are never rewritten on retry.
 	SourceGeneration      uint64
 	DestinationGeneration uint64
@@ -113,19 +120,24 @@ type SendRequest struct {
 type ReceiveRequest struct {
 	WorkID uint64
 	SGEs   []SGE
+	// ReserveGRH selects the verbs UD receive layout: a 40-byte GRH area
+	// precedes the payload, even when the received packet has no GRH.
+	ReserveGRH bool
 }
 
 type Completion struct {
-	QPN       uint32
-	WorkID    uint64
-	Operation Operation
-	Receive   bool
-	Length    uint32
-	SourceQPN uint32
-	SourceLID uint16
-	Solicited bool
-	Status    Status
-	Err       error // Preserved cause; caller owns rendering at the completion boundary.
+	QPN          uint32
+	WorkID       uint64
+	Operation    Operation
+	Receive      bool
+	Length       uint32
+	SourceQPN    uint32
+	SourceLID    uint16
+	Solicited    bool
+	GRH          bool
+	ServiceLevel uint8
+	Status       Status
+	Err          error // Preserved cause; caller owns rendering at the completion boundary.
 }
 
 type QPConfig struct {
@@ -137,19 +149,22 @@ type QPConfig struct {
 	QKey           uint32
 	DestinationQPN uint32
 	DestinationLID uint16
+	Route          GlobalRoute
 	SendPSN        uint32
 	ReceivePSN     uint32
-	MTU            int   // 256, 512, 1024, 2048 or 4096.
-	Retry          uint8 // 0..7 retransmissions; finite in this functional profile.
-	RNRRetry       uint8 // 0..6 retransmissions; 7 retries until cancellation/reset.
-	Timeout        time.Duration
+	MTU            int           // 256, 512, 1024, 2048 or 4096.
+	Retry          uint8         // 0..7 retransmissions; finite in this functional profile.
+	RNRRetry       uint8         // 0..6 retransmissions; 7 retries until cancellation/reset.
+	Timeout        time.Duration // Zero disables the ACK timer; RNR/sequence NAKs still retry.
 	RemoteRead     bool
 	RemoteWrite    bool
+	RemoteAtomic   bool
 	RNRTimeout     uint8 // AETH timer encoding, 0..31.
 }
 
 type Config struct {
 	LID             uint16
+	GIDs            [][16]byte
 	MaxQPs          int
 	QueueDepth      int
 	MaxSGEs         int

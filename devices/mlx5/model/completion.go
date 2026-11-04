@@ -26,7 +26,7 @@ func (m *Model) armCQ(uar uint32, doorbell [8]byte) error {
 		return nil
 	}
 	ci := binary.BigEndian.Uint32(doorbell[:]) & 0xffffff
-	if cq.pending(ci) > uint32(1)<<cq.ring.logSize {
+	if get(cq.context[:], "cqc", "oi") == 0 && cq.pending(ci) > uint32(1)<<cq.ring.logSize {
 		return nil
 	}
 	cq.armConsumer = ci
@@ -56,6 +56,12 @@ func (m *Model) cqAvailable(id uint32) (bool, error) {
 	cq := m.cqs[id]
 	if cq == nil {
 		return false, nil
+	}
+	// IBV_CREATE_CQ_ATTR_IGNORE_OVERRUN maps to the CQC's overrun-ignore
+	// bit. The producer keeps writing the cyclic ring even when it laps the
+	// consumer; unread CQEs may be overwritten, but the CQ and its QPs stay live.
+	if get(cq.context[:], "cqc", "oi") != 0 {
+		return true, nil
 	}
 	db := m.packetDMA.completionConsumer[:]
 	if err := m.memory.Read(cq.doorbell, db); err != nil {

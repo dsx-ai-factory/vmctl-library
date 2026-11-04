@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"time"
 )
 
@@ -25,7 +26,13 @@ func (e *Engine) Receive(p Packet) error {
 		return failure(p.DestinationQPN, "InfiniBand destination queue pair is not ready", nil)
 	}
 	management := q.config.QPN == 0
-	if !management && p.DestinationLID != e.config.LID {
+	if err := p.Route.Validate(); err != nil {
+		return failure(p.DestinationQPN, "invalid InfiniBand received route", err)
+	}
+	if p.Route.Present && !slices.Contains(e.config.GIDs, p.Route.DestinationGID) {
+		return failure(p.DestinationQPN, "InfiniBand destination GID does not match the port", nil)
+	}
+	if !management && p.DestinationLID != e.config.LID && !(p.Route.Present && p.DestinationLID == 0) {
 		return failure(p.DestinationQPN, "InfiniBand destination LID does not match", fmt.Errorf("expected LID %#04x; actual LID %#04x", e.config.LID, p.DestinationLID))
 	}
 	if management && p.DestinationLID != 0 && p.DestinationLID != 0xffff && p.DestinationLID != e.config.LID {
@@ -43,8 +50,23 @@ func (e *Engine) Receive(p Packet) error {
 		}
 		return e.receiveUD(q, p)
 	}
-	if p.Opcode == OpUDSendOnly || p.SourceLID != q.config.DestinationLID {
+	peerMatches := p.SourceLID == q.config.DestinationLID
+	if q.config.Route.Present {
+		peerMatches = p.Route.Present && p.Route.SourceGID == q.config.Route.DestinationGID && p.Route.DestinationGID == q.config.Route.SourceGID && (q.config.DestinationLID == 0 || p.SourceLID == q.config.DestinationLID)
+	} else if p.Route.Present {
+		peerMatches = false
+	}
+	if p.Opcode == OpUDSendOnly || !peerMatches {
 		return failure(p.DestinationQPN, "InfiniBand connected peer does not match", fmt.Errorf("expected source LID %#04x; actual source LID %#04x; opcode %#02x", q.config.DestinationLID, p.SourceLID, p.Opcode))
+	}
+	if q.config.Type == UC {
+		return e.receiveUC(q, p)
+	}
+	if isUCOpcode(p.Opcode) {
+		return failure(q.config.QPN, "unreliable packet addressed to an RC queue pair", nil)
+	}
+	if p.Opcode == OpAtomicACK {
+		return e.receiveAtomicResponse(q, p)
 	}
 	if p.Opcode == OpACK {
 		return e.receiveACK(q, p)
@@ -57,6 +79,14 @@ func (e *Engine) Receive(p Packet) error {
 	}
 	if p.PSN != q.receivePSN {
 		if beforePSN(p.PSN, q.receivePSN) {
+			if p.Opcode == OpCompareSwap || p.Opcode == OpFetchAdd {
+				if q.atomicReply != nil && sameAtomic(q.atomicReply.request, p) {
+					e.packets = append(e.packets, q.atomicReply.response)
+					return nil
+				}
+				e.ack(q, p, q.receivePSN, AckSequence)
+				return nil
+			}
 			if p.Opcode == OpReadRequest && q.reply != nil && sameRead(q.reply.request, p) {
 				q.reply.next = 0
 				return e.progress()
@@ -69,6 +99,7 @@ func (e *Engine) Receive(p Packet) error {
 		e.ack(q, p, q.receivePSN, AckSequence)
 		return nil
 	}
+	q.atomicReply = nil
 	if q.reply != nil {
 		// A new in-order request acknowledges receipt of the previous read.
 		e.buffered -= len(q.reply.data)
@@ -81,6 +112,8 @@ func (e *Engine) Receive(p Packet) error {
 		return e.receiveWrite(q, p)
 	case OpReadRequest:
 		return e.receiveReadRequest(q, p)
+	case OpCompareSwap, OpFetchAdd:
+		return e.receiveAtomicRequest(q, p)
 	default:
 		return e.reject(q, p, AckInvalid, RemoteInvalidRequest, failure(q.config.QPN, "unsupported InfiniBand request opcode", fmt.Errorf("opcode %#x", p.Opcode)))
 	}
@@ -97,7 +130,7 @@ func (e *Engine) receiveUD(q *queuePair, p Packet) error {
 		return failure(q.config.QPN, "InfiniBand completion queue overflow", nil)
 	}
 	r := q.receives[0]
-	if err := e.scatter(q, r.SGEs, 0, p.Payload); err != nil {
+	if err := e.scatterUD(q, r, p); err != nil {
 		q.receives = q.receives[1:]
 		status := LocalProtectionError
 		if errors.Is(err, ErrLocalLength) {
@@ -106,7 +139,7 @@ func (e *Engine) receiveUD(q *queuePair, p Packet) error {
 		return e.completion(Completion{QPN: q.config.QPN, WorkID: r.WorkID, Receive: true, Status: status, Err: err})
 	}
 	q.receives = q.receives[1:]
-	return e.completion(Completion{QPN: q.config.QPN, WorkID: r.WorkID, Receive: true, Length: uint32(len(p.Payload)), SourceQPN: p.SourceQPN, SourceLID: p.SourceLID, Solicited: p.Solicited})
+	return e.completion(Completion{QPN: q.config.QPN, WorkID: r.WorkID, Receive: true, Length: uint32(len(p.Payload)), SourceQPN: p.SourceQPN, SourceLID: p.SourceLID, Solicited: p.Solicited, GRH: p.Route.Present, ServiceLevel: p.Route.ServiceLevel})
 }
 
 func (e *Engine) ack(q *queuePair, request Packet, psn uint32, syndrome uint8) {
@@ -166,7 +199,7 @@ func (e *Engine) receiveACK(q *queuePair, p Packet) error {
 		}
 		return e.fail(q, status, failure(q.config.QPN, "InfiniBand peer rejected the work request", fmt.Errorf("NAK syndrome %#x", p.Syndrome)))
 	}
-	if p.Syndrome&0xe0 != 0 || w.request.Operation == Read {
+	if p.Syndrome&0xe0 != 0 || w.request.Operation >= Read {
 		return failure(q.config.QPN, "unexpected InfiniBand acknowledgement", nil)
 	}
 	w.offset += uint32(len(w.packet.Payload))
@@ -205,10 +238,12 @@ func (e *Engine) receiveSend(q *queuePair, p Packet) error {
 	}
 	if err := e.scatter(q, r.receive.SGEs, r.offset, p.Payload); err != nil {
 		status := LocalProtectionError
+		syndrome := byte(AckOperation)
 		if errors.Is(err, ErrLocalLength) {
 			status = LocalLengthError
+			syndrome = AckInvalid
 		}
-		return e.reject(q, p, AckOperation, status, err)
+		return e.reject(q, p, syndrome, status, err)
 	}
 	r.offset += uint32(len(p.Payload))
 	if last {
@@ -256,7 +291,7 @@ func (e *Engine) receiveWrite(q *queuePair, p Packet) error {
 }
 
 func sameRead(a, b Packet) bool {
-	return a.Local == b.Local && a.SourceGeneration == b.SourceGeneration && a.DestinationGeneration == b.DestinationGeneration && a.PSN == b.PSN && a.RemoteAddress == b.RemoteAddress && a.RemoteKey == b.RemoteKey && a.Length == b.Length
+	return a.Route == b.Route && a.Local == b.Local && a.SourceGeneration == b.SourceGeneration && a.DestinationGeneration == b.DestinationGeneration && a.PSN == b.PSN && a.RemoteAddress == b.RemoteAddress && a.RemoteKey == b.RemoteKey && a.Length == b.Length
 }
 
 func (e *Engine) receiveReadRequest(q *queuePair, p Packet) error {
@@ -289,6 +324,12 @@ func (e *Engine) receiveReadResponse(q *queuePair, p Packet) error {
 		return nil
 	}
 	w := q.sends[0]
+	// A delayed response from the completed READ can arrive after a queued
+	// SEND/WRITE/atomic has started. Ignore its retired PSN before checking
+	// the current operation, just as duplicate atomic/ACK responses do.
+	if w.packet != nil && beforePSN(p.PSN, w.packet.PSN) {
+		return nil
+	}
 	if w.packet == nil || w.request.Operation != Read {
 		return failure(q.config.QPN, "unexpected InfiniBand RDMA READ response", nil)
 	}
@@ -305,7 +346,7 @@ func (e *Engine) receiveReadResponse(q *queuePair, p Packet) error {
 	}
 	w.offset += uint32(len(p.Payload))
 	w.readPSN = nextPSN(w.readPSN)
-	w.deadline = e.now.Add(q.config.Timeout)
+	w.armACKTimeout(e.now, q.config.Timeout)
 	w.retries = 0
 	if last {
 		q.sendPSN = w.readPSN
@@ -338,6 +379,9 @@ func (e *Engine) scatter(q *queuePair, sges []SGE, offset uint32, data []byte) e
 			}
 			var err error
 			if pass == 0 {
+				if s.Address > math.MaxUint64-skip || s.Address+skip > math.MaxUint64-uint64(n) {
+					return failure(q.config.QPN, "InfiniBand receive memory address overflows", ErrLocalProtection)
+				}
 				err = e.memory.Validate(q.config.PD, s.Key, s.Address+skip, uint32(n), LocalWrite)
 			} else {
 				err = e.memory.Write(q.config.PD, s.Key, s.Address+skip, data[at:at+n], false)

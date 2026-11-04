@@ -26,13 +26,15 @@ func (d infiniBandMemory) Validate(pd, key uint32, address uint64, length uint32
 		permission = "rr"
 	case transport.RemoteWrite:
 		permission = "rw"
+	case transport.RemoteAtomic:
+		permission = "a"
 	default:
 		return ibFailure("invalid InfiniBand memory access type", nil)
 	}
 	if get(ctx, "mkc", permission) == 0 {
 		return ibFailure("InfiniBand memory permission denied", fmt.Errorf("PD %d key %#x required %s", pd, key, permission))
 	}
-	write := access == transport.LocalWrite || access == transport.RemoteWrite
+	write := access == transport.LocalWrite || access == transport.RemoteWrite || access == transport.RemoteAtomic
 	if m.registeredKeys[key>>8] != nil {
 		// Explicit DevX UMEM registrations are not part of this IB profile.
 		return ibFailure("InfiniBand requires a kernel-managed memory registration", nil)

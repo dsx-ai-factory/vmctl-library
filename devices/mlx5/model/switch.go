@@ -76,6 +76,9 @@ func (m *Model) maximumCaps() [256]byte {
 }
 
 func (m *Model) objectLimit(kind uint16) uint32 {
+	if m.ib != nil && kind == 0x400 {
+		return infiniBandMaxResources
+	}
 	if (m.sf != nil || m.parent != nil) && kind == 0x400 {
 		// MTU changes open replacement channels before closing the old set.
 		// Each channel needs RX, TX and two control CQs, plus a drop CQ.

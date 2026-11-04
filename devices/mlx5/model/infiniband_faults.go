@@ -120,16 +120,23 @@ func (m *Model) InfiniBandFaultStats() InfiniBandFaultStats {
 // Every delivered frame still traverses the normal validators before any DMA.
 func (f *infiniBandFaults) candidate(b []byte) (infiniBandFaultPacket, bool) {
 	var p infiniBandFaultPacket
-	if len(b) < ibSessionHeader+20 || len(b) > ibSessionHeader+4140 || string(b[:8]) != ibSessionMagic || b[8] != ibSessionData || b[9] != 0 || b[ibSessionHeader+9]&15 != 0 {
+	if len(b) < ibSessionHeader+20 || len(b) > ibSessionHeader+4180 || string(b[:8]) != ibSessionMagic || b[8] != ibSessionData || b[9] != 0 {
+		return p, false
+	}
+	header := ibSessionHeader + 8
+	if b[ibSessionHeader+1]&15 == 3 {
+		header += 40
+	}
+	if len(b) < header+12 || b[header+1]&15 != 0 {
 		return p, false
 	}
 	p.source, p.destination = binary.BigEndian.Uint32(b[12:16]), binary.BigEndian.Uint32(b[16:20])
 	p.sourceGeneration, p.destinationGeneration = binary.BigEndian.Uint64(b[20:28]), binary.BigEndian.Uint64(b[28:36])
-	p.psn = binary.BigEndian.Uint32(b[ibSessionHeader+16:ibSessionHeader+20]) & transport.PSNMask
+	p.psn = binary.BigEndian.Uint32(b[header+8:header+12]) & transport.PSNMask
 	if p.source <= 1 || p.destination <= 1 || p.source > transport.PSNMask || p.destination > transport.PSNMask || p.sourceGeneration < 2 || p.destinationGeneration < 2 {
 		return p, false
 	}
-	opcode := b[ibSessionHeader+8]
+	opcode := b[header]
 	p.opcode = opcode
 	if f.config.Target == "rc-read-response" {
 		if f.config.Mode == "reorder" {
@@ -140,9 +147,9 @@ func (f *infiniBandFaults) candidate(b []byte) (infiniBandFaultPacket, bool) {
 	target := ""
 	switch opcode {
 	case transport.OpSendFirst, transport.OpSendMiddle, transport.OpSendLast, transport.OpSendOnly,
-		transport.OpWriteFirst, transport.OpWriteMiddle, transport.OpWriteLast, transport.OpWriteOnly, transport.OpReadRequest:
+		transport.OpWriteFirst, transport.OpWriteMiddle, transport.OpWriteLast, transport.OpWriteOnly, transport.OpReadRequest, transport.OpCompareSwap, transport.OpFetchAdd:
 		target = "rc-request"
-	case transport.OpReadResponseFirst, transport.OpReadResponseMiddle, transport.OpReadResponseLast, transport.OpReadResponseOnly, transport.OpACK:
+	case transport.OpReadResponseFirst, transport.OpReadResponseMiddle, transport.OpReadResponseLast, transport.OpReadResponseOnly, transport.OpACK, transport.OpAtomicACK:
 		target = "rc-response"
 	case transport.OpUDSendOnly:
 		target = "ud"
@@ -200,7 +207,11 @@ func (f *infiniBandFaults) apply(data []byte) (out []byte, dropped bool) {
 		out = bytes.Clone(data)
 		// BTH transport-header version is reserved/unsupported in this profile.
 		// The existing parser rejects this frame; payload data is never modified.
-		out[ibSessionHeader+9] |= 1
+		header := ibSessionHeader + 8
+		if out[ibSessionHeader+1]&15 == 3 {
+			header += 40
+		}
+		out[header+1] |= 1
 		f.stats.Applied++
 		f.report("malformed", true, p, nil)
 		return out, false

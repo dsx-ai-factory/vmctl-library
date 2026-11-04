@@ -43,6 +43,11 @@ type infiniBandState struct {
 	faults       *infiniBandFaults
 }
 
+// Retained verbs clients need separate PDs and CQs even after their traffic
+// finishes. Keep the IB profile bounded at 128 objects of each advertised kind.
+const infiniBandLogMaxResources = 7
+const infiniBandMaxResources = 1 << infiniBandLogMaxResources
+
 // NewInfiniBand selects a distinct, single-port IB firmware profile. Identity
 // is provided by the device-owned persistent store before the guest starts.
 func NewInfiniBand(memory device.Memory, identity management.Config) (*Model, error) {
@@ -54,14 +59,15 @@ func NewInfiniBand(memory device.Memory, identity management.Config) (*Model, er
 	if err != nil {
 		return nil, err
 	}
-	engine, err := transport.New(transport.Config{MaxQPs: 64, QueueDepth: 1024,
-		MaxSGEs: 15, MaxMessage: 1 << 20, PacketQueue: 256,
+	engine, err := transport.New(transport.Config{MaxQPs: infiniBandMaxQPs, QueueDepth: 1024,
+		MaxSGEs: 31, MaxMessage: 1 << 20, PacketQueue: 256, MaxQueuedBytes: 8 << 20,
 		// A disconnect may flush every posted SQ/RQ entry at once.
-		CompletionQueue: 64 * (2*1024 + 1)}, infiniBandMemory{m})
+		CompletionQueue: infiniBandMaxQPs * (2*1024 + 1)}, infiniBandMemory{m})
 	if err != nil {
 		return nil, err
 	}
 	m.ib = &infiniBandState{port: port, engine: engine}
+	m.syncInfiniBandGIDs()
 	m.resetResources()
 	return m, nil
 }
@@ -79,6 +85,7 @@ func (m *Model) ConfigureInfiniBandIdentity(identity management.Config) error {
 		return err
 	}
 	m.ib.port = port
+	m.syncInfiniBandGIDs()
 	return nil
 }
 
@@ -90,12 +97,18 @@ func infiniBandCaps() [256]byte {
 		set(caps[:], "cmd_hca_cap", name, 0)
 	}
 	for name, value := range map[string]uint64{
-		"port_type": 0, "num_ports": 1, "rc": 1, "ud": 1, "vhca_id": 1,
+		"port_type": 0, "num_ports": 1, "rc": 1, "uc": 1, "ud": 1, "vhca_id": 1,
 		// PMA uses MAD_IFC: the driver's local counter helper does not
 		// initialize a complete wire reply header for received PMA requests.
 		"vport_counters": 0,
-		"log_max_msg":    20, "log_max_qp": 6, "log_max_qp_sz": 10,
-		"max_wqe_sz_sq": 256, "max_wqe_sz_rq": 128,
+		"log_max_msg":    20, "log_max_qp": infiniBandLogMaxResources, "log_max_qp_sz": 12,
+		"log_max_pd": infiniBandLogMaxResources, "log_max_cq": infiniBandLogMaxResources,
+		"log_max_uctx": infiniBandLogMaxResources,
+		"log_max_mkey": infiniBandLogMaxMKeys,
+		// Legacy mlx5 QPs reserve 192 bytes of operation overhead before
+		// inline data, even when the requested operation is ordinary SEND.
+		"max_wqe_sz_sq": 512, "max_wqe_sz_rq": 128,
+		"atomic": 1, "log_max_ra_req_qp": 4, "log_max_ra_res_qp": 4,
 	} {
 		set(caps[:], "cmd_hca_cap", name, value)
 	}
@@ -106,6 +119,8 @@ func (m *Model) resetInfiniBand() {
 	m.ib.faults.reset("reset")
 	m.ib.engine.Reset()
 	m.ib.port.Reset()
+	m.ib.engine.SetLID(0)
+	m.syncInfiniBandGIDs()
 	m.ib.port.SetLink(false)
 	m.ib.qps = make(map[uint32]*infiniBandQP)
 	m.ib.pending, m.ib.managementTX, m.ib.completion = nil, nil, nil
@@ -147,6 +162,9 @@ func (m *Model) infiniBandCommand(op uint16, in, out []byte) (bool, error) {
 			}
 		}
 		return true, m.infiniBandQPCommand(op, in, out)
+	}
+	if m.infiniBandAtomicCapsCommand(op, in, out) {
+		return true, nil
 	}
 	if op == 0x100 && binary.BigEndian.Uint16(in[6:8])>>1 != 0 {
 		m.resourceFailure(out, 2)
@@ -203,6 +221,7 @@ func (m *Model) infiniBandCommand(op uint16, in, out []byte) (bool, error) {
 func (m *Model) infiniBandPortChanged(before management.Snapshot) error {
 	after := m.ib.port.Snapshot()
 	m.ib.engine.SetLID(after.LID)
+	m.syncInfiniBandGIDs()
 	var data [32]byte
 	data[8] = 1 << 4
 	if after.MTU < before.MTU {

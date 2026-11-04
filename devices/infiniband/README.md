@@ -86,6 +86,15 @@ XRC data QPs are explicitly unsupported. Default shared-receive resources serve
 the kernel's initialization path, without application SRQ data support. Neither
 probe-time resource should be read as a broader verbs compatibility claim.
 
+The upstream compatibility extension adds unicast global address handles and
+UD GRH delivery, UC SEND/WRITE, standard eight-byte RC atomics, extended-CQ
+ignore-overrun handling, and queue/read-depth limits sufficient for the pinned
+upstream verbs fixtures. Each operation is implemented in the device and has
+model/transport regressions. The example's `upstream/` workflow runs unchanged,
+pinned Pyverbs, perftest, and Google RDMA tests and retains individual outcomes.
+Its current execution evidence must be read separately from the historical
+RC/UD-only results below; those older runs do not qualify newly added behavior.
+
 The ARM64 and AMD64 standalone runs passed on 2026-10-30. Each passed all 36
 reported checks: stock-driver discovery, OpenSM activation, 20 content-checked
 RC ping-pong runs, 28 paired libibverbs scenarios, local and peer PMA queries,
@@ -201,8 +210,8 @@ disconnect handling. The first RC tests can exchange QP metadata over management
 Ethernet without these features. That bootstrap does not make the data transport
 RoCE or establish RDMA-CM compatibility.
 
-Initially exclude RoCE, SR-IOV/SFs, dual-port/VPI switching, UC/XRC/DC transports,
-shared receive queues, remote atomics, memory windows, on-demand paging,
+The current profile excludes RoCE, SR-IOV/SFs, dual-port/VPI switching, XRC/DC
+transports, application shared receive queues, memory windows, on-demand paging,
 GPUDirect RDMA, GPU/NCCL qualification, physical-fabric interoperability,
 live migration, and physical link/congestion/performance modeling. Advertise
 only implemented capabilities. If the pinned stock driver's initialization

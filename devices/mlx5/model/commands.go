@@ -624,6 +624,10 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 		return
 	}
 	limit := uint32(64)
+	if m.ib != nil && kind == 0x800 {
+		// PD zero is reserved; expose the full advertised IB object count.
+		limit = infiniBandMaxResources + 1
+	}
 	if kind == 0x802 {
 		limit = BARSize >> (12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
 	}

@@ -13,7 +13,7 @@ import (
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 
-const infiniBandMaxQPs = 63
+const infiniBandMaxQPs = infiniBandMaxResources - 1 // One QP is reserved for kernel UMR.
 
 // qpc/ads field offsets from Linux v6.12 include/linux/mlx5/mlx5_ifc.h.
 var ibQPFields = map[string]wireField{
@@ -22,6 +22,9 @@ var ibQPFields = map[string]wireField{
 	"log_sq_size": {0x51, 4}, "uar": {0x68, 24}, "log_page_size": {0xa3, 5},
 	"remote_qpn": {0xa8, 24}, "pkey_index": {0xd0, 16}, "grh": {0xe8, 1},
 	"rlid": {0xf0, 16}, "ack_timeout": {0x100, 5}, "port": {0x1e8, 8},
+	"sgid_index": {0x108, 8}, "hop_limit": {0x118, 8}, "traffic_class": {0x124, 8},
+	"flow_label": {0x12c, 20}, "rgid_hi": {0x140, 64}, "rgid_lo": {0x180, 64}, "sl": {0x1e4, 4},
+	"log_sra_max": {0x388, 3}, "log_rra_max": {0x488, 3}, "atomic_mode": {0x48c, 4},
 	"retry": {0x38d, 3}, "rnr_retry": {0x390, 3}, "send_psn": {0x3c8, 24},
 	"send_cq": {0x3e8, 24}, "source_qpn": {0x408, 24},
 	"rre": {0x490, 1}, "rwe": {0x491, 1}, "rae": {0x492, 1},
@@ -29,6 +32,8 @@ var ibQPFields = map[string]wireField{
 	"recv_cq": {0x4e8, 24}, "doorbell": {0x500, 64}, "qkey": {0x540, 32},
 	"rq_type": {0x565, 3}, "db_umem": {0x683, 1},
 }
+
+var ibPrimaryPathFields = []string{"rlid", "pkey_index", "port", "grh", "sgid_index", "hop_limit", "traffic_class", "flow_label", "rgid_hi", "rgid_lo", "sl"}
 
 func ibGet(c []byte, name string) uint64        { return getField(c, ibQPFields[name]) }
 func ibSet(c []byte, name string, value uint64) { setField(c, ibQPFields[name], value) }
@@ -126,7 +131,7 @@ func (m *Model) createInfiniBandQP(in, out []byte, uid uint16) error {
 	}
 	c := in[24:256]
 	st := ibGet(c, "st")
-	if st != 0 && st != 2 && st != 7 && st != 8 {
+	if st != 0 && st != 1 && st != 2 && st != 7 && st != 8 {
 		return ibFailure("unsupported InfiniBand QP transport", fmt.Errorf("transport %d", st))
 	}
 	if ibGet(c, "state") != 0 || ibGet(c, "rq_type") != 0 && ibGet(c, "rq_type") != 3 || ibGet(c, "db_umem") != 0 || ibGet(c, "rae") != 0 || getField(c, wireField{0x20, 1}) != 0 {
@@ -167,7 +172,9 @@ func (m *Model) createInfiniBandQP(in, out []byte, uid uint16) error {
 		return ibFailure("InfiniBand QP identifier unavailable", fmt.Errorf("QP %d", id))
 	}
 	qpType := transport.RC
-	if st != 0 {
+	if st == 1 {
+		qpType = transport.UC
+	} else if st != 0 {
 		qpType = transport.UD
 	}
 	q.config = transport.QPConfig{QPN: id, Type: qpType, PD: pd, State: transport.Reset, MTU: 256, PKey: 0xffff, Timeout: 100 * time.Millisecond}
@@ -195,7 +202,7 @@ func (m *Model) createInfiniBandQP(in, out []byte, uid uint16) error {
 func (q *infiniBandQP) configureRings(pas []byte) error {
 	c := q.context[:]
 	logPage, logRQ, logSQ, stride := uint(ibGet(c, "log_page_size")), uint(ibGet(c, "log_rq_size")), uint(ibGet(c, "log_sq_size")), uint(ibGet(c, "log_rq_stride"))+4
-	if logPage > 18 || logRQ > 10 || logSQ > 10 || stride > 7 || ibGet(c, "doorbell")&7 != 0 {
+	if logPage > 18 || logRQ > 12 || logSQ > 12 || stride > 7 || ibGet(c, "doorbell")&7 != 0 {
 		return ibFailure("InfiniBand QP ring geometry is outside supported limits", nil)
 	}
 	pageSize := uint64(1) << (12 + logPage)
@@ -243,7 +250,7 @@ func (m *Model) modifyInfiniBandQP(op uint16, in []byte, q *infiniBandQP) error 
 		c := in[24:256]
 		mask := binary.BigEndian.Uint32(in[16:20])
 		const allowed = uint32(1<<1 | 1<<2 | 1<<3 | 1<<4 | 1<<5 | 1<<6 | 1<<7 | 1<<8 | 1<<9 | 1<<10 | 1<<12 | 1<<13 | 1<<14 | 1<<16 | 1<<25)
-		if mask & ^allowed != 0 || ibGet(c, "rae") != 0 || ibGet(c, "grh") != 0 || ibGet(c, "port") > 1 || getField(c, wireField{0x388, 3}) != 0 || getField(c, wireField{0x488, 3}) != 0 {
+		if mask & ^allowed != 0 || ibGet(c, "port") > 1 || ibGet(c, "log_sra_max") > 4 || ibGet(c, "log_rra_max") > 4 || ibGet(c, "atomic_mode") > 1 {
 			return ibFailure("unsupported InfiniBand QP modification attributes", nil)
 		}
 		var mandatory []string
@@ -253,7 +260,7 @@ func (m *Model) modifyInfiniBandQP(op uint16, in []byte, q *infiniBandQP) error 
 				return ibFailure("InfiniBand QP must be RESET before INIT", nil)
 			}
 			next.State = transport.Init
-			mandatory = []string{"pkey_index", "port", "rre", "rwe", "qkey"}
+			mandatory = []string{"pkey_index", "port", "rre", "rwe", "rae", "atomic_mode", "qkey"}
 			if ibGet(c, "mtu") != 0 {
 				mandatory = append(mandatory, "mtu")
 			}
@@ -262,11 +269,11 @@ func (m *Model) modifyInfiniBandQP(op uint16, in []byte, q *infiniBandQP) error 
 				return ibFailure("InfiniBand QP must be INIT before RTR", nil)
 			}
 			next.State = transport.RTR
-			mandatory = []string{"remote_qpn", "recv_psn", "rnr_timeout"}
-			if next.Type == transport.RC {
+			mandatory = []string{"remote_qpn", "recv_psn", "rnr_timeout", "log_rra_max"}
+			if next.Type != transport.UD {
 				// The primary path is mandatory for INIT->RTR. Linux does not
 				// set the optional path-update bit on this transition.
-				mandatory = append(mandatory, "rlid", "pkey_index", "port")
+				mandatory = append(mandatory, ibPrimaryPathFields...)
 			}
 			if ibGet(c, "mtu") != 0 {
 				mandatory = append(mandatory, "mtu")
@@ -276,7 +283,7 @@ func (m *Model) modifyInfiniBandQP(op uint16, in []byte, q *infiniBandQP) error 
 				return ibFailure("InfiniBand QP must be RTR before RTS", nil)
 			}
 			next.State = transport.RTS
-			mandatory = []string{"send_psn", "retry", "rnr_retry", "ack_timeout"}
+			mandatory = []string{"send_psn", "retry", "rnr_retry", "ack_timeout", "log_sra_max"}
 		case 0x505:
 			if next.State != transport.RTS {
 				return ibFailure("InfiniBand QP is not RTS", nil)
@@ -288,13 +295,23 @@ func (m *Model) modifyInfiniBandQP(op uint16, in []byte, q *infiniBandQP) error 
 		default:
 			return ibFailure("unsupported InfiniBand QP transition", fmt.Errorf("opcode %#x", op))
 		}
-		for bit, name := range map[uint]string{1: "rre", 3: "rwe", 4: "pkey_index", 5: "qkey", 6: "rnr_timeout", 12: "retry", 13: "rnr_retry", 14: "ack_timeout", 16: "port"} {
+		for bit, name := range map[uint]string{1: "rre", 2: "rae", 3: "rwe", 4: "pkey_index", 5: "qkey", 6: "rnr_timeout", 12: "retry", 13: "rnr_retry", 14: "ack_timeout", 16: "port"} {
 			if mask&(1<<bit) != 0 {
 				mandatory = append(mandatory, name)
 			}
 		}
 		if mask&(1<<7) != 0 {
-			mandatory = append(mandatory, "rlid", "pkey_index", "port", "ack_timeout")
+			mandatory = append(mandatory, ibPrimaryPathFields...)
+			mandatory = append(mandatory, "ack_timeout")
+		}
+		if mask&(1<<2) != 0 {
+			mandatory = append(mandatory, "atomic_mode")
+		}
+		if mask&(1<<8) != 0 {
+			mandatory = append(mandatory, "log_sra_max")
+		}
+		if mask&(1<<9) != 0 {
+			mandatory = append(mandatory, "log_rra_max")
 		}
 		for _, name := range mandatory {
 			ibSet(ctx[:], name, ibGet(c, name))
@@ -321,16 +338,27 @@ func (m *Model) modifyInfiniBandQP(op uint16, in []byte, q *infiniBandQP) error 
 				return ibFailure("InfiniBand QP MTU exceeds the active port MTU", fmt.Errorf("QP %d requested %d maximum %d", next.QPN, next.MTU, limit))
 			}
 		}
-		next.DestinationLID = uint16(ibGet(ctx[:], "rlid"))
+		if err := m.configureInfiniBandPath(ctx[:], &next); err != nil {
+			return err
+		}
 		next.DestinationQPN = uint32(ibGet(ctx[:], "remote_qpn"))
 		next.SendPSN = uint32(ibGet(ctx[:], "send_psn"))
 		next.ReceivePSN = uint32(ibGet(ctx[:], "recv_psn"))
 		next.Retry = uint8(ibGet(ctx[:], "retry"))
 		next.RNRRetry = uint8(ibGet(ctx[:], "rnr_retry"))
 		next.RNRTimeout = uint8(ibGet(ctx[:], "rnr_timeout"))
+		next.RemoteAtomic = ibGet(ctx[:], "rae") != 0
 		next.RemoteRead = ibGet(ctx[:], "rre") != 0
 		next.RemoteWrite = ibGet(ctx[:], "rwe") != 0
-		next.Timeout = 4096 * time.Nanosecond * time.Duration(uint64(1)<<ibGet(ctx[:], "ack_timeout"))
+		// InfiniBand timeout encoding zero disables the ACK timer. Linux RXE
+		// uses the same special case before applying the 4.096us exponent.
+		next.Timeout = 0
+		if timeout := ibGet(ctx[:], "ack_timeout"); timeout != 0 {
+			next.Timeout = (4096 * time.Nanosecond) << timeout
+		}
+	}
+	if next.Type == transport.UC && (next.RemoteRead || next.RemoteAtomic) {
+		return ibFailure("InfiniBand UC does not support remote reads or atomics", nil)
 	}
 	if next.State == transport.Reset {
 		if err := m.ib.sessions.canAdvance(); err != nil {
