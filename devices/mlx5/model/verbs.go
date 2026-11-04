@@ -136,7 +136,14 @@ func (m *Model) userContextCommand(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	for id := uint16(1); id < 64; id++ {
+	limit := uint16(64)
+	if m.ib != nil {
+		// Stock mlx5 requests a DEVX context even for ordinary verbs opens,
+		// falling back only if it fails. Retained IB clients share the same
+		// bounded context headroom as their PDs and completion queues.
+		limit = infiniBandMaxResources + 1
+	}
+	for id := uint16(1); id < limit; id++ {
 		if !m.userContexts[id] {
 			m.userContexts[id] = true
 			binary.BigEndian.PutUint16(out[10:12], id)

@@ -52,6 +52,10 @@ func putCounter(out []byte, offset int, value uint64) {
 }
 
 func (m *Model) queryVportCounters(in, out []byte) {
+	if m.ib != nil {
+		m.queryInfiniBandCounters(in, out)
+		return
+	}
 	for class, offset := range [...]int{144, 176, 112} {
 		rx, tx := m.counters.rx.class[class], m.counters.tx.class[class]
 		brx, btx := m.vportCounterBase.rx.class[class], m.vportCounterBase.tx.class[class]
@@ -66,6 +70,10 @@ func (m *Model) queryVportCounters(in, out []byte) {
 }
 
 func (m *Model) portCounters(write bool, in, out []byte) {
+	if m.ib != nil {
+		m.infiniBandPortCounters(write, in, out)
+		return
+	}
 	if len(in) < 272 {
 		out[0] = 0x50
 		return

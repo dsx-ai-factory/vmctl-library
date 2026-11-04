@@ -36,7 +36,7 @@ func (m *Model) devxQueueCommand(op uint16, in, out []byte) error {
 				return nil
 			}
 			ctx := bytes.Clone(in[16:80])
-			for _, name := range []string{"log_cq_size", "uar_page", "c_eqn_or_apu_element", "dbr_addr", "log_page_size", "cqe_sz"} {
+			for _, name := range []string{"log_cq_size", "uar_page", "c_eqn_or_apu_element", "dbr_addr", "log_page_size", "cqe_sz", "oi"} {
 				set(ctx, "cqc", name, 0)
 			}
 			uar := get32(in[16:80], "cqc", "uar_page")

@@ -87,6 +87,14 @@ func (m *Model) nicCommand(op uint16, in, out []byte) error {
 	return nil
 }
 
+const (
+	// Stock mlx5_ib preallocates 6,120 free MKEYs across its default PF
+	// cache classes. Descriptor capacity is separate from populated MTT RAM.
+	infiniBandLogMaxMKeys    = 14
+	infiniBandMaxMTTEntries  = 1 << 18
+	infiniBandMTTEntryBudget = 1 << 22 // 32 MiB, allocated only by UMR.
+)
+
 func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 	id := binary.BigEndian.Uint32(in[8:12]) & 0xffffff
 	if op != 0x200 {
@@ -111,18 +119,41 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 	mode := get(ctx, "mkc", "access_mode_1_0")
 	physical := mode == 0 && get(ctx, "mkc", "free") == 0 && get(ctx, "mkc", "length64") == 1
 	pages := get(ctx, "mkc", "translations_octword_size") * 2
-	mtt := mode == 1 && get(ctx, "mkc", "free") == 1 && get(ctx, "mkc", "umr_en") == 1 && get(ctx, "mkc", "length64") == 0 && pages > 0 && pages <= 65536
+	maxPages := uint64(65536)
+	if m.ib != nil {
+		maxPages = infiniBandMaxMTTEntries
+	}
+	mtt := mode == 1 && get(ctx, "mkc", "free") == 1 && get(ctx, "mkc", "umr_en") == 1 && get(ctx, "mkc", "length64") == 0 && pages > 0 && pages <= maxPages
 	if (!physical && !mtt) || get(ctx, "mkc", "access_mode_4_2") != 0 || get(ctx, "mkc", "qpn") != 0xffffff || !m.resources[resourceKey{0x800, get32(ctx, "mkc", "pd")}] || len(in) != 272 || get(in, "create_mkey_in", "mkey_umem_valid") != 0 || get(in, "create_mkey_in", "translations_octword_actual_size") != 0 {
 		m.resourceFailure(out, 3)
 		return
 	}
-	for id := uint32(1); id <= 64; id++ {
+	first, last := uint32(1), uint32(64)
+	if m.ib != nil {
+		// Retire the index for this cable generation: a delayed remote access
+		// must never acquire a new registration with the same rkey.
+		if len(m.mkeys) >= 1<<infiniBandLogMaxMKeys || m.ib.nextMKey > 0xffffff {
+			m.resourceFailure(out, 0xf)
+			return
+		}
+		first, last = m.ib.nextMKey, m.ib.nextMKey
+	}
+	for id := first; id <= last; id++ {
 		if m.mkeys[id] == nil {
 			m.mkeys[id] = bytes.Clone(ctx)
 			if mtt {
+				// Keep reserved capacity in MKC, but materialize an IB table
+				// only as the registration QP supplies translations. An empty
+				// non-nil slice distinguishes a reserved MTT from a physical key.
+				if m.ib != nil {
+					pages = 0
+				}
 				m.mkeyPages[id] = make([]uint64, pages)
 			}
 			binary.BigEndian.PutUint32(out[8:12], id)
+			if m.ib != nil {
+				m.ib.nextMKey = id + 1
+			}
 			return
 		}
 	}
@@ -168,6 +199,9 @@ func (m *Model) cqCommand(op uint16, in, out []byte) {
 				}
 			}
 			delete(m.cqs, id)
+			if m.ib != nil {
+				delete(m.ib.faultedCQs, id)
+			}
 			m.releaseNICID(0x400, id)
 		} else {
 			copy(out[16:80], cq.context[:])

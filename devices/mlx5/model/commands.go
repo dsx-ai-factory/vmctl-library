@@ -51,6 +51,11 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		wireInput := input
 		defer func() { m.Trace(opcode, modifier, wireInput, len(output), output[0]) }()
 	}
+	if m.ib != nil {
+		if handled, err := m.infiniBandCommand(opcode, input, output); handled {
+			return err
+		}
+	}
 	if opcode >= 0x500 && opcode <= 0x504 || opcode == 0x50a {
 		return m.kernelUMRQP(opcode, input, output)
 	}
@@ -633,6 +638,12 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 		return
 	}
 	limit := uint32(64)
+	if m.ib != nil && (kind == 0x800 || kind == 0x816) {
+		// PD and transport-domain zero are reserved. Stock mlx5 retains a
+		// transport domain per open context, so both need the advertised IB
+		// client capacity in addition to the kernel's persistent objects.
+		limit = infiniBandMaxResources + 1
+	}
 	if kind == 0x802 {
 		limit = BARSize >> (12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
 	}

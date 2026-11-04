@@ -79,6 +79,9 @@ func (m *Model) schedule(work packetWork) {
 }
 
 func (m *Model) ringSQ(uar, id uint32) {
+	if m.ib != nil && m.ringInfiniBand(uar, id) {
+		return
+	}
 	sq := m.objects[resourceKey{0x904, id}]
 	if sq == nil {
 		sq = m.objects[resourceKey{0x500, id}]
@@ -137,6 +140,11 @@ func (m *Model) resumeTransport() {
 // continuation. A polling driver can release CQ space through guest RAM alone,
 // so completion-blocked sends also receive a bounded retry notification.
 func (m *Model) HandleEvents() error {
+	if m.ib != nil {
+		if err := m.handleInfiniBand(); err != nil {
+			return err
+		}
+	}
 	owner := m.dispatchOwner()
 	if owner.completionRetry != nil {
 		owner.completionRetry.Stop()

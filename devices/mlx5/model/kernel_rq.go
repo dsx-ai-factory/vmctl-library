@@ -91,7 +91,10 @@ func (m *Model) kernelReceiveResource(op uint16, in, out []byte) error {
 	}
 	for id := uint32(1); id <= 2; id++ {
 		key := resourceKey{kind, id}
-		if m.objects[key] == nil {
+		// Linux indexes both XRC SRQs and basic RMPs in one SRQ table.
+		// Reusing a number across types replaces the driver's earlier entry,
+		// so it cannot destroy that resource during driver unbind.
+		if m.objects[resourceKey{0x705, id}] == nil && m.objects[resourceKey{0x90c, id}] == nil {
 			m.objects[key] = &nicObject{context: bytes.Clone(in[16:272]), ring: ring, doorbell: doorbell, reservedPD: pd, reservedCQ: cq, reservedXRCD: xrcd}
 			binary.BigEndian.PutUint32(out[8:12], id)
 			return nil
