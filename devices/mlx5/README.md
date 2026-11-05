@@ -24,14 +24,6 @@ each DPU function connects its uplink through vmctl's managed network capability
 See the [topology](TOPOLOGY.md), [control protocol](CONTROL.md), and
 [standalone workflows](standalone/README.md).
 
-The existing mlx5 device owns PCI and firmware behavior, command/queue decoding,
-DMA, interrupts, steering tables, counters, and packet delivery. Its model under
-`model/` uses the shared [routing and rewrite action library](../flowactions/README.md),
-`flowactions`, for MAC/IP/port rewrites, IPv4 TTL changes, and checksum updates.
-The model translates mlx5 field IDs and operands into logical library actions.
-The device and action library share the Go module rooted at `devices/` so native
-builds stage and hash both implementations together.
-
 ## Build and topology
 
 Before building or testing the device package, generate its ARM64 UEFI
@@ -589,21 +581,3 @@ go test ./model -run '^$' -bench '^BenchmarkMeterAtomicTransaction' -benchmem -c
 ```
 
 It measures shared and independent meter transactions, not complete forwarding or hardware throughput.
-
-### Direct DOCA Flow qualification
-
-The [mlx5-doca runtime](../../library/mlx5-doca/README.md) runs DOCA Flow 3.4.0112
-and the unchanged vendor `flow_switch_single` sample against this device.
-The Examples repository's `examples/mlx5-doca` stack verifies packet forwarding,
-drop, MAC/IPv4/UDP rewrites, TTL decrement, counters, rule updates, deletion,
-and recreation without OVS in the direct test path.
-
-HWS modify patterns support outer Ethernet MAC SET, IPv4 TTL SET/ADD, and
-TCP/UDP port SET, alongside the existing IPv4 address SETs. They update the
-addressed downstream matching fields and checksums without changing the caller's
-packet buffer. IPv4 edits remain bounded to unfragmented packets without options
-and at most one VLAN tag. TTL ADD wraps within eight bits; applications own
-expired-TTL policy. These actions do not imply DPA/FlexIO processor emulation.
-
-See [QUALIFICATION.md](QUALIFICATION.md) for pinned software, evidence, and the
-remaining NICo qualification boundary.

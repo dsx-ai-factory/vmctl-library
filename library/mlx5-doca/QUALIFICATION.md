@@ -11,18 +11,18 @@ installed `/usr/local/bin/vm` matching the running daemon (both SHA256
 changes are on `codex/dca`; Core requires no changes. Library's starting revision
 is `b0b6a075b21dc28b52f711d3cf62d6c14184a12c`.
 
-## Shared routing and rewrite actions
+## Shared DOCA Flow packet actions
 
-The shared [flowactions library](../flowactions/README.md) owns the routing and
-rewrite action execution added for DOCA Flow: MAC SET, IPv4 TTL SET/ADD, TCP/UDP
+The shared [docaflow library](../../devices/docaflow/README.md) owns the packet
+header rewrites added for DOCA Flow: MAC SET, IPv4 TTL SET/ADD, TCP/UDP
 port SET, and their checksum handling. IPv4 address SETs compose with these
 actions. Its public API accepts packet bytes and logical fields.
 
 The existing mlx5 implementation stays under `devices/mlx5`, including `model/`,
 packet transport, command capture, statistics, and device limits. The model
 retains mlx5 PRM/HWS decoding, queues, DMA, steering tables, rule ownership,
-counters, and forwarding. New routing patterns use `model/doca_actions.go` to
-translate commands to `flowactions` operations. Existing patterns keep their
+counters, and forwarding. New routing patterns use `devices/mlx5/model/hws_rewrite.go` to
+translate commands to `docaflow` operations. Existing patterns keep their
 original executor and tests. No shared-library source or test imports mlx5.
 
 Both packages use `devices/go.mod` so native builds stage and hash the action
@@ -31,13 +31,14 @@ remains the live SDK and performance workflow.
 
 ```sh
 go -C devices test ./...
-go -C devices test -race ./flowactions/... ./mlx5/model/...
+go -C devices test -race ./docaflow/... ./mlx5/model/...
 go -C devices vet ./...
 vm devices build devices/mlx5/cmd/mlx5-direct
 ```
 
-All four checks passed on Spark5 on 2026-11-05. Dependency inspection also
-confirmed that `flowactions` imports neither the mlx5 implementation nor the
+Before the naming cleanup, all four checks passed on Spark5 on 2026-11-05
+with the library named `flowactions`. Dependency inspection also
+confirmed that the library imports neither the mlx5 implementation nor the
 vmctl device SDK. The native build returned
 `sha256:1cc362586aafd882de1ed914f67f61e081e8f2667717cab939ca523cf947e81b`.
 Go, race, vet, regression, and build logs are under
@@ -53,11 +54,18 @@ VMs were removed. Logs, packet captures, and validation results are under
 `flowactions-minimal-live.log` is the runner log. The iperf results below precede this
 library extraction; iperf was not repeated for the minimal-diff correction.
 
+The shared library is now named `docaflow`, with its implementation in
+`devices/docaflow/actions.go`. This naming change preserves executable behavior.
+All four checks above passed again on 2026-11-05. The native package is
+`sha256:d4f554e4994d60bc3d24de558a40108a38fe26af6c835d269d479308d81b7205`;
+logs are under `/home/dt-admin/dca/artifacts/docaflow-naming/`.
+Live SDK and iperf tests were not repeated for this naming change.
+
 ## Device change and packet evidence
 
 Direct DOCA Flow 3.4.0112 rejected a routing pipe because the emulator rejected
 its CREATE_GENERAL_OBJECT / MODIFY_HDR_PATTERN command with status 3. The
-captured command is `model/testdata/doca-route-pattern.bin`. It requests Ethernet
+captured command is `devices/mlx5/model/testdata/doca-route-pattern.bin`. It requests Ethernet
 source/destination SET and IPv4 TTL ADD. The model now executes these patterns
 and TCP/UDP port SET, composing them with its existing IPv4 address rewrites.
 

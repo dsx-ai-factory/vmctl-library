@@ -7,13 +7,13 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/nvidia-dev/vmctl/devices/flowactions"
+	"github.com/nvidia-dev/vmctl/devices/docaflow"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 
 // Route newly supported MAC, TTL, and port edits to the shared executor. Existing
 // structural and metadata sequences retain their original packet-path behavior.
-func patternHasRoutingActions(ops [][8]byte) bool {
+func patternHasRewriteActions(ops [][8]byte) bool {
 	for _, op := range ops {
 		if (op[0]>>4 == 1 || op[0]>>4 == 2) && packetSetField(binary.BigEndian.Uint16(op[:2])&0xfff) {
 			return !patternHasMetadataCopy(ops) && !patternHasReverseCopyBack(ops) &&
@@ -24,7 +24,7 @@ func patternHasRoutingActions(ops [][8]byte) bool {
 	return false
 }
 
-func (p *flowPacket) applyRoutingPattern(edit *patternEdit, match *[512]byte) error {
+func (p *flowPacket) applyRewritePattern(edit *patternEdit, match *[512]byte) error {
 	// Snapshot operands and packet state: malformed/unsupported packet shapes
 	// cannot publish partial bytes or metadata. One model event owns this snapshot.
 	ops := edit.pattern.pattern
@@ -34,7 +34,7 @@ func (p *flowPacket) applyRoutingPattern(edit *patternEdit, match *[512]byte) er
 		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 pattern arguments are out of bounds", Fields: []diagnostic.Field{{Label: "argument offset", Value: fmt.Sprint(start)}, {Label: "required bytes", Value: fmt.Sprint(len(ops) * 8)}, {Label: "available bytes", Value: fmt.Sprint(len(edit.argument.argData))}}}
 	}
 	args := append([]byte(nil), edit.argument.argData[start:end]...)
-	editor := flowactions.New(p.frame)
+	editor := docaflow.New(p.frame)
 	next := *match
 	for i, a := range ops {
 		opcode := a[0] >> 4
@@ -73,11 +73,11 @@ func (p *flowPacket) applyRoutingPattern(edit *patternEdit, match *[512]byte) er
 			continue
 		}
 		mapping := patternPacketFields[field]
-		operation := flowactions.Set
+		operation := docaflow.Set
 		if opcode == 2 {
-			operation = flowactions.Add
+			operation = docaflow.Add
 		}
-		updated, err := editor.Edit(flowactions.Action{Operation: operation, Field: mapping.field, Offset: shift, Length: length, Value: value})
+		updated, err := editor.Edit(docaflow.Action{Operation: operation, Field: mapping.field, Offset: shift, Length: length, Value: value})
 		if err != nil {
 			return err
 		}
@@ -99,24 +99,24 @@ func (p *flowPacket) applyRoutingPattern(edit *patternEdit, match *[512]byte) er
 // PRM decoding and parsed-match offsets belong to the mlx5 model. The
 // shared executor sees only logical header fields and never firmware IDs.
 var patternPacketFields = map[uint16]struct {
-	field flowactions.Field
+	field docaflow.Field
 	match string
 }{
-	1:     {flowactions.SourceMACUpper, "smac_47_16"},
-	2:     {flowactions.SourceMACLower, "smac_15_0"},
-	4:     {flowactions.DestinationMACUpper, "dmac_47_16"},
-	5:     {flowactions.DestinationMACLower, "dmac_15_0"},
-	8:     {flowactions.TCPSourcePort, "tcp_sport"},
-	9:     {flowactions.TCPDestinationPort, "tcp_dport"},
-	0xb:   {flowactions.UDPSourcePort, "udp_sport"},
-	0xc:   {flowactions.UDPDestinationPort, "udp_dport"},
-	0xa:   {flowactions.IPv4TTL, "ttl_hoplimit"},
-	0x15:  {flowactions.IPv4Source, ""},
-	0x16:  {flowactions.IPv4Destination, ""},
-	0x11d: {flowactions.IPv4TotalLength, ""},
-	0x4a:  {flowactions.IPv4Protocol, ""},
-	6:     {flowactions.IPv4DSCP, ""},
-	0x73:  {flowactions.IPv4ECN, ""},
+	1:     {docaflow.SourceMACUpper, "smac_47_16"},
+	2:     {docaflow.SourceMACLower, "smac_15_0"},
+	4:     {docaflow.DestinationMACUpper, "dmac_47_16"},
+	5:     {docaflow.DestinationMACLower, "dmac_15_0"},
+	8:     {docaflow.TCPSourcePort, "tcp_sport"},
+	9:     {docaflow.TCPDestinationPort, "tcp_dport"},
+	0xb:   {docaflow.UDPSourcePort, "udp_sport"},
+	0xc:   {docaflow.UDPDestinationPort, "udp_dport"},
+	0xa:   {docaflow.IPv4TTL, "ttl_hoplimit"},
+	0x15:  {docaflow.IPv4Source, ""},
+	0x16:  {docaflow.IPv4Destination, ""},
+	0x11d: {docaflow.IPv4TotalLength, ""},
+	0x4a:  {docaflow.IPv4Protocol, ""},
+	6:     {docaflow.IPv4DSCP, ""},
+	0x73:  {docaflow.IPv4ECN, ""},
 }
 
 // Field numbers from mlx5 PRM / DPDK mlx5_prm.h. This intentionally excludes

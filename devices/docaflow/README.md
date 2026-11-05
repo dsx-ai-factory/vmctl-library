@@ -3,15 +3,16 @@ SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All 
 SPDX-License-Identifier: MIT
 -->
 
-# Shared routing and rewrite actions
+# DOCA Flow packet actions
 
-`flowactions` provides the packet actions added for DOCA Flow routing in Go:
+`docaflow` provides the shared packet actions that enable DOCA Flow routing
+in emulated devices:
 MAC address replacement, IPv4 TTL SET/ADD, TCP/UDP port replacement, and checksum
 updates. IPv4 address replacement composes with those actions. The existing
 [mlx5 device](../mlx5/README.md) uses this library from its pattern executor.
 
 ```go
-import "github.com/nvidia-dev/vmctl/devices/flowactions"
+import "github.com/nvidia-dev/vmctl/devices/docaflow"
 ```
 
 The library accepts packet bytes and logical header fields. A device translates
@@ -44,16 +45,16 @@ disabled. TTL ADD wraps modulo 256. The caller owns expired-TTL policy.
 
 The library and mlx5 device share [devices/go.mod](../go.mod) so native device
 builds stage both sets of source files. Other device implementations can import
-`flowactions` without importing the mlx5 device.
+`docaflow` without importing the mlx5 device.
 
 From the repository root:
 
 ```sh
-go -C devices test ./flowactions/...
+go -C devices test ./docaflow/...
 go -C devices test ./mlx5/...
 ```
 
-The external-package tests exercise routing, address/port rewrites, checksum
+The external-package tests exercise MAC/address/port rewrites, TTL changes, checksum
 preservation, atomic rejection, and diagnostics through the public library API.
 The mlx5 captured-command regression and existing mlx5-doca integration workflow
 verify the same actions through real DOCA Flow programming. The library does not

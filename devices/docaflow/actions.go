@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: MIT
 
-// Package flowactions executes the routing and rewrite actions used by DOCA
-// Flow device emulation: MAC and IPv4 address SET, IPv4 TTL SET/ADD, and TCP/UDP
-// port SET with checksum updates. Actions use logical fields; the caller owns
-// rule matching, forwarding, counters, and device-specific command decoding.
-package flowactions
+// Package docaflow executes packet actions for DOCA Flow device emulation:
+// Ethernet, IPv4, and TCP/UDP header rewrites with checksum updates. Actions use
+// logical fields; the caller owns rule matching, forwarding, counters, and
+// device-specific command decoding.
+package docaflow
 
 import (
 	"bytes"

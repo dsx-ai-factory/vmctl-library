@@ -9,7 +9,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/flowactions"
+	"github.com/nvidia-dev/vmctl/devices/docaflow"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 
@@ -77,7 +77,7 @@ func TestDOCARewriteChecksumsAndAtomicity(t *testing.T) {
 			p := flowPacket{frame: frame}
 			before := bytes.Clone(frame)
 			match := packetMatch(frame)
-			if p.applyRoutingPattern(edit, &match) != nil {
+			if p.applyRewritePattern(edit, &match) != nil {
 				t.Fatal("port rewrite rejected")
 			}
 			if binary.BigEndian.Uint16(p.frame[34:]) != 20003 || binary.BigEndian.Uint16(p.frame[36:]) != 20004 {
@@ -112,7 +112,7 @@ func TestDOCARewriteChecksumsAndAtomicity(t *testing.T) {
 			p = flowPacket{frame: bad}
 			match = packetMatch(bad)
 			originalMatch := match
-			if p.applyRoutingPattern(edit, &match) == nil || !bytes.Equal(p.frame, bad) || match != originalMatch {
+			if p.applyRewritePattern(edit, &match) == nil || !bytes.Equal(p.frame, bad) || match != originalMatch {
 				t.Fatal("protocol mismatch partially applied")
 			}
 		}
@@ -126,7 +126,7 @@ func TestDOCATTLAddWrapAndChecksum(t *testing.T) {
 		p := flowPacket{frame: frame}
 		match := packetMatch(frame)
 		edit := &patternEdit{pattern: &hwsLeaf{pattern: [][8]byte{{0x20, 0xa, 0, 8}}}, argument: &hwsLeaf{argData: []byte{0, 0, 0, 0, 0, 0, 0, 255}}}
-		if p.applyRoutingPattern(edit, &match) != nil || p.frame[22] != ttl-1 {
+		if p.applyRewritePattern(edit, &match) != nil || p.frame[22] != ttl-1 {
 			t.Fatalf("TTL %d did not wrap", ttl)
 		}
 		if !bytes.Equal(p.frame[34:], frame[34:]) {
@@ -157,17 +157,17 @@ func TestDOCAPatternRetainsLibraryDiagnostic(t *testing.T) {
 		pattern:  &hwsLeaf{pattern: [][8]byte{{0x10, 8, 0, 16}}}, // TCP SET on UDP.
 		argument: &hwsLeaf{argData: make([]byte, 8)},
 	}
-	err := p.applyRoutingPattern(edit, &match)
+	err := p.applyRewritePattern(edit, &match)
 	var detail *diagnostic.Error
 	want := "Packet edit is invalid\n  field: TCP source port\n  condition: transport protocol for port edit\n  expected: 6\n  actual: 17\n  system error: unsupported packet shape"
-	if !errors.Is(err, flowactions.ErrInvalidPacket) || !errors.As(err, &detail) || err.Error() != want {
+	if !errors.Is(err, docaflow.ErrInvalidPacket) || !errors.As(err, &detail) || err.Error() != want {
 		t.Fatalf("packet diagnostic = %v; want %s", err, want)
 	}
 	if match != before || p.owned || !bytes.Equal(p.frame, frame) {
 		t.Fatal("rejected library edit published packet or metadata")
 	}
 	edit.offset = 8
-	err = p.applyRoutingPattern(edit, &match)
+	err = p.applyRewritePattern(edit, &match)
 	want = "mlx5 pattern arguments are out of bounds\n  argument offset: 8\n  required bytes: 8\n  available bytes: 8"
 	if err == nil || err.Error() != want {
 		t.Fatalf("argument diagnostic = %v; want %s", err, want)
