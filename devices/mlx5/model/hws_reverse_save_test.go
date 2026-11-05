@@ -125,7 +125,7 @@ func TestHWSPatternReverseSaveMetadataAndErrors(t *testing.T) {
 		match := packetMatch(frame)
 		binary.BigEndian.PutUint32(match[236:], 0x12345678)
 		p := flowPacket{frame: frame}
-		if p.applyPattern(edit, &match) != nil || binary.BigEndian.Uint32(match[216:]) != 0xc0000201 || binary.BigEndian.Uint32(match[228:]) != 0xc6336402 || binary.BigEndian.Uint32(match[220:]) != 0xab000028|uint32(frame[20])<<16 || binary.BigEndian.Uint32(match[236:]) != 0x12345678 || !allZero(match[32:64]) {
+		if !p.applyPattern(edit, &match) || binary.BigEndian.Uint32(match[216:]) != 0xc0000201 || binary.BigEndian.Uint32(match[228:]) != 0xc6336402 || binary.BigEndian.Uint32(match[220:]) != 0xab000028|uint32(frame[20])<<16 || binary.BigEndian.Uint32(match[236:]) != 0x12345678 || !allZero(match[32:64]) {
 			t.Fatal("reverse metadata/parser")
 		}
 		if !bytes.Equal(p.frame, reverseSaveExpected(frame, make([]byte, 128))) || !bytes.Equal(p.frame[14:22], frame[14:22]) {
@@ -139,7 +139,7 @@ func TestHWSPatternReverseSaveMetadataAndErrors(t *testing.T) {
 		residual := copyBackTransportChecksum(frame)
 		p = flowPacket{frame: frame}
 		match = packetMatch(frame)
-		if p.applyPattern(edit, &match) != nil || copyBackTransportChecksum(p.frame) != residual || residual == 0 {
+		if !p.applyPattern(edit, &match) || copyBackTransportChecksum(p.frame) != residual || residual == 0 {
 			t.Fatal("bad checksum not preserved")
 		}
 	}
@@ -162,7 +162,7 @@ func TestHWSPatternReverseSaveAtomicBounds(t *testing.T) {
 		match := packetMatch(frame)
 		prior := match
 		p := flowPacket{frame: frame}
-		if p.applyPattern(edit, &match) == nil || !bytes.Equal(p.frame, before) || match != prior {
+		if p.applyPattern(edit, &match) || !bytes.Equal(p.frame, before) || match != prior {
 			t.Fatalf("invalid packet %d mutated", at)
 		}
 	}
@@ -170,7 +170,7 @@ func TestHWSPatternReverseSaveAtomicBounds(t *testing.T) {
 	for _, n := range []int{0, 13, 53, 60, len(frame) - 1} {
 		p := flowPacket{frame: frame[:n]}
 		var match [512]byte
-		if p.applyPattern(edit, &match) == nil {
+		if p.applyPattern(edit, &match) {
 			t.Fatal("truncated reverse frame accepted")
 		}
 	}
@@ -200,7 +200,7 @@ func TestHWSPatternReverseSaveVLANPaddingAndUDPZeroResult(t *testing.T) {
 		expected := wrap(reverseSaveExpected(plain, make([]byte, 128)))
 		p := flowPacket{frame: frame}
 		match := packetMatch(frame)
-		if p.applyPattern(edit, &match) != nil || !bytes.Equal(p.frame, expected) {
+		if !p.applyPattern(edit, &match) || !bytes.Equal(p.frame, expected) {
 			t.Fatal("reverse VLAN/padding")
 		}
 	}
@@ -214,7 +214,7 @@ func TestHWSPatternReverseSaveVLANPaddingAndUDPZeroResult(t *testing.T) {
 	binary.BigEndian.PutUint16(frame[60:], check)
 	p := flowPacket{frame: frame}
 	match := packetMatch(frame)
-	if p.applyPattern(edit, &match) != nil || binary.BigEndian.Uint16(p.frame[60:62]) != 0xffff {
+	if !p.applyPattern(edit, &match) || binary.BigEndian.Uint16(p.frame[60:62]) != 0xffff {
 		t.Fatal("reverse zero UDP result not canonicalized")
 	}
 }

@@ -29,7 +29,7 @@ func TestHWSCopyBackReviewVLANPadding(t *testing.T) {
 					before := bytes.Clone(frame)
 					metadata := bytes.Clone(match[208:240])
 					p := flowPacket{frame: frame}
-					if p.applyPattern(chainReviewPattern(copyBackPattern(t, 0), copyBackArguments()), &match) != nil {
+					if !p.applyPattern(chainReviewPattern(copyBackPattern(t, 0), copyBackArguments()), &match) {
 						t.Fatal("copy-back failed")
 					}
 					expected := copyBackReviewTag(copyBackExpected(t, original), tag)
@@ -73,7 +73,7 @@ func TestHWSCopyBackReviewTruncationAtomicity(t *testing.T) {
 					original := bytes.Clone(frame[:n])
 					p := flowPacket{frame: original}
 					prior := match
-					if p.applyPattern(chainReviewPattern(copyBackPattern(t, 0), copyBackArguments()), &match) == nil || match != prior || !bytes.Equal(p.frame, frame[:n]) || !bytes.Equal(original, frame[:n]) || p.owned {
+					if p.applyPattern(chainReviewPattern(copyBackPattern(t, 0), copyBackArguments()), &match) || match != prior || !bytes.Equal(p.frame, frame[:n]) || !bytes.Equal(original, frame[:n]) || p.owned {
 						t.Fatalf("truncation%d changed packet state", n)
 					}
 				}
@@ -83,7 +83,7 @@ func TestHWSCopyBackReviewTruncationAtomicity(t *testing.T) {
 				control := binary.BigEndian.Uint32(match[220:224])
 				binary.BigEndian.PutUint32(match[220:224], control+1)
 				prior := match
-				if p.applyPattern(chainReviewPattern(copyBackPattern(t, 0), copyBackArguments()), &match) == nil || match != prior || !bytes.Equal(p.frame, original) || p.owned {
+				if p.applyPattern(chainReviewPattern(copyBackPattern(t, 0), copyBackArguments()), &match) || match != prior || !bytes.Equal(p.frame, original) || p.owned {
 					t.Fatal("oversized saved length changed state")
 				}
 			})

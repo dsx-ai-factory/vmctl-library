@@ -111,7 +111,7 @@ func BenchmarkDatapathApplyPattern(b *testing.B) {
 			original := bytes.Clone(frame)
 			p := flowPacket{frame: frame}
 			match := packetMatch(frame)
-			if p.applyPattern(edit, &match) != nil || !allZero(p.frame[26:34]) || !bytes.Equal(frame, original) {
+			if !p.applyPattern(edit, &match) || !allZero(p.frame[26:34]) || !bytes.Equal(frame, original) {
 				b.Fatal("rewrite fixture failed or changed borrowed input")
 			}
 			initialMatch := packetMatch(frame)
@@ -123,7 +123,7 @@ func BenchmarkDatapathApplyPattern(b *testing.B) {
 				// forwarding; reuse of an already rewritten packet hides copies.
 				p := flowPacket{frame: frame}
 				match := initialMatch
-				if p.applyPattern(edit, &match) != nil {
+				if !p.applyPattern(edit, &match) {
 					b.Fatal("rewrite failed")
 				}
 			}

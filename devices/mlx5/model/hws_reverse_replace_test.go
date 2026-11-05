@@ -46,7 +46,7 @@ func reverseSavedInput(t *testing.T, tcp bool) ([]byte, [512]byte) {
 	p := flowPacket{frame: frame}
 	match := packetMatch(frame)
 	binary.BigEndian.PutUint32(match[236:], 0x12345678)
-	if p.applyPattern(chainReviewPattern(reverseSavePattern(t, 0), make([]byte, 128)), &match) != nil {
+	if !p.applyPattern(chainReviewPattern(reverseSavePattern(t, 0), make([]byte, 128)), &match) {
 		t.Fatal("save fixture")
 	}
 	return p.frame, match
@@ -155,14 +155,14 @@ func TestHWSPatternReverseReplacementProtocolBoundaries(t *testing.T) {
 			before := bytes.Clone(frame)
 			p := flowPacket{frame: frame}
 			prior := match
-			if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) != nil || !bytes.Equal(p.frame, reverseReplacementExpected(t, frame, ip)) || match != prior || !bytes.Equal(frame, before) {
+			if !p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) || !bytes.Equal(p.frame, reverseReplacementExpected(t, frame, ip)) || match != prior || !bytes.Equal(frame, before) {
 				t.Fatal("reverse replacement atomic/anchors")
 			}
 			inherited := bytes.Clone(p.frame[ip+20:])
 			if !p.refresh(&match) {
 				t.Fatal("reparse")
 			}
-			if p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) != nil || !bytes.Equal(p.frame[ip+20:], inherited) || patternReviewChecksum(p.frame[ip:ip+20]) != 0 {
+			if !p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) || !bytes.Equal(p.frame[ip+20:], inherited) || patternReviewChecksum(p.frame[ip:ip+20]) != 0 {
 				t.Fatal("protocol checksum boundary")
 			}
 			if p.frame[ip+9] != byte(binary.BigEndian.Uint32(match[220:])>>16) || get(match[:], "fte_match_set_lyr_2_4", "ip_protocol") != 0 {
@@ -176,7 +176,7 @@ func TestHWSPatternReverseReplacementProtocolBoundaries(t *testing.T) {
 	frame, match := reverseSavedInput(t, false)
 	frame = append(frame, make([]byte, limits.MaxFrame-len(frame))...)
 	p := flowPacket{frame: frame}
-	if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) != nil || len(p.frame) != limits.MaxFrame-20 {
+	if !p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) || len(p.frame) != limits.MaxFrame-20 {
 		t.Fatal("bounded shrink rejected")
 	}
 }
@@ -186,11 +186,11 @@ func TestHWSPatternReverseReplacementOperandAndRejection(t *testing.T) {
 	binary.BigEndian.PutUint32(args[20:], 0x12344000)
 	binary.BigEndian.PutUint32(args[28:], 0x11223344)
 	p := flowPacket{frame: frame}
-	if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), args), &match) != nil || binary.BigEndian.Uint32(p.frame[18:22]) != 0x12344000 || binary.BigEndian.Uint32(p.frame[22:26]) != 0x11223344 {
+	if !p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), args), &match) || binary.BigEndian.Uint32(p.frame[18:22]) != 0x12344000 || binary.BigEndian.Uint32(p.frame[22:26]) != 0x11223344 {
 		t.Fatal("replacement ignored inline ARG words")
 	}
 	before := bytes.Clone(p.frame)
-	if p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) == nil || !bytes.Equal(p.frame, before) {
+	if p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) || !bytes.Equal(p.frame, before) {
 		t.Fatal("unsupported protocol seed mutated")
 	}
 	for _, at := range []int{14, 18, 19, 20, 58, 60} {
@@ -204,7 +204,7 @@ func TestHWSPatternReverseReplacementOperandAndRejection(t *testing.T) {
 		}
 		before := bytes.Clone(frame)
 		p := flowPacket{frame: frame}
-		if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) == nil || !bytes.Equal(p.frame, before) {
+		if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) || !bytes.Equal(p.frame, before) {
 			t.Fatal("invalid reverse input accepted")
 		}
 	}
@@ -222,19 +222,19 @@ func TestHWSPatternReverseReplacementTruncation(t *testing.T) {
 	for _, n := range []int{0, 13, 53, 60, len(frame) - 1} {
 		p := flowPacket{frame: frame[:n]}
 		prior := match
-		if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) == nil || match != prior {
+		if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), &match) || match != prior {
 			t.Fatal("truncated reverse replacement accepted")
 		}
 	}
 	p := flowPacket{frame: frame}
-	if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), make([]byte, 55)), &match) == nil {
+	if p.applyPattern(chainReviewPattern(reverseReplacementPattern(0), make([]byte, 55)), &match) {
 		t.Fatal("short ARG range accepted")
 	}
 	seed := reverseReplacementExpected(t, frame, 14)
 	for _, n := range []int{0, 13, 33, 40, len(seed) - 1} {
 		p := flowPacket{frame: seed[:n]}
 		prior := match
-		if p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) == nil || match != prior {
+		if p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) || match != prior {
 			t.Fatal("truncated reverse protocol accepted")
 		}
 	}
@@ -243,7 +243,7 @@ func TestHWSPatternReverseReplacementTruncation(t *testing.T) {
 		bad[at] ^= 1
 		before := bytes.Clone(bad)
 		p := flowPacket{frame: bad}
-		if p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) == nil || !bytes.Equal(p.frame, before) {
+		if p.applyPattern(chainReviewPattern(protocolPattern(0), make([]byte, 64)), &match) || !bytes.Equal(p.frame, before) {
 			t.Fatal("altered seed accepted")
 		}
 	}

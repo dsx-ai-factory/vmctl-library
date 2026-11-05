@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/hex"
-	"github.com/nvidia-dev/vmctl/devices/flowactions"
 	"testing"
 )
 
@@ -112,7 +111,7 @@ func TestHWSPatternChecksumMetadataAndAtomicity(t *testing.T) {
 		p := flowPacket{frame: frame}
 		var match [512]byte
 		binary.BigEndian.PutUint32(match[236:], 0x12345678)
-		if p.applyPattern(edit, &match) != nil || binary.BigEndian.Uint32(match[216:]) != 0xc0000201 || binary.BigEndian.Uint32(match[228:]) != 0xc6336402 || binary.BigEndian.Uint32(match[220:]) != 0xea11003c || binary.BigEndian.Uint32(match[236:]) != 0x12345678 {
+		if !p.applyPattern(edit, &match) || binary.BigEndian.Uint32(match[216:]) != 0xc0000201 || binary.BigEndian.Uint32(match[228:]) != 0xc6336402 || binary.BigEndian.Uint32(match[220:]) != 0xea11003c || binary.BigEndian.Uint32(match[236:]) != 0x12345678 {
 			t.Fatal("metadata pack")
 		}
 		if zeroUDP && binary.BigEndian.Uint16(p.frame[40:]) != 0 {
@@ -123,7 +122,7 @@ func TestHWSPatternChecksumMetadataAndAtomicity(t *testing.T) {
 	frame[24] ^= 1
 	p := flowPacket{frame: frame}
 	var match [512]byte
-	if p.applyPattern(edit, &match) != nil || binary.BigEndian.Uint16(p.frame[24:]) == 0x27d3 {
+	if !p.applyPattern(edit, &match) || binary.BigEndian.Uint16(p.frame[24:]) == 0x27d3 {
 		t.Fatal("bad checksum silently repaired")
 	}
 	for _, at := range []int{14, 20, 38} {
@@ -132,7 +131,7 @@ func TestHWSPatternChecksumMetadataAndAtomicity(t *testing.T) {
 		before := bytes.Clone(frame)
 		p := flowPacket{frame: frame}
 		match[220] = 0xaa
-		if p.applyPattern(edit, &match) == nil || !bytes.Equal(p.frame, before) || match[220] != 0xaa {
+		if p.applyPattern(edit, &match) || !bytes.Equal(p.frame, before) || match[220] != 0xaa {
 			t.Fatal("unsupported packet partially changed")
 		}
 	}
@@ -238,16 +237,16 @@ func TestHWSPatternAddressParserAndTCP(t *testing.T) {
 	binary.BigEndian.PutUint16(frame[50:], 0x4321)
 	p := flowPacket{frame: frame}
 	match := packetMatch(frame)
-	if p.applyPattern(edit, &match) != nil || binary.BigEndian.Uint32(match[44:]) != 0x01020304 || binary.BigEndian.Uint32(match[60:]) != 0x05060708 {
+	if !p.applyPattern(edit, &match) || binary.BigEndian.Uint32(match[44:]) != 0x01020304 || binary.BigEndian.Uint32(match[60:]) != 0x05060708 {
 		t.Fatal("address parser state stale")
 	}
-	expected := flowactions.ChecksumDelta(flowactions.ChecksumDelta(0x4321, 0xc0000201, 0x01020304), 0xc6336402, 0x05060708)
+	expected := checksumDelta(checksumDelta(0x4321, 0xc0000201, 0x01020304), 0xc6336402, 0x05060708)
 	if binary.BigEndian.Uint16(p.frame[50:]) != expected {
 		t.Fatal("TCP pseudoheader delta")
 	}
 	// Existing structural parser state must not get silently reparsed.
 	set(match[:], "fte_match_set_lyr_2_4", "ethertype", 0x86dd)
-	if p.applyPattern(edit, &match) != nil || get(match[:], "fte_match_set_lyr_2_4", "ethertype") != 0x86dd {
+	if !p.applyPattern(edit, &match) || get(match[:], "fte_match_set_lyr_2_4", "ethertype") != 0x86dd {
 		t.Fatal("address SET reparsed unrelated structural state")
 	}
 }

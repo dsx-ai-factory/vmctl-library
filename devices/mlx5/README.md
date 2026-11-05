@@ -327,7 +327,7 @@ Initialize the pinned Core submodule as described in
 repository root:
 
 ```sh
-go -C devices test ./...
+go -C devices/mlx5 test ./...
 ```
 
 Native ABI tests cover host and DPU functions, shared VPD, firmware readiness,
@@ -510,8 +510,8 @@ queued records. This moves file I/O off callbacks, not formatting costs.
 
 ### Steering usage indexes
 
-Active RQT and STC-offset checks use the mlx5 device's `internal/usage.Index`.
-References are published only when the HWS rule commits, replaced with the rule, and released
+Active RQT and STC-offset checks use `internal/usage.Index`. References are
+published only when the HWS rule commits, replaced with the rule, and released
 on deletion, RTC retirement/destruction, and reset. STC slots are separate
 sources, so repeated offsets retain the correct reference multiplicity. The
 original scans remain test oracles for lifecycle checks.
@@ -527,7 +527,7 @@ SFs through the model before timing, validates successful query responses, and
 compares 1/16/64 representors with 1/95 enumeration workloads:
 
 ```sh
-go -C devices test ./mlx5/model -run TestDiscoveryQueryFixture \
+go -C devices/mlx5 test ./model -run TestDiscoveryQueryFixture \
   -bench BenchmarkDiscoveryQueries -benchmem -count=3
 ```
 

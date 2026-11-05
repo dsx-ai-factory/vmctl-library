@@ -4,10 +4,7 @@ package model
 
 import (
 	"encoding/binary"
-	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/flowactions"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 
 const hwsPattern = 0x43
@@ -180,61 +177,127 @@ type patternEdit struct {
 	offset            uint32
 }
 
-func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) error {
+// RFC1624 equation3: preserve any existing checksum error by applying only
+// the changed words, rather than recomputing over arbitrary input bytes.
+func checksumDelta(c uint16, old, new uint32) uint16 {
+	sum := uint32(^c) + uint32(^uint16(old>>16)) + uint32(uint16(new>>16)) + uint32(^uint16(old&0xffff)) + uint32(uint16(new&0xffff))
+	for sum>>16 != 0 {
+		sum = (sum & 0xffff) + (sum >> 16)
+	}
+	return ^uint16(sum)
+}
+
+func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) bool {
 	// Snapshot operands and packet state: malformed/unsupported packet shapes
 	// cannot publish partial bytes or metadata. One model event owns this snapshot.
 	ops := edit.pattern.pattern
 	start := int(edit.offset)
 	end := start + len(ops)*8
 	if start < 0 || end > len(edit.argument.argData) {
-		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 pattern arguments are out of bounds", Fields: []diagnostic.Field{{Label: "argument offset", Value: fmt.Sprint(start)}, {Label: "required bytes", Value: fmt.Sprint(len(ops) * 8)}, {Label: "available bytes", Value: fmt.Sprint(len(edit.argument.argData))}}}
+		return false
 	}
 	args := append([]byte(nil), edit.argument.argData[start:end]...)
 	if patternHasMetadataCopy(ops) {
 		return p.copyMetadataToHeaders(ops, match)
 	}
 	if patternHasReverseCopyBack(ops) {
-		return patternPacketResult(p.restoreIPv4Fields(args, match), "restoreIPv4Fields", len(p.frame))
+		return p.restoreIPv4Fields(args, match)
 	}
 	if patternHasReverseSave(ops) {
-		return patternPacketResult(p.saveIPv6Fields(args, match), "saveIPv6Fields", len(p.frame))
+		return p.saveIPv6Fields(args, match)
 	}
 	if patternHasCopyBack(ops) {
-		return patternPacketResult(p.restoreIPv6Fields(args, match), "restoreIPv6Fields", len(p.frame))
+		return p.restoreIPv6Fields(args, match)
 	}
 	if patternHasProtocolCopy(ops) {
-		return patternPacketResult(p.restoreSavedProtocol(match), "restoreSavedProtocol", len(p.frame))
+		return p.restoreSavedProtocol(match)
 	}
 	if patternHasStructure(ops) {
 		if len(ops) == 7 {
-			return patternPacketResult(p.replaceIPv6Header(args), "replaceIPv6Header", len(p.frame))
+			return p.replaceIPv6Header(args)
 		}
-		return patternPacketResult(p.replaceIPv4Header(ops, args), "replaceIPv4Header", len(p.frame))
+		return p.replaceIPv4Header(ops, args)
 	}
-	editor := flowactions.New(p.frame)
+	frame := append([]byte(nil), p.frame...)
 	next := *match
+	ip := -1
+	for _, a := range ops {
+		f := binary.BigEndian.Uint16(a[:2]) & 0xfff
+		if a[0]>>4 != 6 && f != 3 && patternRegister(f) < 0 {
+			ip = 0
+			break
+		}
+	}
+	l4, cs := -1, -1
+	if ip == 0 {
+		// This bounded slice supports untagged or one-tag Ethernet, IPv4 without
+		// options/fragments, TCP and UDP. Other forms fail before any mutation.
+		if len(frame) < 14 {
+			return false
+		}
+		ip = 14
+		ether := binary.BigEndian.Uint16(frame[12:14])
+		if ether == 0x8100 || ether == 0x88a8 {
+			if len(frame) < 18 {
+				return false
+			}
+			ether = binary.BigEndian.Uint16(frame[16:18])
+			ip = 18
+		}
+		if ether != 0x800 || len(frame) < ip+20 || frame[ip] != 0x45 || binary.BigEndian.Uint16(frame[ip+6:ip+8])&0xbfff != 0 {
+			return false
+		}
+		total := int(binary.BigEndian.Uint16(frame[ip+2 : ip+4]))
+		if total < 20 || total > len(frame)-ip {
+			return false
+		}
+		l4 = ip + 20
+		switch frame[ip+9] {
+		case 17:
+			if total < 28 || int(binary.BigEndian.Uint16(frame[l4+4:l4+6])) != total-20 {
+				return false
+			}
+			cs = l4 + 6
+		case 6:
+			if total < 40 || frame[l4+12]>>4 < 5 || int(frame[l4+12]>>4)*4 > total-20 {
+				return false
+			}
+			cs = l4 + 16
+		default:
+			return false
+		}
+	}
 	for i, a := range ops {
 		opcode := a[0] >> 4
 		if opcode == 6 {
 			continue
 		}
 		field := binary.BigEndian.Uint16(a[:2]) & 0xfff
-		length := a[3]
+		length := uint32(a[3])
 		if length == 0 {
 			length = 32
 		}
 		mask := uint32(0xffffffff) >> (32 - length)
 		var value uint32
-		if opcode == 1 || opcode == 2 {
+		if opcode == 1 {
 			value = binary.BigEndian.Uint32(args[i*8+4:i*8+8]) & mask
 		} else {
 			if reg := patternRegister(field); reg >= 0 {
 				value = binary.BigEndian.Uint32(next[reg : reg+4])
 			} else {
-				var err error
-				value, err = editor.Read(patternPacketFields[field].field)
-				if err != nil {
-					return err
+				switch field {
+				case 0x15:
+					value = binary.BigEndian.Uint32(frame[ip+12 : ip+16])
+				case 0x16:
+					value = binary.BigEndian.Uint32(frame[ip+16 : ip+20])
+				case 0x11d:
+					value = uint32(binary.BigEndian.Uint16(frame[ip+2 : ip+4]))
+				case 0x4a:
+					value = uint32(frame[ip+9])
+				case 6:
+					value = uint32(frame[ip+1] >> 2)
+				case 0x73:
+					value = uint32(frame[ip+1] & 3)
 				}
 			}
 			value = (value >> a[2]) & mask
@@ -249,58 +312,33 @@ func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) error {
 			binary.BigEndian.PutUint32(next[reg:reg+4], old & ^(mask<<shift) | value<<shift)
 			continue
 		}
-		mapping := patternPacketFields[field]
-		operation := flowactions.Set
-		if opcode == 2 {
-			operation = flowactions.Add
+		at := ip + 12
+		if field == 0x16 {
+			at = ip + 16
 		}
-		updated, err := editor.Edit(flowactions.Action{Operation: operation, Field: mapping.field, Offset: shift, Length: length, Value: value})
-		if err != nil {
-			return err
+		old := binary.BigEndian.Uint32(frame[at : at+4])
+		updated := old & ^(mask<<shift) | value<<shift
+		binary.BigEndian.PutUint16(frame[ip+10:ip+12], checksumDelta(binary.BigEndian.Uint16(frame[ip+10:ip+12]), old, updated))
+		check := binary.BigEndian.Uint16(frame[cs : cs+2])
+		if frame[ip+9] != 17 || check != 0 {
+			check = checksumDelta(check, old, updated)
+			if frame[ip+9] == 17 && check == 0 {
+				check = 0xffff
+			}
+			binary.BigEndian.PutUint16(frame[cs:cs+2], check)
 		}
-		// Update only the addressed parsed field; IGNORE reparse must preserve
-		// unrelated match state and metadata across a sequence of actions.
-		if field == 0x15 {
-			binary.BigEndian.PutUint32(next[44:48], updated)
-		} else if field == 0x16 {
-			binary.BigEndian.PutUint32(next[60:64], updated)
-		} else {
-			set(next[:], "fte_match_set_lyr_2_4", mapping.match, uint64(updated))
+		binary.BigEndian.PutUint32(frame[at:at+4], updated)
+		// Nonstructural address SET updates the addressed parsed field; it
+		// does not reparse unrelated structural fields (pat_arg.c).
+		parsedAt := 44
+		if field == 0x16 {
+			parsedAt = 60
 		}
+		binary.BigEndian.PutUint32(next[parsedAt:parsedAt+4], updated)
 	}
-	p.frame, p.owned = editor.Bytes(), true
+	p.frame, p.owned = frame, true
 	*match = next
-	return nil
-}
-
-// PRM decoding and parsed-match offsets belong to the mlx5 model. The
-// shared executor sees only logical header fields and never firmware IDs.
-var patternPacketFields = map[uint16]struct {
-	field flowactions.Field
-	match string
-}{
-	1:     {flowactions.SourceMACUpper, "smac_47_16"},
-	2:     {flowactions.SourceMACLower, "smac_15_0"},
-	4:     {flowactions.DestinationMACUpper, "dmac_47_16"},
-	5:     {flowactions.DestinationMACLower, "dmac_15_0"},
-	8:     {flowactions.TCPSourcePort, "tcp_sport"},
-	9:     {flowactions.TCPDestinationPort, "tcp_dport"},
-	0xb:   {flowactions.UDPSourcePort, "udp_sport"},
-	0xc:   {flowactions.UDPDestinationPort, "udp_dport"},
-	0xa:   {flowactions.IPv4TTL, "ttl_hoplimit"},
-	0x15:  {flowactions.IPv4Source, ""},
-	0x16:  {flowactions.IPv4Destination, ""},
-	0x11d: {flowactions.IPv4TotalLength, ""},
-	0x4a:  {flowactions.IPv4Protocol, ""},
-	6:     {flowactions.IPv4DSCP, ""},
-	0x73:  {flowactions.IPv4ECN, ""},
-}
-
-func patternPacketResult(applied bool, operation string, size int) error {
-	if applied {
-		return nil
-	}
-	return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 structural packet edit is unsupported", Fields: []diagnostic.Field{{Label: "operation", Value: operation}, {Label: "frame bytes", Value: fmt.Sprint(size)}}, Cause: flowactions.ErrInvalidPacket}
+	return true
 }
 
 // Inline INSERT uses two-byte words (OFED hws/cmd.c). Only the captured
@@ -586,8 +624,8 @@ func (p *flowPacket) restoreIPv6Fields(args []byte, match *[512]byte) bool {
 	// The tested 64:ff9b::/96 prefix folds to ffff (one's-complement neutral).
 	// Length/protocol already describe the saved transport checksum; only the
 	// newly restored address suffixes contribute deltas at this stage.
-	check = flowactions.ChecksumDelta(check, 0, source)
-	check = flowactions.ChecksumDelta(check, 0, dest)
+	check = checksumDelta(check, 0, source)
+	check = checksumDelta(check, 0, dest)
 	if protocol == 17 && check == 0 {
 		check = 0xffff
 	}
@@ -697,7 +735,7 @@ func (p *flowPacket) saveIPv6Fields(args []byte, match *[512]byte) bool {
 		at := ip + 8 + i*4
 		old := binary.BigEndian.Uint32(frame[at : at+4])
 		value := binary.BigEndian.Uint32(args[(i+7)*8+4 : (i+7)*8+8])
-		check = flowactions.ChecksumDelta(check, old, value)
+		check = checksumDelta(check, old, value)
 		binary.BigEndian.PutUint32(frame[at:at+4], value)
 	}
 	if protocol == 17 && check == 0 {
@@ -791,7 +829,7 @@ func (p *flowPacket) restoreIPv4Protocol(match *[512]byte, ip int) bool {
 	}
 	result := append([]byte(nil), frame...)
 	result[ip+9] = protocol
-	binary.BigEndian.PutUint16(result[ip+10:ip+12], flowactions.ChecksumDelta(0x7aff, 0, uint32(protocol)))
+	binary.BigEndian.PutUint16(result[ip+10:ip+12], checksumDelta(0x7aff, 0, uint32(protocol)))
 	// Update the IPv4 header checksum only. L4 already carries the saved actual
 	// protocol; applying a placeholder0→protocol pseudoheader delta is wrong.
 	p.frame, p.owned = result, true
@@ -848,7 +886,7 @@ func (p *flowPacket) restoreIPv4Fields(args []byte, match *[512]byte) bool {
 	header := frame[ip : ip+20]
 	control := binary.BigEndian.Uint32(match[220:224])
 	protocol := byte((control >> 16) & 0xff)
-	if binary.BigEndian.Uint32(header[:4]) != 0x45000000 || binary.BigEndian.Uint32(header[4:8]) != 0x00004000 || header[8] != 0 || header[9] != protocol || binary.BigEndian.Uint16(header[10:12]) != flowactions.ChecksumDelta(0x7aff, 0, uint32(protocol)) || !allZero(header[12:]) {
+	if binary.BigEndian.Uint32(header[:4]) != 0x45000000 || binary.BigEndian.Uint32(header[4:8]) != 0x00004000 || header[8] != 0 || header[9] != protocol || binary.BigEndian.Uint16(header[10:12]) != checksumDelta(0x7aff, 0, uint32(protocol)) || !allZero(header[12:]) {
 		return false
 	}
 	payload := uint16(control & 0xffff)
@@ -877,8 +915,8 @@ func (p *flowPacket) restoreIPv4Fields(args []byte, match *[512]byte) bool {
 		return false
 	}
 	source, dest := binary.BigEndian.Uint32(match[216:220]), binary.BigEndian.Uint32(match[228:232])
-	check = flowactions.ChecksumDelta(check, 0, source)
-	check = flowactions.ChecksumDelta(check, 0, dest)
+	check = checksumDelta(check, 0, source)
+	check = checksumDelta(check, 0, dest)
 	if protocol == 17 && check == 0 {
 		check = 0xffff
 	}
@@ -897,7 +935,7 @@ func (p *flowPacket) restoreIPv4Fields(args []byte, match *[512]byte) bool {
 		}
 		old, new := binary.BigEndian.Uint16(header[at:at+2]), binary.BigEndian.Uint16(updated[at:at+2])
 		if old != new {
-			ipCheck = flowactions.ChecksumDelta(ipCheck, uint32(old), uint32(new))
+			ipCheck = checksumDelta(ipCheck, uint32(old), uint32(new))
 		}
 	}
 	binary.BigEndian.PutUint16(updated[10:12], ipCheck)
@@ -913,14 +951,4 @@ func (p *flowPacket) restoreIPv4Fields(args []byte, match *[512]byte) bool {
 	p.frame, p.owned = result, true
 	*match = next
 	return true
-}
-
-// Field numbers from mlx5 PRM / DPDK mlx5_prm.h. This intentionally excludes
-// structural fields, inner headers, and protocol conversion.
-func packetSetField(field uint16) bool {
-	switch field {
-	case 1, 2, 4, 5, 8, 9, 0xa, 0xb, 0xc:
-		return true
-	}
-	return false
 }

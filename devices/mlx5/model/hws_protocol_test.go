@@ -108,7 +108,7 @@ func TestHWSPatternProtocolTransitionalBounds(t *testing.T) {
 		before := bytes.Clone(frame)
 		p := flowPacket{frame: frame}
 		originalMatch := match
-		if p.applyPattern(edit, &match) != nil || match != originalMatch {
+		if !p.applyPattern(edit, &match) || match != originalMatch {
 			t.Fatal("protocol copy altered metadata/parser before reparse")
 		}
 		before[20] = byte(binary.BigEndian.Uint32(match[220:]) >> 16)
@@ -124,7 +124,7 @@ func TestHWSPatternProtocolTransitionalBounds(t *testing.T) {
 		var match [512]byte
 		binary.BigEndian.PutUint32(match[220:], 0xea11003c)
 		prior := match
-		if p.applyPattern(edit, &match) == nil || match != prior || !bytes.Equal(p.frame, before) {
+		if p.applyPattern(edit, &match) || match != prior || !bytes.Equal(p.frame, before) {
 			t.Fatalf("unsupported packet at%d mutated", at)
 		}
 	}
@@ -133,7 +133,7 @@ func TestHWSPatternProtocolTransitionalBounds(t *testing.T) {
 		p := flowPacket{frame: frame[:n]}
 		var match [512]byte
 		binary.BigEndian.PutUint32(match[220:], 0xea11003c)
-		if p.applyPattern(edit, &match) == nil {
+		if p.applyPattern(edit, &match) {
 			t.Fatal("truncated frame accepted")
 		}
 	}

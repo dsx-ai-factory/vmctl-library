@@ -658,8 +658,12 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			if packet == nil {
 				return nil, match, flowInvalid, invalid("modify-header pattern requires packet context")
 			}
-			if err := packet.applyPattern(hit.pattern, &match); err != nil {
-				return nil, match, flowDrop, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 packet pattern failed", Fields: []diagnostic.Field{{Label: "flow table ID", Value: fmt.Sprint(table)}, {Label: "owner UID", Value: fmt.Sprint(m.tables[table].owner)}}, Cause: err}
+			if patternHasRoutingActions(hit.pattern.pattern.pattern) {
+				if err := packet.applyRoutingPattern(hit.pattern, &match); err != nil {
+					return nil, match, flowDrop, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 packet pattern failed", Fields: []diagnostic.Field{{Label: "flow table ID", Value: fmt.Sprint(table)}, {Label: "owner UID", Value: fmt.Sprint(m.tables[table].owner)}}, Cause: err}
+				}
+			} else if !packet.applyPattern(hit.pattern, &match) {
+				return nil, match, flowDrop, nil
 			}
 		}
 		if hit.headerInsert != nil {

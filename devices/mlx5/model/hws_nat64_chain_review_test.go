@@ -57,7 +57,7 @@ func TestHWSNAT64ChainReview(t *testing.T) {
 					p := flowPacket{frame: frame}
 					match := packetMatch(frame)
 					binary.BigEndian.PutUint32(match[236:], 0x12345678)
-					if p.applyPattern(chainReviewPattern(firstPattern(t, 0), make([]byte, 128)), &match) != nil {
+					if !p.applyPattern(chainReviewPattern(firstPattern(t, 0), make([]byte, 128)), &match) {
 						t.Fatal("save stage failed")
 					}
 					if !bytes.Equal(p.frame, savedFrame) || !bytes.Equal(frame, original) {
@@ -68,7 +68,7 @@ func TestHWSNAT64ChainReview(t *testing.T) {
 						t.Fatal("saved metadata")
 					}
 					metadata := bytes.Clone(match[192 : 224+32])
-					if p.applyPattern(chainReviewPattern(replacementPattern(0), replacementArgs()), &match) != nil {
+					if !p.applyPattern(chainReviewPattern(replacementPattern(0), replacementArgs()), &match) {
 						t.Fatal("replace failed")
 					}
 					// Literal expected header, independent of the implementation's ARG loop.
@@ -89,7 +89,7 @@ func TestHWSNAT64ChainReview(t *testing.T) {
 					}
 					beforeMatch := match
 					// Poison ARG confirms COPY uses immutable pattern and packet metadata.
-					if p.applyPattern(chainReviewPattern(protocolPattern(0), bytes.Repeat([]byte{0xee}, 64)), &match) != nil {
+					if !p.applyPattern(chainReviewPattern(protocolPattern(0), bytes.Repeat([]byte{0xee}, 64)), &match) {
 						t.Fatal("protocol failed")
 					}
 					expected[ip+6] = proto

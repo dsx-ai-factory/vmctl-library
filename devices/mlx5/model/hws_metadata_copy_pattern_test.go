@@ -52,7 +52,7 @@ func TestHWSMetadataCopyPatternChecksums(t *testing.T) {
 		match := metadataCopyMatch65(frame)
 		before := match
 		p := flowPacket{frame: frame, registerA: 0x12345678, registerB: 0xdeadbeef, flowTag: 0xabcdef}
-		if p.applyPattern(metadataCopyEdit65(), &match) != nil {
+		if !p.applyPattern(metadataCopyEdit65(), &match) {
 			t.Fatal("valid metadata copy rejected")
 		}
 		if !bytes.Equal(p.frame, metadataCopyExpected65(frame, before)) || !bytes.Equal(frame, original) || !bytes.Equal(match[208:240], before[208:240]) || p.registerA != 0x12345678 || p.registerB != 0xdeadbeef || p.flowTag != 0xabcdef {
@@ -72,7 +72,7 @@ func TestHWSMetadataCopyPatternChecksums(t *testing.T) {
 		oldIP, oldL4 := patternReviewChecksum(frame[14:34]), patternReviewTransport(frame)
 		match = metadataCopyMatch65(frame)
 		p = flowPacket{frame: frame}
-		if p.applyPattern(metadataCopyEdit65(), &match) != nil || patternReviewChecksum(p.frame[14:34]) != oldIP || patternReviewTransport(p.frame) != oldL4 {
+		if !p.applyPattern(metadataCopyEdit65(), &match) || patternReviewChecksum(p.frame[14:34]) != oldIP || patternReviewTransport(p.frame) != oldL4 {
 			t.Fatal("bad checksum repaired or changed error")
 		}
 	}
@@ -80,7 +80,7 @@ func TestHWSMetadataCopyPatternChecksums(t *testing.T) {
 	clear(frame[40:42])
 	match := metadataCopyMatch65(frame)
 	p := flowPacket{frame: frame}
-	if p.applyPattern(metadataCopyEdit65(), &match) != nil || binary.BigEndian.Uint16(p.frame[40:]) != 0 {
+	if !p.applyPattern(metadataCopyEdit65(), &match) || binary.BigEndian.Uint16(p.frame[40:]) != 0 {
 		t.Fatal("UDP omitted checksum changed")
 	}
 	// Find a destination producing the Internet checksum's encoded zero using
@@ -100,7 +100,7 @@ func TestHWSMetadataCopyPatternChecksums(t *testing.T) {
 		}
 	}
 	p = flowPacket{frame: frame}
-	if !found || p.applyPattern(metadataCopyEdit65(), &match) != nil || binary.BigEndian.Uint16(p.frame[40:]) != 0xffff || patternReviewTransport(p.frame) != 0 {
+	if !found || !p.applyPattern(metadataCopyEdit65(), &match) || binary.BigEndian.Uint16(p.frame[40:]) != 0xffff || patternReviewTransport(p.frame) != 0 {
 		t.Fatal("UDP calculated zero not encodedffff")
 	}
 }
@@ -142,7 +142,7 @@ func TestHWSMetadataCopyPatternAtomicShapes(t *testing.T) {
 		match := metadataCopyMatch65(frame)
 		before := match
 		p := flowPacket{frame: frame, registerA: 1, registerB: 2, flowTag: 3}
-		if p.applyPattern(edit, &match) == nil || !bytes.Equal(frame, original) || !bytes.Equal(p.frame, original) || match != before || p.owned || p.registerA != 1 || p.registerB != 2 || p.flowTag != 3 {
+		if p.applyPattern(edit, &match) || !bytes.Equal(frame, original) || !bytes.Equal(p.frame, original) || match != before || p.owned || p.registerA != 1 || p.registerB != 2 || p.flowTag != 3 {
 			t.Fatalf("%s partially mutated", mode)
 		}
 	}
@@ -159,7 +159,7 @@ func TestHWSMetadataCopyPatternAtomicShapes(t *testing.T) {
 		frame, expected = addTag(frame), addTag(expected)
 		match = metadataCopyMatch65(frame)
 		p := flowPacket{frame: frame}
-		if p.applyPattern(metadataCopyEdit65(), &match) != nil || !bytes.Equal(p.frame, expected) {
+		if !p.applyPattern(metadataCopyEdit65(), &match) || !bytes.Equal(p.frame, expected) {
 			t.Fatal("VLAN/padding not preserved")
 		}
 	}

@@ -46,7 +46,7 @@ func reverseCopyBackInput(t *testing.T, tcp bool) ([]byte, [512]byte) {
 	frame, match := reverseSavedInput(t, tcp)
 	p := flowPacket{frame: frame}
 	for _, e := range []*patternEdit{chainReviewPattern(reverseReplacementPattern(0), reverseReplacementArgs()), chainReviewPattern(protocolPattern(0), make([]byte, 64))} {
-		if p.applyPattern(e, &match) != nil || !p.refresh(&match) {
+		if !p.applyPattern(e, &match) || !p.refresh(&match) {
 			t.Fatal("reverse fixture")
 		}
 	}
@@ -179,7 +179,7 @@ func TestHWSPatternReverseCopyBackStateAndChecksums(t *testing.T) {
 		before := bytes.Clone(frame)
 		metadata := bytes.Clone(match[208:240])
 		p := flowPacket{frame: frame}
-		if p.applyPattern(edit, &match) != nil || !bytes.Equal(p.frame, reverseTranslationExpected(t, reverseSaveFrame(t, tcp), 64)) || !bytes.Equal(frame, before) || !bytes.Equal(match[208:240], metadata) {
+		if !p.applyPattern(edit, &match) || !bytes.Equal(p.frame, reverseTranslationExpected(t, reverseSaveFrame(t, tcp), 64)) || !bytes.Equal(frame, before) || !bytes.Equal(match[208:240], metadata) {
 			t.Fatal("reverse copy-back state")
 		}
 		if get(match[:], "fte_match_set_lyr_2_4", "ip_dscp") != 0xab>>2 || get(match[:], "fte_match_set_lyr_2_4", "ip_ecn") != 0xab&3 || get(match[:], "fte_match_set_lyr_2_4", "ttl_hoplimit") != 64 || binary.BigEndian.Uint32(match[44:]) != 0xc0000201 || binary.BigEndian.Uint32(match[60:]) != 0xc6336402 {
@@ -195,7 +195,7 @@ func TestHWSPatternReverseCopyBackStateAndChecksums(t *testing.T) {
 		}
 		frame[at] ^= 1
 		p = flowPacket{frame: frame}
-		if p.applyPattern(edit, &match) != nil || patternReviewTransport(p.frame) == 0 || patternReviewChecksum(p.frame[14:34]) != 0 {
+		if !p.applyPattern(edit, &match) || patternReviewTransport(p.frame) == 0 || patternReviewChecksum(p.frame[14:34]) != 0 {
 			t.Fatal("bad L4 checksum repaired or IP checksum broken")
 		}
 	}
@@ -203,7 +203,7 @@ func TestHWSPatternReverseCopyBackStateAndChecksums(t *testing.T) {
 	suffixes := append(bytes.Clone(match[216:220]), match[228:232]...)
 	binary.BigEndian.PutUint16(frame[40:], ^patternReviewChecksum(suffixes))
 	p := flowPacket{frame: frame}
-	if p.applyPattern(edit, &match) != nil || binary.BigEndian.Uint16(p.frame[40:42]) != 0xffff {
+	if !p.applyPattern(edit, &match) || binary.BigEndian.Uint16(p.frame[40:42]) != 0xffff {
 		t.Fatal("computed UDP zero encoding")
 	}
 }
@@ -219,7 +219,7 @@ func TestHWSPatternReverseCopyBackAtomicBounds(t *testing.T) {
 		before := bytes.Clone(frame)
 		prior := match
 		p := flowPacket{frame: frame}
-		if p.applyPattern(edit, &match) == nil || match != prior || !bytes.Equal(p.frame, before) {
+		if p.applyPattern(edit, &match) || match != prior || !bytes.Equal(p.frame, before) {
 			t.Fatalf("invalid reverse copyback at%d mutated", at)
 		}
 	}
@@ -228,19 +228,19 @@ func TestHWSPatternReverseCopyBackAtomicBounds(t *testing.T) {
 		args := reverseCopyBackArgs()
 		binary.BigEndian.PutUint32(args[68:], add)
 		p := flowPacket{frame: frame}
-		if p.applyPattern(chainReviewPattern(reverseCopyBackPattern(t, 0), args), &match) == nil {
+		if p.applyPattern(chainReviewPattern(reverseCopyBackPattern(t, 0), args), &match) {
 			t.Fatal("unsupported final total length")
 		}
 	}
 	frame, match := reverseCopyBackInput(t, false)
 	for _, n := range []int{0, 13, 33, 40, len(frame) - 1} {
 		p := flowPacket{frame: frame[:n]}
-		if p.applyPattern(edit, &match) == nil {
+		if p.applyPattern(edit, &match) {
 			t.Fatal("truncated reverse copyback")
 		}
 	}
 	p := flowPacket{frame: frame}
-	if p.applyPattern(chainReviewPattern(reverseCopyBackPattern(t, 0), make([]byte, 71)), &match) == nil {
+	if p.applyPattern(chainReviewPattern(reverseCopyBackPattern(t, 0), make([]byte, 71)), &match) {
 		t.Fatal("short ARG extent")
 	}
 	m, _ := sfManager(t)

@@ -31,9 +31,9 @@ func patternHasMetadataCopy(ops [][8]byte) bool {
 	}
 	return false
 }
-func (p *flowPacket) copyMetadataToHeaders(ops [][8]byte, match *[512]byte) error {
+func (p *flowPacket) copyMetadataToHeaders(ops [][8]byte, match *[512]byte) bool {
 	if !validPatternSequence(ops) {
-		return patternPacketResult(false, "copyMetadataToHeaders", len(p.frame))
+		return false
 	}
 	// Lower the two address copies to the existing address-edit executor on a
 	// private packet snapshot. This retains its bounded IPv4 TCP/UDP shape and
@@ -46,8 +46,8 @@ func (p *flowPacket) copyMetadataToHeaders(ops [][8]byte, match *[512]byte) erro
 	binary.BigEndian.PutUint32(args[12:], binary.BigEndian.Uint32(match[212:216]))
 	scratch, next := *p, *match
 	edit := patternEdit{pattern: &hwsLeaf{pattern: addressOps}, argument: &hwsLeaf{argData: args}}
-	if err := scratch.applyPattern(&edit, &next); err != nil {
-		return err
+	if !scratch.applyPattern(&edit, &next) {
+		return false
 	}
 	// DMAC47:16 offsets16/8 select bytes0..2; the lower three MAC bytes survive.
 	c3, c4 := binary.BigEndian.Uint32(match[224:228]), binary.BigEndian.Uint32(match[220:224])
@@ -55,5 +55,5 @@ func (p *flowPacket) copyMetadataToHeaders(ops [][8]byte, match *[512]byte) erro
 	scratch.frame[2] = byte(c3 >> 24)
 	set(next[:], "fte_match_set_lyr_2_4", "dmac_47_16", uint64(binary.BigEndian.Uint32(scratch.frame[:4])))
 	*p, *match = scratch, next
-	return nil
+	return true
 }

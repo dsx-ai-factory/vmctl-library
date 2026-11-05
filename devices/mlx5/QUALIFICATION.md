@@ -21,8 +21,9 @@ actions. Its public API accepts packet bytes and logical fields.
 The existing mlx5 implementation stays under `devices/mlx5`, including `model/`,
 packet transport, command capture, statistics, and device limits. The model
 retains mlx5 PRM/HWS decoding, queues, DMA, steering tables, rule ownership,
-counters, and forwarding. Its pattern executor translates device commands to
-`flowactions` operations. No shared-library source or test imports mlx5.
+counters, and forwarding. New routing patterns use `model/doca_actions.go` to
+translate commands to `flowactions` operations. Existing patterns keep their
+original executor and tests. No shared-library source or test imports mlx5.
 
 Both packages use `devices/go.mod` so native builds stage and hash the action
 library together with the mlx5 implementation. The existing mlx5-doca example
@@ -38,19 +39,19 @@ vm devices build devices/mlx5/cmd/mlx5-direct
 All four checks passed on Spark5 on 2026-11-05. Dependency inspection also
 confirmed that `flowactions` imports neither the mlx5 implementation nor the
 vmctl device SDK. The native build returned
-`sha256:3b3b9ecb40d86de396776d284164fd58783eb35f046cb03a1ae594b62d639fed`.
-Go, race, vet, dependency, and build logs are under
-`/home/dt-admin/dca/artifacts/flowactions-refactor/`.
+`sha256:1cc362586aafd882de1ed914f67f61e081e8f2667717cab939ca523cf947e81b`.
+Go, race, vet, regression, and build logs are under
+`/home/dt-admin/dca/artifacts/flowactions-minimal/`.
 
-A disposable `flowactions-live` stack passed the unmodified vendor sample and
+A disposable `flowactions-minimal-live` stack passed the unmodified vendor sample and
 two complete direct-SDK runs against that package. Both runs verified exact
 forwarded/rewritten/routed packet bytes, drop, TTL/checksums, counters, output
 updates, entry deletion, recreation, and resource reuse. Process maps verified
 the expected package in the host and DPU QEMU processes. All three disposable
 VMs were removed. Logs, packet captures, and validation results are under
-`/home/dt-admin/dca/artifacts/flowactions-live/`; the adjacent
-`flowactions-live.log` is the runner log. The iperf results below precede this
-library extraction; iperf was not repeated for the source-boundary correction.
+`/home/dt-admin/dca/artifacts/flowactions-minimal-live/`; the adjacent
+`flowactions-minimal-live.log` is the runner log. The iperf results below precede this
+library extraction; iperf was not repeated for the minimal-diff correction.
 
 ## Device change and packet evidence
 

@@ -76,7 +76,7 @@ func TestHWSPatternReviewTCPAndPartialAddress(t *testing.T) {
 			p := flowPacket{frame: frame}
 			match := packetMatch(frame)
 			binary.BigEndian.PutUint32(match[236:], 0x12345678)
-			if p.applyPattern(patternReviewEdit(ops, 0xdeadbeab, 0xfffffffd), &match) != nil {
+			if !p.applyPattern(patternReviewEdit(ops, 0xdeadbeab, 0xfffffffd), &match) {
 				t.Fatal("partial SET failed")
 			}
 			expected := bytes.Clone(original)
@@ -102,7 +102,7 @@ func TestHWSPatternReviewUDPChecksumZeros(t *testing.T) {
 		clear(frame[40:42])
 		p := flowPacket{frame: frame}
 		match := packetMatch(frame)
-		if p.applyPattern(patternReviewEdit(ops, 0, 0), &match) != nil || binary.BigEndian.Uint16(p.frame[40:42]) != 0 {
+		if !p.applyPattern(patternReviewEdit(ops, 0, 0), &match) || binary.BigEndian.Uint16(p.frame[40:42]) != 0 {
 			t.Fatal("omitted checksum acquired a value")
 		}
 		expected := bytes.Clone(frame)
@@ -138,7 +138,7 @@ func TestHWSPatternReviewUDPChecksumZeros(t *testing.T) {
 		}
 		p := flowPacket{frame: frame}
 		match := packetMatch(frame)
-		if p.applyPattern(patternReviewEdit(ops, 0, 0), &match) != nil {
+		if !p.applyPattern(patternReviewEdit(ops, 0, 0), &match) {
 			t.Fatal("zero-result edit failed")
 		}
 		patternReviewRepair(future)

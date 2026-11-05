@@ -133,7 +133,7 @@ func TestHWSPatternReplacementAtomicBounds(t *testing.T) {
 		p := flowPacket{frame: frame}
 		var match [512]byte
 		match[220] = 0x55
-		ok := p.applyPattern(edit, &match) == nil
+		ok := p.applyPattern(edit, &match)
 		if ok != (size == limits.MaxFrame-20) {
 			t.Fatal("final frame limit")
 		}
@@ -150,7 +150,7 @@ func TestHWSPatternReplacementAtomicBounds(t *testing.T) {
 	tagged = append(tagged, frame[12:]...)
 	p := flowPacket{frame: tagged}
 	var match [512]byte
-	if p.applyPattern(edit, &match) != nil || !bytes.Equal(p.frame, replacementExpected(tagged, args, 18)) {
+	if !p.applyPattern(edit, &match) || !bytes.Equal(p.frame, replacementExpected(tagged, args, 18)) {
 		t.Fatal("VLAN anchors")
 	}
 	for _, at := range []int{14, 20, 23, 38} {
@@ -158,7 +158,7 @@ func TestHWSPatternReplacementAtomicBounds(t *testing.T) {
 		frame[at] = 0xff
 		before := bytes.Clone(frame)
 		p := flowPacket{frame: frame}
-		if p.applyPattern(edit, &match) == nil || !bytes.Equal(p.frame, before) {
+		if p.applyPattern(edit, &match) || !bytes.Equal(p.frame, before) {
 			t.Fatal("unsupported packet mutated")
 		}
 	}
@@ -217,7 +217,7 @@ func TestHWSPatternReplacementTCPAndLiteralWordOrder(t *testing.T) {
 	expected = append(expected, tagged[38:]...)
 	p := flowPacket{frame: tagged}
 	var match [512]byte
-	if p.applyPattern(&patternEdit{pattern: &hwsLeaf{pattern: ops}, argument: &hwsLeaf{argData: args}}, &match) != nil || !bytes.Equal(p.frame, expected) {
+	if !p.applyPattern(&patternEdit{pattern: &hwsLeaf{pattern: ops}, argument: &hwsLeaf{argData: args}}, &match) || !bytes.Equal(p.frame, expected) {
 		t.Fatalf("TCP replacement/word order: %x", p.frame)
 	}
 }
