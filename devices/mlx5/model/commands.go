@@ -495,6 +495,12 @@ func (m *Model) accessRegister(input, output []byte) error {
 	}
 	id := binary.BigEndian.Uint16(input[10:12])
 	modifier := binary.BigEndian.Uint16(input[6:8])
+	handler := "model"
+	defer func() {
+		if output[0] != 0 {
+			m.noteRejectedRegister(id, modifier, len(input)-16, output[0], handler)
+		}
+	}()
 	if modifier > 1 || binary.BigEndian.Uint32(input[12:16]) != 0 {
 		m.resourceFailure(output, 3)
 		return nil
@@ -505,6 +511,7 @@ func (m *Model) accessRegister(input, output []byte) error {
 		// the ICMD gateway; MFT uses whichever path its access method allows.
 		data := bytes.Clone(input[16:])
 		if status, handled := m.RegisterAccess(id, modifier == 0, data); handled {
+			handler = "authority"
 			if status != 0 {
 				m.resourceFailure(output, status)
 				return nil

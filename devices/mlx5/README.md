@@ -459,6 +459,14 @@ fail device setup rather than silently disabling requested diagnostics.
 Device logging and peer timing are controlled by `log_level`; `debug` includes
 peer timing. Environment settings are not used.
 
+Independently of `log_level`, a failed `ACCESS_REG` is always reported in the
+device's standard log with the register ID and name, op_mod (`query` or
+`write`), payload length, command status, the attachment and whether the
+function model or the management authority answered. Each register, op_mod and
+status is reported on its 1st, 2nd, 4th, 8th... occurrence, and register
+payloads are never logged. A guest tool that only sees `BAD_OP` (for example
+`mlxconfig` exiting with status 3) leaves the register it needed in this log.
+
 ### Packet admission and loss accounting
 
 Native packet links expose `TransmitResult`: queued, full, disconnected, or

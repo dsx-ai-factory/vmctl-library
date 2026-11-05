@@ -113,6 +113,11 @@ type Model struct {
 	// returns the command status and whether it handled the register.
 	RegisterAccess func(reg uint16, write bool, data []byte) (status byte, handled bool)
 
+	// RegisterRejectLog receives rate-limited reports of ACCESS_REG calls this
+	// function failed; nil logs them with the standard logger.
+	RegisterRejectLog func(format string, args ...any)
+	registerRejects   map[registerRejectKey]uint64
+
 	// Trace observes bounded command metadata; nil disables tracing.
 	Trace               func(opcode, modifier uint16, input []byte, outputSize int, status byte)
 	memory              device.Memory
