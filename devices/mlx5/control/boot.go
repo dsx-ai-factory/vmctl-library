@@ -11,7 +11,7 @@ import (
 	"io/fs"
 	"strconv"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
+	"github.com/nvidia-dev/vmctl/devices/eswitch/limits"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
 )

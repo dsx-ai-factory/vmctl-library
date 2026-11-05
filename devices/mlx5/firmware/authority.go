@@ -12,9 +12,9 @@ import (
 	"io/fs"
 	"sync/atomic"
 
+	"github.com/nvidia-dev/vmctl/devices/eswitch/packet"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
 )

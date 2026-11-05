@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"encoding/binary"
 
+	"github.com/nvidia-dev/vmctl/devices/eswitch/packet"
 	"github.com/nvidia-dev/vmctl/pkg/device"
 )
 
@@ -17,9 +18,9 @@ const (
 	WireSize    = 24 + MailboxSize
 )
 
-var magic = []byte("MLX5REG1")
+var magic = []byte(packet.ManagementMessageMagic)
 
-func IsMessage(b []byte) bool { return len(b) >= 8 && bytes.Equal(b[:8], magic) }
+func IsMessage(b []byte) bool { return packet.IsManagementMessage(b) }
 
 // Frame carries a complete ICMD register-access mailbox, without a caller role.
 // Role comes from authenticated peer membership at the primary DPU attachment.

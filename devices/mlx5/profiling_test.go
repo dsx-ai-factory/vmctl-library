@@ -171,7 +171,7 @@ func testNativeProfiling(t *testing.T, library, config string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(top), "mlx5/model.") {
+	if !strings.Contains(string(top), "devices/eswitch.") {
 		t.Fatalf("shared-library profile has no symbolized device samples:\n%s", top)
 	}
 	t.Logf("shared-library CPU samples:\n%s", top)

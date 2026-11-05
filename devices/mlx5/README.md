@@ -24,6 +24,14 @@ each DPU function connects its uplink through vmctl's managed network capability
 See the [topology](TOPOLOGY.md), [control protocol](CONTROL.md), and
 [standalone workflows](standalone/README.md).
 
+The device consumes the shared [eSwitch / DOCA Flow Go library](../eswitch/README.md).
+The library owns the command and queue engine, rule tables, HWS execution,
+counters, meters, packet delivery, and resource lifecycle. This package supplies
+PCI identity and BAR wiring, persistent firmware configuration, management, and
+guest services. Other devices can compose `eswitch.Engine` without importing
+mlx5. Both packages share the Go module rooted at `devices/` so native builds
+include the complete library in their tracked inputs.
+
 ## Build and topology
 
 Before building or testing the device package, generate its ARM64 UEFI
@@ -319,7 +327,7 @@ Initialize the pinned Core submodule as described in
 repository root:
 
 ```sh
-go -C devices/mlx5 test ./...
+go -C devices test ./...
 ```
 
 Native ABI tests cover host and DPU functions, shared VPD, firmware readiness,
@@ -502,8 +510,8 @@ queued records. This moves file I/O off callbacks, not formatting costs.
 
 ### Steering usage indexes
 
-Active RQT and STC-offset checks use `internal/usage.Index`. References are
-published only when the HWS rule commits, replaced with the rule, and released
+Active RQT and STC-offset checks use the shared engine's `internal/usage.Index`.
+References are published only when the HWS rule commits, replaced with the rule, and released
 on deletion, RTC retirement/destruction, and reset. STC slots are separate
 sources, so repeated offsets retain the correct reference multiplicity. The
 original scans remain test oracles for lifecycle checks.
@@ -519,7 +527,7 @@ SFs through the model before timing, validates successful query responses, and
 compares 1/16/64 representors with 1/95 enumeration workloads:
 
 ```sh
-go -C devices/mlx5 test ./model -run TestDiscoveryQueryFixture \
+go -C devices test ./eswitch -run TestDiscoveryQueryFixture \
   -bench BenchmarkDiscoveryQueries -benchmem -count=3
 ```
 

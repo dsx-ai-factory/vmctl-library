@@ -4,14 +4,14 @@
 package mlx5
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/model"
+	"github.com/nvidia-dev/vmctl/devices/eswitch"
 	"github.com/nvidia-dev/vmctl/pkg/device/native"
 )
 
-func declareSFReadMemory(s *native.Setup, m *model.Model) error {
-	var slots [model.MaxSFs][4]*native.BARRegister32
+func declareSFReadMemory(s *native.Setup, m *eswitch.Engine) error {
+	var slots [eswitch.MaxSFs][4]*native.BARRegister32
 	for index := range slots {
-		memory, err := s.BARReadMemory(2, uint64(index)*model.BARSize, 4096)
+		memory, err := s.BARReadMemory(2, uint64(index)*eswitch.BARSize, 4096)
 		if err != nil {
 			return err
 		}
@@ -23,7 +23,7 @@ func declareSFReadMemory(s *native.Setup, m *model.Model) error {
 			slots[index][field] = register
 		}
 	}
-	return m.ObserveSFInitSegments(func(index int, segment model.SFInitSegment) {
+	return m.ObserveSFInitSegments(func(index int, segment eswitch.SFInitSegment) {
 		for field, value := range [4]uint32{segment.Revision, segment.CommandHigh, segment.CommandLow, segment.Initializing} {
 			slots[index][field].Store(value)
 		}

@@ -22,8 +22,9 @@ git submodule update --init --recursive
 ```
 
 vmctl is pinned at `deps/vmctl`. The device Go modules resolve their SDK
-dependency through this submodule. After vmctl's first release, these modules
-will switch to tagged Go dependencies.
+dependency through this submodule. mlx5 and the reusable `eswitch` library
+share `devices/go.mod`; other devices retain their own modules. After vmctl's
+first release, these modules will switch to tagged Go dependencies.
 
 Follow the selected component or lab's instructions for its required images,
 commands, and validation scope. Having the dependency sources present does not

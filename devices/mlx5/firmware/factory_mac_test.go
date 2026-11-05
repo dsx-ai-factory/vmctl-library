@@ -4,9 +4,9 @@
 package firmware
 
 import (
+	"github.com/nvidia-dev/vmctl/devices/eswitch/packet"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
 	"testing"
 )
 
