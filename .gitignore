@@ -26,3 +26,6 @@ __pycache__/
 /.source-workspace/
 /.source-workspace.lock
 /library/nvswitch/**/inputs/
+
+# Generated RShim EFI loader.
+/devices/rshim/bootmedia/loader/build/
