@@ -1,5 +1,5 @@
-/* SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause */
-/* Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. */
+/* SPDX-License-Identifier: MIT */
+/* SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. */
 #ifndef RSHIM_DMA_H
 #define RSHIM_DMA_H
 
