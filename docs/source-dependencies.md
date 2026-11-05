@@ -23,8 +23,10 @@ git submodule update --init --recursive
 
 vmctl is pinned at `deps/vmctl`. The device Go modules resolve their SDK
 dependency through this submodule. The mlx5 device and shared `docaflow` library
-share `devices/go.mod`; other devices retain their own modules. After vmctl's
-first release, these modules will switch to tagged Go dependencies.
+each have their own Go module; mlx5 uses a local replacement for `./docaflow`.
+The library is temporarily nested under `devices/mlx5` because the native builder
+does not stage external local replacements. See the [library documentation](../devices/mlx5/docaflow/README.md).
+After vmctl's first release, these modules will switch to tagged Go dependencies.
 
 Follow the selected component or lab's instructions for its required images,
 commands, and validation scope. Having the dependency sources present does not

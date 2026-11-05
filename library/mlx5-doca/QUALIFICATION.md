@@ -13,7 +13,7 @@ is `b0b6a075b21dc28b52f711d3cf62d6c14184a12c`.
 
 ## Shared DOCA Flow packet actions
 
-The shared [docaflow library](../../devices/docaflow/README.md) owns the packet
+The shared [docaflow library](../../devices/mlx5/docaflow/README.md) owns the packet
 header rewrites added for DOCA Flow: MAC SET, IPv4 TTL SET/ADD, TCP/UDP
 port SET, and their checksum handling. IPv4 address SETs compose with these
 actions. Its public API accepts packet bytes and logical fields.
@@ -25,19 +25,34 @@ counters, and forwarding. New routing patterns use `devices/mlx5/model/hws_rewri
 translate commands to `docaflow` operations. Existing patterns keep their
 original executor and tests. No shared-library source or test imports mlx5.
 
-Both packages use `devices/go.mod` so native builds stage and hash the action
-library together with the mlx5 implementation. The existing mlx5-doca example
-remains the live SDK and performance workflow.
+The mlx5 device retains `devices/mlx5/go.mod` and its original module path.
+The shared library has a separate `devices/mlx5/docaflow/go.mod`; mlx5 declares it
+as a dependency with `replace ... => ./docaflow`. The nested location lets the
+existing native builder stage and hash both modules without changing core.
+External local replacements remain unsupported; the [library documentation](../../devices/mlx5/docaflow/README.md)
+records this limitation. The existing mlx5-doca example remains the live SDK
+and performance workflow.
 
 ```sh
-go -C devices test ./...
-go -C devices test -race ./docaflow/... ./mlx5/model/...
-go -C devices vet ./...
+go -C devices/mlx5/docaflow test ./...
+go -C devices/mlx5 test ./...
+go -C devices/mlx5/docaflow test -race ./...
+go -C devices/mlx5 test -race ./model/...
+go -C devices/mlx5/docaflow vet ./...
+go -C devices/mlx5 vet ./...
 vm devices build devices/mlx5/cmd/mlx5-direct
 ```
 
-Before the naming cleanup, all four checks passed on Spark5 on 2026-11-05
-with the library named `flowactions`. Dependency inspection also
+With the nested modules, all commands above and `go mod tidy -diff` for both
+modules passed on Spark5 on 2026-11-05 using the installed vm client. The native
+package is `sha256:55854ee48f9fc7468a853ee3a13004f66d14b02ca49110e9803fa02adc2498e4`.
+Logs and resolved module/dependency lists are under
+`/home/dt-admin/dca/artifacts/doca-nested/`. Core is unchanged. Live SDK and iperf
+tests were not repeated for this directory and module correction.
+
+Before the module separation, Go tests, race tests, vet, and the native build
+passed on Spark5 on 2026-11-05 with both packages in one module and the library
+named `flowactions`. Dependency inspection also
 confirmed that the library imports neither the mlx5 implementation nor the
 vmctl device SDK. The native build returned
 `sha256:1cc362586aafd882de1ed914f67f61e081e8f2667717cab939ca523cf947e81b`.
@@ -55,8 +70,8 @@ VMs were removed. Logs, packet captures, and validation results are under
 library extraction; iperf was not repeated for the minimal-diff correction.
 
 The shared library is now named `docaflow`, with its implementation in
-`devices/docaflow/actions.go`. This naming change preserves executable behavior.
-All four checks above passed again on 2026-11-05. The native package is
+`devices/mlx5/docaflow/actions.go`. This naming change preserves executable behavior.
+Those checks passed again on 2026-11-05, before the module separation. The native package is
 `sha256:d4f554e4994d60bc3d24de558a40108a38fe26af6c835d269d479308d81b7205`;
 logs are under `/home/dt-admin/dca/artifacts/docaflow-naming/`.
 Live SDK and iperf tests were not repeated for this naming change.
@@ -72,7 +87,7 @@ and TCP/UDP port SET, composing them with its existing IPv4 address rewrites.
 `TestDOCARouteCapturedPatternQueued` failed before the fix (`opcode a00: status
 3`) and passes after it. Other new tests cover checksum residual preservation,
 disabled UDP checksums, protocol mismatch atomicity, and TTL wrap/downstream
-matching. The shared-module Go suite covers both the action library and mlx5 implementation.
+matching. The Go suites cover both the action library and mlx5 implementation.
 
 The real vendor SDK runs in the DPU VM with OVS stopped. No library shim or
 software packet-forwarding loop is involved. The peer's packets enter the

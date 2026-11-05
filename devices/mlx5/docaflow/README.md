@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT
 in emulated devices:
 MAC address replacement, IPv4 TTL SET/ADD, TCP/UDP port replacement, and checksum
 updates. IPv4 address replacement composes with those actions. The existing
-[mlx5 device](../mlx5/README.md) uses this library from its pattern executor.
+[mlx5 device](../README.md) uses this library from its pattern executor.
 
 ```go
 import "github.com/nvidia-dev/vmctl/devices/docaflow"
@@ -43,15 +43,22 @@ tag. Address and port edits support TCP/UDP. Checksum updates preserve the input
 checksum residual, including existing errors; a disabled UDP checksum stays
 disabled. TTL ADD wraps modulo 256. The caller owns expired-TTL policy.
 
-The library and mlx5 device share [devices/go.mod](../go.mod) so native device
-builds stage both sets of source files. Other device implementations can import
-`docaflow` without importing the mlx5 device.
+The library has its own [Go module](go.mod). The mlx5 device declares it as a
+dependency and uses a local replacement for this checkout. Other device
+implementations can depend on `docaflow` without importing the mlx5 device.
+
+The nested location is a temporary native-builder constraint. `vm devices build`
+stages and hashes the selected device module directory, including this nested
+library, but does not stage local replacements outside that directory. Moving
+`docaflow` to a sibling directory, or using an external local replacement from
+another device, requires dependency-staging support in the builder. The library
+keeps its own module identity and has no imports of the mlx5 implementation.
 
 From the repository root:
 
 ```sh
-go -C devices test ./docaflow/...
-go -C devices test ./mlx5/...
+go -C devices/mlx5/docaflow test ./...
+go -C devices/mlx5 test ./...
 ```
 
 The external-package tests exercise MAC/address/port rewrites, TTL changes, checksum

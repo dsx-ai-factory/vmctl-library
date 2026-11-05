@@ -11,7 +11,7 @@ packet processing. The image supplies the vendor driver, SDK, unmodified
 `flow_switch_single` sample, and a focused C qualification workload. It contains
 no replacement DOCA library or software packet-forwarding loop.
 
-The mlx5 device uses the shared [DOCA Flow action library](../../devices/docaflow/README.md),
+The mlx5 device uses the shared [DOCA Flow action library](../../devices/mlx5/docaflow/README.md),
 `docaflow`, for MAC SET, IPv4 TTL decrement, and TCP/UDP port SET. Existing IPv4
 address SETs compose with these operations. The device retains mlx5 command/queue
 handling, steering tables, counters, and packet delivery. The real guest SDK
@@ -59,7 +59,7 @@ and ping demonstration. `ovs-ofctl` is the upstream Open vSwitch utility; it is
 not implemented by this project. Neither command is used to install the direct
 SDK qualification workload's rules.
 
-The shared DOCA Flow packet actions belong in `devices/docaflow`; the existing
+The shared DOCA Flow packet actions belong in `devices/mlx5/docaflow`; the existing
 NIC model, protocol handling, and integration remain in `devices/mlx5`. This
 directory owns the guest runtime. Core and stack YAML schema changes are
 unnecessary. DPA/FlexIO binary execution and SimX testing are outside this milestone. See
