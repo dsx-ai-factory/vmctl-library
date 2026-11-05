@@ -109,7 +109,7 @@ The model implements:
 - ACCESS_REG PPCNT (IEEE 802.3/RFC 2863/RFC 2819 software traffic counters) and NODE_DESC, both queried unconditionally by the
   stock driver during representor and RDMA device bring-up on kernel 7.0.
 - ACCESS_REG for the management registers the ICMD gateway serves (MCAM, MCQS/MCQI/MCC/MCDA/MQIS, MNVIA, MNVGC, MMHI,
-  MGIR, MNVQC and MNVDA) on the primary DPU function, executed by its in-process authority within a 2-second bound. MFT
+  MGIR, MNVQC, MNVDA and MNVDI) on the primary DPU function, executed by its in-process authority within a 2-second bound. MFT
   uses this path when it cannot reach the PCI vendor capability, for example `mlxconfig -d 0000:03:00.0 q` from DPF's
   DPU agent on a stock BFB. Other functions still answer these registers as unsupported (BAD_OP).
 - Embedded-CPU identity, `QUERY_ESW_FUNCTIONS`, remote host capability/vport
@@ -233,7 +233,9 @@ flags are rejected until their enforcement exists. The shared `num_vfs` and
 writes are rejected. The maximum is 32 VFs, with two enabled by default. Effective PCI capacity and native representors
 follow those settings. The expansion-ROM TLVs that `mlxconfig q` always reads
 (`nv_rom_cap` and, for each PF, `nv_rom_boot_conf1`/`2`, `nv_rom_uefi_conf`, `nv_rom_debug_level`,
-`nv_rom_uefi_debug_level` and `nv_rom_ib_boot_conf`) report BlueField-3 factory defaults and are read-only. Firmware identity remains `VMCTL_SOFTWARE`.
+`nv_rom_uefi_debug_level` and `nv_rom_ib_boot_conf`) report BlueField-3 factory defaults and are read-only.
+MNVDI invalidates one writable TLV's next-boot value, as `mlxconfig set --with_default` does for parameters set to
+their defaults. Firmware identity remains `VMCTL_SOFTWARE`.
 The read-only firmware inventory supports `flint -d <PCI-address> q full`;
 both clients report the device's persisted factory MAC, independently of live
 Linux interface MAC overrides. Flash burning and image reads are unsupported.

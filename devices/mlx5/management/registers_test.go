@@ -127,3 +127,60 @@ func TestMlxconfigQueryReadsExpansionROMTLVs(t *testing.T) {
 		t.Fatalf("nv_rom_boot_conf1: %x %d %v", nv[12:16], status, err)
 	}
 }
+
+// MNVDI as mlxconfig set --with_default sends it: a SET of the 12-byte NV
+// header (length 0, over_en, mlxconfig writer) and the TLV type.
+func TestMNVDIInvalidatesOneTLV(t *testing.T) {
+	path := testfs.New(t)
+	if err := control.Initialize(t.Context(), path, control.ZeroTrust); err != nil {
+		t.Fatal(err)
+	}
+	store, err := control.Open(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	nv := make([]byte, 12+16)
+	binary.BigEndian.PutUint32(nv, 16)
+	binary.BigEndian.PutUint32(nv[4:], control.NVInternalCPU)
+	if status, err := access(t.Context(), store, control.DPU, 0x9024, true, nv); err != nil || status != 0 {
+		t.Fatalf("MNVDA write: %d %v", status, err)
+	}
+	mnvdi := func(header, kind uint32) []byte {
+		b := make([]byte, 12)
+		binary.BigEndian.PutUint32(b, header)
+		binary.BigEndian.PutUint32(b[4:], kind)
+		return b
+	}
+	const header = 1<<25 | 0x3<<16 // over_en, an ICMD writer id
+	for _, tc := range []struct {
+		write bool
+		data  []byte
+		want  byte
+	}{
+		{false, mnvdi(header, control.NVInternalCPU), 6},
+		{true, mnvdi(header|4, control.NVInternalCPU), 7},
+		{true, mnvdi(header|1<<23, control.NVInternalCPU), 7},
+		{true, append(mnvdi(header, control.NVInternalCPU), 0, 0, 0, 0), 7},
+		{true, mnvdi(header, control.NVROMBootConf1), control.NVWriteDenied},
+		{true, mnvdi(header, control.NVInternalCPU), 0},
+	} {
+		if status, err := access(t.Context(), store, control.DPU, 0x9025, tc.write, tc.data); err != nil || status != tc.want {
+			t.Fatalf("MNVDI write=%v %x: %d %v, want %d", tc.write, tc.data, status, err, tc.want)
+		}
+	}
+	nv = make([]byte, 12+256)
+	binary.BigEndian.PutUint32(nv, 0x02090100)
+	binary.BigEndian.PutUint32(nv[4:], control.NVInternalCPU)
+	if status, err := access(t.Context(), store, control.DPU, 0x9024, false, nv); err != nil || status != 0 ||
+		binary.BigEndian.Uint32(nv[12:]) != 1 {
+		t.Fatalf("next-boot CPU model after MNVDI: %x %d %v", nv[12:16], status, err)
+	}
+	if !Supported(0x9025) {
+		t.Fatal("MNVDI not served over ACCESS_REG")
+	}
+}

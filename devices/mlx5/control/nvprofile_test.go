@@ -108,3 +108,47 @@ func TestExpansionROMTLVsAnswerFactoryDefaults(t *testing.T) {
 		}
 	}
 }
+
+// mlxconfig set --with_default invalidates (MNVDI) each TLV whose requested
+// values are all defaults: next-boot reads return the default again.
+func TestInvalidateNVConfigRestoresDefault(t *testing.T) {
+	store, _ := openTestStore(t, ZeroTrust)
+	data := nvProfile(NVPFPCI)
+	binary.BigEndian.PutUint32(data, 10<<24|1<<23|30)
+	if _, status, err := store.NVConfig(t.Context(), DPU, NVPFPCI, true, false, data); err != nil || status != 0 {
+		t.Fatalf("write PF_TOTAL_SF=30: %d %v", status, err)
+	}
+	cpu := make([]byte, 16)
+	if _, status, err := store.NVConfig(t.Context(), DPU, NVInternalCPU, true, false, cpu); err != nil || status != 0 {
+		t.Fatalf("write CPU model: %d %v", status, err)
+	}
+	for kind, want := range map[uint32]byte{
+		NVPFPCI:             0,
+		NVPFPCI | 1<<10:     0, // nothing saved: still success
+		NVInternalCPU:       0,
+		NVROMBootConf1:      NVWriteDenied,
+		NVROMCap:            NVWriteDenied,
+		NVBaseMACGUID:       NVWriteDenied,
+		NVGlobalPCICap:      NVWriteDenied,
+		NVHostPrivilege:     NVWriteDenied,
+		0x03000197:          4,
+		NVLinkPort2 + 1<<16: 4,
+	} {
+		if status, err := store.InvalidateNVConfig(t.Context(), DPU, kind); err != nil || status != want {
+			t.Fatalf("invalidate %#x: %d %v, want %d", kind, status, err, want)
+		}
+	}
+	for kind, want := range map[uint32][]byte{NVPFPCI: nvProfile(NVPFPCI), NVInternalCPU: {0, 0, 0, 1}} {
+		out, status, err := store.NVConfig(t.Context(), DPU, kind, false, false, make([]byte, 256))
+		if err != nil || status != 0 || !bytes.Equal(out[:len(want)], want) {
+			t.Fatalf("next-boot %#x after invalidate: %x %d %v", kind, out, status, err)
+		}
+	}
+	// A zero-trust host may not change NV configuration; the embedded CPU
+	// setting belongs to the DPU.
+	for _, kind := range []uint32{NVPFPCI, NVInternalCPU} {
+		if status, err := store.InvalidateNVConfig(t.Context(), Host, kind); err != nil || status != NVWriteDenied {
+			t.Fatalf("host invalidate %#x: %d %v", kind, status, err)
+		}
+	}
+}

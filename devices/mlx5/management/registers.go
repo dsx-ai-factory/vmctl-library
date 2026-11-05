@@ -33,7 +33,7 @@ func Handle(ctx context.Context, store *control.Store, role control.Role, reques
 // executes. Other register IDs stay with the PCI function's own model.
 func Supported(reg uint16) bool {
 	switch reg {
-	case 0x907f, 0x9060, 0x9061, 0x9062, 0x9063, 0x9064, 0x9033, 0x9034, 0x904a, 0x9020, 0x9030, 0x9024:
+	case 0x907f, 0x9060, 0x9061, 0x9062, 0x9063, 0x9064, 0x9033, 0x9034, 0x904a, 0x9020, 0x9030, 0x9024, 0x9025:
 		return true
 	}
 	return false
@@ -65,6 +65,24 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 			return 7, nil
 		}
 		return store.ResetNVConfig(ctx, role)
+	case 0x9025: // MNVDI: invalidate one TLV's next-boot value, SET only.
+		if !write {
+			return 6, nil
+		}
+		// The NV header (length 0, no data) and the TLV type; the rest is
+		// reserved (mstflint tools_open_mnvdi).
+		if len(data) != 12 {
+			return 7, nil
+		}
+		header := binary.BigEndian.Uint32(data)
+		kind := binary.BigEndian.Uint32(data[4:])
+		if header&0x1ff != 0 || header>>22&3 != 0 || binary.BigEndian.Uint32(data[8:]) != 0 {
+			return 7, nil
+		}
+		if kind>>24 == 7 && kind&0x00fc0000 != 0 {
+			return 7, nil
+		}
+		return store.InvalidateNVConfig(ctx, role, kind)
 	case 0x9034: // MNVGC
 		if write {
 			return 6, nil
