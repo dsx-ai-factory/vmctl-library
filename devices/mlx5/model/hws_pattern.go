@@ -40,7 +40,9 @@ func (m *Model) patternCommand(op, uid uint16, in, out []byte) error {
 		for id := uint32(1); id <= hwsLeafLimit; id++ {
 			key := resourceKey{hwsPattern, id}
 			if m.hwsLeaves[key] == nil {
-				m.hwsLeaves[key] = &hwsLeaf{owner: uid, count: 1, pattern: ops}
+				leaf := &hwsLeaf{owner: uid, count: 1, pattern: ops}
+				leaf.prepareRewrite()
+				m.hwsLeaves[key] = leaf
 				binary.BigEndian.PutUint32(out[8:], id)
 				return nil
 			}
@@ -852,7 +854,9 @@ var reverseCopyBackOps = [9][8]byte{
 
 func isReverseCopyBackOp(a [8]byte) bool {
 	for i, b := range reverseCopyBackOps {
-		if i != 3 && i != 5 && a == b {
+		// TTL SET is also an ordinary routing edit. Only the distinctive
+		// copy-back operations select the complete legacy NAT64 sequence.
+		if i != 1 && i != 3 && i != 5 && a == b {
 			return true
 		}
 	}

@@ -262,3 +262,57 @@ func fold(data []byte) uint16 {
 	}
 	return uint16(sum)
 }
+
+func TestHeaderTransactionOwnershipAndAbort(t *testing.T) {
+	for _, tagged := range []bool{false, true} {
+		for _, owned := range []bool{false, true} {
+			frame, ip := packet(true, tagged)
+			frame = append(frame, bytes.Repeat([]byte{0xa5}, 8192)...)
+			before := bytes.Clone(frame)
+			editor := docaflow.Begin(frame)
+			for _, a := range []docaflow.Action{
+				{Operation: docaflow.Set, Field: docaflow.SourceMACUpper, Length: 32, Value: 0x02123456},
+				{Operation: docaflow.Add, Field: docaflow.IPv4TTL, Length: 8, Value: 255},
+				{Operation: docaflow.Set, Field: docaflow.TCPSourcePort, Length: 16, Value: 12345},
+			} {
+				if _, err := editor.Edit(a); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if !bytes.Equal(frame, before) {
+				t.Fatal("uncommitted edit touched input")
+			}
+			ttl, err := editor.Read(docaflow.IPv4TTL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if ttl != 63 {
+				t.Fatal("transaction did not read its own edits")
+			}
+			var got []byte
+			if owned {
+				got = editor.CommitOwned()
+			} else {
+				got = editor.Bytes()
+			}
+			if (&got[0] == &frame[0]) != owned || !bytes.Equal(got[64:], before[64:]) || fold(got[ip:ip+20]) != fold(before[ip:ip+20]) {
+				t.Fatal("commit ownership, payload or checksum residual changed")
+			}
+			if !owned && !bytes.Equal(frame, before) {
+				t.Fatal("borrowed commit changed original")
+			}
+		}
+		frame, _ := packet(false, tagged)
+		before := bytes.Clone(frame)
+		editor := docaflow.Begin(frame)
+		if _, err := editor.Edit(docaflow.Action{Operation: docaflow.Set, Field: docaflow.SourceMACUpper, Length: 32, Value: 0x02123456}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := editor.Edit(docaflow.Action{Operation: docaflow.Set, Field: docaflow.TCPSourcePort, Length: 16, Value: 1}); !errors.Is(err, docaflow.ErrInvalidPacket) {
+			t.Fatalf("protocol mismatch: %v", err)
+		}
+		if !bytes.Equal(frame, before) {
+			t.Fatal("aborted transaction changed original")
+		}
+	}
+}

@@ -11,6 +11,16 @@ import (
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 
+// Inline STC SET uses a template operand, while STE DW7 supplies the rule's
+// actual value (including zero). Normalize only packet fields supported by the
+// shared executor; metadata and structural EtherType edits keep their paths.
+func inlinePacketSet(param []byte) ([8]byte, bool) {
+	var op [8]byte
+	copy(op[:4], param[:4])
+	field := binary.BigEndian.Uint16(op[:2]) & 0xfff
+	return op, op[0]>>4 == 1 && (packetSetField(field) || field == 0x15 || field == 0x16) && validPatternOp(op) && allZero(param[8:])
+}
+
 // Route newly supported MAC, TTL, and port edits to the shared executor. Existing
 // structural and metadata sequences retain their original packet-path behavior.
 func patternHasRewriteActions(ops [][8]byte) bool {
@@ -24,74 +34,119 @@ func patternHasRewriteActions(ops [][8]byte) bool {
 	return false
 }
 
-func (p *flowPacket) applyRewritePattern(edit *patternEdit, match *[512]byte) error {
-	// Snapshot operands and packet state: malformed/unsupported packet shapes
-	// cannot publish partial bytes or metadata. One model event owns this snapshot.
-	ops := edit.pattern.pattern
-	start := int(edit.offset)
-	end := start + len(ops)*8
-	if start < 0 || end > len(edit.argument.argData) {
-		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 pattern arguments are out of bounds", Fields: []diagnostic.Field{{Label: "argument offset", Value: fmt.Sprint(start)}, {Label: "required bytes", Value: fmt.Sprint(len(ops) * 8)}, {Label: "available bytes", Value: fmt.Sprint(len(edit.argument.argData))}}}
+// Compilation runs when the immutable pattern is installed. Direct model test
+// fixtures may initialize lazily; both commands and packet work belong to the
+// same serialized model event loop.
+type rewriteOperation struct {
+	opcode, shift, sourceShift, length uint8
+	sourceRegister, targetRegister     int
+	sourceField, targetField           docaflow.Field
+	mask                               uint32
+	match                              wireField
+}
+type rewritePlan struct{ operations []rewriteOperation }
+
+func (leaf *hwsLeaf) prepareRewrite() bool {
+	if leaf.rewriteReady {
+		return leaf.rewrite != nil
 	}
-	args := append([]byte(nil), edit.argument.argData[start:end]...)
-	editor := docaflow.New(p.frame)
-	next := *match
-	for i, a := range ops {
-		opcode := a[0] >> 4
-		if opcode == 6 {
+	leaf.rewriteReady = true
+	if !patternHasRewriteActions(leaf.pattern) {
+		return false
+	}
+	plan := &rewritePlan{operations: make([]rewriteOperation, len(leaf.pattern))}
+	for i, a := range leaf.pattern {
+		op := &plan.operations[i]
+		op.opcode, op.shift, op.sourceShift, op.length = a[0]>>4, a[2], a[2], a[3]
+		if op.opcode == 6 {
 			continue
 		}
-		field := binary.BigEndian.Uint16(a[:2]) & 0xfff
-		length := a[3]
-		if length == 0 {
-			length = 32
+		if op.length == 0 {
+			op.length = 32
 		}
-		mask := uint32(0xffffffff) >> (32 - length)
+		op.mask = uint32(0xffffffff) >> (32 - op.length)
+		id := binary.BigEndian.Uint16(a[:2]) & 0xfff
+		op.sourceRegister = patternRegister(id)
+		op.sourceField = patternPacketFields[id].field
+		if op.opcode == 3 {
+			id = binary.BigEndian.Uint16(a[4:6])
+			op.shift = a[6]
+		}
+		op.targetRegister = patternRegister(id)
+		if op.targetRegister >= 0 {
+			continue
+		}
+		mapping := patternPacketFields[id]
+		op.targetField = mapping.field
+		switch id {
+		case 0x15:
+			op.match = wireField{44 * 8, 32}
+		case 0x16:
+			op.match = wireField{60 * 8, 32}
+		default:
+			op.match = field("fte_match_set_lyr_2_4", mapping.match)
+		}
+	}
+	leaf.rewrite = plan
+	return true
+}
+
+func (p *flowPacket) applyRewritePattern(edit *patternEdit, match *[512]byte) error {
+	if !edit.pattern.prepareRewrite() {
+		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 pattern is not a packet rewrite"}
+	}
+	ops := edit.pattern.rewrite.operations
+	start := uint64(edit.offset)
+	end := start + uint64(len(ops))*8
+	if end > uint64(len(edit.argument.argData)) {
+		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 pattern arguments are out of bounds", Fields: []diagnostic.Field{{Label: "argument offset", Value: fmt.Sprint(start)}, {Label: "required bytes", Value: fmt.Sprint(len(ops) * 8)}, {Label: "available bytes", Value: fmt.Sprint(len(edit.argument.argData))}}}
+	}
+	// ARG writes and packet execution are serialized in the model event loop.
+	// No external callbacks occur during the transaction; a borrowed slice is a
+	// stable operand snapshot until commit, avoiding a per-packet allocation.
+	args := edit.argument.argData[start:end]
+	editor := docaflow.Begin(p.frame)
+	next := *match
+	for i, op := range ops {
+		if op.opcode == 6 {
+			continue
+		}
 		var value uint32
-		if opcode == 1 || opcode == 2 {
-			value = binary.BigEndian.Uint32(args[i*8+4:i*8+8]) & mask
+		if op.opcode == 1 || op.opcode == 2 {
+			value = binary.BigEndian.Uint32(args[i*8+4:i*8+8]) & op.mask
 		} else {
-			if reg := patternRegister(field); reg >= 0 {
-				value = binary.BigEndian.Uint32(next[reg : reg+4])
+			if op.sourceRegister >= 0 {
+				value = binary.BigEndian.Uint32(next[op.sourceRegister:])
 			} else {
 				var err error
-				value, err = editor.Read(patternPacketFields[field].field)
+				value, err = editor.Read(op.sourceField)
 				if err != nil {
 					return err
 				}
 			}
-			value = (value >> a[2]) & mask
-			field = binary.BigEndian.Uint16(a[4:6])
+			value = (value >> op.sourceShift) & op.mask
 		}
-		shift := a[2]
-		if opcode == 3 {
-			shift = a[6]
-		}
-		if reg := patternRegister(field); reg >= 0 {
-			old := binary.BigEndian.Uint32(next[reg : reg+4])
-			binary.BigEndian.PutUint32(next[reg:reg+4], old & ^(mask<<shift) | value<<shift)
+		if op.targetRegister >= 0 {
+			old := binary.BigEndian.Uint32(next[op.targetRegister:])
+			binary.BigEndian.PutUint32(next[op.targetRegister:], old & ^(op.mask<<op.shift) | value<<op.shift)
 			continue
 		}
-		mapping := patternPacketFields[field]
 		operation := docaflow.Set
-		if opcode == 2 {
+		if op.opcode == 2 {
 			operation = docaflow.Add
 		}
-		updated, err := editor.Edit(docaflow.Action{Operation: operation, Field: mapping.field, Offset: shift, Length: length, Value: value})
+		updated, err := editor.Edit(docaflow.Action{Operation: operation, Field: op.targetField, Offset: op.shift, Length: op.length, Value: value})
 		if err != nil {
 			return err
 		}
-		// Update only the addressed parsed field; IGNORE reparse must preserve
-		// unrelated match state and metadata across a sequence of actions.
-		if field == 0x15 {
-			binary.BigEndian.PutUint32(next[44:48], updated)
-		} else if field == 0x16 {
-			binary.BigEndian.PutUint32(next[60:64], updated)
-		} else {
-			set(next[:], "fte_match_set_lyr_2_4", mapping.match, uint64(updated))
-		}
+		setField(next[:], op.match, uint64(updated))
 	}
-	p.frame, p.owned = editor.Bytes(), true
+	if p.owned {
+		p.frame = editor.CommitOwned()
+	} else {
+		p.frame = editor.Bytes()
+	}
+	p.owned = true
 	*match = next
 	return nil
 }

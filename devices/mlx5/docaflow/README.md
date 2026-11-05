@@ -25,8 +25,10 @@ and steering resources, remains under `devices/mlx5`.
 | --- | --- |
 | `Apply(frame, actions)` | Apply an ordered action list atomically to a private packet copy |
 | `New(frame)` / `Editor.Edit(action)` | Interleave action execution with device-owned metadata operations |
+| `Begin(frame)` | Stage header edits without copying the payload; keep input immutable until publication |
 | `Editor.Read(field)` | Read a logical field from the current packet copy |
 | `Editor.Bytes()` | Transfer the completed packet to the caller |
+| `Editor.CommitOwned()` | Commit successful staged edits into exclusively owned input storage |
 | `ChecksumDelta` | Update a checksum for changed words |
 
 MAC fields expose upper/lower segments so devices can preserve partial-field
@@ -37,6 +39,14 @@ An editor belongs to one packet transaction. Publish its bytes only after all
 operations succeed, and discard it on error. `Apply` returns no packet on failure
 and leaves the caller's input unchanged. Errors wrap `ErrInvalidPacket` or
 `ErrInvalidAction` and include the failed field and expected/actual values.
+
+`New` snapshots the complete input immediately. `Begin` borrows immutable input
+and stages edits in bounded header storage. After every operation succeeds,
+use `Bytes` to obtain an independent result, or `CommitOwned` only when the
+caller has exclusive ownership of the original frame. Discard a failed
+transaction without committing it. Never reuse an editor after publishing.
+Header layout is validated once per transaction; supported writes cannot change
+the lengths, fragmentation, protocol or offsets used by that validation.
 
 IPv4 edits support unfragmented packets without options, with zero or one VLAN
 tag. Address and port edits support TCP/UDP. Checksum updates preserve the input

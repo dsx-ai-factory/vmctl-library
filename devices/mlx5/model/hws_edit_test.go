@@ -128,7 +128,8 @@ func TestHWSEtherTypeDescriptorValidation(t *testing.T) {
 	q := hwsRequest(uid, hwsSTC, id, 16)
 	binary.BigEndian.PutUint32(q[12:], 1)
 	before := ownerStatus(t, m, 0xa02, q, 144, 0)
-	for _, at := range []int{32, 34, 48, 49, 50, 51, 52, 55, 56, 63} {
+	// Byte 49 toggles EtherType to supported source-MAC-low inline SET.
+	for _, at := range []int{32, 34, 48, 50, 51, 52, 55, 56, 63} {
 		bad := bytes.Clone(valid)
 		bad[at] ^= 1
 		ownerStatus(t, m, 0xa01, bad, 16, 3)

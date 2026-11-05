@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/statistics"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"slices"
 )
@@ -658,10 +659,11 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			if packet == nil {
 				return nil, match, flowInvalid, invalid("modify-header pattern requires packet context")
 			}
-			if patternHasRewriteActions(hit.pattern.pattern.pattern) {
+			if hit.pattern.pattern.prepareRewrite() {
 				if err := packet.applyRewritePattern(hit.pattern, &match); err != nil {
 					return nil, match, flowDrop, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 packet pattern failed", Fields: []diagnostic.Field{{Label: "flow table ID", Value: fmt.Sprint(table)}, {Label: "owner UID", Value: fmt.Sprint(m.tables[table].owner)}}, Cause: err}
 				}
+				m.stats.Add(statistics.RewriteTransactions, 1)
 			} else if !packet.applyPattern(hit.pattern, &match) {
 				return nil, match, flowDrop, nil
 			}
