@@ -8,7 +8,7 @@ import (
 	"context"
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/eswitch/limits"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
 )
 
 const (

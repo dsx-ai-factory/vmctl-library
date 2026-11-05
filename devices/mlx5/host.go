@@ -15,12 +15,12 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/eswitch"
-	"github.com/nvidia-dev/vmctl/devices/eswitch/packet"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/firmware"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/asynclog"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/model"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
 	"github.com/nvidia-dev/vmctl/pkg/device/native"
@@ -60,7 +60,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 	if err != nil {
 		return err
 	}
-	m, err := eswitch.New(memory)
+	m, err := model.New(memory)
 	if err != nil {
 		return err
 	}
@@ -255,7 +255,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 			if err := m.DeclareSFs(); err != nil {
 				return err
 			}
-			if err := s.BAR(eswitch.SFBARSize, m.ReadSF, func(offset, value uint64, size uint32) {
+			if err := s.BAR(model.SFBARSize, m.ReadSF, func(offset, value uint64, size uint32) {
 				if err := m.WriteSF(offset, value, size); err != nil {
 					log.Printf("warning: %v", err)
 				}
@@ -297,7 +297,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 			m.SetPacketLink(packetClient)
 		}
 		if s.Port() == "dpu" {
-			for function := uint16(0); function <= eswitch.MaxVFs; function++ {
+			for function := uint16(0); function <= model.MaxVFs; function++ {
 				client, err := functions.OpenPeer(function+1, function, "host")
 				if err != nil {
 					return err
@@ -322,10 +322,10 @@ func setupClient(s *native.Setup, withControl bool) error {
 			vpd = [control.VPDSize]byte{}
 		}
 		if s.Port() == "host" {
-			if err := m.DeclareVFs(eswitch.MaxVFs); err != nil {
+			if err := m.DeclareVFs(model.MaxVFs); err != nil {
 				return err
 			}
-			if err := s.SRIOV(eswitch.MaxVFs, 0x101e, func(vf *native.Setup, index uint16) error {
+			if err := s.SRIOV(model.MaxVFs, 0x101e, func(vf *native.Setup, index uint16) error {
 				if err := vf.EnableDMA(); err != nil {
 					return err
 				}
@@ -441,7 +441,7 @@ func traceLoggerAt(dir, port string) (*log.Logger, error) {
 	return log.New(asynclog.New(f, 4096), "", log.LstdFlags|log.Lmicroseconds), nil
 }
 
-func declareClientHardware(s *native.Setup, m *eswitch.Engine, deviceID uint16, timingOut **eventTiming, checks ...func() error) error {
+func declareClientHardware(s *native.Setup, m *model.Model, deviceID uint16, timingOut **eventTiming, checks ...func() error) error {
 	m.CaptureAttachment = s.Port()
 	tl, err := traceLogger(s)
 	if err != nil {
@@ -479,7 +479,7 @@ func declareClientHardware(s *native.Setup, m *eswitch.Engine, deviceID uint16, 
 			log.Printf("warning: %v", err)
 		}
 	}
-	if err := s.BAR(eswitch.BARSize, m.Read, write); err != nil {
+	if err := s.BAR(model.BARSize, m.Read, write); err != nil {
 		return err
 	}
 	var timing *eventTiming
@@ -513,7 +513,7 @@ func declareClientHardware(s *native.Setup, m *eswitch.Engine, deviceID uint16, 
 		notifier = timing
 	}
 	m.SetNotifier(notifier)
-	if err := s.MSIXWords(eswitch.MSIXVectors, m.MSIXPendingWord); err != nil {
+	if err := s.MSIXWords(model.MSIXVectors, m.MSIXPendingWord); err != nil {
 		return err
 	}
 	return nil

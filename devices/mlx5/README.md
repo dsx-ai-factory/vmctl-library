@@ -24,13 +24,13 @@ each DPU function connects its uplink through vmctl's managed network capability
 See the [topology](TOPOLOGY.md), [control protocol](CONTROL.md), and
 [standalone workflows](standalone/README.md).
 
-The device consumes the shared [eSwitch / DOCA Flow Go library](../eswitch/README.md).
-The library owns the command and queue engine, rule tables, HWS execution,
-counters, meters, packet delivery, and resource lifecycle. This package supplies
-PCI identity and BAR wiring, persistent firmware configuration, management, and
-guest services. Other devices can compose `eswitch.Engine` without importing
-mlx5. Both packages share the Go module rooted at `devices/` so native builds
-include the complete library in their tracked inputs.
+The existing mlx5 device owns PCI and firmware behavior, command/queue decoding,
+DMA, interrupts, steering tables, counters, and packet delivery. Its model under
+`model/` uses the shared [routing and rewrite action library](../flowactions/README.md),
+`flowactions`, for MAC/IP/port rewrites, IPv4 TTL changes, and checksum updates.
+The model translates mlx5 field IDs and operands into logical library actions.
+The device and action library share the Go module rooted at `devices/` so native
+builds stage and hash both implementations together.
 
 ## Build and topology
 
@@ -510,7 +510,7 @@ queued records. This moves file I/O off callbacks, not formatting costs.
 
 ### Steering usage indexes
 
-Active RQT and STC-offset checks use the shared engine's `internal/usage.Index`.
+Active RQT and STC-offset checks use the mlx5 device's `internal/usage.Index`.
 References are published only when the HWS rule commits, replaced with the rule, and released
 on deletion, RTC retirement/destruction, and reset. STC slots are separate
 sources, so repeated offsets retain the correct reference multiplicity. The
@@ -527,7 +527,7 @@ SFs through the model before timing, validates successful query responses, and
 compares 1/16/64 representors with 1/95 enumeration workloads:
 
 ```sh
-go -C devices test ./eswitch -run TestDiscoveryQueryFixture \
+go -C devices test ./mlx5/model -run TestDiscoveryQueryFixture \
   -bench BenchmarkDiscoveryQueries -benchmem -count=3
 ```
 

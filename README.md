@@ -20,7 +20,7 @@ network appliance, or product component for your topology.
 | [mlx5 device](docs/user/mlx5.md) | Virtual network device, guest backend, and device-specific firmware |
 | [InfiniBand device](docs/user/infiniband.md) | Experimental pair of mlx5-compatible HCAs, virtual IB cable, and stock-driver acceptance workflow |
 | [RShim device](devices/rshim/README.md) | BlueField RShim PCI model, console, networking, and boot transport |
-| [eSwitch / DOCA Flow Go library](devices/eswitch/README.md) | Shared rule execution, steering resources, counters, meters, and packet delivery for device models |
+| [Routing and rewrite action library](devices/flowactions/README.md) | Shared MAC/IP/port rewrites, TTL changes, and checksum handling used by device models |
 | [DOCA Flow eSwitch lab runtime](library/mlx5-doca/README.md) | Direct DOCA SDK samples and packet qualification for the mlx5 emulator; optional OVS demo |
 | [Power/reset controller](docs/user/power-reset.md) | Power and reset control for virtual devices |
 | [NICo images](docs/user/nico.md) | Dependencies, payloads, and control-plane images |

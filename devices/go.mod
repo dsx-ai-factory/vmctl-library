@@ -3,7 +3,7 @@ module github.com/nvidia-dev/vmctl/devices
 go 1.26.10
 
 // Shared device libraries and their consumers must be staged and hashed together.
-// Keep the mlx5 import paths stable while sharing the eSwitch/DOCA Flow engine with other devices.
+// Stage the mlx5 implementation and its shared flowactions dependency in one module.
 
 require (
 	github.com/nvidia-dev/vmctl v0.0.0

@@ -8,8 +8,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/nvidia-dev/vmctl/devices/eswitch/statistics"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/profiling"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/statistics"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device/native"
 )

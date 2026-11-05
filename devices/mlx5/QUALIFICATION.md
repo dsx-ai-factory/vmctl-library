@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All 
 SPDX-License-Identifier: MIT
 -->
 
-# mlx5 DOCA Flow qualification — 2026-11-04
+# mlx5 DOCA Flow qualification
 
 Development and execution took place on `spark5-shared` (ARM64 KVM), with the
 installed `/usr/local/bin/vm` matching the running daemon (both SHA256
@@ -11,62 +11,59 @@ installed `/usr/local/bin/vm` matching the running daemon (both SHA256
 changes are on `codex/dca`; Core requires no changes. Library's starting revision
 is `b0b6a075b21dc28b52f711d3cf62d6c14184a12c`.
 
-## Shared-library extraction
+## Shared routing and rewrite actions
 
-The shared [eSwitch / DOCA Flow engine](../eswitch/README.md) now owns the common
-command/queue frontend, flow tables, HWS rule execution, counters, meters,
-packet forwarding, and resource lifecycle. Its full behavioral suite and local
-fixtures moved with the implementation. `devices/mlx5` consumes `eswitch.Engine`
-and the common peer transport, retaining its PCI setup, persistent firmware
-configuration, management, and guest services. The header editor is an internal
-helper of the shared engine.
+The shared [flowactions library](../flowactions/README.md) owns the routing and
+rewrite action execution added for DOCA Flow: MAC SET, IPv4 TTL SET/ADD, TCP/UDP
+port SET, and their checksum handling. IPv4 address SETs compose with these
+actions. Its public API accepts packet bytes and logical fields.
 
-Both packages use `devices/go.mod`, so native device builds stage and hash the
-shared code with the consumer. The import direction is device → shared engine;
-no shared-library source or test imports the mlx5 device.
+The existing mlx5 implementation stays under `devices/mlx5`, including `model/`,
+packet transport, command capture, statistics, and device limits. The model
+retains mlx5 PRM/HWS decoding, queues, DMA, steering tables, rule ownership,
+counters, and forwarding. Its pattern executor translates device commands to
+`flowactions` operations. No shared-library source or test imports mlx5.
 
-The public-API consumer regression programs an FDB using guest command mailboxes,
-then verifies forwarding, dropping, counters, deletion, recreation, reset, and
-isolation between two independent engine instances. It imports only the shared
-library and the Go standard library. The captured DOCA routing-pattern and ARG
-queue tests continue to exercise the same implementation after extraction.
-
-Post-extraction validation on Spark5 passed:
+Both packages use `devices/go.mod` so native builds stage and hash the action
+library together with the mlx5 implementation. The existing mlx5-doca example
+remains the live SDK and performance workflow.
 
 ```sh
 go -C devices test ./...
-go -C devices test -race ./eswitch/...
+go -C devices test -race ./flowactions/... ./mlx5/model/...
 go -C devices vet ./...
 vm devices build devices/mlx5/cmd/mlx5-direct
 ```
 
-The qualified native package is
-`sha256:800f1b197774980aa030a1e8ef100119278a5157c57a52e4ab100162de9512f1`.
-A separate disposable `eswitch-refactor` stack reused the existing endpoint and
-DOCA benchmark images with that rebuilt device. The unmodified vendor sample
-passed, followed by two complete direct-SDK runs. Each verified exact forwarded
-and rewritten packets, drop, TTL/checksums, counters, output changes to SF1,
-entry deletion, recreation, and fresh counters. The second run also verified
-pipeline reuse after cleanup. All three disposable VMs were removed; the
-existing `mlx5-doca` manual lab was left running.
+All four checks passed on Spark5 on 2026-11-05. Dependency inspection also
+confirmed that `flowactions` imports neither the mlx5 implementation nor the
+vmctl device SDK. The native build returned
+`sha256:3b3b9ecb40d86de396776d284164fd58783eb35f046cb03a1ae594b62d639fed`.
+Go, race, vet, dependency, and build logs are under
+`/home/dt-admin/dca/artifacts/flowactions-refactor/`.
 
-Logs, packet captures, SDK output, and the disposable stack configuration are
-under `/home/dt-admin/dca/artifacts/eswitch-refactor/`. The runner is
-`/home/dt-admin/dca/artifacts/eswitch-refactor-qualify.sh`. These checks qualify
-the extraction; they do not close the NICo/DPA qualification gaps below.
+A disposable `flowactions-live` stack passed the unmodified vendor sample and
+two complete direct-SDK runs against that package. Both runs verified exact
+forwarded/rewritten/routed packet bytes, drop, TTL/checksums, counters, output
+updates, entry deletion, recreation, and resource reuse. Process maps verified
+the expected package in the host and DPU QEMU processes. All three disposable
+VMs were removed. Logs, packet captures, and validation results are under
+`/home/dt-admin/dca/artifacts/flowactions-live/`; the adjacent
+`flowactions-live.log` is the runner log. The iperf results below precede this
+library extraction; iperf was not repeated for the source-boundary correction.
 
 ## Device change and packet evidence
 
 Direct DOCA Flow 3.4.0112 rejected a routing pipe because the emulator rejected
 its CREATE_GENERAL_OBJECT / MODIFY_HDR_PATTERN command with status 3. The
-captured command is `../eswitch/testdata/doca-route-pattern.bin`. It requests Ethernet
+captured command is `model/testdata/doca-route-pattern.bin`. It requests Ethernet
 source/destination SET and IPv4 TTL ADD. The model now executes these patterns
 and TCP/UDP port SET, composing them with its existing IPv4 address rewrites.
 
 `TestDOCARouteCapturedPatternQueued` failed before the fix (`opcode a00: status
 3`) and passes after it. Other new tests cover checksum residual preservation,
 disabled UDP checksums, protocol mismatch atomicity, and TTL wrap/downstream
-matching. The shared-module Go suite covers both the engine and mlx5 adapter.
+matching. The shared-module Go suite covers both the action library and mlx5 implementation.
 
 The real vendor SDK runs in the DPU VM with OVS stopped. No library shim or
 software packet-forwarding loop is involved. The peer's packets enter the
