@@ -82,3 +82,48 @@ func TestManagementRegistersShareFactoryMAC(t *testing.T) {
 		t.Fatal("unavailable identity store returned a successful MGIR response")
 	}
 }
+
+// The exact MNVQC and MNVDA (NEXT and DEFAULT) reads the stock BFB's
+// mlxconfig q sends over the ICMD gateway for the expansion-ROM TLVs.
+func TestMlxconfigQueryReadsExpansionROMTLVs(t *testing.T) {
+	path := testfs.New(t)
+	if err := control.Initialize(t.Context(), path, control.ZeroTrust); err != nil {
+		t.Fatal(err)
+	}
+	store, err := control.Open(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	for kind, length := range map[uint32]uint32{
+		control.NVROMCap: 4, control.NVROMBootConf2: 4, control.NVROMUEFIConf: 4, control.NVROMDebugLevel: 12,
+		control.NVROMUEFIDebugLevel: 4, control.NVROMBootConf1: 4, control.NVROMIBBootConf: 4,
+	} {
+		qc := make([]byte, 8)
+		binary.BigEndian.PutUint32(qc, kind)
+		if status, err := access(t.Context(), store, control.DPU, 0x9030, false, qc); err != nil || status != 0 ||
+			binary.BigEndian.Uint32(qc[4:]) != 1 {
+			t.Fatalf("MNVQC %#x: %x %d %v", kind, qc, status, err)
+		}
+		for _, header := range []uint32{0x02090100, 0x02890100} {
+			nv := make([]byte, 12+256)
+			binary.BigEndian.PutUint32(nv, header)
+			binary.BigEndian.PutUint32(nv[4:], kind)
+			status, err := access(t.Context(), store, control.DPU, 0x9024, false, nv)
+			if err != nil || status != 0 || binary.BigEndian.Uint32(nv) != header&^0x1ff|length {
+				t.Fatalf("MNVDA %#x header %#x: %x %d %v", kind, header, nv[:16], status, err)
+			}
+		}
+	}
+	nv := make([]byte, 12+256)
+	binary.BigEndian.PutUint32(nv, 0x02090100)
+	binary.BigEndian.PutUint32(nv[4:], control.NVROMBootConf1)
+	if status, err := access(t.Context(), store, control.DPU, 0x9024, false, nv); err != nil || status != 0 ||
+		binary.BigEndian.Uint32(nv[12:]) != 0xa0010001 {
+		t.Fatalf("nv_rom_boot_conf1: %x %d %v", nv[12:16], status, err)
+	}
+}

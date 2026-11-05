@@ -231,7 +231,9 @@ authority as the custom control protocol. Individual BlueField restriction
 flags are rejected until their enforcement exists. The shared `num_vfs` and
 `sriov_enabled` parameters own `NUM_OF_VFS` and `SRIOV_EN`; conflicting guest
 writes are rejected. The maximum is 32 VFs, with two enabled by default. Effective PCI capacity and native representors
-follow those settings. Firmware identity remains `VMCTL_SOFTWARE`.
+follow those settings. The expansion-ROM TLVs that `mlxconfig q` always reads
+(`nv_rom_cap` and, for each PF, `nv_rom_boot_conf1`/`2`, `nv_rom_uefi_conf`, `nv_rom_debug_level`,
+`nv_rom_uefi_debug_level` and `nv_rom_ib_boot_conf`) report BlueField-3 factory defaults and are read-only. Firmware identity remains `VMCTL_SOFTWARE`.
 The read-only firmware inventory supports `flint -d <PCI-address> q full`;
 both clients report the device's persisted factory MAC, independently of live
 Linux interface MAC overrides. Flash burning and image reads are unsupported.

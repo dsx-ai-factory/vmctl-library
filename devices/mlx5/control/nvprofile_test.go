@@ -65,3 +65,46 @@ func TestFlavorPFPCIReservesFewerSFs(t *testing.T) {
 		}
 	}
 }
+
+// mlxconfig q reads every expansion-ROM TLV in its database without checking
+// MNVQC, so each must answer NEXT and FACTORY reads; writes stay denied.
+func TestExpansionROMTLVsAnswerFactoryDefaults(t *testing.T) {
+	store, _ := openTestStore(t, ZeroTrust)
+	want := map[uint32][]byte{
+		NVROMCap:            {0xbc, 0, 0, 0},
+		NVROMBootConf1:      {0xa0, 0x01, 0, 0x01},
+		NVROMBootConf2:      {0, 0, 0, 0},
+		NVROMUEFIConf:       {0x80, 0, 0, 0},
+		NVROMDebugLevel:     make([]byte, 12),
+		NVROMUEFIDebugLevel: {0, 0, 0, 0},
+		NVROMIBBootConf:     {0, 0, 0, 0},
+	}
+	for kind, data := range want {
+		kinds := []uint32{kind}
+		if kind != NVROMCap {
+			kinds = append(kinds, kind|1<<10)
+		}
+		for _, kind := range kinds {
+			if NVSupport(kind) != 1 {
+				t.Fatalf("MNVQC %#x: %d", kind, NVSupport(kind))
+			}
+			for _, role := range []Role{Host, DPU} {
+				for _, factory := range []bool{false, true} {
+					out, status, err := store.NVConfig(t.Context(), role, kind, false, factory, make([]byte, 256))
+					if err != nil || status != 0 || !bytes.Equal(out, data) {
+						t.Fatalf("read %#x factory=%v: %x %d %v", kind, factory, out, status, err)
+					}
+				}
+			}
+			if _, status, err := store.NVConfig(t.Context(), DPU, kind, true, false, data); err != nil || status != NVWriteDenied {
+				t.Fatalf("write %#x: %d %v", kind, status, err)
+			}
+		}
+	}
+	// Only host 0's two PFs exist.
+	for _, kind := range []uint32{NVROMBootConf1 | 2<<10, NVROMBootConf1 | 1<<18, NVROMCap | 1<<10} {
+		if NVSupport(kind) != 0 || nvProfile(kind) != nil {
+			t.Fatalf("advertised absent function %#x", kind)
+		}
+	}
+}
