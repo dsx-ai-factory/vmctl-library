@@ -18,6 +18,9 @@ type portState struct {
 	eswAdmin   byte
 	mtu        uint16
 	mac        [6]byte
+	// Flow control (PFCC): global pause and per-priority PFC, per direction.
+	pauseTX, pauseRX bool
+	pfcTX, pfcRX     byte
 }
 
 func (m *Model) SetMAC(mac [6]byte) {
@@ -35,7 +38,7 @@ func (m *Model) initPort() {
 	if mac == [6]byte{} {
 		mac = [6]byte{2, 0, 0, 0, 0, 1}
 	}
-	m.port = portState{admin: 1, vportAdmin: 2, eswAdmin: 2, mtu: 1522}
+	m.port = portState{admin: 1, vportAdmin: 2, eswAdmin: 2, mtu: 1522, pauseTX: true, pauseRX: true}
 	m.SetMAC(mac)
 	set(m.port.context[:], "nic_vport_context", "mtu", 1522)
 	set(m.port.context[:], "nic_vport_context", "system_image_guid", 0x0200000000000001)
@@ -262,6 +265,8 @@ func (m *Model) portRegister(id uint16, write bool, in, out []byte) {
 		layout = "ptys_reg"
 	case 0x5006:
 		layout = "paos_reg"
+	case 0x5007:
+		layout = "pfcc_reg"
 	case 0x5008:
 		layout = "ppcnt_reg"
 	default:
@@ -328,6 +333,26 @@ func (m *Model) portRegister(id uint16, write bool, in, out []byte) {
 			status = 1
 		}
 		set(reply, layout, "oper_status", status)
+	case 0x5007:
+		// The stock driver queries flow control at netdev bring-up and ethtool
+		// changes it: global pause (pptx/pprx) and per-priority PFC
+		// (pfctx/pfcrx). A set *_mask_n bit leaves that pause field unchanged.
+		if write {
+			if get(payload, layout, "pptx_mask_n") == 0 {
+				m.port.pauseTX = get(payload, layout, "pptx") != 0
+			}
+			if get(payload, layout, "pprx_mask_n") == 0 {
+				m.port.pauseRX = get(payload, layout, "pprx") != 0
+			}
+			m.port.pfcTX = byte(get(payload, layout, "pfctx"))
+			m.port.pfcRX = byte(get(payload, layout, "pfcrx"))
+		}
+		set(reply, layout, "aptx", 1)
+		set(reply, layout, "aprx", 1)
+		set(reply, layout, "pptx", boolBit(m.port.pauseTX))
+		set(reply, layout, "pprx", boolBit(m.port.pauseRX))
+		set(reply, layout, "pfctx", uint64(m.port.pfcTX))
+		set(reply, layout, "pfcrx", uint64(m.port.pfcRX))
 	case 0x5008:
 		if write {
 			out[0] = 3
@@ -349,6 +374,13 @@ func (m *Model) portRegister(id uint16, write bool, in, out []byte) {
 			return
 		}
 	}
+}
+
+func boolBit(v bool) uint64 {
+	if v {
+		return 1
+	}
+	return 0
 }
 
 // Physical PAOS state and virtual-port policy have different DOWN/AUTO values.
