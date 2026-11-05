@@ -10,6 +10,9 @@ Source builds require one preparation step: install Clang and LLD, then run
 `vm stack up` compiles this device. This compiles the ARM64 loader from C into
 ignored build output; no EFI executable is checked in. Run that command before testing the device module as well. See [loader build instructions](bootmedia/loader/README.md).
 
+The optional [bulk boot DMA extension](DMA.md) accelerates BFB uploads with a
+patched userspace RShim daemon and Linux VFIO. Stock daemons use the FIFO.
+
 The acceptance history below describes the original core repository workflows;
 some referenced example fixtures belong to that historical checkout.
 
