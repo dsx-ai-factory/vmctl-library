@@ -51,7 +51,8 @@ required by the selected recipe.
 
 ## Licensing and contributions
 
-First-party source is licensed under [MIT](LICENSE). This project is currently
+First-party source is licensed under [MIT](LICENSE), except RShim DMA files
+that retain their Apache-2.0 SPDX headers and [license](third_party/k8s-test-infra/LICENSE). This project is currently
 not accepting contributions; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Source dependencies are separate projects and retain their own licenses:
