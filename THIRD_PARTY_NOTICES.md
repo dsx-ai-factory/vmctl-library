@@ -15,6 +15,18 @@ The fixture is byte-identical to its pinned upstream source. The full upstream
 license is preserved at the linked path. No root NOTICE file exists at that
 upstream revision.
 
+## iPXE driver patch
+
+The [golan driver patch](devices/mlx5/cmd/mlx5-device-uefi/patches/0001-golan-preserve-probed-driver.patch)
+contains context and removed lines from [iPXE golan.c at revision
+6262f1081fe185564e8ec8365a1d23597ec6e6f5](https://github.com/ipxe/ipxe/blob/6262f1081fe185564e8ec8365a1d23597ec6e6f5/src/drivers/infiniband/golan.c).
+That upstream file is copyright 2013–2015 Mellanox Technologies Ltd. and is
+licensed under GPL-2.0-or-later; see the [upstream license](https://github.com/ipxe/ipxe/blob/6262f1081fe185564e8ec8365a1d23597ec6e6f5/COPYING).
+NVIDIA-authored additions in the patch are offered under the [MIT license](LICENSE).
+
+The build downloads the pinned iPXE source and applies the patch locally. The
+source archive and generated ROM are not included in this repository.
+
 Source submodules are separate repositories. Their paths, sources, and licenses
 are listed in [README.md](README.md#licensing-and-contributions); each populated
 submodule retains its own license file.
