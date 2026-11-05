@@ -293,8 +293,19 @@ func (g *Gateway) poll() {
 			continue
 		}
 		copy(g.mailbox[:], f[24:])
+		if g.Log != nil && g.mailbox[2] == 0 && binary.BigEndian.Uint16(g.mailbox[4:6]) == 0x9030 {
+			tlv := binary.BigEndian.Uint32(g.mailbox[20:24])
+			g.logOnce(fmt.Sprintf("mnvqc %#x", tlv), "MNVQC tlv %#08x support %#x", tlv, binary.BigEndian.Uint32(g.mailbox[24:28]))
+		}
 		if g.Log != nil && g.mailbox[2] != 0 {
-			g.Log("ICMD register %#x method %d: register status %#x", binary.BigEndian.Uint16(g.mailbox[4:6]), g.mailbox[6]&0x7f, g.mailbox[2])
+			reg, method := g.requestRegister()
+			switch reg {
+			case 0x9024, 0x9030, 0x9028: // MNVDA, MNVQC, MNVDI: name the TLV.
+				g.Log("ICMD register %#x method %d: register status %#x (hdr %#08x tlv %#08x)", reg, method, g.mailbox[2],
+					binary.BigEndian.Uint32(g.mailbox[20:24]), binary.BigEndian.Uint32(g.mailbox[24:28]))
+			default:
+				g.Log("ICMD register %#x method %d: register status %#x", reg, method, g.mailbox[2])
+			}
 		}
 		g.complete(0)
 		return
