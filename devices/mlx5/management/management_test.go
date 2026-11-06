@@ -149,6 +149,10 @@ func TestOfficialRegisterPathSharesModeAndPersistsAtAuthority(t *testing.T) {
 		if status != 0 || (binary.BigEndian.Uint32(out)&4 != 0) != (g == dpu) {
 			t.Fatalf("caller privilege capability: %x status=%d", out, status)
 		}
+		// mlxconfig q and mlxfwreset status read factory and current values.
+		if binary.BigEndian.Uint32(out)&3 != 3 {
+			t.Fatalf("factory/current read capability: %x", out)
+		}
 	}
 	// mlxconfig reset sends MNVIA SET with an eight-byte, zeroed payload.
 	if _, status := exchange(dpu, 0x9024, 2, nv(control.NVInternalCPU, make([]byte, 16))); status != 0 {
@@ -283,10 +287,17 @@ func TestOfficialRegisterPathSharesModeAndPersistsAtAuthority(t *testing.T) {
 	if status != 0 || binary.BigEndian.Uint32(next[12:]) != 0 {
 		t.Fatalf("pending CPU configuration lost: %x, %d", next, status)
 	}
-	unsupported := nv(control.NVGlobalPCI, make([]byte, 256))
-	binary.BigEndian.PutUint32(unsupported, 0x02490100)
-	if _, status := exchange(dpu, 0x9024, 1, unsupported); status != 7 {
-		t.Fatalf("unmodeled current configuration accepted: %d", status)
+	// Other TLVs read their configuration as of the last firmware start, so
+	// mlxconfig q and mlxfwreset status list only real pending changes.
+	currentPCI := nv(control.NVGlobalPCI, make([]byte, 256))
+	binary.BigEndian.PutUint32(currentPCI, 0x02490100)
+	if out, status := exchange(dpu, 0x9024, 1, currentPCI); status != 0 || binary.BigEndian.Uint32(out)&0x1ff != 12 {
+		t.Fatalf("current PCI configuration: %x, %d", out, status)
+	}
+	reserved := nv(control.NVGlobalPCI, make([]byte, 256))
+	binary.BigEndian.PutUint32(reserved, 0x02c90100)
+	if _, status := exchange(dpu, 0x9024, 1, reserved); status != 7 {
+		t.Fatalf("reserved access mode accepted: %d", status)
 	}
 
 }

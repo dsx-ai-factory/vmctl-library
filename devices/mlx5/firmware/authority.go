@@ -159,6 +159,11 @@ func (a *Authority) run(ctx context.Context, filesystem device.FileSystem, route
 			return err
 		}
 	}
+	// Starting the primary DPU's firmware is the device's firmware reset:
+	// saved NV configuration takes effect and becomes the current one.
+	if err := store.ApplyNVConfig(ctx); err != nil {
+		return err
+	}
 	err = a.serve(ctx, store, router, changes)
 	if errors.Is(err, context.Canceled) && ctx.Err() != nil {
 		return nil

@@ -91,7 +91,8 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 			return 7, nil
 		}
 		clear(data)
-		value := uint32(1) // factory settings; current-setting reads not advertised
+		// nvda_read_factory_settings and nvda_read_current_settings.
+		value := uint32(1 | 2)
 		if role == control.DPU {
 			value |= 4
 		}
@@ -153,15 +154,23 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 		}
 		mode := (header >> 22) & 3
 		// MNVDA access modes are NEXT=0, CURRENT=1, FACTORY=2.
-		// MFT also reads CURRENT internal-CPU configuration after set_raw,
-		// even when MNVGC does not advertise general current-setting reads.
-		currentCPU := mode == 1 && kind == control.NVInternalCPU
-		if mode != 0 && mode != 2 && !currentCPU || write && mode != 0 {
+		if mode == 3 || write && mode != 0 {
 			return 7, nil
 		}
-		// The modeled CPU remains embedded; pending NV writes do not change
-		// that active profile. Its current value equals the factory profile.
-		out, status, err := store.NVConfig(ctx, role, kind, write, mode == 2 || currentCPU, data[12:12+length])
+		var out []byte
+		var status byte
+		var err error
+		switch {
+		case mode == 2 || mode == 1 && kind == control.NVInternalCPU:
+			// The modeled CPU remains embedded; pending NV writes do not
+			// change that active profile. Its current value equals the
+			// factory profile.
+			out, status, err = store.NVConfig(ctx, role, kind, false, true, data[12:12+length])
+		case mode == 1:
+			out, status, err = store.NVCurrentConfig(ctx, role, kind, data[12:12+length])
+		default:
+			out, status, err = store.NVConfig(ctx, role, kind, write, false, data[12:12+length])
+		}
 		if err != nil || status != 0 {
 			return status, err
 		}

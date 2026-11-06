@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"maps"
 
 	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 )
@@ -37,6 +38,36 @@ const (
 // Status values are management register protocol outcomes; storage errors must
 // propagate to the backend and must never become a successful hardware reply.
 func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, factory bool, data []byte) ([]byte, byte, error) {
+	return s.nvConfig(ctx, role, kind, write, factory, false, data)
+}
+
+// NVCurrentConfig reads the value a TLV had when the device firmware last
+// started (MNVDA's CURRENT access mode), rather than the next-boot value. MFT
+// compares the two to list pending changes: mlxconfig q shows them and
+// mlxfwreset status reports a reset only for the TLVs that differ. Settings
+// that take effect immediately (host privilege, parameter-owned PCI) and the
+// read-only records read the same as next boot.
+func (s *Store) NVCurrentConfig(ctx context.Context, role Role, kind uint32, data []byte) ([]byte, byte, error) {
+	return s.nvConfig(ctx, role, kind, false, false, true, data)
+}
+
+// ApplyNVConfig makes the saved next-boot configuration the current one, as a
+// firmware start does. The primary DPU authority calls it when it starts.
+func (s *Store) ApplyNVConfig(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return err
+	}
+	if s.state.Current != nil && maps.EqualFunc(s.state.Current, s.state.NV, bytes.Equal) {
+		return nil
+	}
+	next := s.copyState()
+	next.Current = maps.Clone(s.state.NV)
+	return s.commit(next)
+}
+
+func (s *Store) nvConfig(ctx context.Context, role Role, kind uint32, write, factory, current bool, data []byte) ([]byte, byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := s.available(ctx); err != nil {
@@ -169,6 +200,12 @@ func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, fac
 		return append([]byte(nil), data...), 0, nil
 	}
 	if factory {
+		return defaults, 0, nil
+	}
+	if current && s.state.Current != nil {
+		if applied, ok := s.state.Current[kind]; ok {
+			return bytes.Clone(applied), 0, nil
+		}
 		return defaults, 0, nil
 	}
 	if stored, ok := s.state.NV[kind]; ok {
