@@ -7,8 +7,8 @@ import (
 	"encoding/binary"
 	"fmt"
 
+	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/shared/mlx5/hws"
 )
 
 // Inline STC SET uses a template operand, while STE DW7 supplies the rule's

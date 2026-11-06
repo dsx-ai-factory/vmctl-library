@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 LIBRARY_ROOTS = (
-    "devices/bf4", "devices/connectx9", "shared/mlx5", "shared/firmware",
+    "devices/bf4", "devices/connectx9",
     "devices/mlx5", "devices/nvidia_gpu", "devices/power_reset_controller", "devices/rshim",
     "library/bmc", "library/dpu", "library/nico", "library/nvswitch",
 )
@@ -58,6 +58,8 @@ def overlay(files, replacements, roots):
 
 def plan(core, library, consumer, kind, scan=inventory):
     files = dict(scan(core))
+    # Retire the former library locations even when an older Core has them.
+    overlay(files, {}, ("shared/mlx5", "shared/firmware"))
     overlay(files, scan(library), LIBRARY_ROOTS)
     if kind == "examples":
         own = scan(consumer)

@@ -6,8 +6,8 @@ import (
 	"context"
 	"errors"
 	"github.com/nvidia-dev/vmctl/devices/bf4/model"
+	firmwareworker "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmwareworker"
 	"github.com/nvidia-dev/vmctl/pkg/device"
-	firmwareworker "github.com/nvidia-dev/vmctl/shared/firmware"
 	"log"
 	"sync/atomic"
 )

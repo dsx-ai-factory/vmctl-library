@@ -2,7 +2,7 @@
 
 This independent native device model was qualified with the two-node Weave
 fixture. Common packet/HWS, RDMA, queue, memory, PCC and SF mechanisms are
-provided by `shared/mlx5`; firmware transfers use `shared/firmware` and packet
+provided by `devices/mlx5/shared`; firmware transfers use `devices/mlx5/shared/firmwareworker` and packet
 rewrites use the existing `docaflow` module. The frontend and per-function
 resource maps remain device-specific.
 
@@ -21,6 +21,6 @@ and regression tests are in [model](model). Local fixture definitions under
 [tests](tests) record earlier focused probes; the companion `examples/weave`
 workflow supplies the full upstream Weave reuse test.
 
-The local `model` package selects this device’s profile of `shared/mlx5/model`.
+The local `model` package selects this device’s profile of `devices/mlx5/shared/model`.
 Run `scripts/test-weave-devices.sh` with compatible Core sources to exercise
 both profiles, shared peer transport and staged native builds.

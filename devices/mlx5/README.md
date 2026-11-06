@@ -26,7 +26,7 @@ See the [topology](TOPOLOGY.md), [control protocol](CONTROL.md), and
 
 ## Build and topology
 
-The HWS rewrite adapter is shared with BF4/CX9 in `shared/mlx5/hws` and uses
+The HWS rewrite adapter is shared with BF4/CX9 in `devices/mlx5/shared/hws` and uses
 the existing docaflow packet executor. For a module-scoped native artifact,
 stage the shared dependencies first:
 

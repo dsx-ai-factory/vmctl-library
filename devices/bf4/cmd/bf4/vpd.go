@@ -4,7 +4,7 @@ package main
 
 import (
 	"encoding/hex"
-	"github.com/nvidia-dev/vmctl/shared/mlx5/vpd"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/vpd"
 	"strings"
 )
 

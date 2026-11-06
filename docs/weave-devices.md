@@ -1,15 +1,16 @@
 # BF4 and ConnectX-9 Weave qualification
 
 These device frontends select independent BF4 and CX9 profiles of the common
-model in `shared/mlx5/model`. The sources derive from the two-node Spark4
+model in `devices/mlx5/shared/model`. The sources derive from the two-node Spark4
 Weave qualification fixture. Common HWS, packet, RDMA, queue,
-subfunction, VSC, PCC and firmware mechanisms live once under `shared/mlx5`;
-the firmware transport worker lives under `shared/firmware`. Both devices and the existing mlx5 model use the common rewrite adapter in
-`shared/mlx5/hws`, which calls the existing `devices/mlx5/docaflow` executor.
+subfunction, VSC, PCC and firmware mechanisms live once under `devices/mlx5/shared`;
+the firmware transport worker lives in its `firmwareworker` package.
+Both devices and the existing mlx5 model use the common rewrite adapter in
+`devices/mlx5/shared/hws`, which calls the existing `devices/mlx5/docaflow` executor.
 The mlx5 model retains its cached rewrite plans and detailed diagnostics.
 Peer transport, capacity constants and the RDMA fault injector also live under
-`shared/mlx5`; device frontends retain their PCI declarations and attachment wiring. There are no checked-in duplicate
-shared modules inside the device trees. Staging makes private build copies
+`devices/mlx5/shared`; device frontends retain their PCI declarations and
+attachment wiring. All shared mechanisms belong to one Go module under mlx5. Staging makes private build copies
 because the native builder packages one device module directory.
 
 ## Build prerequisite

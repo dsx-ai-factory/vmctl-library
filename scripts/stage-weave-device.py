@@ -19,8 +19,8 @@ def stage(device, core, destination):
         raise ValueError('Core must provide pkg/device/firmware; the current repository pin lacks this prerequisite')
     if device != 'mlx5' and 'func (s *Setup) BAR64' not in (core / 'pkg/device/native/setup.go').read_text():
         raise ValueError('Core must provide native.Setup.BAR64 for the BF4 SF BAR')
-    sources = [(ROOT / 'devices' / device, ''), (ROOT / 'shared/mlx5', 'deps/mlx5/'),
-               (ROOT / 'shared/firmware', 'deps/firmware/'), (ROOT / 'devices/mlx5/docaflow', 'docaflow/')]
+    sources = [(ROOT / 'devices' / device, ''), (ROOT / 'devices/mlx5/shared', 'deps/mlx5/'),
+               (ROOT / 'devices/mlx5/docaflow', 'docaflow/')]
     destination = destination.resolve()
     if any(destination.is_relative_to(source.resolve()) or source.resolve().is_relative_to(destination)
            for source, _ in sources) or destination == ROOT:
@@ -28,6 +28,8 @@ def stage(device, core, destination):
     files = {}
     for source, prefix in sources:
         for path in source.rglob('*'):
+            if not prefix and device == 'mlx5' and path.relative_to(source).parts[0] in ('shared', 'docaflow'):
+                continue
             if any(p in ('.git', '__pycache__', '.state') for p in path.relative_to(source).parts):
                 continue
             if path.is_symlink():
@@ -37,7 +39,7 @@ def stage(device, core, destination):
     files["docaflow/LICENSE"] = ROOT / "LICENSE"
     workspace.materialize(destination, files)
     p = destination / 'go.mod'
-    module = p.read_text().replace('../../shared/mlx5', './deps/mlx5').replace('../../shared/firmware', './deps/firmware')
+    module = p.read_text().replace('../mlx5/shared', './deps/mlx5').replace('=> ./shared', '=> ./deps/mlx5')
     module = module.replace('../mlx5/docaflow', './docaflow').replace('../../deps/vmctl', os.path.relpath(core, destination))
     p.write_text(module)
     return destination / 'cmd' / ('mlx5-direct' if device == 'mlx5' else device)

@@ -15,5 +15,5 @@ replace github.com/nvidia-dev/vmctl => ../../deps/vmctl
 
 replace github.com/nvidia-dev/vmctl/devices/docaflow => ./docaflow
 
-require github.com/nvidia-dev/vmctl/shared/mlx5 v0.0.0
-replace github.com/nvidia-dev/vmctl/shared/mlx5 => ../../shared/mlx5
+require github.com/nvidia-dev/vmctl/devices/mlx5/shared v0.0.0
+replace github.com/nvidia-dev/vmctl/devices/mlx5/shared => ./shared

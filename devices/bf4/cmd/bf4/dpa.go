@@ -4,8 +4,8 @@ package main
 import (
 	"fmt"
 	"github.com/nvidia-dev/vmctl/devices/bf4/model"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
 	"github.com/nvidia-dev/vmctl/pkg/device/native"
-	"github.com/nvidia-dev/vmctl/shared/mlx5/dpa"
 	"strconv"
 	"strings"
 )

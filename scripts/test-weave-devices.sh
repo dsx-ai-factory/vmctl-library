@@ -13,18 +13,18 @@ trap 'rm -f -- "$workspace" "$workspace.sum"' EXIT
 python3 - "$root" "$core" "$workspace" <<'PY'
 import json, pathlib, sys
 root, core, workspace = map(pathlib.Path, sys.argv[1:])
-modules = ('shared/mlx5', 'shared/firmware', 'devices/bf4', 'devices/connectx9',
+modules = ('devices/mlx5/shared', 'devices/bf4', 'devices/connectx9',
            'devices/mlx5', 'devices/mlx5/docaflow')
 workspace.write_text('go 1.26.10\nuse (\n' + '\n'.join(json.dumps(str(root / m)) for m in modules) +
                      '\n)\nreplace github.com/nvidia-dev/vmctl v0.0.0 => ' + json.dumps(str(core)) + '\n')
 PY
 export GOWORK=$workspace
-for module in shared/mlx5 shared/firmware devices/mlx5/docaflow; do
+for module in devices/mlx5/shared devices/mlx5/docaflow; do
     go -C "$root/$module" test ./...
 done
-go -C "$root/shared/mlx5" test -tags connectx9 ./model ./functionpeer
-go -C "$root/shared/mlx5" test -race ./model ./functionpeer ./hws ./rc ./steering
-go -C "$root/shared/mlx5" test -race -tags connectx9 ./model ./functionpeer
+go -C "$root/devices/mlx5/shared" test -tags connectx9 ./model ./functionpeer
+go -C "$root/devices/mlx5/shared" test -race ./model ./functionpeer ./hws ./rc ./steering
+go -C "$root/devices/mlx5/shared" test -race -tags connectx9 ./model ./functionpeer
 for dev in mlx5 bf4 connectx9; do
     python3 "$root/scripts/stage-weave-device.py" "$dev" --core "$core"
     GOWORK=off go -C "$root/build/$dev" test ./...
