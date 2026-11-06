@@ -39,7 +39,8 @@ func (m *Model) maximumCaps() [256]byte {
 	if m.sfSupported {
 		set(caps[:], "cmd_hca_cap", "general_obj_types", 1<<meterObjectType)
 		set(caps[:], "cmd_hca_cap", "qos", 1)
-		set(caps[:], "cmd_hca_cap", "max_flow_counter_15_0", flowCounterLimit)
+		set(caps[:], "cmd_hca_cap", "max_flow_counter_15_0", flowCounterLimit&0xffff)
+		set(caps[:], "cmd_hca_cap", "max_flow_counter_31_16", flowCounterLimit>>16)
 		set(caps[:], "cmd_hca_cap", "flow_counter_bulk_alloc", 1)
 		set(caps[:], "cmd_hca_cap", "log_max_flow_counter_bulk", 7)
 		// The PF owns the receive steering and queues for all representors.

@@ -40,7 +40,9 @@ func (m *Model) patternCommand(op, uid uint16, in, out []byte) error {
 		for id := uint32(1); id <= hwsLeafLimit; id++ {
 			key := resourceKey{hwsPattern, id}
 			if m.hwsLeaves[key] == nil {
-				m.hwsLeaves[key] = &hwsLeaf{owner: uid, count: 1, pattern: ops}
+				leaf := &hwsLeaf{owner: uid, count: 1, pattern: ops}
+				leaf.prepareRewrite()
+				m.hwsLeaves[key] = leaf
 				binary.BigEndian.PutUint32(out[8:], id)
 				return nil
 			}
@@ -71,11 +73,11 @@ func (m *Model) patternCommand(op, uid uint16, in, out []byte) error {
 
 func patternFieldWidth(f uint16) uint32 {
 	switch f {
-	case 0x15, 0x16, 0x51, 0x53, 0x55, 0x56:
+	case 1, 4, 0x15, 0x16, 0x51, 0x53, 0x55, 0x56:
 		return 32
-	case 0x11d, 3:
+	case 2, 5, 8, 9, 0xb, 0xc, 0x11d, 3:
 		return 16
-	case 0x4a:
+	case 0xa, 0x4a:
 		return 8
 	case 6:
 		return 6
@@ -134,11 +136,15 @@ func validPatternOp(a [8]byte) bool {
 	}
 	switch op {
 	case 1:
-		// Only address SET and existing metadata registers are implemented.
-		return (field == 0x15 || field == 0x16 || field == 3 && a[2] == 0 && a[3] == 16 || patternRegister(field) >= 0) && allZero(a[4:])
+		// Nonstructural Ethernet/IPv4/transport SETs and metadata registers.
+		return (packetSetField(field) || field == 0x15 || field == 0x16 || field == 3 && a[2] == 0 && a[3] == 16 || patternRegister(field) >= 0) && allZero(a[4:])
+	case 2:
+		// PRM ADD TTL wraps within the eight-bit field. The routing policy
+		// must separately match/drop expired packets.
+		return field == 0xa && a[2] == 0 && a[3] == 8 && allZero(a[4:])
 	case 3:
 		dst := binary.BigEndian.Uint16(a[4:6])
-		return field != 3 && a[4]&0xf0 == 0 && a[6]&0xe0 == 0 && a[7] == 0 && patternRegister(dst) >= 0 && uint32(a[6])+length <= 32
+		return !packetSetField(field) && field != 3 && a[4]&0xf0 == 0 && a[6]&0xe0 == 0 && a[7] == 0 && patternRegister(dst) >= 0 && uint32(a[6])+length <= 32
 	}
 	return false
 }
@@ -848,7 +854,9 @@ var reverseCopyBackOps = [9][8]byte{
 
 func isReverseCopyBackOp(a [8]byte) bool {
 	for i, b := range reverseCopyBackOps {
-		if i != 3 && i != 5 && a == b {
+		// TTL SET is also an ordinary routing edit. Only the distinctive
+		// copy-back operations select the complete legacy NAT64 sequence.
+		if i != 1 && i != 3 && i != 5 && a == b {
 			return true
 		}
 	}

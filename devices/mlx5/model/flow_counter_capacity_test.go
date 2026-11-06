@@ -13,10 +13,10 @@ func TestVendorFlowCounterBudgetAndUpperRange(t *testing.T) {
 	in := steeringRequest(uid, 16)
 	in[15] = 1
 	var last uint32
-	for range 256 {
+	for range flowCounterLimit / flowCounterBulk {
 		last = mustCommand(t, m, 0x939, in)
 	}
-	if len(m.flowCounters) != 32768 || last < 32768 {
+	if len(m.flowCounters) != flowCounterLimit || last < flowCounterLimit {
 		t.Fatal("counter capacity or aligned namespace incorrect")
 	}
 	ownerStatus(t, m, 0x939, in, 16, 0xf)
@@ -43,7 +43,9 @@ func TestVendorFlowCounterBudgetAndUpperRange(t *testing.T) {
 		t.Fatal("range reuse")
 	}
 	caps := m.maximumCaps()
-	if get(caps[:], "cmd_hca_cap", "max_flow_counter_15_0") != 32768 {
+	capacity := get(caps[:], "cmd_hca_cap", "max_flow_counter_15_0") |
+		get(caps[:], "cmd_hca_cap", "max_flow_counter_31_16")<<16
+	if capacity != 65536 {
 		t.Fatal("counter cap mismatch")
 	}
 	m.resetResources()

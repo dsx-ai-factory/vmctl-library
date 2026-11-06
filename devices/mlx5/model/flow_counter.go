@@ -5,10 +5,11 @@ package model
 
 import "encoding/binary"
 
-const flowCounterLimit = 32768
+// Keep room for the kernel's legacy counters alongside DOCA's 32K pool.
+const flowCounterLimit = 65536
 const flowCounterIDLimit = 2 * flowCounterLimit // Bounded alignment gaps; capacity counts occupied slots.
 const flowCounterBulk = 128
-const flowCounterMaxLog = 15 // GENERAL_DEVICE_2 PD/log allocation; total capacity unchanged.
+const flowCounterMaxLog = 15 // Maximum single GENERAL_DEVICE_2 PD/log allocation.
 
 type flowCounter struct {
 	owner           uint16

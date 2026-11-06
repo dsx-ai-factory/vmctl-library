@@ -384,7 +384,13 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 		}
 		if i == 3 && (ctx[19] == 6 || ctx[19] == 5) {
 			value := binary.BigEndian.Uint32(w[92:96])
-			if ctx[19] == 6 && binary.BigEndian.Uint16(ctx[32:34]) == 0x1003 {
+			if op, ok := inlinePacketSet(ctx[32:48]); ctx[19] == 6 && ok {
+				args := make([]byte, 8)
+				binary.BigEndian.PutUint32(args[4:], value)
+				entry.flow.pattern = &patternEdit{pattern: &hwsLeaf{pattern: [][8]byte{op}}, argument: &hwsLeaf{argData: args}}
+				entry.flow.pattern.pattern.prepareRewrite()
+				entry.flow.reparse = entry.flow.reparse || ctx[16] == 2
+			} else if ctx[19] == 6 && binary.BigEndian.Uint16(ctx[32:34]) == 0x1003 {
 				if value > 0xffff {
 					return nil, gtaValidationError(sq.owner, w, "EtherType exceeds 16 bits")
 				}

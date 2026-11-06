@@ -289,6 +289,13 @@ retry. They also report software queue depth and its observed maximum; these
 are not the guest's DMA ring capacities. RX packet/byte totals count successful
 receive completions and TX totals count frames accepted from a send queue.
 
+`rewrite_transactions` counts successful shared `docaflow` pattern executions,
+including inline packet SET actions. It counts transactions, not distinct
+packets: a packet may execute more than one pattern. Pair its before/after
+delta with matching OVS flow counters and received-header checks to establish
+that an offloaded workload actually exercised packet rewriting. Output-only
+passthrough does not qualify the rewrite executor.
+
 Take before/after snapshots for a benchmark. Counters and queue maxima survive
 device/function resets for the attachment's lifetime; `resets` identifies those
 transitions. Closing the attachment removes its statistics. Snapshots sample
