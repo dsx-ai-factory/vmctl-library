@@ -24,6 +24,11 @@ const (
 	// emulated device with it. There is no live-patch (level 0) and no
 	// in-place PCI reset (level 3).
 	mfrlLevelWarmReboot = 1 << 6
+	// mfrlTriggerPCILink is reset trigger 3, a PCIe link toggle or hot reset.
+	// mlxconfig's set commands request PERST together with it (mstflint
+	// GenericCommander::loadConfigurationGetStr), arming the reset for the
+	// next reboot; the model accepts that pairing and nothing else with it.
+	mfrlTriggerPCILink = 1 << 3
 	// mfrlTypeFullChip is reset type 0, a full chip reset.
 	mfrlTypeFullChip = 1 << 0
 
@@ -39,8 +44,9 @@ const (
 // device whose pending firmware state needs a host reboot. A SET requesting
 // the supported warm-reboot level with a full-chip reset is accepted and has
 // no immediate effect, as on hardware the reset happens when the host
-// reboots. Other levels, types and the PCI synchronization handshake are
-// rejected as bad parameters.
+// reboots; so is the warm-reboot level with the PCIe link trigger, which
+// mlxconfig sends after every set. Other levels, types and the PCI
+// synchronization handshake are rejected as bad parameters.
 func mfrl(write bool, data []byte) byte {
 	if len(data) != mfrlSize {
 		return 7
@@ -57,9 +63,10 @@ func mfrl(write bool, data []byte) byte {
 	level := word & mfrlResetLevelMask
 	// reset_type and reset_state are read-only; everything else is a request.
 	request := word &^ (mfrlResetLevelMask | mfrlResetTypeMask | mfrlResetStateMask)
-	// Exactly the warm-reboot level, a full-chip reset (rst_type_sel 0) and
-	// no PCI synchronization or rescan fields.
-	if level != mfrlLevelWarmReboot || request != 0 {
+	// The warm-reboot level, alone or with mlxconfig's PCIe link trigger, a
+	// full-chip reset (rst_type_sel 0) and no PCI synchronization or rescan
+	// fields.
+	if level != mfrlLevelWarmReboot && level != mfrlLevelWarmReboot|mfrlTriggerPCILink || request != 0 {
 		return 7
 	}
 	return 0
