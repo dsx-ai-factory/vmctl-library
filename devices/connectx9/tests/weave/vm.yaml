@@ -1,0 +1,107 @@
+version: '0.6'
+name: weave-native-services
+networks:
+  weave-native-rail0-0:
+    mtu: 9700
+  weave-native-rail0-1:
+    mtu: 9700
+  weave-native-rail1-0:
+    mtu: 9700
+  weave-native-rail1-1:
+    mtu: 9700
+  weave-native-bf4-0:
+    mtu: 9700
+  weave-native-bf4-1:
+    mtu: 9700
+devices:
+  rail0:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters:
+      mac: 02:00:00:49:01:01
+      management: ecpf
+      planes: '2'
+      eswitch_manager: 'true'
+  rail1:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters:
+      mac: 02:00:00:49:02:01
+      management: ecpf
+      planes: '2'
+      eswitch_manager: 'true'
+  bf4:
+    build: ../../../../build/bf4/cmd/bf4
+    parameters:
+      mac: 02:00:00:49:03:01
+vms:
+  weave-native-services-dpu:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 4
+    memory_mib: 6144
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      rail0-0:
+        source: rail0
+        port: ecpf
+        network: weave-native-rail0-0
+        pci_address: '0000:01:00.0'
+      rail0-1:
+        source: rail0
+        port: ecpf1
+        network: weave-native-rail0-1
+        pci_address: '0000:01:00.1'
+      rail1-0:
+        source: rail1
+        port: ecpf
+        network: weave-native-rail1-0
+        pci_address: '0000:02:00.0'
+      rail1-1:
+        source: rail1
+        port: ecpf1
+        network: weave-native-rail1-1
+        pci_address: '0000:02:00.1'
+      bf4-0:
+        source: bf4
+        port: dpu
+        network: weave-native-bf4-0
+        pci_address: '0000:03:00.0'
+      bf4-1:
+        source: bf4
+        port: dpu-b
+        network: weave-native-bf4-1
+        pci_address: '0000:03:00.1'
+  weave-native-services-host:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 2
+    memory_mib: 2048
+    allow_egress: true
+    wait_ready: false
+    ready_timeout: 5m
+    devices:
+      rail0-0:
+        source: rail0
+        port: host
+      rail0-1:
+        source: rail0
+        port: host1
+      rail1-0:
+        source: rail1
+        port: host
+      rail1-1:
+        source: rail1
+        port: host1
+      bf4-0:
+        source: bf4
+        port: host
+      bf4-1:
+        source: bf4
+        port: host-b

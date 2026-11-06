@@ -1,0 +1,154 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+package model
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+
+	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/hws"
+)
+
+// modifySTC implements NEW_STC descriptor replacement, not packet execution.
+// OFED hws/{prm.h,cmd.c,action.c} define the selector, action offsets and
+// parameter layouts. RTC binding and WQE execution are separate interfaces.
+func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
+	if len(in) != 144 || offset >= leaf.count {
+		m.resourceFailure(out, 3)
+		return nil
+	}
+	descriptor, err := hws.DecodeSTC(leaf.context[17], in[16:])
+	if err != nil {
+		m.traceValidationError(err)
+		var rejected *hws.DescriptorError
+		if !errors.As(err, &rejected) {
+			return &diagnostic.Error{Code: diagnostic.CodeInternal, Summary: "mlx5 STC decoding failed", Cause: err}
+		}
+		m.resourceFailure(out, rejected.Status)
+		return nil
+	}
+	action, position, target := descriptor.Action, descriptor.Position, descriptor.Target
+	param := descriptor.Parameter[:]
+	switch action {
+	case 0x80:
+		if err := m.validateActionSTEJump(leaf.owner, descriptor.Direction, position, param); err != nil {
+			m.traceValidationError(err)
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x12:
+		object := m.meters[target]
+		if object == nil || object.owner != leaf.owner {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x0b:
+		if param[0] == 0x48 && !m.validHeaderInsertBinding(leaf.owner, binary.BigEndian.Uint32(param[4:8]), 0, nil) {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x0e:
+		if !m.validPatternBinding(leaf.owner, target, binary.BigEndian.Uint32(param[4:8]), 0, nil) {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x87:
+		table := m.tables[target]
+		if table == nil || table.owner != leaf.owner || table.kind != 4 || table.vport != 0 || !table.rtc {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x82:
+		table := m.tables[target]
+		if table == nil || (table.owner != leaf.owner && !m.sharedAnchorTarget(leaf.owner, table) && !m.kernelHWSFDBTarget(leaf.owner, table)) || table.kind != hwsFlowTableKind(descriptor.Direction) {
+			if m.ResourceTrace != nil {
+				owner, kind, vport := uint16(0), byte(0), uint16(0)
+				if table != nil {
+					owner, kind, vport = table.owner, table.kind, table.vport
+				}
+				m.traceValidationError(fmt.Errorf("STC table jump target=%#x exists=%t stc_owner=%d table_owner=%d direction=%#x expected_kind=%d table_kind=%d vport=%d shared=%t", target, table != nil, leaf.owner, owner, descriptor.Direction, hwsFlowTableKind(descriptor.Direction), kind, vport, m.sharedAnchorTarget(leaf.owner, table)))
+			}
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x81:
+		tir := m.objects[resourceKey{0x900, target}]
+		if tir == nil || tir.owner != leaf.owner || !m.tirReceiveOwned(tir, leaf.owner, 0, false) {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x85, 0x86:
+		if !m.validSTCDestination(action, param) {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	case 0x14:
+		counter := m.flowCounters[target]
+		if counter == nil || counter.owner != leaf.owner {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+	}
+	if m.activeSTC(leaf, offset) {
+		m.resourceFailure(out, 6)
+		return nil
+	}
+	leaf.actions[offset] = descriptor.Context
+	return nil
+}
+
+// stcReferences pins existing firmware objects across all allocated STC slots.
+// Future RTC -> STC references must similarly prevent deleting a live range.
+func (m *Model) stcReferences(action byte, base, count uint32) bool {
+	for key, leaf := range m.hwsLeaves {
+		if key.kind != hwsSTC || key.id%leaf.count != 0 {
+			continue
+		}
+		for _, ctx := range leaf.actions {
+			target := binary.BigEndian.Uint32(ctx[32:36])
+			if ctx[19] == action && target >= base && target-base < count {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// OFED hws/prm.h stc_ste_param_vport: owner VHCA (16), vport (16),
+// owner-valid (1), reserved (95). Only the local switch domain is represented.
+// OFED action.c converts FDB ALLOW to the manager's exact vport identity;
+// it converts an uplink vport to action 0x86 with vport zero in BOTH FDB
+// directions. Do not reinterpret host PF zero as "self" or accept 0xffff
+// via 0x85: those would defeat the driver's explicit direction fixups.
+func (m *Model) validSTCDestination(action byte, param []byte) bool {
+	owner := binary.BigEndian.Uint16(param[:2])
+	port := binary.BigEndian.Uint16(param[2:4])
+	local := uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id") & 0xffff)
+	if param[4]&0x7f != 0 || !allZero(param[5:]) ||
+		param[4]&0x80 != 0 && owner != local ||
+		param[4]&0x80 == 0 && owner != 0 && owner != local {
+		return false
+	}
+	if action == 0x86 {
+		// Public DPDK clears the port; live nv_hws preserves WIRE_PORT.
+		return port == 0 || port == 0xffff
+	}
+	return port != 0xffff && m.switchVportExists(port)
+}
+
+func (m *Model) stcReferencesVport(port uint16) bool {
+	for key, leaf := range m.hwsLeaves {
+		if key.kind != hwsSTC || key.id%leaf.count != 0 {
+			continue
+		}
+		for _, ctx := range leaf.actions {
+			if ctx[19] == 0x85 && binary.BigEndian.Uint16(ctx[34:36]) == port {
+				return true
+			}
+		}
+	}
+	return false
+}

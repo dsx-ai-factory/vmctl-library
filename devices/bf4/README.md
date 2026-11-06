@@ -1,0 +1,22 @@
+# BF4 Weave device
+
+This independent native device model was qualified with the two-node Weave
+fixture. Common packet/HWS, RDMA, queue, memory, PCC and SF mechanisms are
+provided by `shared/mlx5`; firmware transfers use `shared/firmware` and packet
+rewrites use the existing `docaflow` module. The frontend and per-function
+resource maps remain device-specific.
+
+See [qualification and prerequisites](../../docs/weave-devices.md) for the
+measured results, compatible Core requirement, remaining startup defects, and
+exact tested package digests. This is a draft integration, not a claim of full
+hardware compatibility. Vendor NIC firmware payloads are not executed.
+
+```sh
+python3 scripts/stage-weave-device.py bf4 --core /path/to/compatible/core
+vm devices build build/bf4/cmd/bf4
+```
+
+The native descriptor is implemented in [cmd/bf4](cmd/bf4); model behavior
+and regression tests are in [model](model). Local fixture definitions under
+[tests](tests) record earlier focused probes; the companion `examples/weave`
+workflow supplies the full upstream Weave reuse test.

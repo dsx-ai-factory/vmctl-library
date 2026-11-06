@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 LIBRARY_ROOTS = (
+    "devices/bf4", "devices/connectx9", "shared/mlx5", "shared/firmware",
     "devices/mlx5", "devices/nvidia_gpu", "devices/power_reset_controller", "devices/rshim",
     "library/bmc", "library/dpu", "library/nico", "library/nvswitch",
 )

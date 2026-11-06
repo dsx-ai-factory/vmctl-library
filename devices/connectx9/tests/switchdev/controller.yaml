@@ -1,0 +1,30 @@
+version: '0.6'
+name: cx9-switchdev
+networks:
+  cx9-switchdev-wire:
+    mtu: 9216
+devices:
+  nic:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters:
+      mac: '02:00:00:09:50:01'
+      management: ecpf
+      eswitch_manager: "true"
+  peer:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters:
+      mac: '02:00:00:09:50:02'
+vms:
+  cx9-switchdev-control:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 2
+    memory_mib: 2048
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      nic: {source: nic, port: ecpf, network: cx9-switchdev-wire}
