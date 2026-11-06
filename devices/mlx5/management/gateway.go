@@ -300,7 +300,7 @@ func (g *Gateway) poll() {
 		if g.Log != nil && g.mailbox[2] != 0 {
 			reg, method := g.requestRegister()
 			switch reg {
-			case 0x9024, 0x9030, 0x9028: // MNVDA, MNVQC, MNVDI: name the TLV.
+			case 0x9024, 0x9030, 0x9025: // MNVDA, MNVQC, MNVDI: name the TLV.
 				g.Log("ICMD register %#x method %d: register status %#x (hdr %#08x tlv %#08x)", reg, method, g.mailbox[2],
 					binary.BigEndian.Uint32(g.mailbox[20:24]), binary.BigEndian.Uint32(g.mailbox[24:28]))
 			default:
