@@ -26,6 +26,16 @@ See the [topology](TOPOLOGY.md), [control protocol](CONTROL.md), and
 
 ## Build and topology
 
+The HWS rewrite adapter is shared with BF4/CX9 in `shared/mlx5/hws` and uses
+the existing docaflow packet executor. For a module-scoped native artifact,
+stage the shared dependencies first:
+
+```sh
+python3 scripts/stage-weave-device.py mlx5 --core /path/to/core
+vm devices build build/mlx5/cmd/mlx5-direct
+```
+
+
 Before building or testing the device package, generate its ARM64 UEFI
 option ROM with `bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh` from the
 repository root. The device embeds the generated ROM from `internal/optionrom/rom`; a missing ROM is a build error, not a fallback

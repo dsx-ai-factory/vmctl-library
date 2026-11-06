@@ -3,7 +3,7 @@
 package main
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/bf4/internal/functionpeer"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/functionpeer"
 	"github.com/nvidia-dev/vmctl/devices/bf4/model"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"

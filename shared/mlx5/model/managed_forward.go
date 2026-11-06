@@ -1,0 +1,314 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+// SPDX-License-Identifier: Apache-2.0
+package model
+
+import (
+	"bytes"
+	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/statistics"
+	"time"
+)
+
+const (
+	hostVport    = 0
+	managerVport = 0xfffe
+	uplinkVport  = 0xffff
+)
+
+func managedDestination(port uint32) bool {
+	return port == hostVport || port == managerVport || port == uplinkVport
+}
+
+// SetManagedLinks binds transport only. Queues and DMA remain owned by the
+// manager model. It does not advertise switchdev or grant userspace FDB access.
+func (m *Model) SetManagedLinks(host, uplink PacketLink) {
+	if !m.embedded {
+		return
+	}
+	m.managedHostLink, m.managedUplink = host, uplink
+	if host != nil && uplink != nil {
+		m.SetPacketLink(&managerLink{m})
+	} else {
+		m.SetPacketLink(nil)
+	}
+}
+
+type managerLink struct{ m *Model }
+
+func (l *managerLink) TryReceive() ([]byte, bool) { return nil, false }
+func (l *managerLink) TryTransmit(frame []byte) bool {
+	// SQ transmission supplies its actual SQN at the call site.
+	l.m.forwardManaged(managerVport, 0, frame)
+	return true
+}
+
+// ForwardManaged drains owned packets with bounded work per callback. A full
+// destination drops Ethernet; the host RC implementation owns any retries.
+// Rules execute only on the ECPF frontend, never by accessing host DMA.
+func (m *Model) ForwardManaged() {
+	if !m.embedded {
+		return
+	}
+	for _, input := range []struct {
+		port uint16
+		link PacketLink
+	}{{hostVport, m.managedHostLink}, {uplinkVport, m.managedUplink}} {
+		if input.link == nil {
+			continue
+		}
+		for i := 0; i < 256; i++ {
+			frame, ok := input.link.TryReceive()
+			if !ok {
+				break
+			}
+			m.forwardManaged(input.port, 0, frame)
+			device.ReleasePacketConsume(frame)
+			if i == 255 && m.notifier != nil {
+				m.notifier.Notify()
+			}
+		}
+	}
+	for number := uint16(1); number <= m.remoteVFCount; number++ {
+		view := m.vfVports[number]
+		if view == nil || !view.present || view.link == nil {
+			continue
+		}
+		for budget := 0; budget < 256; budget++ {
+			frame, ok := view.link.TryReceive()
+			if !ok {
+				break
+			}
+			m.forwardManaged(number, 0, frame)
+			device.ReleasePacketConsume(frame)
+			if budget == 255 && m.notifier != nil {
+				m.notifier.Notify()
+			}
+		}
+	}
+}
+func (m *Model) forwardManaged(source uint16, sqn uint32, frame []byte) {
+	m.forwardManagedMetadata(source, sqn, frame, nil, 0, 0)
+}
+
+func (m *Model) forwardManagedMetadata(source uint16, sqn uint32, frame []byte, metadata *[32]byte, registerB, flowTag uint32) {
+	m.forwardManagedHops(source, sqn, frame, metadata, registerB, flowTag, 0)
+}
+
+func (m *Model) forwardManagedHops(source uint16, sqn uint32, frame []byte, metadata *[32]byte, registerB, flowTag uint32, hops byte) {
+	if !m.embedded {
+		return
+	}
+	if sf := m.sfFor(source); sf != nil && (sf.model == nil || sf.Value != sfInUse || !sf.model.linkUp()) {
+		return
+	}
+	if !m.connectX9 && source > 0 && source <= MaxVFs {
+		view := m.vfVports[source]
+		if source > m.remoteVFCount || view == nil || !view.present || !view.snapshot.Up || view.admin == 0 || !m.hostEnabled {
+			return
+		}
+	}
+	if source == hostVport && (m.managedHostLink == nil || !m.hostEnabled || m.remoteAdmin == 0) {
+		return
+	}
+	if source == managerVport && !m.managerAvailable() || source == uplinkVport && !m.uplinkAvailable() {
+		return
+	}
+	if source == hostVport {
+		var ok bool
+		frame, ok = m.hostCVLAN.transmit(frame)
+		if !ok {
+			m.stats.Add(statistics.SwitchUnavailable, 1)
+			return
+		}
+	}
+	match, allowed, err := m.ingressMatchMetadata(source, sqn, frame, metadata)
+	if err != nil {
+		m.tracePacketDrop(err)
+	}
+	if !allowed {
+		m.stats.Add(statistics.SwitchNoMatch, 1)
+		return
+	}
+
+	packet := flowPacket{frame: frame, registerB: registerB, flowTag: flowTag}
+	if m.fdbRoot == 0 {
+		destination := uint32(uplinkVport)
+		if source == uplinkVport {
+			destination = hostVport
+		} else if source != hostVport && !(source > 0 && source <= m.remoteVFCount) {
+			return
+		}
+		m.deliverManagedFlow(&flowEntry{destination: destination}, match, &packet, hops)
+		return
+	}
+	budget := 64
+	packet.budget = &budget
+	m.forwardManagedTable(m.fdbRoot, match, &packet, hops)
+}
+
+// Each replica keeps its own action context and shares one packet traversal
+// budget. Common actions execute once before replication; branch actions/counters
+// execute independently, with one synchronous transaction per branch.
+func (m *Model) forwardManagedTable(table uint32, match [512]byte, packet *flowPacket, hops byte) {
+	evaluation := flowEvaluation{octets: uint64(len(packet.frame)), now: time.Now()}
+	effects := flowWalkEffects{evaluation: &evaluation, applyMeters: true}
+	hit, match, end, err := m.walkPacketFlowResult(table, match, &effects, packet)
+	evaluation.commit()
+	if err != nil {
+		m.tracePacketDrop(err)
+	}
+	if err != nil || end != flowHit || hit == nil || len(hit.branches) == 0 && hit.kind != 0 && hit.kind != 2 {
+		m.stats.Add(statistics.SwitchNoMatch, 1)
+		return
+	}
+	m.deliverManagedFlow(hit, match, packet, hops)
+}
+
+func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flowPacket, hops byte) {
+	if len(hit.branches) != 0 {
+		for _, table := range hit.branches {
+			if packet.budget != nil && *packet.budget == 0 {
+				m.stats.Add(statistics.SwitchNoMatch, 1)
+				return
+			}
+			child := *packet
+			child.owned = false // A structural edit must not alter another replica's input.
+			m.forwardManagedTable(table, match, &child, hops)
+		}
+		return
+	}
+	frame := packet.frame
+	destination := hit.destination
+	if hit.kind == 2 {
+		rqn, _ := m.resolveTIR(hit, match)
+		rq := m.objects[resourceKey{0x908, rqn}]
+		if rq == nil || get(rq.context, "rqc", "state") != 1 {
+			m.stats.Add(statistics.RXNoQueue, 1)
+			return
+		}
+		if _, err := m.dispatchReceive(rq, frame, packet.flowTag, packet.registerB, match, hops); err != nil {
+			set(rq.context, "rqc", "state", 3)
+			m.tracePacketDrop(err)
+		}
+		return
+	}
+	if destination == managerVport {
+		if !packet.tagSet && packet.flowTag == 0 {
+			packet.flowTag = hit.flowTag
+		}
+		if !m.managerAvailable() {
+			return
+		}
+		if !m.managerC0Pass {
+			clear(match[236:240])
+		}
+		rqn, tag, registerB, packet, receiveMatch, err := m.steerPacketTagged(match, frame, packet.registerB, packet.flowTag)
+		if err != nil {
+			m.tracePacketDrop(err)
+			return
+		}
+		rq := m.objects[resourceKey{0x908, rqn}]
+		if rq == nil || get(rq.context, "rqc", "state") != 1 {
+			m.stats.Add(statistics.RXNoQueue, 1)
+			return
+		}
+		if _, err := m.dispatchReceive(rq, packet, tag, registerB, receiveMatch, hops); err != nil {
+			set(rq.context, "rqc", "state", 3)
+			m.tracePacketDrop(err)
+		}
+		return
+	}
+	var output PacketLink
+	switch destination {
+	case hostVport:
+		if m.managedHostLink == nil || !m.hostEnabled || m.remoteAdmin == 0 {
+			return
+		}
+		var ok bool
+		frame, ok = m.hostCVLAN.receive(frame)
+		if !ok {
+			m.stats.Add(statistics.SwitchUnavailable, 1)
+			return
+		}
+		output = m.managedHostLink
+	case uplinkVport:
+		if !m.uplinkAvailable() {
+			return
+		}
+		output = m.managedUplink
+	default:
+		if destination > 0 && destination <= uint32(m.remoteVFCount) {
+			view := m.vfVports[destination]
+			if view == nil || !view.present || !view.snapshot.Up || view.admin == 0 || !m.hostEnabled {
+				return
+			}
+			output = view.link
+			if output == nil {
+				return
+			}
+			break
+		}
+		sf := m.sfFor(uint16(destination))
+		if sf == nil || sf.model == nil || sf.Value != sfInUse || !sf.model.initialized || !sf.model.linkUp() {
+			return
+		}
+		child := sf.model
+		if !m.sfC0Pass[uint16(destination)] {
+			clear(match[236:240])
+		}
+		rqn, tag, regB, frame, receiveMatch, err := child.steerPacketTagged(match, frame, packet.registerB, packet.flowTag)
+		if err != nil {
+			child.tracePacketDrop(err)
+			return
+		}
+		rq := child.objects[resourceKey{0x908, rqn}]
+		if rq == nil || get(rq.context, "rqc", "state") != 1 {
+			return
+		}
+		if _, err := child.dispatchReceive(rq, frame, tag, regB, receiveMatch, hops); err != nil {
+			child.tracePacketDrop(err)
+		}
+		return
+	}
+	if result := transmitResult(output, frame); result != device.SendQueued {
+		m.stats.Add(statistics.SwitchUnavailable, 1)
+	}
+}
+func (m *Model) validTableMask(kind byte, enabled uint64, mask []byte) bool {
+	if kind == 0 || kind == 1 || kind == 4 {
+		allowed := uint64(9)
+		if m.embedded && kind != 1 {
+			allowed = 11
+		}
+		if enabled&^allowed != 0 {
+			return false
+		}
+		copyMask := bytes.Clone(mask)
+		if enabled&8 == 0 && !allZero(copyMask[208:240]) {
+			return false
+		}
+		clear(copyMask[208:240])
+		if m.embedded && enabled&2 != 0 {
+			set(copyMask[64:], "fte_match_set_misc", "source_port", 0)
+			set(copyMask[64:], "fte_match_set_misc", "source_sqn", 0)
+		}
+		return validMatchMask(copyMask)
+	}
+	if !m.embedded || kind != 3 {
+		return enabled <= 1 && m.validFlowMask(mask)
+	}
+	if enabled&^uint64(0xb) != 0 || kind == 3 && enabled&2 != 0 {
+		return false
+	}
+	copyMask := bytes.Clone(mask)
+	if enabled&8 == 0 && !allZero(copyMask[236:240]) {
+		return false
+	}
+	clear(copyMask[236:240])
+	set(copyMask[64:], "fte_match_set_misc", "source_port", 0)
+	set(copyMask[64:], "fte_match_set_misc", "source_sqn", 0)
+	if enabled&2 == 0 && !bytes.Equal(copyMask[64:128], mask[64:128]) {
+		return false
+	}
+	return validMatchMask(copyMask)
+}

@@ -1,10 +1,14 @@
 # BF4 and ConnectX-9 Weave qualification
 
-These independent device frontends and resource models are the sources used to
-qualify the two-node Spark4 Weave fixture. Common HWS, packet, RDMA, queue,
+These device frontends select independent BF4 and CX9 profiles of the common
+model in `shared/mlx5/model`. The sources derive from the two-node Spark4
+Weave qualification fixture. Common HWS, packet, RDMA, queue,
 subfunction, VSC, PCC and firmware mechanisms live once under `shared/mlx5`;
-the firmware transport worker lives under `shared/firmware`. Both devices use
-the existing `devices/mlx5/docaflow` executor. There are no checked-in duplicate
+the firmware transport worker lives under `shared/firmware`. Both devices and the existing mlx5 model use the common rewrite adapter in
+`shared/mlx5/hws`, which calls the existing `devices/mlx5/docaflow` executor.
+The mlx5 model retains its cached rewrite plans and detailed diagnostics.
+Peer transport, capacity constants and the RDMA fault injector also live under
+`shared/mlx5`; device frontends retain their PCI declarations and attachment wiring. There are no checked-in duplicate
 shared modules inside the device trees. Staging makes private build copies
 because the native builder packages one device module directory.
 
@@ -27,10 +31,23 @@ vm devices build build/bf4/cmd/bf4
 vm devices build build/connectx9/cmd/connectx9
 ```
 
-Source modules use repository-relative replacements. For tests, use a Go
-workspace containing the two devices, both shared modules, and
-`devices/mlx5/docaflow`, with a version-specific replacement of
-`github.com/nvidia-dev/vmctl v0.0.0` to the compatible Core checkout.
+The staging tool also accepts `mlx5` and returns `build/mlx5/cmd/mlx5-direct`.
+It includes the shared dependency in the module-scoped native build input.
+
+## Shared-model regression tests
+
+```sh
+bash scripts/test-weave-devices.sh /path/to/compatible/core
+```
+
+This runs shared tests, both device profiles, race checks, staged native tests
+and all three C-shared builds. It uses a temporary Go workspace and leaves the
+Core pin unchanged. Common model and peer tests are stored once and run twice;
+`-tags connectx9` selects the CX9 test constructors and profile-specific test
+files. The tag never changes production code: BF4 and CX9 constructors coexist
+in one binary. Different privilege policies, VF support, SF geometry, firmware
+identity and peer port names remain explicit profile decisions. Tests check
+those boundaries and child-function profile inheritance.
 
 ## Observed validation, 2026-11-06
 

@@ -5,8 +5,8 @@ package main
 import (
 	"context"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/functionpeer"
-	"github.com/nvidia-dev/vmctl/devices/connectx9/internal/rdmafault"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/functionpeer"
+	"github.com/nvidia-dev/vmctl/shared/mlx5/rdmafault"
 	"github.com/nvidia-dev/vmctl/devices/connectx9/model"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	"github.com/nvidia-dev/vmctl/pkg/device"
@@ -125,7 +125,7 @@ func setup(s *native.Setup) error {
 	var control *functionpeer.Endpoint
 	var wake device.Notifier
 	if managed {
-		control, err = functionpeer.NewPlane(s.Peers(), manager, plane)
+		control, err = functionpeer.NewConnectX9Plane(s.Peers(), manager, plane)
 		if err != nil {
 			return err
 		}

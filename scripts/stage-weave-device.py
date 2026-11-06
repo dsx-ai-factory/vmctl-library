@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Stage BF4/CX9 plus shared sources for the native module-scoped builder."""
+"""Stage mlx5/BF4/CX9 plus shared sources for the native module-scoped builder."""
 import argparse
 import importlib.util
 import os
 from pathlib import Path
-import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('workspace', ROOT / 'scripts/source-workspace.py')
@@ -14,9 +13,11 @@ spec.loader.exec_module(workspace)
 
 def stage(device, core, destination):
     core = core.resolve()
-    if not (core / 'pkg/device/firmware').is_dir():
+    if not (core / 'go.mod').is_file():
+        raise ValueError('Core source must contain go.mod')
+    if device != 'mlx5' and not (core / 'pkg/device/firmware').is_dir():
         raise ValueError('Core must provide pkg/device/firmware; the current repository pin lacks this prerequisite')
-    if 'func (s *Setup) BAR64' not in (core / 'pkg/device/native/setup.go').read_text():
+    if device != 'mlx5' and 'func (s *Setup) BAR64' not in (core / 'pkg/device/native/setup.go').read_text():
         raise ValueError('Core must provide native.Setup.BAR64 for the BF4 SF BAR')
     sources = [(ROOT / 'devices' / device, ''), (ROOT / 'shared/mlx5', 'deps/mlx5/'),
                (ROOT / 'shared/firmware', 'deps/firmware/'), (ROOT / 'devices/mlx5/docaflow', 'docaflow/')]
@@ -39,12 +40,12 @@ def stage(device, core, destination):
     module = p.read_text().replace('../../shared/mlx5', './deps/mlx5').replace('../../shared/firmware', './deps/firmware')
     module = module.replace('../mlx5/docaflow', './docaflow').replace('../../deps/vmctl', os.path.relpath(core, destination))
     p.write_text(module)
-    return destination / 'cmd' / device
+    return destination / 'cmd' / ('mlx5-direct' if device == 'mlx5' else device)
 
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('device', choices=('bf4', 'connectx9'))
+    p.add_argument('device', choices=('mlx5', 'bf4', 'connectx9'))
     p.add_argument('--core', required=True, type=Path)
     p.add_argument('--output', type=Path)
     args = p.parse_args()

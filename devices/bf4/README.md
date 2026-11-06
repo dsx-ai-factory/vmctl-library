@@ -20,3 +20,7 @@ The native descriptor is implemented in [cmd/bf4](cmd/bf4); model behavior
 and regression tests are in [model](model). Local fixture definitions under
 [tests](tests) record earlier focused probes; the companion `examples/weave`
 workflow supplies the full upstream Weave reuse test.
+
+The local `model` package selects this device’s profile of `shared/mlx5/model`.
+Run `scripts/test-weave-devices.sh` with compatible Core sources to exercise
+both profiles, shared peer transport and staged native builds.
