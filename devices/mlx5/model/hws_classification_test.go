@@ -134,8 +134,8 @@ func TestHWSClassificationMaskBoundaries(t *testing.T) {
 	match := packetMatch(innerTuple(false, false, 6, 1))
 	for _, at := range []int{8, 13, 16, 21} {
 		copyDef := *def
-		if at == 21 {
-			copyDef.context[96+at] |= 0x40 // Outer low bits now select the first VLAN qualifier.
+		if at == 21 || at == 13 {
+			copyDef.context[96+at] |= 0x40 // Inner and outer low bits now select the first VLAN qualifier.
 		} else {
 			copyDef.context[96+at] |= 1
 		}

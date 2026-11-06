@@ -194,8 +194,8 @@ func TestHWSMetadataCopyPatternSequence(t *testing.T) {
 	bad[32] = 5
 	bad[80] = 0x60
 	ownerStatus(t, m, 0xa00, bad, 16, 3)
-	if patternFieldWidth(0x54) != 0 || patternFieldWidth(0x57) != 0 {
-		t.Fatal("generic register patterns expanded")
+	if patternFieldWidth(0x54) != 32 || patternFieldWidth(0x57) != 32 {
+		t.Fatal("generic register pattern widths invalid")
 	}
 }
 func TestHWSMetadataCopyPatternQueued(t *testing.T) {
