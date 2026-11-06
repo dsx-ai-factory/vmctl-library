@@ -111,3 +111,10 @@ source pin, assemble the same workspace, load the result locally, and, for
 `--archive`, save a Docker archive without a registry push. The one-argument
 registry build remains available for existing controller builds; its image now
 runs the adapter.
+
+Builds that cannot reach Docker Hub, Debian or crates.io directly can set
+`BMC_MOCK_RUST_IMAGE` and `BMC_MOCK_RUNTIME_IMAGE` (the same digests through a
+registry mirror), `BMC_MOCK_DEBIAN_MIRROR` (a bookworm mirror URL) and
+`BMC_MOCK_CARGO_REGISTRY` (a sparse registry URL, `sparse+https://...`).
+`build.sh` passes each one that is set to [`Containerfile`](Containerfile);
+unset, the build uses upstream's images and sources.

@@ -74,8 +74,19 @@ else
   publish=true
   set -- --push
 fi
+# Optional mirror settings (see Containerfile), passed only when set.
+mirror_args=
+for setting in RUST_IMAGE RUNTIME_IMAGE DEBIAN_MIRROR CARGO_REGISTRY; do
+  eval "value=\${BMC_MOCK_$setting:-}"
+  [ -n "$value" ] || continue
+  case "$value" in
+    *[!A-Za-z0-9._:/@+-]*) echo "invalid BMC_MOCK_$setting" >&2; exit 2 ;;
+  esac
+  mirror_args="$mirror_args --build-arg $setting=$value"
+done
 if [ "$engine" = podman ]; then
-  podman build --platform "$bmc_mock_platform" \
+  # shellcheck disable=SC2086 # mirror_args holds validated words.
+  podman build $mirror_args --platform "$bmc_mock_platform" \
     --build-arg "BUILDPLATFORM=$bmc_mock_platform" \
     --build-arg "TARGETPLATFORM=$bmc_mock_platform" \
     --build-arg "TARGETARCH=${bmc_mock_platform#linux/}" \
@@ -85,7 +96,8 @@ if [ "$engine" = podman ]; then
     --tag "$image_reference" "$source_dir"
   if [ "$publish" = true ]; then podman push "$image_reference"; fi
 else
-  docker buildx build --platform "$bmc_mock_platform" "$@" \
+  # shellcheck disable=SC2086 # mirror_args holds validated words.
+  docker buildx build --platform "$bmc_mock_platform" "$@" $mirror_args \
     --build-arg "VERSION=vm-adapter-$short_commit" \
     --build-arg "CI_COMMIT_SHORT_SHA=$short_commit" \
     --file "$script_dir/Containerfile" \

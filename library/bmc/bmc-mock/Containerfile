@@ -6,6 +6,11 @@
 # pinned upstream bmc-mock Dockerfile uses, and the toolchain matches the
 # workspace's rust-toolchain.toml. The runtime image matches upstream's too:
 # the same certificate paths and libvirt client.
+#
+# For builds behind a mirror, RUST_IMAGE and RUNTIME_IMAGE can name the same
+# digests through a registry mirror, DEBIAN_MIRROR replaces the images' Debian
+# sources with one bookworm mirror URL, and CARGO_REGISTRY replaces crates.io
+# with a sparse registry URL. All are empty or upstream's by default.
 
 ARG RUST_IMAGE=rust:1.97.1-slim-bookworm@sha256:96c0af8cf054fd006435089f0076729716784ec9be485bd655de59c55df105ce
 ARG RUNTIME_IMAGE=debian:bookworm-slim@sha256:7b140f374b289a7c2befc338f42ebe6441b7ea838a042bbd5acbfca6ec875818
@@ -14,8 +19,21 @@ FROM ${RUST_IMAGE} AS builder
 
 ARG VERSION
 ARG CI_COMMIT_SHORT_SHA
+ARG DEBIAN_MIRROR=
+ARG CARGO_REGISTRY=
 ENV VERSION=${VERSION}
 ENV CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA}
+
+RUN if [ -n "$DEBIAN_MIRROR" ]; then \
+      printf 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] %s bookworm main\n' "$DEBIAN_MIRROR" \
+        >/etc/apt/sources.list.d/mirror.list \
+      && rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; \
+    fi \
+    && if [ -n "$CARGO_REGISTRY" ]; then \
+      mkdir -p "$CARGO_HOME" \
+      && printf '[source.crates-io]\nreplace-with = "mirror"\n[source.mirror]\nregistry = "%s"\n' "$CARGO_REGISTRY" \
+        >>"$CARGO_HOME/config.toml"; \
+    fi
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
@@ -35,13 +53,22 @@ FROM ${RUNTIME_IMAGE}
 
 ARG VERSION
 ARG CI_COMMIT_SHORT_SHA
+ARG DEBIAN_MIRROR=
 LABEL org.opencontainers.image.version="${VERSION}"
 LABEL org.opencontainers.image.revision="${CI_COMMIT_SHORT_SHA}"
 LABEL org.opencontainers.image.title="vm-bmc-mock"
 LABEL org.opencontainers.image.description="Redfish BMC simulator for VMs: upstream bmc-mock with the VM adapter"
 LABEL org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# A mirror is usually HTTPS, which the slim image cannot verify before
+# ca-certificates is installed, so it borrows the builder's bundle first.
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+RUN if [ -n "$DEBIAN_MIRROR" ]; then \
+      printf 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] %s bookworm main\n' "$DEBIAN_MIRROR" \
+        >/etc/apt/sources.list.d/mirror.list \
+      && rm -f /etc/apt/sources.list /etc/apt/sources.list.d/debian.sources; \
+    fi \
+    && apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     libvirt-clients \
     && rm -rf /var/lib/apt/lists/* \
