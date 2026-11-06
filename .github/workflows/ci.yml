@@ -1,0 +1,90 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+name: Required CI
+
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  device-tests:
+    name: Device tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.VMCTL_CI_READ_TOKEN }}
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: deps/vmctl/go.mod
+          cache: false
+      - name: Install device build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang lld gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu liblzma-dev libssl-dev zlib1g-dev
+      - name: Build device assets
+        run: |
+          bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh
+          bash devices/rshim/bootmedia/loader/build.sh
+      - name: Test device modules
+        run: |
+          for module in devices/mlx5 devices/nvidia_gpu devices/nvidia_gpu/tool devices/power_reset_controller devices/rshim; do
+            go -C "$module" test ./...
+          done
+      - name: Test RShim guest transport and loader
+        run: |
+          source devices/rshim/guest/source.env
+          curl --fail --location --retry 3 "https://codeload.github.com/Mellanox/rshim-user-space/tar.gz/$RSHIM_REVISION" -o "$RUNNER_TEMP/rshim-source.tar.gz"
+          RSHIM_SOURCE_ARCHIVE="$RUNNER_TEMP/rshim-source.tar.gz" bash devices/rshim/guest/tests/run.sh
+          python3 devices/rshim/standalone/dma-report-test.py
+          cc -std=c11 -O2 -Wall -Wextra -Werror devices/rshim/bootmedia/loader/main_test.c -o "$RUNNER_TEMP/rshim-loader-test"
+          "$RUNNER_TEMP/rshim-loader-test"
+
+  source-tests:
+    name: Source workspace and library tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          token: ${{ secrets.VMCTL_CI_READ_TOKEN }}
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: deps/vmctl/go.mod
+          cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: python3 -m pip install PyYAML==6.0.2
+      - name: Check Go formatting
+        run: |
+          unformatted=$(git ls-files -z "*.go" | xargs -0 -r gofmt -l)
+          if [[ -n "$unformatted" ]]; then printf "%s\n" "$unformatted"; exit 1; fi
+      - name: Validate workflow
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/ci.yml
+      - name: Test source workspace
+        run: python3 scripts/test-source-workspace.py
+      - name: Test library sources
+        run: |
+          ./source-workspace -- bash -e -c '
+            for dir in library/bmc/tests/unit library/nvswitch/tests/unit library/nico/rms-arm64/tests/unit; do
+              python3 -m unittest discover -s "$dir" -p "test_*.py"
+            done
+          '
