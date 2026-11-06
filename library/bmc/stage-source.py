@@ -21,10 +21,17 @@ def stage(recipe):
             shutil.copy2(BMC / name, inputs / name)
         mock = inputs / 'bmc-mock'
         mock.mkdir()
-        for name in ('build.sh', 'image-reference.sh', 'source.env'):
+        for name in ('build.sh', 'assemble.sh', 'Containerfile', 'image-reference.sh', 'source.env'):
             shutil.copy2(BMC / 'bmc-mock' / name, mock / name)
         for patch in (BMC / 'bmc-mock').glob('*.patch'):
             shutil.copy2(patch, mock / patch.name)
+        # The adapter crate, without its tests' shim stand-in; assemble.sh adds it
+        # to the pinned upstream workspace.
+        adapter = inputs / 'adapter'
+        adapter.mkdir()
+        for name in ('Cargo.toml', 'Cargo.lock.patch'):
+            shutil.copy2(BMC / 'adapter' / name, adapter / name)
+        shutil.copytree(BMC / 'adapter' / 'src', adapter / 'src')
         stage_go = runpy.run_path(str(ROOT / 'scripts/stage-go-source.py'))['stage']
         stage_go(ROOT, inputs / 'go-source', ['library/bmc/shims/virsh/cmd/vm-bmc-virsh'])
         previous = recipe / 'inputs'

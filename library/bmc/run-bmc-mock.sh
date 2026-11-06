@@ -66,10 +66,14 @@ if [ "$BMC_MACHINE_ROLE" = dpu ]; then
   set -- "$@" --dpu-index "$BMC_DPU_INDEX"
 fi
 
+# The image runs the vm-bmc-mock adapter (adapter/): upstream bmc-mock's options
+# plus the VM's Redfish media extensions. Name it, so an image built without the
+# adapter fails to start instead of serving without those extensions.
 exec podman run --pull=never \
   --rm \
   --replace \
   --name vm-bmc-mock \
+  --entrypoint /usr/local/bin/vm-bmc-mock \
   --network host \
   --security-opt seccomp=unconfined \
   --volume /var/lib/vm-bmc-mock:/var/lib/vm-bmc-mock:rw \
