@@ -54,6 +54,10 @@ func TestMFRLSetAcceptsOnlyTheAdvertisedReset(t *testing.T) {
 	if status := set(1 << 6); status != 0 {
 		t.Fatalf("warm reboot SET status=%d", status)
 	}
+	// mlxconfig set arms PERST together with the PCIe link trigger (0x48).
+	if status := set(1<<6 | 1<<3); status != 0 {
+		t.Fatalf("mlxconfig reset preparation SET status=%d", status)
+	}
 	// Read-only reset_type and reset_state bits echoed back from a GET are ignored.
 	if status := set(1<<8 | 1<<6); status != 0 {
 		t.Fatalf("warm reboot SET with echoed reset_type status=%d", status)
@@ -65,7 +69,8 @@ func TestMFRLSetAcceptsOnlyTheAdvertisedReset(t *testing.T) {
 		{"no level", 0},
 		{"live patch", 1 << 0},
 		{"pci reset", 1 << 3},
-		{"two levels", 1<<6 | 1<<3},
+		{"warm reboot and live patch", 1<<6 | 1<<0},
+		{"immediate reset", 1<<6 | 1<<1},
 		{"arm only type", 1<<6 | 3<<24},
 		{"pci sync start", 1<<6 | 1<<29},
 		{"pci sync resp", 1<<6 | 1<<27},
