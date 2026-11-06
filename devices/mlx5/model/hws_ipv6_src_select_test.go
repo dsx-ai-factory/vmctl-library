@@ -170,7 +170,7 @@ func TestHWSIPv6SourceBounds(t *testing.T) {
 			if !p.refresh(&before) || !bytes.Equal(before[:64], parsed[:64]) || binary.BigEndian.Uint32(before[216:]) != 0x12345678 || p.registerB != 0xdeadbeef || p.flowTag != 0xabcdef {
 				t.Fatal("source reparse state mismatch")
 			}
-			for _, selector := range []byte{75, 80} {
+			for _, selector := range []byte{63, 84} {
 				bad := *def
 				clear(bad.context[96:])
 				bad.context[35] = selector

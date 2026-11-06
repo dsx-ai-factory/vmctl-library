@@ -115,7 +115,7 @@ func TestHWSTupleCapturedTagAndQueue(t *testing.T) {
 	}
 	// Adjacent parser fields are still unsupported even though these exact
 	// port/address words are supported.
-	for _, selector := range []byte{23, 25, 63, 66} {
+	for _, selector := range []byte{23, 25, 63, 84} {
 		bad := *leaf
 		clear(bad.context[96:])
 		bad.context[35] = selector
