@@ -73,6 +73,7 @@ go -C devices/mlx5 test ./...
 
 The external-package tests exercise MAC/address/port rewrites, TTL changes, checksum
 preservation, atomic rejection, and diagnostics through the public library API.
-The mlx5 captured-command regression and existing mlx5-doca integration workflow
-verify the same actions through real DOCA Flow programming. The library does not
+The mlx5 captured-command regressions verify command decoding and execution.
+The DPF example in vmctl-examples validates these actions through vendor DOCA
+OVS, with routed packet checks and advancing shared-executor counters. The library does not
 require another example, device implementation, or runtime process.

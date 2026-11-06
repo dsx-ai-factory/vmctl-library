@@ -1,8 +1,11 @@
 # DOCA routing pattern fixture
 
 `doca-route-pattern.bin` is a 560-byte CREATE_GENERAL_OBJECT / MODIFY_HDR_PATTERN
-request captured on 2026-11-04 from DOCA Flow 3.4.0112, using the direct
-`library/mlx5-doca/build/qualification/flow.c` routing pipe. The model returned
+request captured on 2026-11-04 from DOCA Flow 3.4.0112, using a direct SDK
+qualification routing pipe. The capture predates removal of the standalone
+SDK runtime image. Its source is retained at
+[`b678c92:flow.c`](https://github.com/NVIDIA/vmctl-library/blob/b678c92cf4a81e492b187df3d5171192471b0463/library/mlx5-doca/build/qualification/flow.c).
+The model returned
 status 3 before the routing-action implementation. The regression test replaces
 only the session UID before submitting this request through the command path.
 
