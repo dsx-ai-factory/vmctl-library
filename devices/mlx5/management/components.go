@@ -29,7 +29,7 @@ func componentRegister(role control.Role, reg uint16, write bool, data []byte) b
 			// Flint requires all five component registers to select firmware control.
 			// MCC reports idle; MCDA rejects data access. No DMA support is advertised.
 			binary.BigEndian.PutUint32(data[8:], 0x1f)
-			binary.BigEndian.PutUint32(data[16:], 1) // MGIR
+			binary.BigEndian.PutUint32(data[16:], 1|1<<8) // MGIR, MFRL
 		}
 	case 0x9060: // MCQS: one active boot component at index zero.
 		if len(data) != 16 || binary.BigEndian.Uint32(data)&0x0fffffff != 0 || data[15] != 0 {
