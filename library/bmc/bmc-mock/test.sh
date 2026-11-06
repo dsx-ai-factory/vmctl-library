@@ -2,8 +2,8 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 #
-# Runs the vm-bmc-mock adapter's tests, and upstream bmc-mock's own tests with
-# the carried patch, in the same workspace the image build assembles.
+# Runs the vm-bmc-mock adapter's tests, and upstream bmc-mock's own tests,
+# in the same workspace the image build assembles.
 
 set -eu
 

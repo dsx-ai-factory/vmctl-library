@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: MIT
 #
 # Assembles the pinned infra-controller workspace with the vm-bmc-mock adapter
-# as a member: verifies and extracts the pinned archive, applies the carried
-# bmc-mock patch, copies the adapter to crates/vm-bmc-mock and applies its
-# Cargo.lock.patch. Prints the workspace directory.
+# as a member: verifies and extracts the pinned archive, copies the adapter to
+# crates/vm-bmc-mock and applies its Cargo.lock.patch. Upstream bmc-mock is used
+# unpatched. Prints the workspace directory.
 
 set -eu
 
@@ -45,12 +45,6 @@ if [ -e "$workspace/crates/vm-bmc-mock" ]; then
   echo "pinned archive already contains crates/vm-bmc-mock" >&2
   exit 1
 fi
-
-# Vendor behavior still carried on upstream bmc-mock; see README.md.
-for patch_file in hpe-warm-reset.patch; do
-  patch --batch --fuzz=0 --directory "$workspace" -p1 \
-    <"$script_dir/$patch_file" >&2
-done
 
 mkdir "$workspace/crates/vm-bmc-mock"
 for name in Cargo.toml src testdata; do

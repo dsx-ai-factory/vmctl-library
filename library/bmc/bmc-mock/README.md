@@ -28,14 +28,25 @@ regressions (`tests/command_line.rs`, `tests/contracts.rs`):
 | `boot-once-virtual-media.patch` | The adapter's `Oem.VM.MediaId` and `#VM.BootOnce` |
 | `nvswitch-tray-profiles.patch` | Upstream gives trays power callbacks; the adapter's CLI accepts the tray profiles |
 
-One patch remains, applied to the extracted upstream source before the build:
+| `hpe-warm-reset.patch` | The adapter's opt-in `--hpe-ilo5-legacy-graceful-restart` (below) |
 
-| Patch | Behavior retained | Regression |
-|---|---|---|
-| [`hpe-warm-reset.patch`](hpe-warm-reset.patch) | Translate HPE `GracefulRestart` to backend `ForceRestart` | Adapter test `hpe_graceful_restart_is_a_warm_reset`: HPE host, Dell host, and BlueField-in-HPE |
+Upstream `bmc-mock` is built unpatched.
 
-Whether this is real iLO behavior that belongs upstream, or a workaround for a
-guest without ACPI that belongs in the vm daemon, is still open.
+### HPE iLO 5 legacy `GracefulRestart`
+
+With `--hpe-ilo5-legacy-graceful-restart`, a BMC whose Redfish service root
+reports vendor `HPE` runs a `ComputerSystem.Reset` with `ResetType`
+`GracefulRestart` as `ForceRestart`. That is what HPE iLO 5 firmware before 2.90
+did; HPE documents it as a defect fixed in 2.90 (advisory a00133982en_us).
+Current iLO firmware restarts gracefully, and the result depends on the
+operating system, so a host still in firmware may never restart.
+
+The option is off by default. Enable it only for a controller that sends
+`GracefulRestart` to HPE BMCs and relies on the old forced restart. It has no
+effect on BMCs of other vendors, including a BlueField DPU's BMC in an HPE host,
+or on other reset types. The launcher passes it when
+`BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART=true`. Adapter test:
+`hpe_ilo5_legacy_graceful_restart_is_opt_in`.
 
 ## Upstream firmware and persistence
 

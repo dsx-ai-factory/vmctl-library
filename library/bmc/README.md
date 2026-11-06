@@ -50,7 +50,7 @@ There is no NICo controller or application-image environment variable required.
 
 Use the matching source-staging hook before the normal image build. It copies
 only the shim sources, their local Go dependencies, pinned toolchain metadata,
-the adapter crate, and the mock application's source pin and patch into the
+the adapter crate, and the mock application's source pin into the
 recipe's `inputs/`.
 The host needs Python 3; compilation and container builds run inside the image
 builder after the image cache check. Native builds avoid cross-build emulation.
