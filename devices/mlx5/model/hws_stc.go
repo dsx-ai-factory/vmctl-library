@@ -62,7 +62,8 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 		ether := action == 6 && binary.BigEndian.Uint16(param[:2]) == 0x1003 && param[2] == 0 && param[3] == 16 && allZero(param[4:])
 		_, metadata := parseHWSMetadataAction(param[:8])
 		metadata = metadata && param[0]>>4 == map[byte]byte{5: 3, 6: 1}[action] && allZero(param[8:])
-		if position != 6 || (!ether && !metadata) {
+		_, packet := inlinePacketSet(param)
+		if position != 6 || (!ether && !metadata && !(action == 6 && packet)) {
 			m.resourceFailure(out, 3)
 			return nil
 		}

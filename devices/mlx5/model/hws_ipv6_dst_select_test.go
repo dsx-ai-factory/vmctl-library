@@ -101,7 +101,7 @@ func TestHWSIPv6DestinationCapture(t *testing.T) {
 			if hit == nil || end != flowHit || binary.BigEndian.Uint32(result[232:]) != (crc&255)<<4 || p.registerB != packet.registerB || p.flowTag != packet.flowTag {
 				t.Fatal("IPv6 hash copy or metadata mismatch")
 			}
-			for _, selector := range []byte{67, 72, 73} {
+			for _, selector := range []byte{63, 84, 85} {
 				bad := *def
 				clear(bad.context[96:])
 				bad.context[35] = selector

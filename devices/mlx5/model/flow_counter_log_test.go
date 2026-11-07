@@ -17,6 +17,7 @@ func TestFlowCounterAdvertisedLogAllocation(t *testing.T) {
 	if len(m.flowCounters) != 32768 || id%32768 != 0 {
 		t.Fatal("maximum aligned allocation")
 	}
+	mustCommand(t, m, 0x939, counterPDRequest(uid, pd, 15))
 	ownerStatus(t, m, 0x939, counterPDRequest(uid, pd, 0), 16, 0xf)
 	ownerStatus(t, m, 0x939, counterPDRequest(uid, pd, 16), 16, 3)
 	other := steeringUID(t, m)

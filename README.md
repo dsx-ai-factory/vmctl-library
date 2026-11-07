@@ -18,6 +18,7 @@ network appliance, or product component for your topology.
 | --- | --- |
 | [DPU operating system](docs/user/dpu.md) | Ubuntu ARM64, native mlx5 drivers, DOCA OVS, and shared provisioning services |
 | [mlx5 device](docs/user/mlx5.md) | Virtual network device, guest backend, and device-specific firmware |
+| [DOCA Flow packet actions](devices/mlx5/docaflow/README.md) | Shared MAC/IP/port rewrites, TTL changes, and checksum handling used by device models |
 | [InfiniBand device](docs/user/infiniband.md) | Experimental pair of mlx5-compatible HCAs, virtual IB cable, and stock-driver acceptance workflow |
 | [RShim device](devices/rshim/README.md) | BlueField RShim PCI model, console, networking, and boot transport |
 | [Power/reset controller](docs/user/power-reset.md) | Power and reset control for virtual devices |

@@ -50,6 +50,7 @@ const (
 	DiscardDrops
 	QueueAccepted
 	QueueDelivered
+	RewriteTransactions
 	metricCount
 )
 
@@ -63,6 +64,7 @@ var names = [...]string{
 	"rx_link_down_drops",
 	"tx_disconnected_drops", "tx_invalid_drops", "tx_disconnected_waits", "tx_invalid_rejections",
 	"rx_malformed_drops", "rx_wrong_peer_drops", "rx_unrouted_drops", "reset_drops", "discard_drops", "queue_accepted", "queue_delivered",
+	"rewrite_transactions",
 }
 
 type Counters struct {

@@ -128,7 +128,7 @@ func TestHWSFragmentVLANPacketTags(t *testing.T) {
 }
 func TestHWSFragmentVLANUnknownMasks(t *testing.T) {
 	m, _ := sfManager(t)
-	for _, tc := range []struct{ src, mask byte }{{8, 1}, {8, 0x20}, {9, 0x40}, {24, 0x10}, {25, 3}, {10, 0xff}} {
+	for _, tc := range []struct{ src, mask byte }{{8, 1}, {8, 0x20}, {9, 0x40}, {24, 0x20}, {25, 0x40}, {10, 0xff}} {
 		d := &hwsLeaf{}
 		d.context[51] = tc.src
 		d.context[127] = tc.mask

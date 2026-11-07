@@ -87,10 +87,10 @@ func TestHWSC6C7FirmwareCrossCopy(t *testing.T) {
 	}
 }
 
-func TestHWSC6C7PatternAndHashRemainUnsupported(t *testing.T) {
+func TestHWSC6C7PatternSupportedAndHashUnsupported(t *testing.T) {
 	for _, field := range []uint16{0x57, 0x58} {
-		if patternFieldWidth(field) != 0 || patternRegister(field) != -1 {
-			t.Fatal("pattern register expanded")
+		if patternFieldWidth(field) != 32 || patternRegister(field) != 236-4*int(field-0x51) {
+			t.Fatal("pattern register mapping differs from inline metadata")
 		}
 		a := []byte{0x30, 0x81, 0, 0, 0, byte(field), 0, 0}
 		if _, ok := parseHWSMetadataAction(a); ok {

@@ -33,8 +33,9 @@ func TestFlowCounterRestartWithRetainedAllocation(t *testing.T) {
 			newUID := steeringUID(t, m)
 			newPD := mustCommand(t, m, 0x800, steeringRequest(newUID, 16))
 			request := counterPDRequest(newUID, newPD, 15)
-			// DOCA requests 2^15 counters, the entire device budget. Even
-			// one retained counter prevents this request from succeeding.
+			mustCommand(t, m, 0x939, request)
+			// With one live 32K pool, another cannot fit while any of the
+			// previous context's counters remain in the shared 64K budget.
 			ownerStatus(t, m, 0x939, request, 16, 0xf)
 			ownerStatus(t, m, 0x939, request, 16, 0xf)
 

@@ -31,8 +31,9 @@ func TestResourceTraceCounterDependenciesAndExhaustion(t *testing.T) {
 	lines = nil
 	request := steeringRequest(uid, 16)
 	request[14] = 15
+	mustCommand(t, m, 0x939, request)
 	ownerStatus(t, m, 0x939, request, 16, 0xf)
-	if log = strings.Join(lines, "\n"); !strings.Contains(log, "counters=1/32768") || !strings.Contains(log, "status=0xf") {
+	if log = strings.Join(lines, "\n"); !strings.Contains(log, "counters=32769/65536") || !strings.Contains(log, "status=0xf") {
 		t.Fatal(log)
 	}
 	// Tracing must not change the dependency or its cleanup semantics.

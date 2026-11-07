@@ -22,6 +22,8 @@ const (
 	tagPorts
 	tagDerived
 	tagLegacy
+	tagInnerIPv4
+	tagInnerIPv6
 )
 
 // Translate the definer's virtual header offsets into match-buffer offsets.
@@ -67,6 +69,20 @@ func compileTagPlan(ctx [128]byte, format byte) *hwsTagPlan {
 		case src >= 32 && src < 38:
 			op.kind = tagCopy
 			op.src = src - 32
+		case src >= 16 && src < 22:
+			op.kind, op.src = tagCopy, 136+src-16
+		case src >= 22 && src < 24:
+			op.kind, op.src = tagCopy, 134+src-22
+		case src >= 40 && src < 46:
+			op.kind, op.src = tagCopy, 128+src-40
+		case src >= 264 && src < 268:
+			op.kind, op.src = tagInnerIPv4, 172+src-264
+		case src >= 268 && src < 272:
+			op.kind, op.src = tagInnerIPv4, 188+src-268
+		case src >= 288 && src < 304:
+			op.kind, op.src = tagInnerIPv6, 176+src-288
+		case src >= 320 && src < 336:
+			op.kind, op.src = tagInnerIPv6, 160+src-320
 		case src >= 256 && src < 260:
 			op.kind = tagIPv4
 			op.src = 44 + src - 256
@@ -82,6 +98,11 @@ func compileTagPlan(ctx [128]byte, format byte) *hwsTagPlan {
 		case src >= 96 && src < 100:
 			op.kind = tagPorts
 			op.src = 20 + src - 96
+		case src >= 388 && src < 396:
+			op.kind, op.src = tagCopy, 400+src-388
+		case src >= 624 && src < 627:
+			op.kind = tagCopy
+			op.src = 504 + src - 624
 		case src >= 568 && src < 600:
 			offsets := [8]int{212, 208, 220, 216, 228, 224, 236, 232}
 			op.kind = tagCopy
@@ -132,6 +153,14 @@ func (m *Model) selectTagFormat(def *hwsLeaf, match [512]byte, format byte) ([44
 		switch op.kind {
 		case tagLegacy:
 			return m.selectTagFormatLegacy(def, match, format)
+		case tagInnerIPv4:
+			if getField(match[128:], tagFields.family) != 4 {
+				continue
+			}
+		case tagInnerIPv6:
+			if getField(match[128:], tagFields.family) != 6 {
+				continue
+			}
 		case tagIPv4:
 			if family != 4 {
 				continue
@@ -149,8 +178,17 @@ func (m *Model) selectTagFormat(def *hwsLeaf, match [512]byte, format byte) ([44
 		case tagDerived:
 			var v byte
 			switch src {
-			case 8:
-				v = byte(getField(match[:], tagFields.frag)&0xff) << 4
+			case 77:
+				inner := match[128:192]
+				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
+					v = byte(getField(inner, tagFields.dscp)<<2 | getField(inner, tagFields.ecn))
+				}
+			case 8, 24:
+				at := 0
+				if src == 24 {
+					at = 128
+				}
+				v = byte(getField(match[at:], tagFields.frag)&1) << 4
 			case 9, 12, 25, 28:
 				at := 0
 				if src >= 16 {
@@ -163,10 +201,10 @@ func (m *Model) selectTagFormat(def *hwsLeaf, match [512]byte, format byte) ([44
 				} else {
 					v = l3<<4 | bwc<<2
 				}
-				if src == 9 {
-					if getField(match[:], tagFields.svlan) != 0 {
+				if src == 9 || src == 25 {
+					if getField(header, tagFields.svlan) != 0 {
 						v |= 1
-					} else if getField(match[:], tagFields.cvlan) != 0 {
+					} else if getField(header, tagFields.cvlan) != 0 {
 						v |= 2
 					}
 				}
