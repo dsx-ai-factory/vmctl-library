@@ -36,6 +36,7 @@ const (
 )
 
 type Model struct {
+	preboot                                  prebootState
 	connectX9                                bool
 	wireAttached, wireUp                     bool
 	wireSchedule                             portqos.WireSchedule
@@ -50,6 +51,7 @@ type Model struct {
 	vfDefaultGUID                            [MaxVFs]functioncontrol.VFGUIDPolicy
 	vfGUIDPublisher                          func(uint16, functioncontrol.VFGUIDPolicy) error
 	firmwareStatus                           atomic.Uint64
+	firmwareReleaseMetadata                  []sharedfirmware.ReleaseMetadata
 	burnedFirmware                           atomic.Pointer[firmwareIdentity]
 	firmwareControl                          *sharedfirmware.Controller
 	firmware                                 atomic.Pointer[firmwareIdentity]
@@ -251,6 +253,10 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 		return nil
 	}
 
+	if m.preboot.Active {
+		m.prebootDoorbell(offset, value, size)
+		return nil
+	}
 	word := bits.ReverseBytes32(uint32(value & 0xffffffff))
 	PageShift := uint(12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
 	if offset >= 8192 {
@@ -303,6 +309,7 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 }
 
 func (m *Model) Reset() {
+	m.preboot = prebootState{}
 	m.wireUp = false
 	m.wireSchedule.Reset()
 	if m.wireRetry != nil {

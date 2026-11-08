@@ -84,3 +84,34 @@ func TestMGIRAcceptsFWCTLPaddedReadWithoutUnknownTail(t *testing.T) {
 		t.Fatal("unknown MGIR selector in padded region accepted")
 	}
 }
+
+func TestFirmwareEncryptionProfileIsExplicit(t *testing.T) {
+	for _, encrypted := range []bool{false, true} {
+		id := Identity{EncryptedFirmware: encrypted}
+		p := make([]byte, 160)
+		if st, ok := InventoryRegister(id, 0x9020, false, p); st != 0 || !ok {
+			t.Fatal(st, ok)
+		}
+		if (p[87]&8 != 0) != encrypted {
+			t.Fatalf("MGIR encryption does not match profile %v", encrypted)
+		}
+		if p[32] != 0 || p[87]&^byte(8) != 0 {
+			t.Fatal("encryption invented security attributes")
+		}
+		for _, group := range []byte{0, 1} {
+			p = make([]byte, 72)
+			p[1] = group
+			if st, ok := InventoryRegister(id, 0x907f, false, p); st != 0 || !ok {
+				t.Fatal(st, ok)
+			}
+			got := binary.BigEndian.Uint32(p[48:52])
+			want := uint32(0)
+			if encrypted && group == 0 {
+				want = 1 << 8
+			}
+			if got != want {
+				t.Fatalf("MCAM profile=%v group=%d: %#x, want %#x", encrypted, group, got, want)
+			}
+		}
+	}
+}

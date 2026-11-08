@@ -29,10 +29,15 @@ type Gateway struct {
 	// serialized frontend context. A nil handler leaves ICMD unadvertised.
 	// Payloads are big-endian. Status is the MFT register TLV status, not ICMD status.
 	AccessRegister func(id uint16, write bool, payload []byte) byte
+	// Preboot callbacks expose NODNIC only on an eligible physical host function.
+	PrebootRead  func(uint32) uint32
+	PrebootWrite func(uint32, uint32)
 }
 
 func New(chip uint32) *Gateway { return &Gateway{chip: chip} }
-func (g *Gateway) Reset()      { *g = Gateway{chip: g.chip, AccessRegister: g.AccessRegister} }
+func (g *Gateway) Reset() {
+	*g = Gateway{chip: g.chip, AccessRegister: g.AccessRegister, PrebootRead: g.PrebootRead, PrebootWrite: g.PrebootWrite}
+}
 func (g *Gateway) Read(offset uint64, size uint32) uint64 {
 	if (size != 1 && size != 2 && size != 4) || offset%uint64(size) != 0 || offset+uint64(size) > 24 {
 		return 0
@@ -41,7 +46,7 @@ func (g *Gateway) Read(offset uint64, size uint32) uint64 {
 	switch offset &^ 3 {
 	case 4:
 		value = g.space
-		if g.space == 2 || g.AccessRegister != nil && (g.space == 1 || g.space == 3 || g.space == 10) {
+		if g.space == 4 && g.PrebootRead != nil && g.PrebootWrite != nil || g.space == 2 || g.AccessRegister != nil && (g.space == 1 || g.space == 3 || g.space == 10) {
 			value |= 1 << 29
 		}
 	case 8:
@@ -114,6 +119,9 @@ func (g *Gateway) touchICMD(address uint32) {
 }
 
 func (g *Gateway) readSpace(address uint32) (uint32, bool) {
+	if g.space == 4 && g.PrebootRead != nil && g.PrebootWrite != nil {
+		return g.PrebootRead(address), true
+	}
 	g.expireICMD()
 	if g.space == 2 {
 		switch address {
@@ -156,6 +164,10 @@ func (g *Gateway) readSpace(address uint32) (uint32, bool) {
 }
 
 func (g *Gateway) writeSpace(address, value uint32) bool {
+	if g.space == 4 && g.PrebootRead != nil && g.PrebootWrite != nil {
+		g.PrebootWrite(address, value)
+		return true
+	}
 	g.expireICMD()
 	if g.AccessRegister == nil {
 		return false

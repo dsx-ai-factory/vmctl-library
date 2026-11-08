@@ -18,7 +18,7 @@ import (
 
 type Endpoint struct {
 	connectX9                  bool
-	pcc                        *pcccontrol.Endpoint
+	pcc                        [4]*pcccontrol.Endpoint
 	functions                  [64]*Function
 	vfTotal, vfCount           uint16
 	vfGeneration, vfCountEpoch uint64
@@ -62,7 +62,7 @@ func NewConnectX9Plane(peers device.Peers, manager bool, plane uint8) (*Endpoint
 	return newPlane(peers, manager, plane, true)
 }
 func newPlane(peers device.Peers, manager bool, plane uint8, connectX9 bool) (*Endpoint, error) {
-	if plane > 1 {
+	if plane > 3 || (!connectX9 && plane > 1) {
 		return nil, fmt.Errorf("connectx9: unsupported plane %d", plane)
 	}
 	var b [8]byte
@@ -102,8 +102,10 @@ func (e *Endpoint) challenge() {
 	e.pending = &m
 }
 func (e *Endpoint) Reset() {
-	if e.pcc != nil {
-		e.pcc.Reset()
+	for _, pcc := range e.pcc {
+		if pcc != nil {
+			pcc.Reset()
+		}
 	}
 	for _, f := range e.functions {
 		if f != nil {
@@ -176,7 +178,7 @@ func (e *Endpoint) Poll() error {
 			exhausted = false
 			break
 		}
-		if e.pcc != nil && e.pcc.Receive(string(packet.From), packet.Data) {
+		if e.receivePCC(string(packet.From), packet.Data) {
 			device.ReleasePacketConsume(packet.Data)
 			continue
 		}

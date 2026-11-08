@@ -52,7 +52,7 @@ func (m *Model) SetPacketLink(link PacketLink) {
 	m.link = link
 	if gated, ok := link.(interface{ SetReceiveReady(func() bool) }); ok {
 		// Preboot owns its own receive rings before the normal HCA is ready.
-		gated.SetReceiveReady(func() bool { return m.linkUp() })
+		gated.SetReceiveReady(func() bool { return m.preboot.Active || m.linkUp() })
 	}
 }
 

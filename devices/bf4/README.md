@@ -24,3 +24,21 @@ workflow supplies the full upstream Weave reuse test.
 The local `model` package selects this device’s profile of `devices/mlx5/shared/model`.
 Run `scripts/test-weave-devices.sh` with compatible Core sources to exercise
 both profiles, shared peer transport and staged native builds.
+
+## ARM64 network boot
+
+Before building BF4, generate its pinned open-source iPXE option ROM:
+
+```sh
+bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh 15b3a2df
+```
+
+The primary `host` function exposes this driver-only ROM to stock AAVMF.
+UEFI can then use the BF4 SNP interface for network boot. The ROM does not
+change boot policy: arm network boot through the bound BMC before starting
+the host. Ordinary disk-first starts may load the ROM without connecting its
+network driver. Nico-managed resets use the BMC’s saved HTTP-first boot order.
+The other host function and DPU functions do not expose a ROM. Building the
+device without the generated ROM fails with the generation command. See the
+[shared ROM workflow](../mlx5/cmd/mlx5-device-uefi/README.md) for the compiler,
+firmware, source-distribution, and DHCP requirements.

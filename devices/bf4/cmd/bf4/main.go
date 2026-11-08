@@ -10,6 +10,7 @@ import (
 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer"
+	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/optionrom"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/rdmafault"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/vsc"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
@@ -32,6 +33,9 @@ func main() {
 	}
 }
 func setup(s *native.Setup) error {
+	if err := optionrom.Attach(s, model.PCIDeviceID); err != nil {
+		return err
+	}
 	if err := s.UseFilesystem(); err != nil {
 		return err
 	}
@@ -93,6 +97,11 @@ func setup(s *native.Setup) error {
 	m, err := model.New(memory)
 	if err != nil {
 		return err
+	}
+	if value, present := s.Parameter("firmware_inventory"); present {
+		if err := m.ConfigureFirmwareInventory(value); err != nil {
+			return fmt.Errorf("firmware_inventory: %w", err)
+		}
 	}
 	macText, _ := s.Parameter("mac")
 	if macText == "" {
@@ -185,6 +194,10 @@ func setup(s *native.Setup) error {
 	}
 	m.ConfigureESwitchManager(eswitch == "true")
 	gateway := vsc.New(model.ChipID)
+	if !manager {
+		gateway.PrebootRead, gateway.PrebootWrite = m.ReadPreboot, m.WritePreboot
+	}
+
 	if control != nil && manager && planes == "2" {
 		control.EnablePCC(m.AccessSiblingPCC)
 	}

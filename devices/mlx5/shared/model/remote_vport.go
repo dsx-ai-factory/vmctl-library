@@ -76,6 +76,7 @@ func (m *Model) remoteVportCommand(op uint16, in, out []byte) error {
 		for _, name := range []string{"system_image_guid", "node_guid", "port_guid"} {
 			set(v.Context[:], "nic_vport_context", name, m.deviceGUID)
 		}
+		set(v.Context[:], "nic_vport_context", "system_image_guid", get(m.port.context[:], "nic_vport_context", "system_image_guid"))
 	}
 	if op == 0x750 {
 		out[15] = v.Admin << 4

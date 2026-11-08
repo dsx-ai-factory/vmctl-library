@@ -24,3 +24,31 @@ workflow supplies the full upstream Weave reuse test.
 The local `model` package selects this device’s profile of `devices/mlx5/shared/model`.
 Run `scripts/test-weave-devices.sh` with compatible Core sources to exercise
 both profiles, shared peer transport and staged native builds.
+
+### Hardware planes
+
+Set `planes: "4"` with `management: ecpf` for four independently owned
+host/ECPF pairs: `host`/`ecpf`, `host1`/`ecpf1`, `host2`/`ecpf2`,
+and `host3`/`ecpf3`. Each ECPF attachment needs its own fabric network.
+Values `"1"` and `"2"` retain their existing behavior and MAC identities.
+
+Plane zero owns board firmware and PCC state. The other ECPFs forward PCC
+requests through separate authenticated sessions; host functions cannot use
+that path. Planes retain separate forwarding domains, queue ownership, and
+host-enable policy.
+
+A nested-KVM Ubuntu guest has probed eight four-plane cards (32 ECPF
+functions), with `mlx5_core` bound and unique physical MACs on every plane.
+Each function also activated an SF with its own Ethernet endpoint and a separate
+representor using stock `devlink`.
+The SF BAR uses a 64-bit aperture so this topology fits the guest PCI memory
+map. SF reads use model callbacks: mapping every SF initialization page
+separately exceeds QEMU's memory-section limit at this scale.
+A separate two-guest x86/KVM test exercised 64 ECPF functions across 16 cards:
+all 32 paired links carried bidirectional MTU-9000 traffic with the expected
+peer MAC. Disabling one link left the other 31 reachable; that link recovered
+when re-enabled. Configure switchdev before sending manager traffic, and move
+the whole devlink device when using network namespaces so its netdev and
+devlink namespaces remain aligned.
+
+Multi-domain PCI placement and Nico ASTRA fabric acceptance remain pending.

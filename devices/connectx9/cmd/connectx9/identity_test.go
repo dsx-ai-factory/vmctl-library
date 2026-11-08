@@ -49,3 +49,27 @@ func TestFunctionPlane(t *testing.T) {
 		}
 	}
 }
+
+func TestFourPlaneMACIsolation(t *testing.T) {
+	host := [6]byte{2, 0x60, 1, 0, 0, 0x10}
+	if err := validatePlaneMACs(host, "", "4"); err != nil {
+		t.Fatal(err)
+	}
+	for _, override := range []string{"02:60:01:00:00:50", "02:60:01:00:80:10", "02:60:01:00:80:50"} {
+		if err := validatePlaneMACs(host, override, "4"); err == nil {
+			t.Fatalf("accepted colliding override %s", override)
+		}
+	}
+	for _, port := range []string{"host2", "ecpf2", "host3", "ecpf3"} {
+		plane, manager, err := functionPlane(port, "4")
+		if err != nil || plane < 2 || plane > 3 || manager != (port[0] == 'e') {
+			t.Fatalf("%s: %d %v %v", port, plane, manager, err)
+		}
+		if _, _, err := functionPlane(port, "2"); err == nil {
+			t.Fatalf("enabled %s with two planes", port)
+		}
+	}
+	if planeMAC(host, 0) != host || planeMAC(host, 1)[5] != 0x50 {
+		t.Fatal("changed existing identities")
+	}
+}

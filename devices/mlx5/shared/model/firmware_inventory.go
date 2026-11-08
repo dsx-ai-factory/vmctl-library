@@ -15,7 +15,7 @@ func (m *Model) firmwareInventoryRegister(id uint16, write bool, in, out []byte)
 		m.resourceFailure(out, 3)
 		return true
 	}
-	identity := sharedfirmware.Identity{ChipID: 0x224, Ports: 2, PSID: "VMCTL_SOFTWARE", Description: "vmctl " + m.inventoryName() + " software NIC", VersionString: "VMCTL_SOFTWARE"}
+	identity := sharedfirmware.Identity{EncryptedFirmware: m.connectX9, ChipID: 0x224, Ports: 2, PSID: "VMCTL_SOFTWARE", Description: "vmctl " + m.inventoryName() + " software NIC", VersionString: "VMCTL_SOFTWARE"}
 	if m.deviceGUID != 0 {
 		var guid [8]byte
 		binary.BigEndian.PutUint64(guid[:], m.deviceGUID)
@@ -28,6 +28,7 @@ func (m *Model) firmwareInventoryRegister(id uint16, write bool, in, out []byte)
 		identity.Major = fw.major
 		identity.Minor = fw.minor
 		identity.Sub = fw.sub
+		identity.BuildDate = m.firmwareBuildDate(fw)
 	}
 	copy(out[16:], in[16:])
 	if stored := m.burnedFirmwareIdentity(); stored != nil {
@@ -36,6 +37,7 @@ func (m *Model) firmwareInventoryRegister(id uint16, write bool, in, out []byte)
 			identity.Major = stored.major
 			identity.Minor = stored.minor
 			identity.Sub = stored.sub
+			identity.BuildDate = m.firmwareBuildDate(stored)
 		}
 	}
 	if m.firmwareControl != nil {

@@ -109,3 +109,20 @@ validated. BF4 manager readback and host VF creation/HCA reload consume these
 defaults; the wire codec does not access guest DMA.
 
 The v4 function-control State snapshot includes Tx Window alongside adaptive retry; old snapshots fail closed.
+
+BF4 and CX9 accept an optional `firmware_inventory` parameter containing a JSON
+array of release records (`psid`, canonical `version`, ISO `release_date`).
+Supply dates from the corresponding image's verified inventory. MCQI reports a
+BCD build date only while the selected PSID and version match a record; unknown
+selections report no date. This metadata does not authorize a firmware transfer
+or execute the vendor payload. The bounded parser and date encoder live in
+`firmware`; `nvconfig.Identity` supplies read-only base MAC/GUID inventory from
+the model's existing identifiers and rejects writes.
+
+The BF4/CX9 model gives each independent forwarding plane a distinct
+`system_image_guid`, which Linux exposes as `phys_switch_id`. Host functions
+and SFs in that plane inherit its switch domain. Node GUIDs and the firmware
+base-GUID inventory retain the board identity. This keeps overlapping local
+vport numbers in separate domains; it does not advertise a merged E-Switch.
+`TestPlaneSwitchDomainIdentity` checks manager, host, SF, reset and firmware
+inventory behavior.

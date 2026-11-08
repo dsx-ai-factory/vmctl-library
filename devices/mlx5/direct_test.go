@@ -37,7 +37,11 @@ func TestDirectFirmwareReadinessBeforeVFEnumeration(t *testing.T) {
 }
 
 func TestDirectDualPortNativeAuthority(t *testing.T) {
-	if _, err := os.Stat("internal/optionrom/rom/15b3a2dc.efirom"); err != nil {
+	_, err := os.Stat("shared/optionrom/rom/15b3a2dc/15b3a2dc.efirom")
+	if errors.Is(err, os.ErrNotExist) {
+		_, err = os.Stat("deps/mlx5/optionrom/rom/15b3a2dc/15b3a2dc.efirom")
+	}
+	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			t.Skip("build the generated ARM64 ROM with cmd/mlx5-device-uefi/build-rom.sh to run native direct-device integration")
 		}

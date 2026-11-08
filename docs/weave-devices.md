@@ -19,11 +19,12 @@ Use Go 1.26.10 or newer, matching main’s shared docaflow module.
 
 This is a draft integration. The current Core submodule pin does not provide
 `pkg/device/firmware` required by the tested firmware worker, or the
-`native.Setup.BAR64` entry point required for the BF4 SF BAR. Use a compatible
+`native.Setup.BAR64` entry point required for the BF4 and CX9 SF BARs. Use a compatible
 Core source checkout explicitly; the staging tool refuses a checkout without
 that API. The tested runtime also includes the in-place device update support
 used by the fixture. This PR does not change the Core pin or claim a clean
-build against that pin. The Core API/runtime changes need their own review.
+build against that pin. The dependency pin must be reconciled with the compatible Core APIs before
+claiming a build against the pinned dependency.
 
 ```sh
 python3 scripts/stage-weave-device.py bf4 --core /path/to/compatible/core
@@ -69,6 +70,73 @@ The deployed snapshot package digests were:
 These identify the tested staged snapshot, not packages rebuilt from this PR's
 normalized shared-module layout. Main's mlx5 HWS port was reviewed in PR #42.
 
+## Nico ASTRA integration checks, 2026-11-07
+
+The BF4/CX9 shared model now distinguishes independent forwarding planes in
+`system_image_guid` (Linux `phys_switch_id`), while preserving board/node GUIDs
+and firmware base-GUID inventory. Host functions and SFs retain their plane's
+switch identity across reset. The regression failed with the previous common
+switch identity and passes for both model profiles after the change.
+
+The Nico ASTRA fixture verified the BF4 change with the stock DPU software:
+
+- Both hosts fetched the real Nico boot script and downloaded the 228,883,968-byte
+  Scout EFI image with SHA-256
+  `7524df1d46505dd36763ec21770c5388855ef9ecc685b36d582db4d06c9f1ed4`.
+- Six additional small downloads per host passed with both uplinks available.
+  Another six per host passed with the primary BGP peers withdrawn; both peers
+  were restored and routing reconverged after the test.
+- The real Weave API lifecycle checks passed on both DPUs, including attachments
+  on both CX9 planes, duplicate rejection, in-use deletion rejection and cleanup.
+
+The fixture also needed HBN uplink service MTUs aligned with their OVS SF
+representors. MTU 1500 on a representor dropped larger BGP updates from an MTU
+9216 HBN interface. Its HBN startup watchdog additionally needed working log
+rotation: the host AppArmor profile blocked the bundled rotation helper, and
+the container lacked the `killall` command used by its postrotate script.
+Scoped enforcing-profile additions and PID-file signaling restored logging;
+the unmodified startup validator then observed a successful configuration apply.
+
+These checks do not establish complete hardware offload: cross-plane forwarding
+can use the software path. They also do not establish a passing Nico s-VPC suite.
+Those provisioning records were subsequently recovered and the lab upgraded to
+clean public Nico source. At the last integration checkpoint, its fixed ASTRA
+PCI layout required domains unavailable in the lab's ARM QEMU machine. The full
+Nico s-VPC traffic and isolation suite has not passed. No Ready state was
+fabricated.
+
+## Four-plane CX9 qualification, 2026-11-07
+
+CX9 supports four host/ECPF pairs with independent forwarding and ownership.
+Plane zero retains board authority; secondary ECPFs use separate PCC sessions.
+Plane-zero and plane-one MAC identities are preserved, while additional planes
+use a collision-checked encoding. BF4 retains its two-plane limit.
+
+Scaling to eight four-plane CX9s exposed two device defects. The SF BAR needed a
+64-bit aperture to fit the guest PCI memory map. Per-SF initialization overlays
+then exceeded QEMU's memory-section limit; SF reads now use the existing model
+callbacks without creating those overlays. The SF fixture also derives `pfnum`
+from the PCI function instead of always using zero.
+
+Real nested x86 KVM validation established:
+
+- Eight cards and 32 ECPF functions enumerated with `mlx5_core` bound and unique
+  physical MACs. An active SF and separate representor were created on each.
+- Two guests with 64 total ECPF functions carried bidirectional MTU-9000 traffic
+  across all 32 paired links, with each neighbor MAC checked against its peer.
+- Disabling one link made that pair unreachable while the other 31 remained
+  reachable. Re-enabling it restored jumbo traffic.
+
+Manager traffic required switchdev configuration. Namespace fixtures must move
+whole devlink devices before enabling switchdev; moving only the netdev leaves
+its devlink namespace behind. The initial legacy-mode fixture failed ARP and
+was corrected before the successful run.
+
+Shared-model tests and BF4/CX9 model/peer race checks passed. This validation is
+separate from the earlier upstream WeavePhysical run: the complete upstream
+suite has not been rerun against the final shared-model/four-plane candidate.
+The fixture used PCI domain zero and asserted no throughput target.
+
 ## Remaining limitations
 
 - Startup can duplicate SF MAC addresses. The fixture applied a narrow,
@@ -76,7 +144,8 @@ normalized shared-module layout. Main's mlx5 HWS port was reviewed in PR #42.
 - A previous run encountered an intermittent local RDMA completion error.
   It did not recur in the final run; diagnostics remain in the device model.
 - Cold-start forwarding transients were observed in earlier runs.
-- Two PCI domains and DPU console/power integration used fixture adapters.
+- Earlier fixture-specific PCI placement and DPU console/power adapters do not
+  establish general multi-domain PCI support.
 - NIC firmware payloads are opaque modeled data; this does not execute vendor
   NIC firmware or establish full BF4/CX9 hardware compatibility.
 

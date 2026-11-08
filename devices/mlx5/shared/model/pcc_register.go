@@ -118,5 +118,5 @@ func (m *Model) AccessSiblingPCC(write bool, payload []byte) byte {
 }
 
 func (m *Model) CanForwardPCC() bool {
-	return m.plane == 1 && m.initialized && m.enabled && m.embedded && m.eswitchManager && m.parent == nil && m.sf == nil
+	return m.plane != 0 && m.initialized && m.enabled && m.embedded && m.eswitchManager && m.parent == nil && m.sf == nil
 }

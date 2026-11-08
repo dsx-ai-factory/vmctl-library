@@ -201,6 +201,10 @@ func (m *Model) HandleEvents() error {
 		}
 	}
 
+	if m.preboot.Active {
+		m.cancelPacketWork()
+		return m.handlePreboot()
+	}
 	owner.schedule(packetWork{model: m, kind: workReceive})
 	var result error
 

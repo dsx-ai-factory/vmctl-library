@@ -189,7 +189,7 @@ func (m *Model) HandleEvents() error {
 		}
 		result = errors.Join(result, owner.applyHostPolicy(m, m.function))
 	}
-	if m.preboot.active {
+	if m.preboot.Active {
 		m.cancelPacketWork()
 		return errors.Join(result, m.handlePreboot())
 	}

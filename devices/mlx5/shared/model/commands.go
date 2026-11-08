@@ -218,12 +218,24 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			}
 		}()
 		minOut = 4112
+		// The public iPXE Golan driver uses the original 256-byte general
+		// capability payload. Other groups and remote-function queries still
+		// require the extended envelope.
+		if len(output) == 272 && modifier <= 1 && len(input) == 16 && allZero(input[8:]) {
+			minOut = 272
+		}
 	case 0x109:
 		minIn = 4112
+		if len(input) == 272 {
+			minIn = 272
+		}
 	case 0x101:
 		minOut = 272
 	case 0x102:
 		minIn = 32
+		if len(input) == 16 && m.issi == 0 {
+			minIn = 16 // Original INIT_HCA envelope used by public iPXE.
+		}
 	case 0x203:
 		minOut = 32
 	case 0x301:
@@ -468,8 +480,13 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		}
 		copy(m.caps[:], input[16:272])
 	case 0x102:
-		if !m.enabled || m.initialized || m.issi != 1 {
+		legacy := len(input) == 16 && m.issi == 0
+		if !m.enabled || m.initialized || (!legacy && m.issi != 1) {
 			m.resourceFailure(output, 4)
+			return nil
+		}
+		if legacy && !allZero(input[8:]) {
+			m.resourceFailure(output, 3)
 			return nil
 		}
 		m.initialized = true
@@ -588,6 +605,9 @@ func (m *Model) accessRegister(input, output []byte) error {
 		return nil
 	}
 	if m.fixedLinkRegister(id, modifier == 0, input, output) {
+		return nil
+	}
+	if m.fixedIdentityRegister(id, modifier == 0, input, output) {
 		return nil
 	}
 	if !m.connectX9 && m.fixedPCIRegister(id, modifier == 0, input, output) {

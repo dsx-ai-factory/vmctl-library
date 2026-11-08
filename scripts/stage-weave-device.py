@@ -30,7 +30,7 @@ def stage(device, core, destination):
         for path in source.rglob('*'):
             if not prefix and device == 'mlx5' and path.relative_to(source).parts[0] in ('shared', 'docaflow'):
                 continue
-            if any(p in ('.git', '__pycache__', '.state') for p in path.relative_to(source).parts):
+            if any(p in ('.git', '__pycache__', '.state', '.work') for p in path.relative_to(source).parts):
                 continue
             if path.is_symlink():
                 raise ValueError(f'source symlinks are not supported: {path}')

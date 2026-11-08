@@ -192,7 +192,7 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 	if !m.firmwareAvailable() {
 		return nil
 	}
-	if m.preboot.active {
+	if m.preboot.Active {
 		m.prebootDoorbell(offset, value, size)
 		return nil
 	}

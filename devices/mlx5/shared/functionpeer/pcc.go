@@ -6,47 +6,69 @@ import (
 	"github.com/nvidia-dev/vmctl/pkg/device"
 )
 
-// EnablePCC admits only the unique other ECPF on this native card. Host,
-// VF and unrelated native device attachments never gain register authority.
+// Each sibling has its own authenticated session and in-flight request.
+// Plane zero owns the board; other planes cannot access each other's sessions.
 func (e *Endpoint) EnablePCC(handler func(bool, []byte) byte) {
 	if !e.manager {
 		return
 	}
-	e.pcc = pcccontrol.New(e.plane == 0, handler)
+	if e.plane != 0 {
+		e.pcc[0] = pcccontrol.New(false, handler)
+		return
+	}
+	limit := 2
+	if e.connectX9 {
+		limit = 4
+	}
+	for i := 1; i < limit; i++ {
+		e.pcc[i] = pcccontrol.New(true, handler)
+	}
 }
 func (e *Endpoint) pccMembership() {
-	if e.pcc == nil {
-		return
-	}
-	role := e.peerPort(false, 1-e.plane)
-	id := ""
-	count := 0
-	for _, p := range e.members {
-		if p.Port == role {
-			count++
-			if p.Connected {
-				id = string(p.ID)
+	for plane, endpoint := range e.pcc {
+		if endpoint == nil {
+			continue
+		}
+		role := e.peerPort(false, uint8(plane))
+		id := ""
+		count := 0
+		for _, p := range e.members {
+			if p.Port == role {
+				count++
+				if p.Connected {
+					id = string(p.ID)
+				}
 			}
 		}
+		if count != 1 {
+			id = ""
+		}
+		endpoint.Connect(id)
 	}
-	if count != 1 {
-		id = ""
+}
+func (e *Endpoint) receivePCC(from string, packet []byte) bool {
+	handled := false
+	for _, endpoint := range e.pcc {
+		if endpoint != nil && endpoint.Receive(from, packet) {
+			handled = true
+		}
 	}
-	e.pcc.Connect(id)
+	return handled
 }
 func (e *Endpoint) pollPCC() {
-	if e.pcc == nil {
-		return
+	for _, endpoint := range e.pcc {
+		if endpoint != nil {
+			endpoint.Poll(func(id string, p []byte) bool {
+				return e.peers.TrySend(device.PeerID(id), p) == device.SendQueued
+			})
+		}
 	}
-	e.pcc.Poll(func(id string, p []byte) bool {
-		return e.peers.TrySend(device.PeerID(id), p) == device.SendQueued
-	})
 }
 func (e *Endpoint) AccessPCC(write bool, payload []byte) byte {
-	if e.pcc == nil || !e.manager || e.plane != 1 {
+	if e.pcc[0] == nil || !e.manager || e.plane == 0 {
 		return 8
 	}
-	status := e.pcc.Exchange(write, payload)
+	status := e.pcc[0].Exchange(write, payload)
 	if status == pcccontrol.Pending {
 		e.notify()
 	}

@@ -3,6 +3,7 @@
 package model
 
 import (
+	"fmt"
 	sharedfirmware "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmware"
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 	firmwarestate "github.com/nvidia-dev/vmctl/pkg/device/firmware"
@@ -82,4 +83,30 @@ func (m *Model) ConfigureFirmwareControl(controller *sharedfirmware.Controller) 
 	}
 	m.firmwareControl = controller
 	return nil
+}
+
+// ConfigureFirmwareInventory supplies release metadata before the model starts.
+// Unknown selections retain an absent date, including after a version change.
+func (m *Model) ConfigureFirmwareInventory(value string) error {
+	entries, err := sharedfirmware.ParseReleaseMetadata(value)
+	if err != nil {
+		return err
+	}
+	for _, e := range entries {
+		v, err := firmwarestate.ParseVersion(e.Version)
+		if err != nil {
+			return err
+		}
+		if fmt.Sprintf("%d.%d.%d", v[0], v[1], v[2]) != e.Version {
+			return fmt.Errorf("firmware inventory version must be canonical")
+		}
+	}
+	m.firmwareReleaseMetadata = entries
+	return nil
+}
+func (m *Model) firmwareBuildDate(fw *firmwareIdentity) uint32 {
+	if m.parent != nil {
+		return m.parent.firmwareBuildDate(fw)
+	}
+	return sharedfirmware.BuildDate(m.firmwareReleaseMetadata, fw.psid, fmt.Sprintf("%d.%d.%d", fw.major, fw.minor, fw.sub))
 }

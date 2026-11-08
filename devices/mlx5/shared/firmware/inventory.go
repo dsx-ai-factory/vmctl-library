@@ -10,6 +10,10 @@ import (
 // Identity is supplied by the owning model. Strings and numeric versions report
 // its actual profile/active selection, never an inferred vendor release.
 type Identity struct {
+	// EncryptedFirmware identifies the modeled target's image format. Opaque
+	// transfers still require catalog validation; this does not claim secure
+	// boot, signature verification, decryption, or an active vendor release.
+	EncryptedFirmware                bool
 	ChipID                           uint32
 	Ports                            uint16
 	MAC                              [6]byte
@@ -57,6 +61,9 @@ func InventoryRegister(identity Identity, reg uint16, write bool, data []byte) (
 		binary.BigEndian.PutUint32(data[68:], uint32(identity.Major))
 		binary.BigEndian.PutUint32(data[72:], uint32(identity.Minor))
 		binary.BigEndian.PutUint32(data[76:], uint32(identity.Sub))
+		if identity.EncryptedFirmware {
+			data[87] |= 1 << 3 // fw_info encryption: bit 444 from byte 32.
+		}
 
 	case 0x902c: // MVTS: no timestamp has been provisioned by this model.
 		// GET running/next returns the protocol's empty entry. SET remains
@@ -80,6 +87,10 @@ func InventoryRegister(identity Identity, reg uint16, write bool, data []byte) (
 			// MCC reports idle; MCDA rejects data access. No DMA support is advertised.
 			binary.BigEndian.PutUint32(data[8:], 0x1f)
 			binary.BigEndian.PutUint32(data[16:], 1) // MGIR
+		}
+		if features == 0 && identity.EncryptedFirmware {
+			// NIC MCAM masks use high-to-low dwords: feature 40, MGIR encryption.
+			binary.BigEndian.PutUint32(data[48:], 1<<8)
 		}
 	case 0x9060: // MCQS: one active boot component at index zero.
 		if len(data) != 16 || binary.BigEndian.Uint32(data)&0x0fffffff != 0 || data[15] != 0 {

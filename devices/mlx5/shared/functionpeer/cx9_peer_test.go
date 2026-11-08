@@ -5,6 +5,7 @@
 package functionpeer
 
 import (
+	"fmt"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/nvidia-dev/vmctl/pkg/device"
 	"testing"
@@ -114,15 +115,23 @@ func TestAuthorityReconnectAndBackpressure(t *testing.T) {
 }
 
 func TestPlaneAuthorityIsolation(t *testing.T) {
-	var hosts, managers [2]*Endpoint
-	var buses [2]*bus
-	for plane := range 2 {
+	var hosts, managers [4]*Endpoint
+	var buses [4]*bus
+	for plane := range 4 {
 		suffix := ""
-		if plane == 1 {
-			suffix = "1"
+		if plane != 0 {
+			suffix = fmt.Sprint(plane)
 		}
-		hp := &bus{self: device.PeerID("h" + suffix), members: []device.PeerInfo{{ID: "e", Port: "ecpf", Connected: true}, {ID: "e1", Port: "ecpf1", Connected: true}}}
-		ep := &bus{self: device.PeerID("e" + suffix), members: []device.PeerInfo{{ID: "h", Port: "host", Connected: true}, {ID: "h1", Port: "host1", Connected: true}}}
+		hp := &bus{self: device.PeerID("h" + suffix)}
+		ep := &bus{self: device.PeerID("e" + suffix)}
+		for j := range 4 {
+			suffix := ""
+			if j != 0 {
+				suffix = fmt.Sprint(j)
+			}
+			hp.members = append(hp.members, device.PeerInfo{ID: device.PeerID("e" + suffix), Port: "ecpf" + suffix, Connected: true})
+			ep.members = append(ep.members, device.PeerInfo{ID: device.PeerID("h" + suffix), Port: "host" + suffix, Connected: true})
+		}
 		hp.target, ep.target = ep, hp
 		var err error
 		hosts[plane], err = newProfilePeerPlane(hp, false, uint8(plane))
@@ -138,7 +147,7 @@ func TestPlaneAuthorityIsolation(t *testing.T) {
 	pump := func() {
 		t.Helper()
 		for range 5 {
-			for i := range 2 {
+			for i := range 4 {
 				if err := hosts[i].Poll(); err != nil {
 					t.Fatal(err)
 				}
@@ -174,7 +183,28 @@ func TestPlaneAuthorityIsolation(t *testing.T) {
 	if !hosts[1].Enabled() {
 		t.Fatal("reset affected other plane")
 	}
-	if _, err := newProfilePeerPlane(buses[0], false, 2); err == nil {
+	for i := 2; i < 4; i++ {
+		if hosts[i].Enabled() {
+			t.Fatal("grant leaked to another plane")
+		}
+		forged := functioncontrol.Message{Kind: functioncontrol.State, Nonce: hosts[i].nonce, Enabled: true, Admin: 2}.Encode()
+		buses[i].incoming = append(buses[i].incoming, device.Message{From: "e", Data: forged[:]})
+		pump()
+		if hosts[i].Enabled() {
+			t.Fatal("cross-plane grant accepted")
+		}
+		managers[i].SetEnabled(true)
+		pump()
+		if !hosts[i].Enabled() {
+			t.Fatal("own plane grant lost")
+		}
+		managers[i].SetEnabled(false)
+		pump()
+		if hosts[i].Enabled() || !hosts[1].Enabled() {
+			t.Fatal("plane revoke leaked")
+		}
+	}
+	if _, err := newProfilePeerPlane(buses[0], false, 4); err == nil {
 		t.Fatal("invalid plane accepted")
 	}
 }

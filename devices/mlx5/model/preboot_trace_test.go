@@ -37,11 +37,11 @@ func TestPrebootFaultDiagnostics(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			if !m.preboot.fault || len(lines) != 1 {
-				t.Fatalf("fault=%v logs=%v", m.preboot.fault, lines)
+			if !m.preboot.Fault || len(lines) != 1 {
+				t.Fatalf("fault=%v logs=%v", m.preboot.Fault, lines)
 			}
 			p := m.preboot
-			want := fmt.Sprintf("mlx5 preboot-fault reason=%s active=true control=0xc0000000 tx_base=0x40000 tx_log=12 tx_producer=%d tx_consumer=0 rx_base=0x42000 rx_log=10 rx_producer=%d rx_consumer=0 cq_base=%#x cq_producer=0 detail=%s", tc.name, p.tx.producer, p.rx.producer, p.cqLow, tc.detail)
+			want := fmt.Sprintf("mlx5 preboot-fault reason=%s active=true control=0xc0000000 tx_base=0x40000 tx_log=12 tx_producer=%d tx_consumer=0 rx_base=0x42000 rx_log=10 rx_producer=%d rx_consumer=0 cq_base=%#x cq_producer=0 detail=%s", tc.name, p.Tx.Producer, p.Rx.Producer, p.CqLow, tc.detail)
 			if lines[0] != want {
 				t.Fatalf("got %q\nwant %q", lines[0], want)
 			}
@@ -68,7 +68,7 @@ func TestPrebootFaultWithLoggingDisabled(t *testing.T) {
 	if err := m.HandleEvents(); err != nil {
 		t.Fatal(err)
 	}
-	if !m.preboot.fault {
+	if !m.preboot.Fault {
 		t.Fatal("logging changed fault behavior")
 	}
 }

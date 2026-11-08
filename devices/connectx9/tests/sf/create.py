@@ -18,7 +18,7 @@ def data(*args):
 
 before = set(data('devlink', '-j', 'dev', 'show')['dev'])
 # `port add` emits incomplete JSON on some iproute2 builds; use `port show`.
-call('devlink', 'port', 'add', pci, 'flavour', 'pcisf', 'pfnum', '0', 'sfnum', number)
+call('devlink', 'port', 'add', pci, 'flavour', 'pcisf', 'pfnum', str(int(pci.rsplit('.', 1)[1], 16)), 'sfnum', number)
 port, info = next((k, v) for k, v in data('devlink', '-j', 'port', 'show')['port'].items()
                   if k.startswith(pci + '/') and v.get('sfnum') == int(number))
 call('devlink', 'port', 'function', 'set', port, 'hw_addr', mac)

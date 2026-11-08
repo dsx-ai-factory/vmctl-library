@@ -109,3 +109,43 @@ func TestFirmwareInventoryRejectsShortQueriesWithSelectedMetadata(t *testing.T) 
 		}
 	}
 }
+
+// The encrypted target profile must be visible before the first image is loaded,
+// including to read-only functions. It is not a claim of a selected release or
+// cryptographic secure boot, and must not authorize an update by itself.
+func TestCX9EncryptedFirmwareTargetInventory(t *testing.T) {
+	m, _ := newTestModel(t)
+	m.enabled = true
+	p := make([]byte, 160)
+	if st := m.AccessManagementRegister(0x9020, false, p); st != 0 {
+		t.Fatal(st)
+	}
+	// Public mstflint MGIR: fw_info starts at byte 32; encryption bit 444.
+	if p[87]&8 == 0 {
+		t.Fatal("CX9 encrypted firmware target not reported")
+	}
+	if p[32]&3 != 0 || p[87]&4 != 0 || binary.BigEndian.Uint32(p[68:]) != 0 {
+		t.Fatal("target profile invented a signature, secure boot or running release")
+	}
+	for _, group := range []byte{0, 1} {
+		p = make([]byte, 72)
+		p[1] = group
+		if st := m.AccessManagementRegister(0x907f, false, p); st != 0 {
+			t.Fatal(st)
+		}
+		// MCAM feature 40: word 2, bit 8 of the big-endian feature mask.
+		got := binary.BigEndian.Uint32(p[48:52])
+		want := uint32(0)
+		if group == 0 {
+			want = 1 << 8
+		}
+		if got != want {
+			t.Fatalf("MCAM group %d: encryption support %#x, want %#x", group, got, want)
+		}
+	}
+	p = make([]byte, 32)
+	p[3] = 1
+	if st := m.AccessManagementRegister(0x9062, true, p); st == 0 {
+		t.Fatal("inventory enabled updates without a catalog/controller")
+	}
+}

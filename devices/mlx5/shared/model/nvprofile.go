@@ -62,3 +62,34 @@ func (m *Model) fixedPCIRegister(id uint16, write bool, in, out []byte) bool {
 	}
 	return true
 }
+
+func (m *Model) fixedIdentityRegister(id uint16, write bool, in, out []byte) bool {
+	if id != 0x9030 && id != 0x9024 || len(in) < 16 || len(in) != len(out) {
+		return false
+	}
+	data := append([]byte(nil), in[16:]...)
+	status, handled := nvconfig.FixedRegister(false, id, write, data, func(kind uint32) (nvconfig.FixedProfile, bool) {
+		mac := m.port.mac
+		if m.deviceGUID != 0 {
+			var board [8]byte
+			binary.BigEndian.PutUint64(board[:], m.deviceGUID)
+			copy(mac[:], board[2:])
+		}
+		guid := m.deviceGUID
+		if guid == 0 {
+			guid = get(m.port.context[:], "nic_vport_context", "node_guid")
+		}
+		if profile, ok := nvconfig.Identity(kind, mac, guid); ok {
+			return profile, true
+		}
+		return nvconfig.FixedProfile{}, false
+	})
+	if !handled {
+		return false
+	}
+	copy(out[16:], data)
+	if status != 0 {
+		m.resourceFailure(out, 3)
+	}
+	return true
+}

@@ -20,7 +20,7 @@ func (m *Model) ConfigureHostMAC(mac [6]byte) error {
 // ConfigurePlane selects an immutable physical uplink before driver probe.
 // Each frontend still has one local port and owns only its own DMA/resources.
 func (m *Model) ConfigurePlane(plane uint8) error {
-	if m.enabled || plane > 1 {
+	if m.enabled || plane > 3 || (!m.connectX9 && plane > 1) {
 		return fmt.Errorf("invalid or late plane configuration")
 	}
 	m.plane = plane

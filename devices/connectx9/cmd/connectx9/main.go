@@ -5,6 +5,7 @@ package main
 import (
 	"context"
 	"encoding/binary"
+	"fmt"
 	"github.com/nvidia-dev/vmctl/devices/connectx9/model"
 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
 	sharedfirmware "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmware"
@@ -22,7 +23,7 @@ import (
 )
 
 func init() {
-	if err := native.RegisterSetup("connectx9", []string{"host", "ecpf", "host1", "ecpf1"}, setup); err != nil {
+	if err := native.RegisterSetup("connectx9", []string{"host", "ecpf", "host1", "ecpf1", "host2", "ecpf2", "host3", "ecpf3"}, setup); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -57,7 +58,7 @@ func setup(s *native.Setup) error {
 	planes, _ := s.Parameter("planes")
 	// Metadata generation visits every declared port without parameters.
 	// Validate whether a configured device enables this port at attach time.
-	plane, manager, _ := functionPlane(s.Port(), "2")
+	plane, manager, _ := functionPlane(s.Port(), "4")
 	_, _, planeConfigErr := functionPlane(s.Port(), planes)
 	management, _ := s.Parameter("management")
 	if management != "" && management != "ecpf" {
@@ -71,8 +72,8 @@ func setup(s *native.Setup) error {
 		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "ConnectX-9 eswitch_manager requires ECPF management"}
 	}
 	managed := manager || management == "ecpf"
-	if planes == "2" && management != "ecpf" {
-		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "two planes require management=ecpf"}
+	if (planes == "2" || planes == "4") && management != "ecpf" {
+		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "multiple planes require management=ecpf"}
 	}
 	ownsUplink := manager || !managed
 	// Descriptor capabilities cannot depend on runtime parameters. Both roles
@@ -88,6 +89,11 @@ func setup(s *native.Setup) error {
 	if err != nil {
 		return err
 	}
+	if value, present := s.Parameter("firmware_inventory"); present {
+		if err := m.ConfigureFirmwareInventory(value); err != nil {
+			return fmt.Errorf("firmware_inventory: %w", err)
+		}
+	}
 	macText, _ := s.Parameter("mac")
 	if macText == "" {
 		macText = "02:00:00:09:00:01"
@@ -101,16 +107,10 @@ func setup(s *native.Setup) error {
 	if err != nil {
 		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "invalid ConnectX-9 function MAC", Cause: err}
 	}
-	if planes == "2" {
-		managerMAC, _ := functionMAC([6]byte(mac), ecpfMAC, true)
-		otherHost := [6]byte(mac)
-		otherHost[5] ^= 0x40
-		if managerMAC == otherHost {
-			return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "ecpf_mac collides with the other plane host MAC"}
-		}
+	if err := validatePlaneMACs([6]byte(mac), ecpfMAC, planes); err != nil {
+		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "invalid ConnectX-9 plane MAC addresses", Cause: err}
 	}
-	// Disjoint per-plane addresses, with one common device GUID below.
-	localMAC[5] ^= plane << 6
+	localMAC = planeMAC(localMAC, plane)
 	m.SetMAC(localMAC)
 	boardIdentity, err := softwareVPD([6]byte(mac))
 	if err != nil {
@@ -139,7 +139,7 @@ func setup(s *native.Setup) error {
 		})
 		if manager {
 			hostMAC := [6]byte(mac)
-			hostMAC[5] ^= plane << 6
+			hostMAC = planeMAC(hostMAC, plane)
 			if err := m.ConfigureHostMAC(hostMAC); err != nil {
 				return err
 			}
@@ -170,12 +170,16 @@ func setup(s *native.Setup) error {
 			log.Printf("cx9 command op=%x mod=%x in=%d out=%d status=%x request=%x", op, mod, len(in), outSize, status, in[:min(len(in), 384)])
 		}
 	}
-	gateway := vsc.New(0x224) // ConnectX-9 hardware ID, distinct from PCI device ID 0x1025.
-	if control != nil && manager && planes == "2" {
+	gateway := vsc.New(0x224)
+	if !manager {
+		gateway.PrebootRead, gateway.PrebootWrite = m.ReadPreboot, m.WritePreboot
+	}
+	// ConnectX-9 hardware ID, distinct from PCI device ID 0x1025.
+	if control != nil && manager && (planes == "2" || planes == "4") {
 		control.EnablePCC(m.AccessSiblingPCC)
 	}
 	gateway.AccessRegister = func(id uint16, write bool, payload []byte) byte {
-		if id == dpa.PPCCRegister && plane == 1 && control != nil && m.CanForwardPCC() {
+		if id == dpa.PPCCRegister && plane != 0 && control != nil && m.CanForwardPCC() {
 			return control.AccessPCC(write, payload)
 		}
 		return m.AccessManagementRegister(id, write, payload)
@@ -201,16 +205,16 @@ func setup(s *native.Setup) error {
 		if err := s.BAR(4096, func(uint64, uint32) uint64 { return 0 }, nil); err != nil {
 			return err
 		}
-		if err := s.BAR(model.SFBARSize, m.ReadSF, func(o, v uint64, n uint32) {
+		// Keep multi-card SF windows out of the limited 32-bit PCI MMIO aperture.
+		if err := s.BAR64(model.SFBARSize, m.ReadSF, func(o, v uint64, n uint32) {
 			if err := m.WriteSF(o, v, n); err != nil {
 				log.Printf("warning: %v", err)
 			}
 		}); err != nil {
 			return err
 		}
-		if err := declareSFReadMemory(s, m); err != nil {
-			return err
-		}
+		// SF reads use ReadSF above. Per-SF RAM overlays exhaust QEMU memory
+		// sections when eight four-plane cards are attached to one guest.
 	}
 	faultMode, _ := s.Parameter("rdma-test-faults")
 	if faultMode != "" && faultMode != "reorder-loss-duplicate" {
