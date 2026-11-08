@@ -67,12 +67,12 @@ func TestPlaneFDBOwnerIsolation(t *testing.T) {
 	}
 }
 
-// The two planes have independent FDBs and overlapping local vport numbers.
-// Reporting one switch ID lets software mistake the other plane's uplink for
-// the local 0xffff vport and silently send offloaded packets on the wrong wire.
+// CX9 exposes one physical switch identity across its planes while each plane
+// retains its own VHCA owner and forwarding resources.
 func TestPlaneSwitchDomainIdentity(t *testing.T) {
 	const board = uint64(0x020000095001)
 	var switches [4]uint64
+	var cx9 bool
 	for plane := uint8(0); plane < 4; plane++ {
 		m, _ := newTestModel(t)
 		if !m.connectX9 && plane > 1 {
@@ -95,6 +95,10 @@ func TestPlaneSwitchDomainIdentity(t *testing.T) {
 			t.Fatalf("local query: %x", local)
 		}
 		switches[plane] = get(local[16:], "nic_vport_context", "system_image_guid")
+		cx9 = m.connectX9
+		if cx9 && switches[plane] != board {
+			t.Fatal("CX9 plane is outside the physical switch group")
+		}
 		if get(local[16:], "nic_vport_context", "node_guid") != board {
 			t.Fatal("board identity changed")
 		}
@@ -133,8 +137,30 @@ func TestPlaneSwitchDomainIdentity(t *testing.T) {
 			continue
 		}
 		for j := 0; j < i; j++ {
-			if id == switches[j] {
+			if !cx9 && id == switches[j] {
 				t.Fatal("independent FDB planes advertise the same switch domain")
+			}
+		}
+	}
+}
+
+func TestPlaneHWSDestinationOwnerIsolation(t *testing.T) {
+	for plane := uint8(0); plane < 4; plane++ {
+		m, _ := newTestModel(t)
+		if !m.connectX9 && plane > 1 {
+			continue
+		}
+		if err := m.ConfigurePlane(plane); err != nil {
+			t.Fatal(err)
+		}
+		m.ConfigureFunction(true, true, 0x020000095001, nil)
+		local := uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id"))
+		param := make([]byte, 16)
+		param[4] = 0x80
+		for owner := uint16(2); owner <= 8; owner += 2 {
+			binary.BigEndian.PutUint16(param[:2], owner)
+			if got := m.validSTCDestination(0x86, param); got != (owner == local) {
+				t.Fatalf("plane %d owner %d: accepted=%v", plane, owner, got)
 			}
 		}
 	}

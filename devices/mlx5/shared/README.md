@@ -119,10 +119,11 @@ or execute the vendor payload. The bounded parser and date encoder live in
 `firmware`; `nvconfig.Identity` supplies read-only base MAC/GUID inventory from
 the model's existing identifiers and rejects writes.
 
-The BF4/CX9 model gives each independent forwarding plane a distinct
-`system_image_guid`, which Linux exposes as `phys_switch_id`. Host functions
-and SFs in that plane inherit its switch domain. Node GUIDs and the firmware
-base-GUID inventory retain the board identity. This keeps overlapping local
-vport numbers in separate domains; it does not advertise a merged E-Switch.
+CX9 planes share the board's `system_image_guid`, exposed by Linux as
+`phys_switch_id`, so xPlane can group the physical switch's uplinks. BF4 retains
+a distinct switch identity per forwarding plane. Host functions and SFs inherit
+their parent's identity; node GUIDs and firmware base-GUID inventory retain the
+board identity. Forwarding resources remain plane-local, and explicit destination
+VHCA owners are validated independently of the reported switch identity.
 `TestPlaneSwitchDomainIdentity` checks manager, host, SF, reset and firmware
-inventory behavior.
+inventory behavior; the FDB and HWS destination-owner tests check plane isolation.

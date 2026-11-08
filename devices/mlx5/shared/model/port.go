@@ -41,11 +41,15 @@ func (m *Model) initPort() {
 	m.port = portState{admin: 1, vportAdmin: 2, eswAdmin: 2, uplinkAdmin: 2, mtu: 1522}
 	m.SetMAC(mac)
 	set(m.port.context[:], "nic_vport_context", "mtu", 1522)
-	// Each plane owns an independent E-Switch, not a merged FDB. Linux uses
-	// system_image_guid as phys_switch_id: sharing the board GUID here makes
-	// offload users conflate identical local vport numbers across planes.
-	// Keep board/node identity common; tag only the forwarding-domain GUID.
-	set(m.port.context[:], "nic_vport_context", "system_image_guid", nodeGUID^uint64(m.plane)<<56)
+	// CX9 planes belong to one physical switch: xPlane groups their uplinks
+	// by system_image_guid (Linux phys_switch_id). Forwarding resources remain
+	// plane-local and explicit destination VHCA owners are validated separately.
+	// Other profiles retain their independent E-Switch identities.
+	switchGUID := nodeGUID
+	if !m.connectX9 {
+		switchGUID ^= uint64(m.plane) << 56
+	}
+	set(m.port.context[:], "nic_vport_context", "system_image_guid", switchGUID)
 
 	set(m.port.context[:], "nic_vport_context", "node_guid", nodeGUID)
 	set(m.port.context[:], "nic_vport_context", "port_guid", nodeGUID)
