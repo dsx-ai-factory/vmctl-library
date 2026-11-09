@@ -18,7 +18,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/nvidia-dev/vmctl/internal/installermedia"
+	"github.com/NVIDIA/vmctl/internal/installermedia"
 	"gopkg.in/yaml.v3"
 )
 

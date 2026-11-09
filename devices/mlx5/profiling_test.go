@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/internal/subprocess"
+	"github.com/NVIDIA/vmctl/internal/subprocess"
 )
 
 // Use the same c-shared artifact and native entry points as QEMU. Profiling a

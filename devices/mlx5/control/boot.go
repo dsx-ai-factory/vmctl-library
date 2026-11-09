@@ -11,9 +11,9 @@ import (
 	"io/fs"
 	"strconv"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // BootParameters are shared host-provided settings, immutable for an attachment

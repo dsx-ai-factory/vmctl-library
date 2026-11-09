@@ -11,8 +11,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 // The authenticated cable has its own attachment epoch. Within that epoch,

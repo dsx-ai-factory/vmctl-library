@@ -5,7 +5,7 @@ package profiling
 import (
 	"encoding/json"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/commandcapture"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/commandcapture"
 	"net/http"
 	"testing"
 	"time"

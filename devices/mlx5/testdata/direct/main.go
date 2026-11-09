@@ -7,8 +7,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/mlx5"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
 // Exercise production direct-authority setup without the optional boot ROM.

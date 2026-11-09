@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
-	"github.com/nvidia-dev/vmctl/devices/rshim/tmfifo"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/devices/rshim/tmfifo"
 )
 
 func writeFrame(t *testing.T, b *model.Board, frame tmfifo.Frame) {

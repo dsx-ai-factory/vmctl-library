@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/internal/installermedia"
+	"github.com/NVIDIA/vmctl/internal/installermedia"
 )
 
 func TestExtractBFCfgFromBootableMedium(t *testing.T) {

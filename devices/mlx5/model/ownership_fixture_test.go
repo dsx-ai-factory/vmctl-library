@@ -5,7 +5,7 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/statistics"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
 )
 
 // A bounded output sink isolates model work from socket scheduling and TLS.

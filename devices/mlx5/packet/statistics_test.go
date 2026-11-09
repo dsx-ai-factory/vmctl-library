@@ -7,9 +7,9 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/statistics"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // overflowMessages is enough to fill a queue to limits.SoftwareQueueDepth and

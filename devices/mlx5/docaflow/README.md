@@ -12,7 +12,7 @@ updates. IPv4 address replacement composes with those actions. The existing
 [mlx5 device](../README.md) uses this library from its pattern executor.
 
 ```go
-import "github.com/nvidia-dev/vmctl/devices/docaflow"
+import "github.com/NVIDIA/vmctl/devices/docaflow"
 ```
 
 The library accepts packet bytes and logical header fields. A device translates

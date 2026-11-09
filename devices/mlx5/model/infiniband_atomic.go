@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 // Linux v7.0 mlx5_ifc_atomic_caps_bits. Only standard eight-byte HCA atomics

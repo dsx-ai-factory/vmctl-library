@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/docaflow"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/docaflow"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // This consumer imports no mlx5 package and uses no firmware field IDs.

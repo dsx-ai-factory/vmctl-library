@@ -9,8 +9,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/docaflow"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/docaflow"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // DOCA 3.4.0112 emitted this request for two MAC SETs and ADD IPv4 TTL -1.

@@ -6,7 +6,7 @@ package control
 import (
 	"bytes"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testfs"
 	"io/fs"
 	"testing"
 )

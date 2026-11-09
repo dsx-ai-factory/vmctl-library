@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/statistics"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
 )
 
 // Replay the actual inline SET rejected during OVS's TTL routing offload.

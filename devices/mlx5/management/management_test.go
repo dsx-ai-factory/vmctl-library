@@ -5,15 +5,15 @@ package management_test
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testfs"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	"context"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/management"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type bus struct {

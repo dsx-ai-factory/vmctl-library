@@ -9,7 +9,7 @@ import (
 	"hash/crc32"
 	"math/bits"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // OFED hws/send.h: control(16), GTA control(48), STE data(64). Only single

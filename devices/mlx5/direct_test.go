@@ -6,9 +6,9 @@ package mlx5_test
 import (
 	"encoding/json"
 	"errors"
-	"github.com/nvidia-dev/vmctl/internal/clients/godevice"
-	"github.com/nvidia-dev/vmctl/internal/domain"
-	"github.com/nvidia-dev/vmctl/internal/subprocess"
+	"github.com/NVIDIA/vmctl/internal/clients/godevice"
+	"github.com/NVIDIA/vmctl/internal/domain"
+	"github.com/NVIDIA/vmctl/internal/subprocess"
 	"os"
 	"path/filepath"
 	"testing"

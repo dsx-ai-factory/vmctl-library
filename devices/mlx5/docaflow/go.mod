@@ -1,7 +1,7 @@
-module github.com/nvidia-dev/vmctl/devices/docaflow
+module github.com/NVIDIA/vmctl/devices/docaflow
 
 go 1.26.10
 
-require github.com/nvidia-dev/vmctl v0.0.0
+require github.com/NVIDIA/vmctl v0.0.0
 
-replace github.com/nvidia-dev/vmctl => ../../../deps/vmctl
+replace github.com/NVIDIA/vmctl => ../../../deps/vmctl

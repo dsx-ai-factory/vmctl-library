@@ -8,7 +8,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
 )
 
 func TestFlintComponentDiscovery(t *testing.T) {

@@ -8,8 +8,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
-	"github.com/nvidia-dev/vmctl/devices/rshim/tmfifo"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/devices/rshim/tmfifo"
 )
 
 // This exercises the register/codec boundary, not a guest login. The endpoint

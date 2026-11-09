@@ -15,15 +15,15 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/firmware"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/asynclog"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/model"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/firmware"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/asynclog"
+	"github.com/NVIDIA/vmctl/devices/mlx5/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/model"
+	"github.com/NVIDIA/vmctl/devices/mlx5/packet"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
 // SetupHost declares an isolated BlueField-2 PF for native command tests.

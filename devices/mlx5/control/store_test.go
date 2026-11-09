@@ -5,14 +5,14 @@ package control
 
 import (
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testfs"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"io/fs"
 	"os"
 	"sync"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 func openTestStore(t *testing.T, mode Mode) (*Store, device.FileSystem) {
