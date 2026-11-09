@@ -6,16 +6,19 @@ package management
 import "encoding/binary"
 
 // MFRL (Management Firmware Reset Level) field layout, second dword
-// (Linux mlx5_ifc_mfrl_reg_bits; the first dword is reserved):
+// (mstflint reg_access_hca_mfrl_reg_ext; the first dword is reserved):
 //
-//	bit  30     pci_rescan_required
-//	bit  29     pci_sync_for_fw_update_start
+//	bit  31     pci_rescan_required (read-only)
+//	bits 30..29 pci_sync_for_fw_update_start
 //	bits 28..27 pci_sync_for_fw_update_resp
 //	bits 26..24 rst_type_sel
 //	bits 23..21 pci_reset_req_method
-//	bits 19..16 reset_state
-//	bits 15..8  reset_type (supported types, one bit per type)
+//	bits 19..16 reset_state (read-only)
+//	bits 15..8  reset_type (read-only; supported types, one bit per type)
 //	bits  7..0  reset_level (supported levels, one bit per level)
+//
+// Linux mlx5_ifc_mfrl_reg_bits leaves bit 31 reserved and gives
+// pci_sync_for_fw_update_start only bit 29.
 const (
 	mfrlSize = 8
 
@@ -31,6 +34,9 @@ const (
 	mfrlTriggerPCILink = 1 << 3
 	// mfrlTypeFullChip is reset type 0, a full chip reset.
 	mfrlTypeFullChip = 1 << 0
+	// mfrlPCIRescanRequired reports that the pending configuration changes
+	// the device's PCI functions, so the host must enumerate them again.
+	mfrlPCIRescanRequired = 1 << 31
 
 	mfrlResetLevelMask = 0xff
 	mfrlResetTypeShift = 8
@@ -39,21 +45,30 @@ const (
 )
 
 // mfrl answers MFRL. A GET reports the supported reset levels and types, an
-// idle reset state, and no PCI rescan or synchronized-reset request: the
+// idle reset state and no synchronized-reset request. It sets
+// pci_rescan_required when rescan is true, that is when a saved PCI layout
+// setting is pending. mlxfwreset status then reports "Reboot external host
+// is required" instead of a firmware reset command. A host reboot is the
+// rescan available from the DPU. Without pending PCI layout changes, the
 // device never resets on its own, so mlxfwreset's query and status see a
-// device whose pending firmware state needs a host reboot. A SET requesting
-// the supported warm-reboot level with a full-chip reset is accepted and has
-// no immediate effect, as on hardware the reset happens when the host
-// reboots; so is the warm-reboot level with the PCIe link trigger, which
-// mlxconfig sends after every set. Other levels, types and the PCI
+// device whose pending firmware state needs a warm reboot.
+//
+// A SET requesting the supported warm-reboot level with a full-chip reset is
+// accepted and has no immediate effect, as on hardware the reset happens when
+// the host reboots; so is the warm-reboot level with the PCIe link trigger,
+// which mlxconfig sends after every set. Other levels, types and the PCI
 // synchronization handshake are rejected as bad parameters.
-func mfrl(write bool, data []byte) byte {
+func mfrl(write, rescan bool, data []byte) byte {
 	if len(data) != mfrlSize {
 		return 7
 	}
 	if !write {
 		clear(data)
-		binary.BigEndian.PutUint32(data[4:], mfrlTypeFullChip<<mfrlResetTypeShift|mfrlLevelWarmReboot)
+		word := uint32(mfrlTypeFullChip<<mfrlResetTypeShift | mfrlLevelWarmReboot)
+		if rescan {
+			word |= mfrlPCIRescanRequired
+		}
+		binary.BigEndian.PutUint32(data[4:], word)
 		return 0
 	}
 	if binary.BigEndian.Uint32(data) != 0 {
@@ -61,11 +76,11 @@ func mfrl(write bool, data []byte) byte {
 	}
 	word := binary.BigEndian.Uint32(data[4:])
 	level := word & mfrlResetLevelMask
-	// reset_type and reset_state are read-only; everything else is a request.
-	request := word &^ (mfrlResetLevelMask | mfrlResetTypeMask | mfrlResetStateMask)
+	// pci_rescan_required, reset_type and reset_state are read-only;
+	// everything else is a request.
+	request := word &^ (mfrlPCIRescanRequired | mfrlResetLevelMask | mfrlResetTypeMask | mfrlResetStateMask)
 	// The warm-reboot level, alone or with mlxconfig's PCIe link trigger, a
-	// full-chip reset (rst_type_sel 0) and no PCI synchronization or rescan
-	// fields.
+	// full-chip reset (rst_type_sel 0) and no PCI synchronization fields.
 	if level != mfrlLevelWarmReboot && level != mfrlLevelWarmReboot|mfrlTriggerPCILink || request != 0 {
 		return 7
 	}

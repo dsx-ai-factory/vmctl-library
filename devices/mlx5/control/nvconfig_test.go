@@ -152,3 +152,74 @@ func TestNVResetPersistsDefaultsWithoutChangingActiveMode(t *testing.T) {
 		t.Fatalf("active mode changed: %+v %v", state, err)
 	}
 }
+
+// MFRL.pci_rescan_required follows pending PCI layout changes: it is set
+// while a saved SR-IOV or PF layout setting differs from the one applied at
+// firmware start, and clears when the firmware starts with it.
+func TestPCIRescanFollowsPendingPCILayout(t *testing.T) {
+	store, path := openTestStore(t, ZeroTrust)
+	rescan := func(s *Store, want bool) {
+		t.Helper()
+		if got, err := s.PCIRescanRequired(t.Context()); err != nil || got != want {
+			t.Fatalf("PCIRescanRequired = %v, %v; want %v", got, err, want)
+		}
+	}
+	set := func(s *Store, kind uint32, data []byte) {
+		t.Helper()
+		if _, status, err := s.NVConfig(t.Context(), DPU, kind, true, false, data); err != nil || status != 0 {
+			t.Fatalf("set %#08x: status=%d, %v", kind, status, err)
+		}
+	}
+	rescan(store, false)
+
+	// Saving the factory values explicitly changes nothing.
+	set(store, NVPFPCI, nvProfile(NVPFPCI))
+	set(store, NVGlobalPCI, globalPCIDefaults())
+	rescan(store, false)
+
+	// Other settings do not change the PCI functions.
+	cpu := make([]byte, 16)
+	set(store, NVInternalCPU, cpu)
+	rescan(store, false)
+
+	// DPF's flavor reserves 30 SFs on PF1 (PF_TOTAL_SF=30).
+	sfs := nvProfile(NVPFPCI | 1<<10)
+	binary.BigEndian.PutUint32(sfs, 10<<24|1<<23|30)
+	set(store, NVPFPCI|1<<10, sfs)
+	rescan(store, true)
+	set(store, NVPFPCI|1<<10, nvProfile(NVPFPCI|1<<10))
+	rescan(store, false)
+
+	vfs := globalPCIDefaults()
+	binary.BigEndian.PutUint32(vfs[4:], 0x80000010) // NUM_OF_VFS=16
+	set(store, NVGlobalPCI, vfs)
+	rescan(store, true)
+
+	// The next firmware start applies the saved layout.
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	restarted, err := Open(t.Context(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := restarted.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	rescan(restarted, false)
+
+	// Invalidating the saved configuration (MNVIA) restores the factory
+	// layout at the next start, which is a change again.
+	if status, err := restarted.ResetNVConfig(t.Context(), DPU); err != nil || status != 0 {
+		t.Fatalf("reset: status=%d, %v", status, err)
+	}
+	rescan(restarted, true)
+	if err := restarted.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := restarted.PCIRescanRequired(t.Context()); err == nil {
+		t.Fatal("closed store answered PCIRescanRequired")
+	}
+}

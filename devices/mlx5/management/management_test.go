@@ -372,3 +372,63 @@ func (a *registerAuthority) step(ctx context.Context) error {
 	}
 	return nil
 }
+
+// A saved PCI layout change makes MFRL report pci_rescan_required to both
+// functions until the firmware starts with it. mlxfwreset status then tells
+// DPF's DPU agent "Reboot external host is required" (SystemLevelReset)
+// instead of a firmware reset command it does not run by default.
+func TestMFRLReportsPCIRescanForPendingPCILayout(t *testing.T) {
+	path := testfs.New(t)
+	if err := control.Initialize(t.Context(), path, control.ZeroTrust); err != nil {
+		t.Fatal(err)
+	}
+	open := func() *control.Store {
+		store, err := control.Open(t.Context(), path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := store.Close(); err != nil {
+				t.Error(err)
+			}
+		})
+		return store
+	}
+	mfrl := func(store *control.Store, want uint32) {
+		t.Helper()
+		for _, role := range []control.Role{control.Host, control.DPU} {
+			data := make([]byte, 8)
+			status, err := management.Access(t.Context(), store, role, 0x9028, false, data)
+			if err != nil || status != 0 {
+				t.Fatalf("role %v: MFRL GET status=%d error=%v", role, status, err)
+			}
+			if got := binary.BigEndian.Uint32(data[4:]); got != want || binary.BigEndian.Uint32(data) != 0 {
+				t.Fatalf("role %v: MFRL %x, want %#08x", role, data, want)
+			}
+		}
+	}
+	store := open()
+	mfrl(store, 0x00000140)
+
+	// PF_TOTAL_SF=30 on PF0, as DPF's flavor sets it with mlxconfig.
+	pf := make([]byte, 16)
+	binary.BigEndian.PutUint32(pf, 10<<24|1<<23|30)
+	binary.BigEndian.PutUint32(pf[4:], 228)
+	if status, err := management.Access(t.Context(), store, control.DPU, 0x9024, true, nv(control.NVPFPCI, pf)); err != nil || status != 0 {
+		t.Fatalf("MNVDA SET status=%d error=%v", status, err)
+	}
+	mfrl(store, 0x80000140)
+
+	// mlxconfig arms the reset after the set; the GET still reports the rescan.
+	arm := make([]byte, 8)
+	binary.BigEndian.PutUint32(arm[4:], 1<<6|1<<3)
+	if status, err := management.Access(t.Context(), store, control.DPU, 0x9028, true, arm); err != nil || status != 0 {
+		t.Fatalf("MFRL SET status=%d error=%v", status, err)
+	}
+	mfrl(store, 0x80000140)
+
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	mfrl(open(), 0x00000140)
+}

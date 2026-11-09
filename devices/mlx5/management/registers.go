@@ -66,7 +66,14 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 		}
 		return store.ResetNVConfig(ctx, role)
 	case 0x9028: // MFRL: reset levels for mlxfwreset query, status and reset.
-		return mfrl(write, data), nil
+		rescan := false
+		if !write && len(data) == mfrlSize {
+			var err error
+			if rescan, err = store.PCIRescanRequired(ctx); err != nil {
+				return 0, err
+			}
+		}
+		return mfrl(write, rescan, data), nil
 	case 0x9034: // MNVGC
 		if write {
 			return 6, nil

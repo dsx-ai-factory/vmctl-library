@@ -47,6 +47,10 @@ type Store struct {
 	state      persistentState
 	closed     bool
 	failed     error
+
+	// started is the saved NV configuration when the store was opened, which
+	// is when the primary DPU's firmware starts and applies it.
+	started map[uint32][]byte
 }
 
 func stateError(summary, path string, cause error) error {
@@ -151,7 +155,7 @@ func Open(ctx context.Context, filesystem device.FileSystem) (*Store, error) {
 	} else if err != nil {
 		return nil, stateError("Cannot inspect device initialization marker", "initialized", err)
 	}
-	return &Store{filesystem: filesystem, state: state}, nil
+	return &Store{filesystem: filesystem, state: state, started: maps.Clone(state.NV)}, nil
 }
 
 func validateState(state persistentState) error {

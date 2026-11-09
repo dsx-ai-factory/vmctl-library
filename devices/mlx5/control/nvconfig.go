@@ -113,8 +113,7 @@ func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, fac
 		defaults = make([]byte, 16)
 		binary.BigEndian.PutUint32(defaults, 1)
 	case NVGlobalPCI:
-		defaults = make([]byte, 12)
-		binary.BigEndian.PutUint32(defaults[4:], 0x80000002)
+		defaults = globalPCIDefaults()
 	case NVGlobalPCICap:
 		if write {
 			return nil, NVWriteDenied, nil
@@ -202,6 +201,47 @@ func (s *Store) ResetNVConfig(ctx context.Context, role Role) (byte, error) {
 		return 0, err
 	}
 	return 0, nil
+}
+
+// pciLayoutTLVs are the saved settings that change the PCI functions the host
+// enumerates: SR-IOV and the VF count, and each PF's SF, BAR and MSI-X layout.
+var pciLayoutTLVs = [...]uint32{NVGlobalPCI, NVPFPCI, NVPFPCI | 1<<10}
+
+// PCIRescanRequired reports whether a saved PCI layout setting differs from
+// the one applied when the firmware started. Firmware then reports
+// MFRL.pci_rescan_required: the PCI functions change when the new setting
+// takes effect, so the host must enumerate them again.
+func (s *Store) PCIRescanRequired(ctx context.Context) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return false, err
+	}
+	for _, kind := range pciLayoutTLVs {
+		if !bytes.Equal(pciLayout(s.state.NV, kind), pciLayout(s.started, kind)) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// pciLayout returns the saved value of a PCI layout TLV, or its default when
+// none is saved.
+func pciLayout(nv map[uint32][]byte, kind uint32) []byte {
+	if data, ok := nv[kind]; ok {
+		return data
+	}
+	if kind == NVGlobalPCI {
+		return globalPCIDefaults()
+	}
+	return nvProfile(kind)
+}
+
+// globalPCIDefaults is the factory global PCI TLV: SR-IOV enabled, two VFs.
+func globalPCIDefaults() []byte {
+	data := make([]byte, 12)
+	binary.BigEndian.PutUint32(data[4:], 0x80000002)
+	return data
 }
 
 func validNVData(kind uint32, data []byte) bool {
