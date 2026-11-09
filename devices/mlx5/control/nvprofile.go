@@ -27,12 +27,16 @@ const (
 	NVROMUEFIDebugLevel uint32 = 0x03000206 // nv_rom_uefi_debug_level
 	NVROMBootConf1      uint32 = 0x03000221 // nv_rom_boot_conf1
 	NVROMIBBootConf     uint32 = 0x03000222 // nv_rom_ib_boot_conf
+
+	// nvPF1 is the class-3 (per host PF) type-index bit that selects PF1 of
+	// host 0. Without it, a class-3 type addresses PF0.
+	nvPF1 uint32 = 1 << 10
 )
 
 // nvROMPF reports whether kind is a modeled expansion-ROM TLV of host 0's
 // PF0 or PF1, the two functions this board exposes.
 func nvROMPF(kind uint32) bool {
-	switch kind &^ (1 << 10) {
+	switch kind &^ nvPF1 {
 	case NVROMBootConf2, NVROMUEFIConf, NVROMDebugLevel, NVROMUEFIDebugLevel, NVROMBootConf1, NVROMIBBootConf:
 		return true
 	}
@@ -45,15 +49,40 @@ func NVSupport(kind uint32) uint32 {
 	switch kind {
 	case NVHostPrivilege, NVInternalCPU, NVGlobalPCI, NVPower, NVLinkPort1, NVLinkPort2:
 		return 3
-	case NVGlobalPCICap, NVInternalCPUCap, NVPowerCap, NVBaseMACGUID, NVBaseMACGUIDCap:
+	case NVGlobalPCICap, NVInternalCPUCap, NVPowerCap, NVBaseMACGUID, NVBaseMACGUIDCap, NVROMCap:
 		return 1
 	}
-	if kind == NVPFPCI || kind == NVPFPCI|1<<10 {
+	if kind == NVPFPCI || kind == NVPFPCI|nvPF1 {
 		return 3
 	}
-	// The emulated ROM settings are fixed at their factory values.
-	if kind == NVROMCap || nvROMPF(kind) {
+	// mlxconfig treats every expansion-ROM TLV as writable and ignores
+	// support_rd and support_wr for them (mstflint TLVConf::isFWSupported),
+	// so `mlxconfig set` writes ROM parameters with MNVDA. The model keeps
+	// those records as next-boot values, like other NV TLVs; no modeled boot
+	// ROM acts on them. mlxconfig never writes capability TLVs, so nv_rom_cap
+	// stays read-only.
+	if nvROMPF(kind) {
+		return 3
+	}
+	return 0
+}
+
+// NVVersion is the TLV version that MNVQC reports. mlxconfig gets the
+// version of an expansion-ROM TLV only from MNVQC and does not show a
+// parameter whose supported_from_version is higher (mstflint
+// mlxcfg_tlv.cpp, TLVConf::query and TLVConf::checkRules). These are the
+// TLV versions in mstflint's mlxconfig_host.db: nv_rom_boot_conf1 is
+// version 1 (it adds BOOT_RETRY_CNT) and nv_rom_boot_conf2 is version 2.
+// The other modeled TLVs are version 0 in that database.
+func NVVersion(kind uint32) uint32 {
+	if !nvROMPF(kind) {
+		return 0
+	}
+	switch kind &^ nvPF1 {
+	case NVROMBootConf1:
 		return 1
+	case NVROMBootConf2:
+		return 2
 	}
 	return 0
 }
@@ -75,14 +104,40 @@ func nvProfile(kind uint32) []byte {
 		return words(1 << 20)
 	case NVLinkPort1, NVLinkPort2:
 		return words(2 << 2) // Ethernet only, two physical ports.
-	case NVPFPCI, NVPFPCI | 1<<10:
+	case NVPFPCI, NVPFPCI | nvPF1:
 		return words(10<<24|1<<23|63, 228, 0, 0)
-	case NVROMCap:
-		// boot_ip_ver, flexboot_debug_en, uefi_logs_en, lacp_config_en and
-		// hii_config_en: the ROM options BlueField-3 firmware lists.
+	}
+	// Expansion-ROM records. mstflint's mlxconfig_host.db gives their
+	// layouts and versions but no default values: mlxconfig shows what the
+	// device returns for a DEFAULT (factory) read. The values below are a
+	// model choice for an enabled PXE/UEFI boot ROM with all debug logging
+	// off. They do not come from a hardware capture.
+	if kind == NVROMCap {
+		// Set: each capability bit that a mlxconfig_host.db parameter
+		// depends on, except boot_legacy_interrupt_disable_supported, so
+		// that `mlxconfig q` shows those parameters:
+		//   bit 31 boot_ip_ver: IP_VER.
+		//   bit 29 flexboot_debug_en: BOOT_DBG_LOG and BOOT_DBG_LOG_*.
+		//   bit 28 uefi_logs_en: UEFI_LOGS and the UEFI debug parameters.
+		//   bit 27 lacp_config_en: BOOT_LACP_DIS.
+		//   bit 26 hii_config_en: UEFI_HII_EN.
+		// Clear:
+		//   bit 30 boot_debug_log_en: no mlxconfig parameter depends on it.
+		//   bit 25 uefi_undi_config_en: it gates nv_rom_uefi_conf.uefi_undi_en,
+		//     which mlxconfig_host.db does not define.
+		//   bit 23 legacy_boot_wo_failover_supported: model choice; the
+		//     database describes it as the gate for the PXE_WO_FAIL_ISCSI and
+		//     ISCSI_WO_FAIL_PXE values of LEGACY_BOOT_PROTOCOL.
+		//   bit 22 boot_legacy_interrupt_disable_supported: model choice;
+		//     mlxconfig then hides BOOT_INTERRUPT_DIS.
+		//   bit 21 uefi_proto_over_ctrl: it gates only nv_rom_ini, which
+		//     the model does not serve.
 		return words(1<<31 | 1<<29 | 1<<28 | 1<<27 | 1<<26)
 	}
-	switch kind &^ (1 << 10) {
+	if !nvROMPF(kind) {
+		return nil
+	}
+	switch kind &^ nvPF1 {
 	case NVROMBootConf1:
 		// boot_option_rom_en, boot_lacp_dis, legacy_boot_protocol PXE,
 		// boot_vlan 1; VLAN, retries and legacy-interrupt disable off.
@@ -106,11 +161,17 @@ func validNVProfile(kind uint32, data []byte) bool {
 		return len(data) == 4 && w(0) == 1<<20
 	case NVLinkPort1, NVLinkPort2:
 		return len(data) == 4 && w(0) == 2<<2
-	case NVPFPCI, NVPFPCI | 1<<10:
+	case NVPFPCI, NVPFPCI | nvPF1:
 		// The hardware profile has 63 one-MiB SFs and 228 vectors. As on BlueField-3, next-boot configuration may
 		// reserve fewer SFs (PF_TOTAL_SF below 63) within that capacity, but not more.
 		return len(data) == 16 && w(0)&^0xffff == 10<<24|1<<23 && w(0)&0xffff <= 63 && w(4) == 228 && w(8) == 0 &&
 			w(12) == 0
+	}
+	if nvROMPF(kind) {
+		// mlxconfig checks ROM parameter values against its database before
+		// it writes. No modeled component consumes them, so any record of
+		// the TLV's size is kept.
+		return len(data) == len(nvProfile(kind))
 	}
 	return false
 }

@@ -240,8 +240,9 @@ func (s *Store) nvApplied(kind uint32, defaults []byte) []byte {
 // InvalidateNVConfig discards one TLV's saved next-boot value (MNVDI), so its
 // next-boot reads return the default again. mlxconfig set --with_default sends
 // it for each TLV whose requested values are all defaults. Callers may
-// invalidate only what they may write; parameter-owned PCI settings already
-// equal their default, so invalidating them changes nothing.
+// invalidate only what they may write. When boot parameters own the global
+// PCI settings, its next-boot and factory reads both return the configured
+// value, so invalidating it succeeds and changes nothing.
 func (s *Store) InvalidateNVConfig(ctx context.Context, role Role, kind uint32) (byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

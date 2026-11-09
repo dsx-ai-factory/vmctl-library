@@ -79,7 +79,7 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 		if header&0x1ff != 0 || header>>22&3 != 0 || binary.BigEndian.Uint32(data[8:]) != 0 {
 			return 7, nil
 		}
-		if kind>>24 == 7 && kind&0x00fc0000 != 0 {
+		if otherHost(kind) {
 			return 7, nil
 		}
 		return store.InvalidateNVConfig(ctx, role, kind)
@@ -145,7 +145,9 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 			return 7, nil
 		}
 		kind := binary.BigEndian.Uint32(data)
-		binary.BigEndian.PutUint32(data[4:], control.NVSupport(kind))
+		// support_rd and support_wr are bits 0 and 1; version is bits 4..7
+		// (mstflint reg_access_hca_mnvqc_reg_ext).
+		binary.BigEndian.PutUint32(data[4:], control.NVSupport(kind)|control.NVVersion(kind)<<4)
 	case 0x9024: // MNVDA
 		if len(data) < 12 {
 			return 7, nil
@@ -156,9 +158,7 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 		if length == 0 || length%4 != 0 || length > 256 || 12+length > len(data) {
 			return 7, nil
 		}
-		// Only our single external host is addressable. The DPU has no
-		// second, independent host privilege TLV.
-		if kind>>24 == 7 && kind&0x00fc0000 != 0 {
+		if otherHost(kind) {
 			return 7, nil
 		}
 		mode := (header >> 22) & 3
@@ -192,4 +192,11 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 		return 4, nil
 	}
 	return 0, nil
+}
+
+// otherHost reports whether kind is a class-7 (host) TLV that selects a host
+// other than host 0. Only our single external host is addressable. The DPU
+// has no second, independent host privilege TLV.
+func otherHost(kind uint32) bool {
+	return kind>>24 == 7 && kind&0x00fc0000 != 0
 }
