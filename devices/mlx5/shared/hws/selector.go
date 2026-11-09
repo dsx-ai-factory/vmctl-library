@@ -24,8 +24,8 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 	}
 	var hl [1024]byte
 	// Public HWS eth_l3_inner begins at byte 76; byte 77 is DSCP/ECN.
-	if family := get(match[128:], "fte_match_set_lyr_2_4", "ip_version"); family == 4 || family == 6 {
-		hl[77] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ip_dscp")<<2 | get(match[128:], "fte_match_set_lyr_2_4", "ip_ecn"))
+	if family := getField(match[128:], parserL2IpVersion); family == 4 || family == 6 {
+		hl[77] = byte(getField(match[128:], parserL2IpDscp)<<2 | getField(match[128:], parserL2IpEcn))
 	}
 	copy(hl[388:396], match[400:408])
 	copy(hl[624:627], match[504:507]) // Passive PLB classification metadata.
@@ -40,10 +40,10 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 	copy(hl[580:584], match[216:220]) // C5
 	copy(hl[568:572], match[212:216]) // C6
 	copy(hl[572:576], match[208:212]) // C7
-	if get(match[:], "fte_match_set_lyr_2_4", "ip_version") == 4 {
+	if getField(match[:], parserL2IpVersion) == 4 {
 		copy(hl[256:260], match[44:48])
 		copy(hl[260:264], match[60:64])
-	} else if get(match[:], "fte_match_set_lyr_2_4", "ip_version") == 6 {
+	} else if getField(match[:], parserL2IpVersion) == 6 {
 		copy(hl[272:288], match[48:64])
 		copy(hl[304:320], match[32:48])
 	}
@@ -51,23 +51,23 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 	copy(hl[16:22], match[136:142])
 	copy(hl[22:24], match[134:136])
 	copy(hl[40:46], match[128:134])
-	if get(match[128:], "fte_match_set_lyr_2_4", "ip_version") == 4 {
+	if getField(match[128:], parserL2IpVersion) == 4 {
 		copy(hl[264:268], match[172:176])
 		copy(hl[268:272], match[188:192])
-	} else if get(match[128:], "fte_match_set_lyr_2_4", "ip_version") == 6 {
+	} else if getField(match[128:], parserL2IpVersion) == 6 {
 		copy(hl[288:304], match[176:192])
 		copy(hl[320:336], match[160:176])
 	}
-	family := get(match[:], "fte_match_set_lyr_2_4", "ip_version")
+	family := getField(match[:], parserL2IpVersion)
 	if family == 4 || family == 6 {
 		// HWS eth_l3_outer starts at byte 56. Both IP families expose
 		// traffic class (DSCP/ECN), TTL/hop limit, and protocol here.
 		hl[56] = byte(family) << 4 // eth_l3_outer.ip_version; IHL remains unsupported.
-		hl[57] = byte((get(match[:], "fte_match_set_lyr_2_4", "ip_dscp")<<2 | get(match[:], "fte_match_set_lyr_2_4", "ip_ecn")) & 0xff)
-		hl[58] = byte(get(match[:], "fte_match_set_lyr_2_4", "ttl_hoplimit") & 0xff)
-		hl[59] = byte(get(match[:], "fte_match_set_lyr_2_4", "ip_protocol") & 0xff)
+		hl[57] = byte((getField(match[:], parserL2IpDscp)<<2 | getField(match[:], parserL2IpEcn)) & 0xff)
+		hl[58] = byte(getField(match[:], parserL2TtlHoplimit) & 0xff)
+		hl[59] = byte(getField(match[:], parserL2IpProtocol) & 0xff)
 	}
-	switch get(match[:], "fte_match_set_lyr_2_4", "ip_protocol") {
+	switch getField(match[:], parserL2IpProtocol) {
 	case 6:
 		copy(hl[96:100], match[20:24])
 	case 17:
@@ -75,27 +75,27 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 	}
 	// OFED definer.h overlays TCP sequence with ICMP DW1 at byte 376.
 	// Only type/code (the high two sequence bytes for TCP) are supported.
-	proto := get(match[:], "fte_match_set_lyr_2_4", "ip_protocol")
+	proto := getField(match[:], parserL2IpProtocol)
 	switch {
 	case (family == 4 || family == 6) && proto == 6:
 		copy(hl[376:378], match[260:262])
 	case family == 4 && proto == 1:
-		hl[376] = byte(get(match[256:], "fte_match_set_misc3", "icmp_type") & 0xff)
-		hl[377] = byte(get(match[256:], "fte_match_set_misc3", "icmp_code") & 0xff)
+		hl[376] = byte(getField(match[256:], parserMisc3IcmpType) & 0xff)
+		hl[377] = byte(getField(match[256:], parserMisc3IcmpCode) & 0xff)
 	case family == 6 && proto == 58:
-		hl[376] = byte(get(match[256:], "fte_match_set_misc3", "icmpv6_type") & 0xff)
-		hl[377] = byte(get(match[256:], "fte_match_set_misc3", "icmpv6_code") & 0xff)
+		hl[376] = byte(getField(match[256:], parserMisc3Icmpv6Type) & 0xff)
+		hl[377] = byte(getField(match[256:], parserMisc3Icmpv6Code) & 0xff)
 	}
-	gvmi, knownSource := sourceGVMI(uint16(get(match[64:], "fte_match_set_misc", "source_port") & 0xffff))
+	gvmi, knownSource := sourceGVMI(uint16(getField(match[64:], parserMiscSourcePort) & 0xffff))
 	binary.BigEndian.PutUint16(hl[114:116], gvmi)
 	// Linux hws/definer.h source_qp_gvmi.source_qp maps the trusted
 	// ingress source_sqn to the low 24 bits of parser DWORD 29.
 	copy(hl[117:120], match[65:68])
 	for _, f := range []struct {
-		name     string
+		field    wireField
 		at, size int
-	}{{"dmac_47_16", 0, 4}, {"dmac_15_0", 4, 2}, {"ethertype", 6, 2}, {"smac_47_16", 32, 4}, {"smac_15_0", 36, 2}} {
-		v := get(match[:], "fte_match_set_lyr_2_4", f.name)
+	}{{parserL2Dmac4716, 0, 4}, {parserL2Dmac150, 4, 2}, {parserL2Ethertype, 6, 2}, {parserL2Smac4716, 32, 4}, {parserL2Smac150, 36, 2}} {
+		v := getField(match[:], f.field)
 		for i := f.size - 1; i >= 0; i-- {
 			hl[f.at+i] = byte(v)
 			v >>= 8
@@ -106,20 +106,20 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 		hl[pair.hlAt+9] = l3<<4 | bwc<<2
 		hl[pair.hlAt+12] = extended << 4
 	}
-	hl[24] = byte(get(match[128:], "fte_match_set_lyr_2_4", "frag")&1) << 4
-	if get(match[128:], "fte_match_set_lyr_2_4", "svlan_tag") != 0 {
+	hl[24] = byte(getField(match[128:], parserL2Frag)&1) << 4
+	if getField(match[128:], parserL2SvlanTag) != 0 {
 		hl[25] |= 1
-	} else if get(match[128:], "fte_match_set_lyr_2_4", "cvlan_tag") != 0 {
+	} else if getField(match[128:], parserL2CvlanTag) != 0 {
 		hl[25] |= 2
 	}
 	// HWS definer.h eth_l2_outer: fragmented is HL8 bit4;
 	// first VLAN qualifier is HL9 bits1:0 (NONE0, SVLAN1, CVLAN2).
-	hl[8] = byte(get(match[:], "fte_match_set_lyr_2_4", "frag")&0xff) << 4
+	hl[8] = byte(getField(match[:], parserL2Frag)&0xff) << 4
 	// eth_l4_outer.ip_fragmented is byte100 bit1 in Linux hws/definer.h.
-	hl[100] = byte(get(match[:], "fte_match_set_lyr_2_4", "frag")&1) << 1
-	if get(match[:], "fte_match_set_lyr_2_4", "svlan_tag") != 0 {
+	hl[100] = byte(getField(match[:], parserL2Frag)&1) << 1
+	if getField(match[:], parserL2SvlanTag) != 0 {
 		hl[9] |= 1
-	} else if get(match[:], "fte_match_set_lyr_2_4", "cvlan_tag") != 0 {
+	} else if getField(match[:], parserL2CvlanTag) != 0 {
 		hl[9] |= 2
 	}
 	selectors := [44]int{}
@@ -151,7 +151,7 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 			continue
 		}
 		if src >= 114 && src < 116 && !knownSource {
-			return tag, selectorError(context, "source vport has no GVMI mapping", Field{Label: "source vport", Value: fmt.Sprint(uint16(get(match[64:], "fte_match_set_misc", "source_port") & 0xffff))}, Field{Label: "selector tag byte", Value: fmt.Sprint(i)}, Field{Label: "parser byte offset", Value: fmt.Sprint(src)}, Field{Label: "selector mask", Value: fmt.Sprintf("%#02x", mask)})
+			return tag, selectorError(context, "source vport has no GVMI mapping", Field{Label: "source vport", Value: fmt.Sprint(uint16(getField(match[64:], parserMiscSourcePort) & 0xffff))}, Field{Label: "selector tag byte", Value: fmt.Sprint(i)}, Field{Label: "parser byte offset", Value: fmt.Sprint(src)}, Field{Label: "selector mask", Value: fmt.Sprintf("%#02x", mask)})
 		}
 		allowed := selectorMask(src)
 		if mask & ^allowed != 0 {
@@ -190,7 +190,7 @@ func selectorMask(src int) byte {
 // Live vendor RTC5 tags confirm ESP BWC3/extended0 and ICMP BWC0/extended3.
 // AH and unsupported protocols retain unknown L4 classification.
 func selectHeaderTypes(header []byte) (l3, bwc, extended byte) {
-	switch get(header, "fte_match_set_lyr_2_4", "ip_version") {
+	switch getField(header, parserL2IpVersion) {
 	case 4:
 		l3 = 1
 	case 6:
@@ -198,10 +198,10 @@ func selectHeaderTypes(header []byte) (l3, bwc, extended byte) {
 	default:
 		return
 	}
-	if get(header, "fte_match_set_lyr_2_4", "frag") != 0 {
+	if getField(header, parserL2Frag) != 0 {
 		return
 	}
-	switch get(header, "fte_match_set_lyr_2_4", "ip_protocol") {
+	switch getField(header, parserL2IpProtocol) {
 	case 6:
 		bwc, extended = 1, 1
 	case 17:

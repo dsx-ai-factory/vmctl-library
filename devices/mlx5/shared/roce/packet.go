@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"hash/crc32"
+	"slices"
 )
 
 const (
@@ -50,23 +51,51 @@ func checksum(b []byte) uint16 {
 	}
 	return ^uint16(s)
 }
-func icrc(b []byte) uint32 {
-	// Invariant CRC covers eight all-ones pseudo-LRH bytes and the IP packet.
-	c := make([]byte, 8+len(b))
-	for i := range 8 {
-		c[i] = 255
+
+// Four-byte folding keeps the small invariant header allocation-free without
+// making ACK checksums pay for a byte-at-a-time dependency chain. This table is
+// initialized once and shared read-only by all device instances.
+var icrcHeaderTable = func() [4][256]uint32 {
+	var tables [4][256]uint32
+	tables[0] = *crc32.IEEETable
+	for n := 1; n < len(tables); n++ {
+		for i, previous := range tables[n-1] {
+			tables[n][i] = tables[0][byte(previous)] ^ (previous >> 8)
+		}
 	}
-	copy(c[8:], b)
-	c[9] = 255
-	c[16] = 255
-	c[18] = 255
-	c[19] = 255 // IPv4 TOS, TTL, checksum
-	c[34] = 255
-	c[35] = 255 // UDP checksum
-	c[40] = 255 // reserved byte above BTH destination QPN
-	return crc32.ChecksumIEEE(c)
+	return tables
+}()
+
+func icrc(b []byte) uint32 {
+	// Only the fixed IP/UDP/BTH header contains invariant fields. Keep that
+	// prefix on the stack and feed the unmodified remainder directly to CRC.
+	var header [8 + 40]byte
+	for i := range 8 {
+		header[i] = 255
+	}
+	copy(header[8:], b[:40])
+	header[9] = 255
+	header[16] = 255
+	header[18] = 255
+	header[19] = 255 // IPv4 TOS, TTL, checksum
+	header[34] = 255
+	header[35] = 255 // UDP checksum
+	header[40] = 255 // reserved byte above BTH destination QPN
+	// crc32's architecture-dispatch helpers let a local slice escape. Fold
+	// this short prefix directly, then use the accelerated helper for payload.
+	crc := ^uint32(0)
+	for i := 0; i < len(header); i += 4 {
+		crc ^= binary.LittleEndian.Uint32(header[i:])
+		crc = icrcHeaderTable[3][byte(crc)] ^ icrcHeaderTable[2][byte(crc>>8)] ^
+			icrcHeaderTable[1][byte(crc>>16)] ^ icrcHeaderTable[0][byte(crc>>24)]
+	}
+	return crc32.Update(^crc, crc32.IEEETable, b[40:])
 }
-func Encode(p Packet) ([]byte, error) {
+func Encode(p Packet) ([]byte, error) { return AppendEncode(nil, p) }
+
+// AppendEncode appends a wire frame to dst. Payload must not overlap the
+// destination region being appended. Validation errors leave dst unchanged.
+func AppendEncode(dst []byte, p Packet) ([]byte, error) {
 	if p.DSCP > 63 || p.ECN > 3 {
 		return nil, fmt.Errorf("RoCE traffic class exceeds DSCP or ECN bounds")
 	}
@@ -89,7 +118,12 @@ func Encode(p Packet) ([]byte, error) {
 		return nil, fmt.Errorf("CNP has no PSN, ACK request, or payload")
 	}
 	pad := (-len(p.Payload)) & 3
-	b := make([]byte, 14+20+8+12+extension+len(p.Payload)+pad+4)
+	start := len(dst)
+	size := 14 + 20 + 8 + 12 + extension + len(p.Payload) + pad + 4
+	dst = slices.Grow(dst, size)
+	dst = dst[:start+size]
+	clear(dst[start:])
+	b := dst[start:]
 	copy(b, p.DestinationMAC[:])
 	copy(b[6:], p.SourceMAC[:])
 	binary.BigEndian.PutUint16(b[12:], 0x800)
@@ -142,7 +176,7 @@ func Encode(p Packet) ([]byte, error) {
 	}
 	copy(b[54+extension:], p.Payload)
 	binary.LittleEndian.PutUint32(b[len(b)-4:], icrc(b[14:len(b)-4]))
-	return b, nil
+	return dst, nil
 }
 func IsPacket(b []byte) bool {
 	return len(b) >= 42 && binary.BigEndian.Uint16(b[12:]) == 0x800 && b[14] == 0x45 && b[23] == 17 && binary.BigEndian.Uint16(b[36:]) == 4791

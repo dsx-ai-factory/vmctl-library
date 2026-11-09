@@ -10,16 +10,16 @@ import (
 )
 
 func ValidRSSSelectors(ctx []byte) bool {
-	outer := wire.Section(ctx, "tirc", "rx_hash_field_selector_outer")
-	inner := wire.Section(ctx, "tirc", "rx_hash_field_selector_inner")
+	outer := wire.SectionField(ctx, rssTirRxHashFieldSelectorOuter)
+	inner := wire.SectionField(ctx, rssTirRxHashFieldSelectorInner)
 	for _, s := range [][]byte{outer, inner} {
-		f := wire.Get(s, "rx_hash_field_select", "selected_fields")
-		if f & ^uint64(31) != 0 || f&16 != 0 && (f&12 != 0 || wire.Get(s, "rx_hash_field_select", "l4_prot_type") != 0) {
+		f := wire.GetField(s, rssSelectorSelectedFields)
+		if f & ^uint64(31) != 0 || f&16 != 0 && (f&12 != 0 || wire.GetField(s, rssSelectorL4ProtType) != 0) {
 			return false
 		}
 	}
-	if wire.Get(inner, "rx_hash_field_select", "selected_fields") != 0 {
-		return wire.Get(ctx, "tirc", "tunneled_offload_en") == 1 && wire.Get(outer, "rx_hash_field_select", "selected_fields") == 0
+	if wire.GetField(inner, rssSelectorSelectedFields) != 0 {
+		return wire.GetField(ctx, rssTirTunneledOffloadEn) == 1 && wire.GetField(outer, rssSelectorSelectedFields) == 0
 	}
 	return true
 }
@@ -30,12 +30,12 @@ func PacketMatch(frame []byte) [512]byte {
 		_, _, udp, _, _ := BoundedIP(frame)
 		// misc5 tunnel_header_0/1 preserve the complete validated VXLAN header.
 		copy(match[400:408], frame[udp+8:udp+16])
-		wire.Set(match[64:], "fte_match_set_misc", "vxlan_vni", uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
+		wire.SetField(match[64:], parserMiscVxlanVni, uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
 	}
 	if inner := VxlanInner(frame); inner != nil {
 		parsed := PacketMatchOuter(inner) // Exactly one tunnel layer; no recursion.
 		copy(match[128:192], parsed[:64])
-		wire.Set(match[64:], "fte_match_set_misc", "inner_esp_spi", wire.Get(parsed[64:], "fte_match_set_misc", "outer_esp_spi"))
+		wire.SetField(match[64:], parserMiscInnerEspSpi, wire.GetField(parsed[64:], parserMiscOuterEspSpi))
 	}
 	return match
 }
@@ -226,34 +226,33 @@ func PacketMatchOuter(frame []byte) [512]byte {
 	if len(frame) < 14 {
 		return match
 	}
-	const layout = "fte_match_set_lyr_2_4"
-	wire.Set(match[:], layout, "dmac_47_16", uint64(binary.BigEndian.Uint32(frame[:4])))
-	wire.Set(match[:], layout, "dmac_15_0", uint64(binary.BigEndian.Uint16(frame[4:6])))
-	wire.Set(match[:], layout, "smac_47_16", uint64(binary.BigEndian.Uint32(frame[6:10])))
-	wire.Set(match[:], layout, "smac_15_0", uint64(binary.BigEndian.Uint16(frame[10:12])))
+	wire.SetField(match[:], parserL2Dmac4716, uint64(binary.BigEndian.Uint32(frame[:4])))
+	wire.SetField(match[:], parserL2Dmac150, uint64(binary.BigEndian.Uint16(frame[4:6])))
+	wire.SetField(match[:], parserL2Smac4716, uint64(binary.BigEndian.Uint32(frame[6:10])))
+	wire.SetField(match[:], parserL2Smac150, uint64(binary.BigEndian.Uint16(frame[10:12])))
 	ether := binary.BigEndian.Uint16(frame[12:14])
 	ip := 14
 	if (ether == 0x8100 || ether == 0x88a8) && len(frame) >= 18 {
-		name := "cvlan_tag"
+		vlanField := parserL2CvlanTag
 		if ether == 0x88a8 {
-			name = "svlan_tag"
+			vlanField = parserL2SvlanTag
 		}
-		wire.Set(match[:], layout, name, 1)
+		wire.SetField(match[:], vlanField, 1)
 		tag := uint64(binary.BigEndian.Uint16(frame[14:16]))
-		wire.Set(match[:], layout, "first_vid", tag&0xfff)
-		wire.Set(match[:], layout, "first_cfi", tag>>12&1)
-		wire.Set(match[:], layout, "first_prio", tag>>13)
+		wire.SetField(match[:], parserL2FirstVid, tag&0xfff)
+		wire.SetField(match[:], parserL2FirstCfi, tag>>12&1)
+		wire.SetField(match[:], parserL2FirstPrio, tag>>13)
 		ether = binary.BigEndian.Uint16(frame[16:18])
 		ip = 18
 	}
-	wire.Set(match[:], layout, "ethertype", uint64(ether))
+	wire.SetField(match[:], parserL2Ethertype, uint64(ether))
 	var protocol byte
 	if ether == 0x800 && len(frame) >= ip+20 && frame[ip]>>4 == 4 {
-		wire.Set(match[:], layout, "ip_version", 4)
-		wire.Set(match[:], layout, "ttl_hoplimit", uint64(frame[ip+8]))
+		wire.SetField(match[:], parserL2IpVersion, 4)
+		wire.SetField(match[:], parserL2TtlHoplimit, uint64(frame[ip+8]))
 		protocol = frame[ip+9]
-		wire.Set(match[:], layout, "ip_dscp", uint64(frame[ip+1]>>2))
-		wire.Set(match[:], layout, "ip_ecn", uint64(frame[ip+1]&3))
+		wire.SetField(match[:], parserL2IpDscp, uint64(frame[ip+1]>>2))
+		wire.SetField(match[:], parserL2IpEcn, uint64(frame[ip+1]&3))
 		header := int(frame[ip]&15) * 4
 		total := int(binary.BigEndian.Uint16(frame[ip+2:]))
 		if header >= 20 && total >= header && total <= len(frame)-ip {
@@ -261,11 +260,11 @@ func PacketMatchOuter(frame []byte) [512]byte {
 			copy(match[60:64], frame[ip+16:ip+20])
 		}
 		if binary.BigEndian.Uint16(frame[ip+6:ip+8])&0x3fff != 0 {
-			wire.Set(match[:], layout, "frag", 1)
+			wire.SetField(match[:], parserL2Frag, 1)
 		}
 	} else if ether == 0x86dd && len(frame) >= ip+40 && frame[ip]>>4 == 6 {
-		wire.Set(match[:], layout, "ip_version", 6)
-		wire.Set(match[:], layout, "ttl_hoplimit", uint64(frame[ip+7]))
+		wire.SetField(match[:], parserL2IpVersion, 6)
+		wire.SetField(match[:], parserL2TtlHoplimit, uint64(frame[ip+7]))
 		protocol = frame[ip+6]
 		// Empty IPv6 payloads still have valid base addresses, including
 		// the temporary NAT64 header before later actions restore its length.
@@ -274,58 +273,58 @@ func PacketMatchOuter(frame []byte) [512]byte {
 			copy(match[48:64], frame[ip+24:ip+40])
 		}
 		traffic := (frame[ip]&15)<<4 | frame[ip+1]>>4
-		wire.Set(match[:], layout, "ip_dscp", uint64(traffic>>2))
-		wire.Set(match[:], layout, "ip_ecn", uint64(traffic&3))
+		wire.SetField(match[:], parserL2IpDscp, uint64(traffic>>2))
+		wire.SetField(match[:], parserL2IpEcn, uint64(traffic&3))
 	}
-	wire.Set(match[:], layout, "ip_protocol", uint64(protocol))
+	wire.SetField(match[:], parserL2IpProtocol, uint64(protocol))
 	// Transport fields require a complete, unfragmented IP datagram and a
 	// valid direct TCP/UDP header. Ethernet padding is never a port source.
 	_, end, l4, transport, valid := BoundedIP(frame)
 	if valid && ValidTransportHeader(frame, l4, end, transport) {
-		prefix := "tcp"
+		sport, dport := parserL2TcpSport, parserL2TcpDport
 		if transport == 17 {
-			prefix = "udp"
+			sport, dport = parserL2UdpSport, parserL2UdpDport
 		}
-		wire.Set(match[:], layout, prefix+"_sport", uint64(binary.BigEndian.Uint16(frame[l4:])))
-		wire.Set(match[:], layout, prefix+"_dport", uint64(binary.BigEndian.Uint16(frame[l4+2:])))
+		wire.SetField(match[:], sport, uint64(binary.BigEndian.Uint16(frame[l4:])))
+		wire.SetField(match[:], dport, uint64(binary.BigEndian.Uint16(frame[l4+2:])))
 		if transport == 6 {
-			wire.Set(match[:], layout, "tcp_flags", uint64(binary.BigEndian.Uint16(frame[l4+12:])&0x1ff))
-			wire.Set(match[256:], "fte_match_set_misc3", "outer_tcp_seq_num", uint64(binary.BigEndian.Uint32(frame[l4+4:l4+8])))
+			wire.SetField(match[:], parserL2TcpFlags, uint64(binary.BigEndian.Uint16(frame[l4+12:])&0x1ff))
+			wire.SetField(match[256:], parserMisc3OuterTcpSeqNum, uint64(binary.BigEndian.Uint32(frame[l4+4:l4+8])))
 		}
 	}
 	// The shared TCP/ICMP selector starts with ICMP type and code. Require
 	// the complete base ICMP header within IP bounds, never Ethernet padding.
 	if valid && end-l4 >= 8 {
-		prefix := ""
+		var typeField, codeField wire.Field
 		if ether == 0x800 && transport == 1 {
-			prefix = "icmp"
+			typeField, codeField = parserMisc3IcmpType, parserMisc3IcmpCode
 		} else if ether == 0x86dd && transport == 58 {
-			prefix = "icmpv6"
+			typeField, codeField = parserMisc3Icmpv6Type, parserMisc3Icmpv6Code
 		}
-		if prefix != "" {
-			wire.Set(match[256:], "fte_match_set_misc3", prefix+"_type", uint64(frame[l4]))
-			wire.Set(match[256:], "fte_match_set_misc3", prefix+"_code", uint64(frame[l4+1]))
+		if typeField.Width != 0 {
+			wire.SetField(match[256:], typeField, uint64(frame[l4]))
+			wire.SetField(match[256:], codeField, uint64(frame[l4+1]))
 		}
 	}
 	// AH/ESP SPI is parser-owned misc state. Honor IP and security-header
 	// bounds independently of the legacy transport parser; padding is not IP.
 	if spi, ok := OuterIPSecSPI(frame, ip, ether); ok {
-		wire.Set(match[64:], "fte_match_set_misc", "outer_esp_spi", uint64(spi))
+		wire.SetField(match[64:], parserMiscOuterEspSpi, uint64(spi))
 	}
 	return match
 }
 
 func RssHash(tir []byte, match [512]byte) uint32 {
-	selector := wire.Section(tir, "tirc", "rx_hash_field_selector_outer")
-	inner := wire.Section(tir, "tirc", "rx_hash_field_selector_inner")
-	if wire.Get(inner, "rx_hash_field_select", "selected_fields") != 0 {
+	selector := wire.SectionField(tir, rssTirRxHashFieldSelectorOuter)
+	inner := wire.SectionField(tir, rssTirRxHashFieldSelectorInner)
+	if wire.GetField(inner, rssSelectorSelectedFields) != 0 {
 		selector = inner
 		copy(match[:64], match[128:192])
-		wire.Set(match[64:], "fte_match_set_misc", "outer_esp_spi", wire.Get(match[64:], "fte_match_set_misc", "inner_esp_spi"))
+		wire.SetField(match[64:], parserMiscOuterEspSpi, wire.GetField(match[64:], parserMiscInnerEspSpi))
 	}
-	fields := wire.Get(selector, "rx_hash_field_select", "selected_fields")
+	fields := wire.GetField(selector, rssSelectorSelectedFields)
 	tuple := make([]byte, 0, 36)
-	ip6 := wire.Get(selector, "rx_hash_field_select", "l3_prot_type") != 0
+	ip6 := wire.GetField(selector, rssSelectorL3ProtType) != 0
 	if fields&1 != 0 {
 		if ip6 {
 			tuple = append(tuple, match[32:48]...)
@@ -341,7 +340,7 @@ func RssHash(tir []byte, match [512]byte) uint32 {
 		}
 	}
 	offset := 20
-	if wire.Get(selector, "rx_hash_field_select", "l4_prot_type") != 0 {
+	if wire.GetField(selector, rssSelectorL4ProtType) != 0 {
 		offset = 28
 	}
 	if fields&4 != 0 {
@@ -352,10 +351,10 @@ func RssHash(tir []byte, match [512]byte) uint32 {
 	}
 	if fields&16 != 0 {
 		var spi [4]byte
-		binary.BigEndian.PutUint32(spi[:], wire.Get32(match[64:], "fte_match_set_misc", "outer_esp_spi"))
+		binary.BigEndian.PutUint32(spi[:], wire.Get32Field(match[64:], parserMiscOuterEspSpi))
 		tuple = append(tuple, spi[:]...)
 	}
-	key := wire.Section(tir, "tirc", "rx_hash_toeplitz_key")
+	key := wire.SectionField(tir, rssTirRxHashToeplitzKey)
 	if len(tuple)*8+32 > len(key)*8 {
 		return 0 // Unsupported overlong tuple; owned TIR validation rejects it.
 	}

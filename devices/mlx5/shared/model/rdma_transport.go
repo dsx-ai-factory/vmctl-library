@@ -150,6 +150,14 @@ func (m *Model) prepareRDMA(id uint32, q *rdmaQP) (*rdmaSend, error) {
 	copy(p.DestinationMAC[:], q.context[62:68])
 	copy(p.SourceIP[:], source[12:16])
 	copy(p.DestinationIP[:], q.context[52:56])
+	// A send owns its complete wire image until ACK/retry retirement. Allocate
+	// one backing buffer for all segments rather than one buffer per packet;
+	// never recycle it while another in-flight send may still reference it.
+	frameCount := max(1, (len(data)+int(chunk)-1)/int(chunk))
+	s.frames = make([][]byte, 0, frameCount)
+	// Bound each frame by Ethernet, IPv4, UDP, BTH, RETH, padding and ICRC.
+	const writeOverhead = 14 + 20 + 8 + 12 + 16 + 3 + 4
+	wire := make([]byte, 0, len(data)+frameCount*writeOverhead)
 	for offset := 0; offset < len(data) || offset == 0; {
 		n := min(int(chunk), len(data)-offset)
 		p.PSN = psn
@@ -164,11 +172,14 @@ func (m *Model) prepareRDMA(id uint32, q *rdmaQP) (*rdmaSend, error) {
 		default:
 			p.Opcode = roce.WriteMiddle
 		}
-		frame, err := roce.Encode(p)
+		start := len(wire)
+		var err error
+		wire, err = roce.AppendEncode(wire, p)
 		if err != nil {
 			return nil, err
 		}
-		s.frames = append(s.frames, frame)
+		// An append to one frame must not overwrite a later segment.
+		s.frames = append(s.frames, wire[start:len(wire):len(wire)])
 		offset += n
 		psn = (psn + 1) & 0xffffff
 		if n == 0 {

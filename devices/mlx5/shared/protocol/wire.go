@@ -91,7 +91,11 @@ func SetField(b []byte, f Field, value uint64) {
 }
 
 func Section(b []byte, layout, name string) []byte {
-	f := Lookup(layout, name)
+	return SectionField(b, Lookup(layout, name))
+}
+
+// SectionField selects a section using an already-resolved field descriptor.
+func SectionField(b []byte, f Field) []byte {
 	start := f.Offset / 8
 	end := len(b)
 	if f.Width != 0 {
