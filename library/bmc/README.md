@@ -5,9 +5,9 @@ SPDX-License-Identifier: MIT
 
 # Standalone BMC images
 
-`library/bmc-amd64` and `library/bmc-arm64` contain the pinned, patched
-`bmc-mock` application, Podman, the VM power/media adapter, and their startup
-service. A fresh VM with a declared power target starts Redfish without another
+`library/bmc-amd64` and `library/bmc-arm64` contain the `vm-bmc-mock`
+application (upstream `bmc-mock` with the [VM adapter](#vm-adapter)), Podman,
+the `vm-bmc-virsh` power/media shim, and their startup service. A fresh VM with a declared power target starts Redfish without another
 image layer, a registry, or internet access. Readiness checks the running service
 and its Redfish endpoint.
 
@@ -49,8 +49,9 @@ There is no NICo controller or application-image environment variable required.
 ## Build
 
 Use the matching source-staging hook before the normal image build. It copies
-only the adapter sources, their local Go dependencies, pinned toolchain metadata,
-and the mock application's source pin and patches into the recipe's `inputs/`.
+only the shim sources, their local Go dependencies, pinned toolchain metadata,
+the adapter crate, and the mock application's source pin into the
+recipe's `inputs/`.
 The host needs Python 3; compilation and container builds run inside the image
 builder after the image cache check. Native builds avoid cross-build emulation.
 
@@ -68,18 +69,70 @@ vm image build -t library/bmc-amd64:latest "$(realpath library/bmc/build)"
 Omit the ARM64 accelerator/CPU overrides when deliberately building under TCG.
 The existing emulation defaults remain available.
 
-The image builder compiles the adapter with the Go toolchain pinned by `go.mod`
-and builds the checksum-verified, patched mock application using Podman. The
-upstream Dockerfile pins its Rust and runtime images by digest. Builders use
+The image builder compiles the shim with the Go toolchain pinned by `go.mod`.
+It then assembles the checksum-verified upstream workspace with the adapter as a
+member ([`bmc-mock/assemble.sh`](bmc-mock/assemble.sh)) and builds it using
+Podman with [`bmc-mock/Containerfile`](bmc-mock/Containerfile), which pins the
+same Rust and runtime images by digest as upstream's bmc-mock Dockerfile. Builders use
 4 CPUs, 16 GiB RAM, and an 80 GiB disk; runtime defaults remain 1 CPU and 1 GiB
 RAM. Generated binaries and container archives are not host cache inputs.
 Nothing is published to a registry by these commands. First boot starts the
 service after loading deployment configuration; it does not download software.
 
+## VM adapter
+
+[`adapter/`](adapter/) is the `vm-bmc-mock` crate. It runs upstream
+`bmc-mock` unchanged, as a library, on the library seams upstream added for
+embedding applications: a router extension inside bmc-mock's Redfish
+middleware, a virtual-media drive lock, an exclusive libvirt session, and a
+restart-semantics flag. On top of them it adds what is specific to these VMs:
+
+- **Restart semantics.** It tells the libvirt backend that a reset or reboot
+  relaunches the target from its saved definition, as the vm daemon does, so
+  restarts reapply the boot order and consume a Redfish one-time override.
+- **Media identity.** An inserted read-only medium reports its opaque identity
+  under `Oem.VM.MediaId` on its VirtualMedia resource, read from the shim's
+  `domblklist --details` `vm-media://ID` source.
+- **One-time media boot.** `VirtualMedia/{id}/Actions/Oem/VM.BootOnce` takes the
+  `Image` and `MediaId` the drive reported, checks them under the drive's lock,
+  and selects that exact medium through the shim's `boot-selection`,
+  `boot-default` and `boot-once-media` commands before starting or resetting
+  the target in the same libvirt session. It does not change ordinary Redfish
+  boot policy: a pending Redfish one-time override stays pending for the next
+  Redfish reset. A retry of an accepted boot does not reset again.
+- **Launch options.** It accepts the libvirt-mode options of upstream
+  `bmc-mock` that [`run-bmc-mock.sh`](run-bmc-mock.sh) passes, and also accepts
+  the NVSwitch tray profiles as host-role BMCs.
+
+The shim ([`shims/virsh`](shims/virsh)) owns the VM side of this contract: it
+translates the backend's virsh commands for the vm daemon and keeps the media
+selection. The adapter speaks the shim's protocol only through the backend's
+libvirt session, and the shim needs no change for it.
+
+The adapter is a member of the pinned infra-controller workspace, like
+`library/nvswitch/nvos-sim`. To work on it outside an image build, run
+[`bmc-mock/test.sh`](bmc-mock/test.sh), or assemble the workspace yourself:
+
+```sh
+work=$(mktemp -d)
+workspace=$(sh library/bmc/bmc-mock/assemble.sh "$work")
+cd "$workspace"
+cargo test --package vm-bmc-mock
+cargo clippy --package vm-bmc-mock --all-targets -- -D warnings
+```
+
+`assemble.sh` copies `adapter/` to the workspace's `crates/vm-bmc-mock`, so edit
+the copy in this repository and assemble again, or link it into an extracted
+workspace. Format with the workspace's `rustfmt.toml` (nightly `cargo fmt`).
+When the adapter's dependencies change, regenerate
+[`adapter/Cargo.lock.patch`](adapter/Cargo.lock.patch) as the diff between the
+pinned archive's `Cargo.lock` and the workspace's.
+
 ## Verification
 
 ```sh
 python3 -m unittest discover -s library/bmc/tests/unit
+./library/bmc/bmc-mock/test.sh
 python3 library/bmc/tests/standalone/run.py --arch arm64
 ```
 
@@ -89,7 +142,7 @@ or external egress;
 Redfish is probed through guest-local HTTPS. It checks container identity and
 actual isolated power transitions, then removes every fixture VM. Use `--image`
 to test a newly built candidate without replacing the library tag. Existing
-power/media adapter and account-persistence suites remain applicable.
+power/media shim and account-persistence suites remain applicable.
 
 
 ## Qualification on spark2 (2026-10-14)

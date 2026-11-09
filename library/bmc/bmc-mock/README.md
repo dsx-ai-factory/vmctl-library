@@ -5,49 +5,52 @@ SPDX-License-Identifier: MIT
 
 # Pinned NICo `bmc-mock`
 
-This directory builds NVIDIA's public [`infra-controller`](https://github.com/NVIDIA/infra-controller)
-`bmc-mock` at [`5bd234db9575ebb88bcc0b12a37c1c7c1e072575`](https://github.com/NVIDIA/infra-controller/tree/5bd234db9575ebb88bcc0b12a37c1c7c1e072575/crates/bmc-mock).
-[`source.env`](source.env) pins the commit, immutable archive URL, and SHA-256.
-The NICo controller and Scout retain their separate default in
-[`library/nico/source.env`](../../nico/source.env); advancing this BMC pin does
-not advance their revision.
+This directory builds the VM BMC application: the [`vm-bmc-mock`](../adapter/)
+adapter on NVIDIA's public [`infra-controller`](https://github.com/NVIDIA/infra-controller)
+`bmc-mock` library. [`source.env`](source.env) pins the commit, immutable
+archive URL, and SHA-256. The NICo controller and Scout retain their separate
+default in [`library/nico/source.env`](../../nico/source.env); advancing this
+BMC pin does not advance their revision.
 
-Upstream now supplies all five DPU firmware CLI options and account persistence.
-The former `configurable-dpu-firmware.patch` and `persistent-accounts.patch` have
-been removed. Six downstream patches remain:
+The pin is the upstream merge commit of
+[NVIDIA/infra-controller#8857](https://github.com/NVIDIA/infra-controller/pull/8857),
+which adds the library seams the adapter uses.
 
-| Patch | Behavior retained | Regression |
-|---|---|---|
-| [`persistent-libvirt-boot-order.patch`](persistent-libvirt-boot-order.patch) | Reapply boot selection before resets as well as cold starts on `vm:///system` | Consecutive network-first resets |
-| [`once-libvirt-boot-override.patch`](once-libvirt-boot-override.patch) | Consume a one-time override after a successful VM reset/reboot and restore persistent order | All boot actions, following disk boot, continuous overrides, failed reset, and power-off |
-| [`dpu-config-media.patch`](dpu-config-media.patch) | Expose the DPU's read-only `ConfigCd` with the libvirt backend | Generated DPU media selection |
-| [`boot-once-virtual-media.patch`](boot-once-virtual-media.patch) | Boot an exact inserted medium through the VM adapter | Identity checks, retry states, cancellation and boot failures, and Redfish-to-actor completion |
-| [`hpe-warm-reset.patch`](hpe-warm-reset.patch) | Translate HPE `GracefulRestart` to backend `ForceRestart` | HPE host, Dell host, and BlueField-in-HPE reset/shutdown semantics |
-| [`nvswitch-tray-profiles.patch`](nvswitch-tray-profiles.patch) | Accept the NVSwitch tray profiles (`nvidia_switch_nd5200_ld`, `nvidia_switch_n5700_ld`) as host-role BMCs whose `System_0` controls the tray's power; power shelves stay rejected | Switch chassis identity, NVOS MAC and serial, no DPUs; Redfish reset reaches the power backend |
+The adapter and upstream replace the former downstream patches and their Rust
+regressions (`tests/command_line.rs`, `tests/contracts.rs`):
 
-The boot-order adaptations are scoped to `vm:///system`. Native libvirt retains
-upstream's reset/reboot behavior. The mock's asynchronous actor owns backend
-operations; the explicit media action awaits its result so a failed media boot
-is not acknowledged as successful.
+| Former patch | Now |
+|---|---|
+| `persistent-libvirt-boot-order.patch` | Upstream restart-semantics flag (`restart_loads_persistent_definition`), which the adapter sets |
+| `once-libvirt-boot-override.patch` | The same upstream flag: a completed reset or reboot consumes a one-time override |
+| `dpu-config-media.patch` | Upstream; the adapter configures the DPU's `ConfigCd` |
+| `boot-once-virtual-media.patch` | The adapter's `Oem.VM.MediaId` and `#VM.BootOnce` |
+| `nvswitch-tray-profiles.patch` | Upstream gives trays power callbacks; the adapter's CLI accepts the tray profiles |
 
-## Explicit media boot
+| `hpe-warm-reset.patch` | The adapter's opt-in `--hpe-ilo5-legacy-graceful-restart` (below) |
 
-With `vm:///system`, an inserted read-only `ConfigCd` reports its opaque identity
-under `Oem.VM.MediaId`. `VirtualMedia/ConfigCd/Actions/Oem/VM.BootOnce` requires
-both `Image` and `MediaId`, selects that exact medium, and starts or resets the
-target without changing ordinary Redfish boot policy. It cancels a pending
-network-once request; a different pending medium is rejected. A retry of a
-matching reserved or started attempt does not reset again. An uncertain attempt
-requires operator inspection.
+Upstream `bmc-mock` is built unpatched.
 
-The operation runs through upstream's sequential libvirt actor. Identity reads
-reconcile the requested media before returning, preserve identical content on
-retry, and propagate backend failures to the HTTP caller. Other libvirt backends
-do not gain the VM-specific action's behavior.
+### HPE iLO 5 legacy `GracefulRestart`
+
+With `--hpe-ilo5-legacy-graceful-restart`, a BMC whose Redfish service root
+reports vendor `HPE` runs a `ComputerSystem.Reset` with `ResetType`
+`GracefulRestart` as `ForceRestart`. That is what HPE iLO 5 firmware before 2.90
+did; HPE documents it as a defect fixed in 2.90 (advisory a00133982en_us).
+Current iLO firmware restarts gracefully, and the result depends on the
+operating system, so a host still in firmware may never restart.
+
+The option is off by default. Enable it only for a controller that sends
+`GracefulRestart` to HPE BMCs and relies on the old forced restart. It has no
+effect on BMCs of other vendors, including a BlueField DPU's BMC in an HPE host,
+or on other reset types. The launcher passes it when
+`BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART=true`. Adapter test:
+`hpe_ilo5_legacy_graceful_restart_is_opt_in`.
 
 ## Upstream firmware and persistence
 
-The launcher uses these upstream options:
+The launcher passes these upstream options, which the adapter accepts with
+upstream semantics:
 
 ```text
 --dpu-bmc-firmware VERSION
@@ -60,13 +63,14 @@ The launcher uses these upstream options:
 
 The guest directory remains mode 0700 and is mounted into each replacement
 container. Upstream reads the old patch's version-1 account document, including
-previously renamed usernames, without conversion. A regression loads that
-legacy document and verifies that its contents survive an upstream save.
+previously renamed usernames, without conversion. The adapter test
+`state_file_loads_a_legacy_account_snapshot` loads that legacy document and
+verifies that its accounts survive an upstream save.
 Deploy the new launcher and new mock image together: `--account-state-file` is
 no longer supported.
 
 Password updates persist asynchronously, with retries after failed saves and a
-final save during orderly shutdown. A successful Redfish PATCH does not promise
+final save during orderly shutdown (`SIGINT` or `SIGTERM`). A successful Redfish PATCH does not promise
 that storage is already durable. Invalid or unreadable state fails startup.
 The state file contains plaintext simulator credentials and belongs to the
 guest disk; deleting the VM deletes that state.
@@ -85,8 +89,12 @@ password changed.
 
 ## Build and test
 
-[`build.sh`](build.sh) verifies the archive digest, applies the five patches with
-fuzz disabled, and builds the OCI image. [`image-reference.sh`](image-reference.sh)
+[`assemble.sh`](assemble.sh) verifies the archive digest, extracts it, applies
+the carried patch with fuzz disabled, copies the adapter to
+`crates/vm-bmc-mock`, and applies the adapter's `Cargo.lock.patch`.
+[`build.sh`](build.sh) builds the OCI image from that workspace with
+[`Containerfile`](Containerfile), whose entrypoint is
+`/usr/local/bin/vm-bmc-mock`. [`image-reference.sh`](image-reference.sh)
 derives the default tag from the commit with a fixed `-vm` suffix:
 
 ```sh
@@ -94,20 +102,29 @@ derives the default tag from the commit with a fixed `-vm` suffix:
 ./library/bmc/bmc-mock/test.sh
 ```
 
-The test runner applies the same patches and compiles the library-owned Rust
-regressions in [`tests/`](tests/) inside the upstream crate, alongside upstream's
-own tests. This permits testing private backend behavior without adding public
-production APIs. It skips only the real-IPMI integration when `ipmitool` is
-unavailable. No VM or OCI publication is needed for these tests.
+The test runner assembles the same workspace, then runs the adapter's tests and
+clippy, and upstream `bmc-mock`'s own tests with the carried patch. It skips
+only the real-IPMI integration when `ipmitool` is unavailable. No VM or OCI
+publication is needed for these tests.
 
-To advance the pin, update its commit, URL, and digest together, port the patches,
-and run the regressions. The library build derives its local container reference from this pin. Rebuild the
-parent image that packages the BMC, then its children; building a child does not
-rebuild changed parent source. Patch-only changes retain the same tag, so
-existing guests may still hold an older locally cached image.
+To advance the pin, update its commit, URL, and digest together, port the
+carried patch, regenerate the adapter's `Cargo.lock.patch` if upstream's lock
+moved under it, and run the tests. The library build derives its local container
+reference from this pin. Rebuild the parent image that packages the BMC, then
+its children; building a child does not rebuild changed parent source.
+Adapter-only changes retain the same tag, so existing guests may still hold an
+older locally cached image.
 
+The BMC VM build uses `build.sh IMAGE_REFERENCE --local`, and other builds can
+use `build.sh IMAGE_REFERENCE --archive OUTPUT.tar`. These verify the same
+source pin, assemble the same workspace, load the result locally, and, for
+`--archive`, save a Docker archive without a registry push. The one-argument
+registry build remains available for existing controller builds; its image now
+runs the adapter.
 
-The BMC VM build uses `build.sh IMAGE_REFERENCE --archive OUTPUT.tar`. This
-verifies the same source pin and applies the same patches, loads the result
-locally, and saves a Docker archive without a registry push. The original
-one-argument registry build remains available for existing controller builds.
+Builds that cannot reach Docker Hub, Debian or crates.io directly can set
+`BMC_MOCK_RUST_IMAGE` and `BMC_MOCK_RUNTIME_IMAGE` (the same digests through a
+registry mirror), `BMC_MOCK_DEBIAN_MIRROR` (a bookworm mirror URL) and
+`BMC_MOCK_CARGO_REGISTRY` (a sparse registry URL, `sparse+https://...`).
+`build.sh` passes each one that is set to [`Containerfile`](Containerfile);
+unset, the build uses upstream's images and sources.
