@@ -11,6 +11,12 @@ import (
 // qosRegister shares state between kernel ACCESS_REG and MFT management access.
 // Only the embedded PF switch manager may configure the physical port.
 func (m *Model) qosRegister(id uint16, write bool, in, out []byte) bool {
+	// SF netdevs query physical pause state through mlx5_query_port_pause.
+	// Only this read is delegated; writes and other management registers retain
+	// the switch-manager ownership checks below.
+	if !write && id == portqos.PFCC && m.sf != nil && m.parent != nil {
+		return m.parent.qosRegister(id, false, in, out)
+	}
 	n := portqos.RegisterSize(id)
 	if n == 0 {
 		return false

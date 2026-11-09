@@ -153,3 +153,22 @@ The companion Weave example PR provides the pinned test adaptations, fixture
 reuse runner, and a separate functional assessment that never relabels the raw
 upstream result as passed. OCI artifacts, if published separately, belong in
 `nvcr.io/0494871591892252/devtech-core`.
+
+## Nico ASTRA follow-up (2026-11-09)
+
+Resource rejection logging now emits full inventories only with explicit debug
+tracing. This prevents a rejected command from synchronously dumping hundreds
+of thousands of resources. SF read-only PFCC requests delegate to the physical
+parent; writes and other ownership checks remain restricted. Regression tests
+cover both boundaries.
+
+The retained Spark4 Nico-managed fixture booted both tenant OSes and passed
+bidirectional HTTP and full-MTU ICMP over BF4 and all eight CX9/Weave PF pairs.
+A post-convergence check passed 48/48 packets. The fabric required separate
+routing domains for each plane and a common gateway MAC across a card's planes.
+Those are lab configuration changes, not DOCA Flow changes.
+
+The live builds include staged fixes and are not claimed to be a clean rebuild
+of this MR head. This was a custom functional probe, not a rerun of the upstream
+physical suite. RDMA, isolation, performance, BF4 secondary-path redundancy,
+and cold provisioning remain unqualified on this candidate.

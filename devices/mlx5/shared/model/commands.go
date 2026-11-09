@@ -46,7 +46,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 				return
 			}
 			m.ResourceTrace("mlx5 lifecycle vhca=%d opcode=%#x modifier=%#x uid=%d status=%#x request=%x response=%x", get(m.caps[:], "cmd_hca_cap", "vhca_id"), opcode, modifier, binary.BigEndian.Uint16(wireInput[2:4]), output[0], wireInput[:min(len(wireInput), 64)], output[:min(len(output), 64)])
-			if output[0] == 6 || output[0] == 0xf {
+			// Large live inventories must not turn an ordinary busy response
+			// into unbounded synchronous logging on the command event thread.
+			if m.ResourceTraceAll && (output[0] == 6 || output[0] == 0xf) {
 				m.traceResourceInventory()
 			}
 		}()
