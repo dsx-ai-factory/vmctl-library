@@ -177,6 +177,55 @@ func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, fac
 	return defaults, 0, nil
 }
 
+// InvalidateNVConfig discards one TLV's saved next-boot value (MNVDI), so its
+// next-boot reads return the default again. mlxconfig set --with_default sends
+// it for each TLV whose requested values are all defaults. Callers may
+// invalidate only what they may write; parameter-owned PCI settings already
+// equal their default, so invalidating them changes nothing.
+func (s *Store) InvalidateNVConfig(ctx context.Context, role Role, kind uint32) (byte, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return 0, err
+	}
+	if role != Host && role != DPU {
+		return 7, nil
+	}
+	switch kind {
+	case NVHostPrivilege, NVBaseMACGUID, NVBaseMACGUIDCap, NVGlobalPCICap:
+		// Privilege has its own authority; the rest are read-only.
+		return NVWriteDenied, nil
+	case NVInternalCPU:
+		if role != DPU {
+			return NVWriteDenied, nil
+		}
+	case NVGlobalPCI:
+	default:
+		if nvProfile(kind) == nil {
+			return 4, nil
+		}
+		if NVSupport(kind)&2 == 0 {
+			return NVWriteDenied, nil
+		}
+	}
+	if role == Host && s.state.Snapshot.Mode == ZeroTrust {
+		return NVWriteDenied, nil
+	}
+	if kind == NVGlobalPCI && s.state.ParameterControlled {
+		return 0, nil
+	}
+	if _, exists := s.state.NV[kind]; !exists {
+		return 0, nil
+	}
+	next := s.copyState()
+	delete(next.NV, kind)
+	next.Generation++
+	if err := s.commit(next); err != nil {
+		return 0, err
+	}
+	return 0, nil
+}
+
 // ResetNVConfig invalidates saved next-boot configuration. Active mode and
 // applied resources remain owned by the runtime control protocol.
 func (s *Store) ResetNVConfig(ctx context.Context, role Role) (byte, error) {
