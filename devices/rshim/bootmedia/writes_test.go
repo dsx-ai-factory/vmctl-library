@@ -10,9 +10,9 @@ import (
 	"os"
 	"testing"
 
+	"github.com/NVIDIA/vmctl/pkg/device"
 	filebackend "github.com/diskfs/go-diskfs/backend/file"
 	"github.com/diskfs/go-diskfs/filesystem/fat32"
-	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type countedMediaFile struct {

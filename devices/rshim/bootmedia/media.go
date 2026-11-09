@@ -18,12 +18,12 @@ import (
 	"io"
 	"os"
 
-	filebackend "github.com/diskfs/go-diskfs/backend/file"
-	"github.com/diskfs/go-diskfs/filesystem/fat32"
-	"github.com/diskfs/go-diskfs/partition/gpt"
 	"github.com/NVIDIA/vmctl/devices/rshim/bootstream"
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
 	"github.com/NVIDIA/vmctl/pkg/device"
+	filebackend "github.com/diskfs/go-diskfs/backend/file"
+	"github.com/diskfs/go-diskfs/filesystem/fat32"
+	"github.com/diskfs/go-diskfs/partition/gpt"
 	"github.com/ulikunitz/xz/lzma"
 )
 
