@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"slices"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 )
 
 // packetHeaders locates the outer IP and transport headers. Unadvertised tunnel

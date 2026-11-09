@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testfs"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 var errPersistence = errors.New("injected persistence failure")

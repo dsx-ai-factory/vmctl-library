@@ -4,10 +4,10 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 	"strconv"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/statistics"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
 )
 
 // SetStatistics is called before attachment, or before publishing a new child

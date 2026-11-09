@@ -8,8 +8,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/nvidia_gpu/model"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/nvidia_gpu/model"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type fakeUplink struct {

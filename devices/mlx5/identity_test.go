@@ -18,12 +18,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/internal/devicecore"
-	"github.com/nvidia-dev/vmctl/internal/devicecore/transport"
-	"github.com/nvidia-dev/vmctl/internal/devicefs"
-	"github.com/nvidia-dev/vmctl/internal/domain"
-	"github.com/nvidia-dev/vmctl/internal/subprocess"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/internal/devicecore"
+	"github.com/NVIDIA/vmctl/internal/devicecore/transport"
+	"github.com/NVIDIA/vmctl/internal/devicefs"
+	"github.com/NVIDIA/vmctl/internal/domain"
+	"github.com/NVIDIA/vmctl/internal/subprocess"
 )
 
 // Exercise the production setup and its VPD callback through the shared library,

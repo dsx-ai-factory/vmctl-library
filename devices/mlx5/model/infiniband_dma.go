@@ -6,7 +6,7 @@ package model
 import (
 	"fmt"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 type infiniBandMemory struct{ model *Model }

@@ -10,10 +10,10 @@ import (
 	"os"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/rshim/bootmedia"
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/rshim/bootmedia"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 const streamName = "boot-stream.bfb"

@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/nvidia-dev/vmctl/devices/nvidia_gpu/model"
+	"github.com/NVIDIA/vmctl/devices/nvidia_gpu/model"
 	"gopkg.in/yaml.v3"
 )
 

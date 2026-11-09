@@ -6,7 +6,7 @@ package model
 import (
 	"encoding/binary"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // Frozen key construction baseline, captured 2026-10-12 before direct extraction.

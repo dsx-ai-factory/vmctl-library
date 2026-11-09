@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 func ibQPQueryRequest(uid uint16, qpn uint32, size int) []byte {

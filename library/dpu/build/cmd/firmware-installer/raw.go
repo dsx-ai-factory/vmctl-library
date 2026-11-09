@@ -8,8 +8,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/internal/installermedia"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/installermedia"
 )
 
 // A slow, progressing disk write must not restart from zero every five minutes.

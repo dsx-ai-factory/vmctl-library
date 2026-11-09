@@ -4,8 +4,8 @@ package mlx5
 
 import (
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/asynclog"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/asynclog"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 	"log"
 	"sync"
 )

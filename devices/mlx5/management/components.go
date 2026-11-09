@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"math"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
 )
 
 // componentRegister implements the read-only firmware inventory used by flint.

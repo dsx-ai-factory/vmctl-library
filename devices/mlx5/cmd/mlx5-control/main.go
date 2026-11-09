@@ -15,9 +15,9 @@ import (
 	"os"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/guest"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/guest"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 func main() {
