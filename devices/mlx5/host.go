@@ -279,6 +279,10 @@ func setupClient(s *native.Setup, withControl bool) error {
 		if tl != nil && debugLogging(s) {
 			gateway.Trace = func(b []byte) { tl.Printf("mlx5 management request=%x", b[:min(len(b), 320)]) }
 		}
+		port := s.Port()
+		gateway.Log = func(format string, args ...any) {
+			log.Printf("mlx5 %s management: "+format, append([]any{port}, args...)...)
+		}
 		if err := s.PCIVendorCapability(24, gateway.Read, gateway.Write); err != nil {
 			return err
 		}
