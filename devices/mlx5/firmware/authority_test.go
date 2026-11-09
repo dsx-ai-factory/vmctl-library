@@ -400,8 +400,9 @@ func TestAuthorityAccessFailsAfterClose(t *testing.T) {
 }
 
 // A saved PF_TOTAL_SF change is pending on the register path, CURRENT
-// differing from NEXT, until the device authority starts again: its start is
-// the firmware start that applies the saved configuration.
+// differing from NEXT and MFRL reporting pci_rescan_required, until the device
+// authority starts again: its start is the firmware start that applies the
+// saved configuration.
 func TestAuthorityStartAppliesSavedNVConfig(t *testing.T) {
 	n := testNetwork()
 	directory := testfs.New(t)
@@ -417,7 +418,7 @@ func TestAuthorityStartAppliesSavedNVConfig(t *testing.T) {
 	sfs := bytes.Clone(factory)
 	binary.BigEndian.PutUint32(sfs, binary.BigEndian.Uint32(sfs)&^0xffff|30) // PF_TOTAL_SF=30
 	mnvda(ctx, t, a, mnvdaNext, sfs)
-	pending := func(a *Authority, current []byte) {
+	pending := func(a *Authority, current []byte, rescan bool) {
 		t.Helper()
 		if got := mnvda(ctx, t, a, mnvdaNext, nil); !bytes.Equal(got, sfs) {
 			t.Fatalf("NEXT %x, want %x", got, sfs)
@@ -425,15 +426,22 @@ func TestAuthorityStartAppliesSavedNVConfig(t *testing.T) {
 		if got := mnvda(ctx, t, a, mnvdaCurrent, nil); !bytes.Equal(got, current) {
 			t.Fatalf("CURRENT %x, want %x", got, current)
 		}
+		mfrl := make([]byte, 8)
+		if status, err := a.Access(ctx, control.DPU, 0x9028, false, mfrl); err != nil || status != 0 {
+			t.Fatalf("MFRL: status %d, err %v", status, err)
+		}
+		if got := binary.BigEndian.Uint32(mfrl[4:])>>31 == 1; got != rescan {
+			t.Fatalf("MFRL %x: pci_rescan_required %v, want %v", mfrl, got, rescan)
+		}
 	}
-	pending(a, factory)
+	pending(a, factory, true)
 
 	// The firmware restarts with the saved configuration.
 	if err := a.Close(); err != nil {
 		t.Fatal(err)
 	}
 	a = startTestAuthority(t, directory, packet.NewRouter(n["dpu"]))
-	pending(a, sfs)
+	pending(a, sfs, false)
 }
 
 // MNVDA access modes (header bits 23..22).

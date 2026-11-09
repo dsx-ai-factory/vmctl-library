@@ -144,8 +144,7 @@ func (s *Store) nvConfig(ctx context.Context, role Role, kind uint32, write, fac
 		defaults = make([]byte, 16)
 		binary.BigEndian.PutUint32(defaults, 1)
 	case NVGlobalPCI:
-		defaults = make([]byte, 12)
-		binary.BigEndian.PutUint32(defaults[4:], 0x80000002)
+		defaults = globalPCIDefaults()
 	case NVGlobalPCICap:
 		if write {
 			return nil, NVWriteDenied, nil
@@ -312,6 +311,56 @@ func (s *Store) ResetNVConfig(ctx context.Context, role Role) (byte, error) {
 		return 0, err
 	}
 	return 0, nil
+}
+
+// pfLayoutTLVs are the per-PF saved settings that change the PCI functions
+// the host enumerates. The model accepts changes only to PF_TOTAL_SF in them.
+var pfLayoutTLVs = [...]uint32{NVPFPCI, NVPFPCI | 1<<10}
+
+// PCIRescanRequired reports whether a saved setting that changes the PCI
+// functions the host enumerates is not yet applied. Firmware then reports
+// MFRL.pci_rescan_required: the PCI functions change when the setting takes
+// effect, so the host must enumerate them again.
+//
+// It uses the same applied values as MNVDA's CURRENT reads, so mlxfwreset
+// status sees the rescan only while it also lists the setting as pending:
+//   - per-PF layout (PF_TOTAL_SF): pending until the device authority's next
+//     start applies it (ApplyNVConfig);
+//   - SR-IOV and the VF count: pending until the host reset that activates
+//     them (Activate), as on the legacy path. Parameter-controlled devices
+//     never have a pending change, because they deny writes of other values.
+func (s *Store) PCIRescanRequired(ctx context.Context) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return false, err
+	}
+	if c := s.configuration(); c.Saved != c.Effective {
+		return true, nil
+	}
+	for _, kind := range pfLayoutTLVs {
+		defaults := nvProfile(kind)
+		if !bytes.Equal(s.nvSaved(kind, defaults), s.nvApplied(kind, defaults)) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// nvSaved returns the saved next-boot value of a TLV, or its default when none
+// is saved.
+func (s *Store) nvSaved(kind uint32, defaults []byte) []byte {
+	if data, ok := s.state.NV[kind]; ok {
+		return data
+	}
+	return defaults
+}
+
+// globalPCIDefaults is the factory global PCI TLV: SR-IOV enabled, two VFs.
+func globalPCIDefaults() []byte {
+	data := make([]byte, 12)
+	binary.BigEndian.PutUint32(data[4:], 0x80000002)
+	return data
 }
 
 func validNVData(kind uint32, data []byte) bool {
