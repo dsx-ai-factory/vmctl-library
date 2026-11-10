@@ -45,28 +45,30 @@ const (
 	logUnsupportedOpcode
 	logInvalidRequest
 	logNoAuthority
+	logAuthoritySend
 	logTimeout
 	logRegisterStatus
-	logSupport
 )
 
 // logClass groups events that share one budget, so that a CR-space sweep does
-// not use the budget for unsupported spaces or ICMD failures.
+// not use the budget for unsupported spaces or ICMD failures. Authority
+// failures have their own budget: routine register status failures early in
+// the life of a VM must not hide a later authority outage.
 type logClass uint8
 
 const (
 	logSpace logClass = iota
 	logAccess
 	logICMD
-	logDebug
+	logAuthority
 	logClasses
 )
 
 var logClassNames = [logClasses]string{
-	logSpace:  "unsupported VSC spaces",
-	logAccess: "unmodeled VSC accesses",
-	logICMD:   "ICMD failures",
-	logDebug:  "MNVQC replies",
+	logSpace:     "unsupported VSC spaces",
+	logAccess:    "unmodeled VSC accesses",
+	logICMD:      "ICMD request failures",
+	logAuthority: "ICMD authority failures",
 }
 
 func (e logEvent) class() logClass {
@@ -75,8 +77,8 @@ func (e logEvent) class() logClass {
 		return logSpace
 	case logUnmodeledRead, logUnmodeledWrite:
 		return logAccess
-	case logSupport:
-		return logDebug
+	case logNoAuthority, logAuthoritySend, logTimeout:
+		return logAuthority
 	}
 	return logICMD
 }
@@ -84,9 +86,9 @@ func (e logEvent) class() logClass {
 // logKey is one distinct logged event. Unused fields stay zero.
 type logKey struct {
 	event          logEvent
-	space, address uint32 // VSC space and address, ICMD opcode, or NV TLV type
+	space, address uint32 // VSC space and address, ICMD opcode, or NV access mode and TLV type
 	register       uint16
-	method, status byte
+	method, status byte // status is the register status or the send result
 }
 
 // Gateway implements the functional VSC, CR-space identity, ICMD semaphore and
@@ -109,13 +111,16 @@ type Gateway struct {
 	PrebootWrite func(uint32, uint32)
 	// Log, when set, reports gateway accesses the model does not serve and
 	// ICMD requests that fail: an unsupported opcode, an invalid register
-	// request, no authority or no reply, or a nonzero register status. Each
-	// distinct event is reported once; an unsupported VSC space is reported
-	// once for the space, not per address. At most gatewayLogLimit events are
-	// reported per class. Register payloads are not logged.
+	// request, no authority peer, a failed send to the authority, no reply, or
+	// a nonzero register status. Each distinct event is reported once; an
+	// unsupported VSC space is reported once for the space, not per address.
+	// At most gatewayLogLimit events are reported per class. Register payloads
+	// are not logged.
 	Log func(format string, args ...any)
-	// Debug, when set, also reports each distinct MNVQC support reply, under
-	// the same limits.
+	// Debug, when set, reports each successful MNVQC reply. It is not
+	// deduplicated or limited and keeps no state: the host sets it only at
+	// log_level=debug, where Trace also logs each request, and a dedup key
+	// per guest-chosen TLV type would let a guest grow memory without bound.
 	Debug func(format string, args ...any)
 	// logged and logCounts are not cleared by Reset: a guest that resets the
 	// function in a loop must not restart the log budget.
@@ -388,16 +393,38 @@ func (g *Gateway) submit() {
 	}
 	f := NewFrame(g.sequence, g.mailbox[:])
 	g.destination = authorityPeer(g.peers)
-	if g.destination == "" || g.peers.TrySend(g.destination, f[:]) != device.SendQueued {
+	if g.destination == "" {
 		reg, method := g.requestRegister()
 		if g.shouldLog(g.Log, logKey{event: logNoAuthority, register: reg, method: method}) {
-			g.Log("ICMD register %#x method %d: no authority peer %q (status %d)", reg, method, g.destination, icmdStatusNoAuthority)
+			g.Log("ICMD register %#x method %d: no authority peer (status %d)", reg, method, icmdStatusNoAuthority)
+		}
+		g.complete(icmdStatusNoAuthority)
+		return
+	}
+	if result := g.peers.TrySend(g.destination, f[:]); result != device.SendQueued {
+		reg, method := g.requestRegister()
+		if g.shouldLog(g.Log, logKey{event: logAuthoritySend, register: reg, method: method, status: byte(result)}) {
+			g.Log("ICMD register %#x method %d: authority %q %s (status %d)", reg, method, g.destination, sendFailure(result), icmdStatusNoAuthority)
 		}
 		g.complete(icmdStatusNoAuthority)
 		return
 	}
 	g.pending, g.deadline = f.ID(), time.Now().Add(2*time.Second)
 }
+
+// sendFailure describes a TrySend result other than SendQueued.
+func sendFailure(result device.SendResult) string {
+	switch result {
+	case device.SendFull:
+		return "queue full"
+	case device.SendDisconnected:
+		return "disconnected"
+	case device.SendUnauthorized:
+		return "not authorized"
+	}
+	return "rejected the request"
+}
+
 func (g *Gateway) complete(status uint32) {
 	g.pending = 0
 	g.command = g.command&0xffff0000 | status<<8
@@ -430,8 +457,10 @@ func (g *Gateway) poll() {
 }
 
 // noteReply logs a register reply with a nonzero status and, at debug level,
-// an MNVQC support reply. For the NV registers it names the TLV type, which
-// is in the reply as it was in the request.
+// each MNVQC support reply. For the NV registers it names the TLV type, which
+// is in the reply as it was in the request, and for MNVDA and MNVDI the key
+// also holds the access mode, so a failed CURRENT read and a failed NEXT read
+// of one TLV are logged separately.
 func (g *Gateway) noteReply() {
 	if g.Log == nil && g.Debug == nil {
 		return
@@ -440,19 +469,19 @@ func (g *Gateway) noteReply() {
 	status := g.mailbox[2]
 	word := func(i int) uint32 { return binary.BigEndian.Uint32(g.mailbox[20+4*i:]) }
 	if status == 0 {
-		if reg == registerMNVQC && g.shouldLog(g.Debug, logKey{event: logSupport, address: word(0)}) {
+		if reg == registerMNVQC && g.Debug != nil {
 			g.Debug("MNVQC tlv %#08x support %#08x", word(0), word(1))
 		}
 		return
 	}
-	var tlv uint32
+	var mode, tlv uint32
 	switch reg {
 	case registerMNVDA, registerMNVDI:
-		tlv = word(1)
+		mode, tlv = word(0)>>22&3, word(1)
 	case registerMNVQC:
 		tlv = word(0)
 	}
-	if !g.shouldLog(g.Log, logKey{event: logRegisterStatus, register: reg, method: method, status: status, address: tlv}) {
+	if !g.shouldLog(g.Log, logKey{event: logRegisterStatus, register: reg, method: method, status: status, space: mode, address: tlv}) {
 		return
 	}
 	switch reg {
