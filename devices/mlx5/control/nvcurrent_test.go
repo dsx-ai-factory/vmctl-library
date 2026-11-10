@@ -16,18 +16,7 @@ func TestNVCurrentConfigTracksTheAppliedConfiguration(t *testing.T) {
 	store, path := openTestStore(t, ZeroTrust)
 	read := func(s *Store, current bool) []byte {
 		t.Helper()
-		var out []byte
-		var status byte
-		var err error
-		if current {
-			out, status, err = s.NVCurrentConfig(t.Context(), DPU, NVPFPCI, make([]byte, 16))
-		} else {
-			out, status, err = s.NVConfig(t.Context(), DPU, NVPFPCI, false, false, make([]byte, 16))
-		}
-		if err != nil || status != 0 {
-			t.Fatalf("read current=%v: status=%d, %v", current, status, err)
-		}
-		return out
+		return readNV(t, s, NVPFPCI, 16, current)
 	}
 	// State written before the current configuration existed: no change is pending.
 	if !bytes.Equal(read(store, true), read(store, false)) {
@@ -49,8 +38,7 @@ func TestNVCurrentConfigTracksTheAppliedConfiguration(t *testing.T) {
 		t.Fatalf("current %x before the firmware restarts, want %x", got, factory)
 	}
 	// An untouched TLV is not pending.
-	cur, _, _ := store.NVCurrentConfig(t.Context(), DPU, NVLinkPort1, make([]byte, 4))
-	next, _, _ := store.NVConfig(t.Context(), DPU, NVLinkPort1, false, false, make([]byte, 4))
+	cur, next := readNV(t, store, NVLinkPort1, 4, true), readNV(t, store, NVLinkPort1, 4, false)
 	if !bytes.Equal(cur, next) {
 		t.Fatalf("untouched TLV current %x next %x", cur, next)
 	}
@@ -83,3 +71,22 @@ func TestNVCurrentConfigTracksTheAppliedConfiguration(t *testing.T) {
 		t.Fatalf("applied configuration not persisted: %x", got)
 	}
 }
+
+// readNV reads a TLV's CURRENT or NEXT value as the DPU and fails the test on
+// any error or nonzero status.
+func readNV(t *testing.T, s *Store, kind uint32, size int, current bool) []byte {
+	t.Helper()
+	var out []byte
+	var status byte
+	var err error
+	if current {
+		out, status, err = s.NVCurrentConfig(t.Context(), DPU, kind, make([]byte, size))
+	} else {
+		out, status, err = s.NVConfig(t.Context(), DPU, kind, false, false, make([]byte, size))
+	}
+	if err != nil || status != 0 {
+		t.Fatalf("read %#08x current=%v: status=%d, %v", kind, current, status, err)
+	}
+	return out
+}
+
