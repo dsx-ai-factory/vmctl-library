@@ -33,7 +33,7 @@ func Handle(ctx context.Context, store *control.Store, role control.Role, reques
 // executes. Other register IDs stay with the PCI function's own model.
 func Supported(reg uint16) bool {
 	switch reg {
-	case 0x907f, 0x9060, 0x9061, 0x9062, 0x9063, 0x9064, 0x9033, 0x9034, 0x904a, 0x9020, 0x9030, 0x9024, 0x9025:
+	case 0x907f, 0x9060, 0x9061, 0x9062, 0x9063, 0x9064, 0x9033, 0x9034, 0x904a, 0x9020, 0x9030, 0x9024, 0x9025, 0x9028:
 		return true
 	}
 	return false
@@ -83,6 +83,15 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 			return 7, nil
 		}
 		return store.InvalidateNVConfig(ctx, role, kind)
+	case 0x9028: // MFRL: reset levels for mlxfwreset query, status and reset.
+		rescan := false
+		if !write && len(data) == mfrlSize {
+			var err error
+			if rescan, err = store.PCIRescanRequired(ctx); err != nil {
+				return 0, err
+			}
+		}
+		return mfrl(write, rescan, data), nil
 	case 0x9034: // MNVGC
 		if write {
 			return 6, nil

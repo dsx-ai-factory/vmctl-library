@@ -29,7 +29,12 @@ func componentRegister(role control.Role, reg uint16, write bool, data []byte) b
 			// Flint requires all five component registers to select firmware control.
 			// MCC reports idle; MCDA rejects data access. No DMA support is advertised.
 			binary.BigEndian.PutUint32(data[8:], 0x1f)
-			binary.BigEndian.PutUint32(data[16:], 1) // MGIR
+			binary.BigEndian.PutUint32(data[16:], 1|1<<8) // MGIR, MFRL
+			if features == 0 {
+				// mng_feature_cap_mask bit 45 (bits 63..32 are at byte
+				// 48): MFRL reports pci_rescan_required.
+				binary.BigEndian.PutUint32(data[48:], 1<<13)
+			}
 		}
 	case 0x9060: // MCQS: one active boot component at index zero.
 		if len(data) != 16 || binary.BigEndian.Uint32(data)&0x0fffffff != 0 || data[15] != 0 {
@@ -49,6 +54,14 @@ func componentRegister(role control.Role, reg uint16, write bool, data []byte) b
 			binary.BigEndian.PutUint32(info[:], 3) // capabilities and version only
 			// No image bytes, read enable, write size, or update capacity.
 		case 1:
+			// No firmware image is ever staged (MCC stays idle and MCDA
+			// rejects data), so there is no pending version to report. Vendor
+			// Flint reads the version with read_pending_component set first and
+			// reports a pending image whenever that read succeeds, which made
+			// mlxfwreset status claim "Pending FW update" forever.
+			if data[0]&0x80 != 0 {
+				return 7
+			}
 			// Software-model release, not a released NVIDIA firmware version.
 			// Vendor Flint omits numeric version/date when these are zero;
 			// NICo requires both fields during hardware enumeration.
