@@ -5,7 +5,6 @@ package management
 
 import (
 	"encoding/binary"
-	"fmt"
 	"time"
 
 	"github.com/NVIDIA/vmctl/pkg/device"
@@ -15,6 +14,80 @@ import (
 // Active mailbox traffic renews ownership. This exceeds the two-second command
 // response deadline and permits recovery after a caller is killed by its probe.
 const icmdIdleTimeout = 10 * time.Second
+
+// ICMD completion status values the gateway reports for requests it does not
+// forward or that the authority does not answer. MFT reports them as an ICMD
+// failure; the register status of a forwarded request is in the mailbox.
+const (
+	icmdStatusInvalidRequest = 3
+	icmdStatusNoAuthority    = 6
+	icmdStatusUnsupported    = 7
+)
+
+// Registers whose request data starts with an NV configuration TLV identity.
+const (
+	registerMNVDA = 0x9024 // NV data access: data[0:4] NV header, data[4:8] TLV type.
+	registerMNVDI = 0x9025 // NV data invalidate: same header and TLV type layout as MNVDA.
+	registerMNVQC = 0x9030 // NV query capability: data[0:4] TLV type, data[4:8] support.
+)
+
+// gatewayLogLimit bounds the distinct events logged per class over the life of
+// a gateway. A sweep of CR-space or a looping tool produces many distinct
+// events; after the limit, one line reports that further events are not logged.
+const gatewayLogLimit = 32
+
+type logEvent uint8
+
+const (
+	logUnsupportedSpace logEvent = iota
+	logUnmodeledRead
+	logUnmodeledWrite
+	logUnsupportedOpcode
+	logInvalidRequest
+	logNoAuthority
+	logTimeout
+	logRegisterStatus
+	logSupport
+)
+
+// logClass groups events that share one budget, so that a CR-space sweep does
+// not use the budget for unsupported spaces or ICMD failures.
+type logClass uint8
+
+const (
+	logSpace logClass = iota
+	logAccess
+	logICMD
+	logDebug
+	logClasses
+)
+
+var logClassNames = [logClasses]string{
+	logSpace:  "unsupported VSC spaces",
+	logAccess: "unmodeled VSC accesses",
+	logICMD:   "ICMD failures",
+	logDebug:  "MNVQC replies",
+}
+
+func (e logEvent) class() logClass {
+	switch e {
+	case logUnsupportedSpace:
+		return logSpace
+	case logUnmodeledRead, logUnmodeledWrite:
+		return logAccess
+	case logSupport:
+		return logDebug
+	}
+	return logICMD
+}
+
+// logKey is one distinct logged event. Unused fields stay zero.
+type logKey struct {
+	event          logEvent
+	space, address uint32 // VSC space and address, ICMD opcode, or NV TLV type
+	register       uint16
+	method, status byte
+}
 
 // Gateway implements the functional VSC, CR-space identity, ICMD semaphore and
 // register-access command mailbox consumed by unmodified MFT. Persistent
@@ -35,21 +108,47 @@ type Gateway struct {
 	PrebootRead  func(uint32) uint32
 	PrebootWrite func(uint32, uint32)
 	// Log, when set, reports gateway accesses the model does not serve and
-	// ICMD register requests that complete with a nonzero status. Repeated
-	// identical unserved accesses are reported once.
-	Log    func(format string, args ...any)
-	logged map[string]bool
+	// ICMD requests that fail: an unsupported opcode, an invalid register
+	// request, no authority or no reply, or a nonzero register status. Each
+	// distinct event is reported once; an unsupported VSC space is reported
+	// once for the space, not per address. At most gatewayLogLimit events are
+	// reported per class. Register payloads are not logged.
+	Log func(format string, args ...any)
+	// Debug, when set, also reports each distinct MNVQC support reply, under
+	// the same limits.
+	Debug func(format string, args ...any)
+	// logged and logCounts are not cleared by Reset: a guest that resets the
+	// function in a loop must not restart the log budget.
+	logged    map[logKey]struct{}
+	logCounts [logClasses]int
 }
 
-func (g *Gateway) logOnce(key, format string, args ...any) {
-	if g.Log == nil || g.logged[key] {
-		return
+// shouldLog reports whether to log the event key through sink. It is false
+// when sink is nil, when key was logged before, or when the class limit is
+// spent; the first event over the limit logs one suppression line. Callers
+// call it before formatting, so that a nil sink or a repeated event costs no
+// allocation.
+func (g *Gateway) shouldLog(sink func(string, ...any), key logKey) bool {
+	if sink == nil {
+		return false
+	}
+	if _, seen := g.logged[key]; seen {
+		return false
+	}
+	class := key.event.class()
+	if g.logCounts[class] >= gatewayLogLimit {
+		if g.logCounts[class] == gatewayLogLimit {
+			g.logCounts[class]++
+			sink("further %s not logged (limit %d)", logClassNames[class], gatewayLogLimit)
+		}
+		return false
 	}
 	if g.logged == nil {
-		g.logged = map[string]bool{}
+		g.logged = make(map[logKey]struct{})
 	}
-	g.logged[key] = true
-	g.Log(format, args...)
+	g.logged[key] = struct{}{}
+	g.logCounts[class]++
+	return true
 }
 
 func NewGateway(peers device.Peers) *Gateway {
@@ -70,13 +169,8 @@ func (g *Gateway) Read(offset uint64, size uint32) uint64 {
 	case 0: // functional VSC type 0; bytes 0–2 are supplied by PCI frontend.
 	case 4:
 		v = g.space
-		switch g.space {
-		case 1, 2, 3, 10:
+		if g.spaceSupported() {
 			v |= 1 << 29
-		case 4:
-			if g.PrebootRead != nil && g.PrebootWrite != nil {
-				v |= 1 << 29
-			}
 		}
 	case 8:
 		g.ticket++
@@ -137,16 +231,42 @@ func (g *Gateway) requestRegister() (uint16, byte) {
 	return binary.BigEndian.Uint16(g.mailbox[4:6]), g.mailbox[6] & 0x7f
 }
 
-func (g *Gateway) noteSpace() {
+func (g *Gateway) spaceSupported() bool {
 	switch g.space {
 	case 1, 2, 3, 10:
-		return
+		return true
 	case 4:
-		if g.PrebootRead != nil && g.PrebootWrite != nil {
-			return
-		}
+		return g.PrebootRead != nil && g.PrebootWrite != nil
 	}
-	g.logOnce(fmt.Sprintf("space %#x", g.space), "VSC space %#x selected; not supported", g.space)
+	return false
+}
+
+// noteSpace logs an unsupported VSC space once. Accesses in that space are
+// not logged per address.
+func (g *Gateway) noteSpace() {
+	if !g.spaceSupported() && g.shouldLog(g.Log, logKey{event: logUnsupportedSpace, space: g.space}) {
+		g.Log("VSC space %#x not supported; reads return 0 and writes are ignored", g.space)
+	}
+}
+
+// noteUnmodeled logs an access to an address the model does not serve in a
+// supported space, or the unsupported space itself.
+func (g *Gateway) noteUnmodeled(event logEvent, address uint32) {
+	if g.Log == nil {
+		return
+	}
+	if !g.spaceSupported() {
+		g.noteSpace()
+		return
+	}
+	if !g.shouldLog(g.Log, logKey{event: event, space: g.space, address: address}) {
+		return
+	}
+	operation, result := "read", "returned 0"
+	if event == logUnmodeledWrite {
+		operation, result = "write", "ignored"
+	}
+	g.Log("VSC space %#x %s %#x not modeled; %s", g.space, operation, address, result)
 }
 
 func (g *Gateway) readSpace(address uint32) uint32 {
@@ -163,8 +283,6 @@ func (g *Gateway) readSpace(address uint32) uint32 {
 		case 0xb5f04:
 			return 0
 		}
-		g.logOnce(fmt.Sprintf("read 2 %#x", address), "CR-space read %#x not modeled; returned 0", address)
-		return 0
 	case 10:
 		if address == 0 {
 			return g.icmdSemaphore
@@ -184,7 +302,7 @@ func (g *Gateway) readSpace(address uint32) uint32 {
 			return binary.BigEndian.Uint32(g.mailbox[address-0x100000:])
 		}
 	}
-	g.logOnce(fmt.Sprintf("read %#x %#x", g.space, address), "VSC space %#x read %#x not modeled; returned 0", g.space, address)
+	g.noteUnmodeled(logUnmodeledRead, address)
 	return 0
 }
 func (g *Gateway) writeSpace(address, value uint32) {
@@ -193,6 +311,8 @@ func (g *Gateway) writeSpace(address, value uint32) {
 	case 4:
 		if g.PrebootWrite != nil {
 			g.PrebootWrite(address, value)
+		} else {
+			g.noteUnmodeled(logUnmodeledWrite, address)
 		}
 	case 10:
 		if address == 0 && (value == 0 || g.icmdSemaphore == 0) {
@@ -217,7 +337,7 @@ func (g *Gateway) writeSpace(address, value uint32) {
 			binary.BigEndian.PutUint32(g.mailbox[address-0x100000:], value)
 		}
 	default:
-		g.logOnce(fmt.Sprintf("write %#x %#x", g.space, address), "VSC space %#x write %#x=%#x not modeled; ignored", g.space, address, value)
+		g.noteUnmodeled(logUnmodeledWrite, address)
 	}
 }
 
@@ -242,18 +362,21 @@ func (g *Gateway) expireICMD() {
 }
 
 func (g *Gateway) submit() {
-	if g.command>>16 != 0x9001 {
-		if g.Log != nil {
-			g.Log("ICMD opcode %#x not supported (status 7)", g.command>>16)
+	if opcode := g.command >> 16; opcode != 0x9001 {
+		if g.shouldLog(g.Log, logKey{event: logUnsupportedOpcode, address: opcode}) {
+			g.Log("ICMD opcode %#x not supported (status %d)", opcode, icmdStatusUnsupported)
 		}
-		g.complete(7)
+		g.complete(icmdStatusUnsupported)
 		return
 	}
 	if _, _, _, valid := RegisterRequest(g.mailbox[:]); !valid {
-		if g.Log != nil {
-			g.Log("ICMD register request invalid (status 3): %x", g.mailbox[:min(len(g.mailbox), 32)])
+		reg, method := g.requestRegister()
+		if g.shouldLog(g.Log, logKey{event: logInvalidRequest, register: reg, method: method}) {
+			// Bytes 0-19 are the operation TLV and the register TLV header.
+			// The register payload starts at byte 20 and is not logged.
+			g.Log("ICMD register request invalid (status %d): headers %x", icmdStatusInvalidRequest, g.mailbox[:20])
 		}
-		g.complete(3)
+		g.complete(icmdStatusInvalidRequest)
 		return
 	}
 	if g.Trace != nil {
@@ -266,11 +389,11 @@ func (g *Gateway) submit() {
 	f := NewFrame(g.sequence, g.mailbox[:])
 	g.destination = authorityPeer(g.peers)
 	if g.destination == "" || g.peers.TrySend(g.destination, f[:]) != device.SendQueued {
-		if g.Log != nil {
-			reg, method := g.requestRegister()
-			g.Log("ICMD register %#x method %d: no authority peer %q (status 6)", reg, method, g.destination)
+		reg, method := g.requestRegister()
+		if g.shouldLog(g.Log, logKey{event: logNoAuthority, register: reg, method: method}) {
+			g.Log("ICMD register %#x method %d: no authority peer %q (status %d)", reg, method, g.destination, icmdStatusNoAuthority)
 		}
-		g.complete(6)
+		g.complete(icmdStatusNoAuthority)
 		return
 	}
 	g.pending, g.deadline = f.ID(), time.Now().Add(2*time.Second)
@@ -293,29 +416,52 @@ func (g *Gateway) poll() {
 			continue
 		}
 		copy(g.mailbox[:], f[24:])
-		if g.Log != nil && g.mailbox[2] == 0 && binary.BigEndian.Uint16(g.mailbox[4:6]) == 0x9030 {
-			tlv := binary.BigEndian.Uint32(g.mailbox[20:24])
-			g.logOnce(fmt.Sprintf("mnvqc %#x", tlv), "MNVQC tlv %#08x support %#x", tlv, binary.BigEndian.Uint32(g.mailbox[24:28]))
-		}
-		if g.Log != nil && g.mailbox[2] != 0 {
-			reg, method := g.requestRegister()
-			switch reg {
-			case 0x9024, 0x9030, 0x9025: // MNVDA, MNVQC, MNVDI: name the TLV.
-				g.Log("ICMD register %#x method %d: register status %#x (hdr %#08x tlv %#08x)", reg, method, g.mailbox[2],
-					binary.BigEndian.Uint32(g.mailbox[20:24]), binary.BigEndian.Uint32(g.mailbox[24:28]))
-			default:
-				g.Log("ICMD register %#x method %d: register status %#x", reg, method, g.mailbox[2])
-			}
-		}
+		g.noteReply()
 		g.complete(0)
 		return
 	}
 	if time.Now().After(g.deadline) {
-		if g.Log != nil {
-			reg, method := g.requestRegister()
-			g.Log("ICMD register %#x method %d: authority timed out (status 6)", reg, method)
+		reg, method := g.requestRegister()
+		if g.shouldLog(g.Log, logKey{event: logTimeout, register: reg, method: method}) {
+			g.Log("ICMD register %#x method %d: authority timed out (status %d)", reg, method, icmdStatusNoAuthority)
 		}
-		g.complete(6)
+		g.complete(icmdStatusNoAuthority)
+	}
+}
+
+// noteReply logs a register reply with a nonzero status and, at debug level,
+// an MNVQC support reply. For the NV registers it names the TLV type, which
+// is in the reply as it was in the request.
+func (g *Gateway) noteReply() {
+	if g.Log == nil && g.Debug == nil {
+		return
+	}
+	reg, method := g.requestRegister()
+	status := g.mailbox[2]
+	word := func(i int) uint32 { return binary.BigEndian.Uint32(g.mailbox[20+4*i:]) }
+	if status == 0 {
+		if reg == registerMNVQC && g.shouldLog(g.Debug, logKey{event: logSupport, address: word(0)}) {
+			g.Debug("MNVQC tlv %#08x support %#08x", word(0), word(1))
+		}
+		return
+	}
+	var tlv uint32
+	switch reg {
+	case registerMNVDA, registerMNVDI:
+		tlv = word(1)
+	case registerMNVQC:
+		tlv = word(0)
+	}
+	if !g.shouldLog(g.Log, logKey{event: logRegisterStatus, register: reg, method: method, status: status, address: tlv}) {
+		return
+	}
+	switch reg {
+	case registerMNVDA, registerMNVDI:
+		g.Log("ICMD register %#x method %d: register status %#x (hdr %#08x tlv %#08x)", reg, method, status, word(0), tlv)
+	case registerMNVQC:
+		g.Log("ICMD register %#x method %d: register status %#x (tlv %#08x)", reg, method, status, tlv)
+	default:
+		g.Log("ICMD register %#x method %d: register status %#x", reg, method, status)
 	}
 }
 
