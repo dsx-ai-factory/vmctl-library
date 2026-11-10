@@ -233,9 +233,12 @@ flags are rejected until their enforcement exists. The shared `num_vfs` and
 writes are rejected. The maximum is 32 VFs, with two enabled by default. Effective PCI capacity and native representors
 follow those settings. The expansion-ROM TLVs that `mlxconfig q` always reads
 (`nv_rom_cap` and, for each PF, `nv_rom_boot_conf1`/`2`, `nv_rom_uefi_conf`, `nv_rom_debug_level`,
-`nv_rom_uefi_debug_level` and `nv_rom_ib_boot_conf`) report BlueField-3 factory defaults and are read-only.
-MNVDI invalidates one writable TLV's next-boot value, as `mlxconfig set --with_default` does for parameters set to
-their defaults. Firmware identity remains `VMCTL_SOFTWARE`.
+`nv_rom_uefi_debug_level` and `nv_rom_ib_boot_conf`) are served. MNVQC reports each TLV's version from MFT's
+`mlxconfig_host.db`, so `mlxconfig q` shows version-gated parameters such as `BOOT_RETRY_CNT`. The database has no
+ROM default values; the model's defaults describe an enabled PXE/UEFI boot ROM with debug logging off. `mlxconfig set`
+can change the per-PF ROM parameters: the values persist as next-boot configuration, but no modeled boot ROM uses
+them. `nv_rom_cap` is read-only. MNVDI invalidates one writable TLV's next-boot value, as
+`mlxconfig set --with_default` does for parameters set to their defaults. Firmware identity remains `VMCTL_SOFTWARE`.
 The read-only firmware inventory supports `flint -d <PCI-address> q full`;
 both clients report the device's persisted factory MAC, independently of live
 Linux interface MAC overrides. Flash burning and image reads are unsupported.

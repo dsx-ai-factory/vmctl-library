@@ -211,13 +211,13 @@ func TestPCIRescanFollowsPendingPCILayout(t *testing.T) {
 	set(store, NVGlobalPCI, globalPCIDefaults())
 
 	// DPF's flavor reserves 30 SFs on PF1 (PF_TOTAL_SF=30).
-	sfs := nvProfile(NVPFPCI | 1<<10)
+	sfs := nvProfile(NVPFPCI | nvPF1)
 	binary.BigEndian.PutUint32(sfs, 10<<24|1<<23|30)
-	set(store, NVPFPCI|1<<10, sfs)
+	set(store, NVPFPCI|nvPF1, sfs)
 	rescan(store, true)
-	set(store, NVPFPCI|1<<10, nvProfile(NVPFPCI|1<<10))
+	set(store, NVPFPCI|nvPF1, nvProfile(NVPFPCI|nvPF1))
 	rescan(store, false)
-	set(store, NVPFPCI|1<<10, sfs)
+	set(store, NVPFPCI|nvPF1, sfs)
 
 	// Reopening the state is not a firmware start; the authority's start is.
 	store = restart(store, false)
