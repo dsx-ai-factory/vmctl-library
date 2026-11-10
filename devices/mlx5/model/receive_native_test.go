@@ -6,7 +6,7 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testdma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testdma"
 	"testing"
 )
 

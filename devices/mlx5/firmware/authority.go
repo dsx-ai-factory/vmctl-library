@@ -12,11 +12,11 @@ import (
 	"io/fs"
 	"sync/atomic"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/packet"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type Authority struct {

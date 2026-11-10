@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 // validateInfiniBandLoopback uses only local generations. A peer snapshot or

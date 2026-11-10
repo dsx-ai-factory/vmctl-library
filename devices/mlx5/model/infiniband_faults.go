@@ -11,7 +11,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 // InfiniBandFaultConfig enables bounded, deterministic receive-side faults for

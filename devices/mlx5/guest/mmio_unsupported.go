@@ -5,7 +5,7 @@
 
 package guest
 
-import "github.com/nvidia-dev/vmctl/internal/diagnostic"
+import "github.com/NVIDIA/vmctl/internal/diagnostic"
 
 type BAR struct{}
 

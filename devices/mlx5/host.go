@@ -15,15 +15,15 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/firmware"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/asynclog"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/model"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/firmware"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/asynclog"
+	"github.com/NVIDIA/vmctl/devices/mlx5/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/model"
+	"github.com/NVIDIA/vmctl/devices/mlx5/packet"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
 // SetupHost declares an isolated BlueField-2 PF for native command tests.
@@ -278,6 +278,10 @@ func setupClient(s *native.Setup, withControl bool) error {
 		}
 		if tl != nil && debugLogging(s) {
 			gateway.Trace = func(b []byte) { tl.Printf("mlx5 management request=%x", b[:min(len(b), 320)]) }
+		}
+		port := s.Port()
+		gateway.Log = func(format string, args ...any) {
+			log.Printf("mlx5 %s management: "+format, append([]any{port}, args...)...)
 		}
 		if err := s.PCIVendorCapability(24, gateway.Read, gateway.Write); err != nil {
 			return err

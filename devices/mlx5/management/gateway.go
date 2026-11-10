@@ -5,9 +5,10 @@ package management
 
 import (
 	"encoding/binary"
+	"fmt"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // icmdIdleTimeout bounds an abandoned MFT transaction, not its total duration.
@@ -33,6 +34,22 @@ type Gateway struct {
 	// These callbacks share the frontend's serialized device context.
 	PrebootRead  func(uint32) uint32
 	PrebootWrite func(uint32, uint32)
+	// Log, when set, reports gateway accesses the model does not serve and
+	// ICMD register requests that complete with a nonzero status. Repeated
+	// identical unserved accesses are reported once.
+	Log    func(format string, args ...any)
+	logged map[string]bool
+}
+
+func (g *Gateway) logOnce(key, format string, args ...any) {
+	if g.Log == nil || g.logged[key] {
+		return
+	}
+	if g.logged == nil {
+		g.logged = map[string]bool{}
+	}
+	g.logged[key] = true
+	g.Log(format, args...)
 }
 
 func NewGateway(peers device.Peers) *Gateway {
@@ -81,6 +98,7 @@ func (g *Gateway) Write(offset, value uint64, size uint32) {
 	// the adjacent, read-only status bytes.
 	if offset == 4 && size == 2 {
 		g.space = uint32(value & 0xffff)
+		g.noteSpace()
 		return
 	}
 	if size != 4 || offset%4 != 0 {
@@ -90,6 +108,7 @@ func (g *Gateway) Write(offset, value uint64, size uint32) {
 	switch offset {
 	case 4:
 		g.space = v & 0xffff
+		g.noteSpace()
 	case 12:
 		if v == 0 || g.semaphore == 0 {
 			g.semaphore = v
@@ -113,6 +132,23 @@ func (g *Gateway) Write(offset, value uint64, size uint32) {
 	}
 }
 
+// requestRegister names the register and method in the mailbox, request or reply.
+func (g *Gateway) requestRegister() (uint16, byte) {
+	return binary.BigEndian.Uint16(g.mailbox[4:6]), g.mailbox[6] & 0x7f
+}
+
+func (g *Gateway) noteSpace() {
+	switch g.space {
+	case 1, 2, 3, 10:
+		return
+	case 4:
+		if g.PrebootRead != nil && g.PrebootWrite != nil {
+			return
+		}
+	}
+	g.logOnce(fmt.Sprintf("space %#x", g.space), "VSC space %#x selected; not supported", g.space)
+}
+
 func (g *Gateway) readSpace(address uint32) uint32 {
 	g.expireICMD()
 	switch g.space {
@@ -127,6 +163,8 @@ func (g *Gateway) readSpace(address uint32) uint32 {
 		case 0xb5f04:
 			return 0
 		}
+		g.logOnce(fmt.Sprintf("read 2 %#x", address), "CR-space read %#x not modeled; returned 0", address)
+		return 0
 	case 10:
 		if address == 0 {
 			return g.icmdSemaphore
@@ -146,6 +184,7 @@ func (g *Gateway) readSpace(address uint32) uint32 {
 			return binary.BigEndian.Uint32(g.mailbox[address-0x100000:])
 		}
 	}
+	g.logOnce(fmt.Sprintf("read %#x %#x", g.space, address), "VSC space %#x read %#x not modeled; returned 0", g.space, address)
 	return 0
 }
 func (g *Gateway) writeSpace(address, value uint32) {
@@ -177,6 +216,8 @@ func (g *Gateway) writeSpace(address, value uint32) {
 		} else if address >= 0x100000 && address <= 0x100000+MailboxSize-4 {
 			binary.BigEndian.PutUint32(g.mailbox[address-0x100000:], value)
 		}
+	default:
+		g.logOnce(fmt.Sprintf("write %#x %#x", g.space, address), "VSC space %#x write %#x=%#x not modeled; ignored", g.space, address, value)
 	}
 }
 
@@ -202,10 +243,16 @@ func (g *Gateway) expireICMD() {
 
 func (g *Gateway) submit() {
 	if g.command>>16 != 0x9001 {
+		if g.Log != nil {
+			g.Log("ICMD opcode %#x not supported (status 7)", g.command>>16)
+		}
 		g.complete(7)
 		return
 	}
 	if _, _, _, valid := RegisterRequest(g.mailbox[:]); !valid {
+		if g.Log != nil {
+			g.Log("ICMD register request invalid (status 3): %x", g.mailbox[:min(len(g.mailbox), 32)])
+		}
 		g.complete(3)
 		return
 	}
@@ -219,6 +266,10 @@ func (g *Gateway) submit() {
 	f := NewFrame(g.sequence, g.mailbox[:])
 	g.destination = authorityPeer(g.peers)
 	if g.destination == "" || g.peers.TrySend(g.destination, f[:]) != device.SendQueued {
+		if g.Log != nil {
+			reg, method := g.requestRegister()
+			g.Log("ICMD register %#x method %d: no authority peer %q (status 6)", reg, method, g.destination)
+		}
 		g.complete(6)
 		return
 	}
@@ -242,10 +293,28 @@ func (g *Gateway) poll() {
 			continue
 		}
 		copy(g.mailbox[:], f[24:])
+		if g.Log != nil && g.mailbox[2] == 0 && binary.BigEndian.Uint16(g.mailbox[4:6]) == 0x9030 {
+			tlv := binary.BigEndian.Uint32(g.mailbox[20:24])
+			g.logOnce(fmt.Sprintf("mnvqc %#x", tlv), "MNVQC tlv %#08x support %#x", tlv, binary.BigEndian.Uint32(g.mailbox[24:28]))
+		}
+		if g.Log != nil && g.mailbox[2] != 0 {
+			reg, method := g.requestRegister()
+			switch reg {
+			case 0x9024, 0x9030, 0x9025: // MNVDA, MNVQC, MNVDI: name the TLV.
+				g.Log("ICMD register %#x method %d: register status %#x (hdr %#08x tlv %#08x)", reg, method, g.mailbox[2],
+					binary.BigEndian.Uint32(g.mailbox[20:24]), binary.BigEndian.Uint32(g.mailbox[24:28]))
+			default:
+				g.Log("ICMD register %#x method %d: register status %#x", reg, method, g.mailbox[2])
+			}
+		}
 		g.complete(0)
 		return
 	}
 	if time.Now().After(g.deadline) {
+		if g.Log != nil {
+			reg, method := g.requestRegister()
+			g.Log("ICMD register %#x method %d: authority timed out (status 6)", reg, method)
+		}
 		g.complete(6)
 	}
 }

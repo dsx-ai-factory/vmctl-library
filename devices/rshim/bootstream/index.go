@@ -15,7 +15,7 @@ import (
 	"hash/crc32"
 	"io"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 var ErrFormat = errors.New("invalid BFB stream")

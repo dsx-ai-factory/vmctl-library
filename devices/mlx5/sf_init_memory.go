@@ -4,8 +4,8 @@
 package mlx5
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/model"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/mlx5/model"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
 func declareSFReadMemory(s *native.Setup, m *model.Model) error {

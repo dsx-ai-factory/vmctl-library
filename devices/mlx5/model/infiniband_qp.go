@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 const infiniBandMaxQPs = infiniBandMaxResources - 1 // One QP is reserved for kernel UMR.

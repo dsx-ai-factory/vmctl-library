@@ -7,7 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/commandcapture"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/commandcapture"
 )
 
 const (
@@ -55,6 +55,21 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		if handled, err := m.infiniBandCommand(opcode, input, output); handled {
 			return err
 		}
+	}
+	if opcode == 0xb31 {
+		uid := binary.BigEndian.Uint16(input[2:4])
+		if !m.enabled {
+			m.resourceFailure(output, 4)
+			return nil
+		}
+		if uid != 0 && !m.userContexts[uid] {
+			m.resourceFailure(output, 3)
+			return nil
+		}
+		if status := QueryMatchSelectField(input, output); status != 0 {
+			m.resourceFailure(output, status)
+		}
+		return nil
 	}
 	if opcode >= 0x500 && opcode <= 0x504 || opcode == 0x50a {
 		return m.kernelUMRQP(opcode, input, output)

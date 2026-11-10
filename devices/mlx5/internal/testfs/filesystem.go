@@ -5,8 +5,8 @@
 package testfs
 
 import (
-	"github.com/nvidia-dev/vmctl/internal/devicefs"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/internal/devicefs"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"os"
 	"testing"
 )

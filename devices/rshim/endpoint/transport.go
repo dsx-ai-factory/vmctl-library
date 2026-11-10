@@ -11,10 +11,10 @@ import (
 	"log"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
-	"github.com/nvidia-dev/vmctl/devices/rshim/tmfifo"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/devices/rshim/tmfifo"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 func failure(summary string, cause error) error {

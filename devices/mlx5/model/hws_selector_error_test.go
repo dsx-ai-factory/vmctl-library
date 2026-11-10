@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 func TestGTASelectorDiagnosticPreservesCause(t *testing.T) {
@@ -19,13 +19,13 @@ func TestGTASelectorDiagnosticPreservesCause(t *testing.T) {
 	r := m.hwsLeaves[resourceKey{hwsRTC, rtc}]
 	did := binary.BigEndian.Uint32(r.context[28:32])
 	def := m.hwsLeaves[resourceKey{hwsDefiner, did}]
-	def.context[34] = 10 // Masked tag byte16 selects unsupported parser byte40.
+	def.context[34] = 12 // Masked tag byte16 selects unsupported parser byte48.
 	_, err := m.prepareGTA(m.objects[resourceKey{0x904, sq}], gtaWQE(sq, rtc, 0, false, ethernetFrame()))
 	var d *diagnostic.Error
 	if !errors.As(err, &d) {
 		t.Fatalf("missing structured cause: %v", err)
 	}
-	for _, want := range []string{"selector tag byte: 16", "parser byte offset: 40", "selector mask: 0xff", "definer descriptor:", "definer=", "RTC descriptor:", "WQE control and actions:"} {
+	for _, want := range []string{"selector tag byte: 16", "parser byte offset: 48", "selector mask: 0xff", "definer descriptor:", "definer=", "RTC descriptor:", "WQE control and actions:"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Fatalf("missing %q: %v", want, err)
 		}
@@ -52,7 +52,7 @@ func TestSelectTagExactDiagnostics(t *testing.T) {
 		port      uint16
 		detail    string
 	}{
-		{"unknown byte", 40, 0xff, 0, "  rejected condition: parser field or mask is unsupported\n  owner UID: 7\n  selector tag byte: 24\n  parser byte offset: 40\n  selector mask: 0xff\n  supported mask: 0x00"},
+		{"unknown byte", 48, 0xff, 0, "  rejected condition: parser field or mask is unsupported\n  owner UID: 7\n  selector tag byte: 24\n  parser byte offset: 48\n  selector mask: 0xff\n  supported mask: 0x00"},
 		{"unsupported bits", 8, 0xff, 0, "  rejected condition: parser field or mask is unsupported\n  owner UID: 7\n  selector tag byte: 24\n  parser byte offset: 8\n  selector mask: 0xff\n  supported mask: 0x10"},
 		{"unmapped source", 114, 0xff, 0xdead, "  rejected condition: source vport has no GVMI mapping\n  owner UID: 7\n  source vport: 57005\n  selector tag byte: 24\n  parser byte offset: 114\n  selector mask: 0xff"},
 	} {
@@ -86,7 +86,7 @@ func TestSelectorErrorCommandBoundary(t *testing.T) {
 			m, mem, _, sq, rtc, _ := gtaFixture(t)
 			r := m.hwsLeaves[resourceKey{hwsRTC, rtc}]
 			def := m.rtcDefiner(r.owner, binary.BigEndian.Uint32(r.context[28:32]))
-			def.context[34] = 10
+			def.context[34] = 12
 			var lines []string
 			if logging {
 				m.ResourceTrace = func(f string, a ...any) { lines = append(lines, fmt.Sprintf(f, a...)) }
@@ -95,7 +95,7 @@ func TestSelectorErrorCommandBoundary(t *testing.T) {
 			if mem.data[0x4003f]>>4 != 0xd || len(r.entries) != 0 {
 				t.Fatal("failed validation changed CQE or installed an entry")
 			}
-			if logging && (len(lines) != 1 || !strings.Contains(lines[0], "parser byte offset: 40")) {
+			if logging && (len(lines) != 1 || !strings.Contains(lines[0], "parser byte offset: 48")) {
 				t.Fatalf("missing or repeated error: %v", lines)
 			}
 		})
@@ -111,7 +111,7 @@ func TestSelectorErrorPacketBoundary(t *testing.T) {
 			r := m.hwsLeaves[resourceKey{hwsRTC, rtc}]
 			def := m.rtcDefiner(r.owner, binary.BigEndian.Uint32(r.context[28:32]))
 			original := def.context[34]
-			def.context[34] = 10
+			def.context[34] = 12
 			var lines []string
 			if logging {
 				m.ResourceTrace = func(f string, a ...any) { lines = append(lines, fmt.Sprintf(f, a...)) }
@@ -129,7 +129,7 @@ func TestSelectorErrorPacketBoundary(t *testing.T) {
 			if err != nil || !consumed || len(link.tx) != 0 {
 				t.Fatalf("packet was not consumed as a drop: %v", err)
 			}
-			if logging && (len(lines) != 1 || !strings.HasPrefix(lines[0], "mlx5 packet-drop warning:") || !strings.Contains(lines[0], "parser byte offset: 40")) {
+			if logging && (len(lines) != 1 || !strings.HasPrefix(lines[0], "mlx5 packet-drop warning:") || !strings.Contains(lines[0], "parser byte offset: 48")) {
 				t.Fatalf("missing or repeated error: %v", lines)
 			}
 			def.context[34] = original
@@ -147,7 +147,7 @@ func TestSelectorErrorCleanupRetainsUnresolvedPacket(t *testing.T) {
 	m, _, _, _, rtc, table := gtaFixture(t)
 	gtaRoot(t, m, table)
 	r := m.hwsLeaves[resourceKey{hwsRTC, rtc}]
-	m.rtcDefiner(r.owner, binary.BigEndian.Uint32(r.context[28:32])).context[34] = 10
+	m.rtcDefiner(r.owner, binary.BigEndian.Uint32(r.context[28:32])).context[34] = 12
 	if !m.enqueueSwitch(0, 0, ethernetFrame()) {
 		t.Fatal("enqueue failed")
 	}

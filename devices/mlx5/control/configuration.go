@@ -7,7 +7,7 @@ import (
 	"context"
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 )
 
 // PCISettings separates the requested next-reset configuration from the

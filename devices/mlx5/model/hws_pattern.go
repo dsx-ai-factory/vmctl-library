@@ -4,7 +4,7 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 )
 
 const hwsPattern = 0x43
@@ -72,6 +72,9 @@ func (m *Model) patternCommand(op, uid uint16, in, out []byte) error {
 }
 
 func patternFieldWidth(f uint16) uint32 {
+	if patternRegister(f) >= 0 {
+		return 32
+	}
 	switch f {
 	case 1, 4, 0x15, 0x16, 0x51, 0x53, 0x55, 0x56:
 		return 32
@@ -87,15 +90,8 @@ func patternFieldWidth(f uint16) uint32 {
 	return 0
 }
 func patternRegister(f uint16) int {
-	switch f {
-	case 0x51:
-		return 236
-	case 0x53:
-		return 228
-	case 0x55:
-		return 220
-	case 0x56:
-		return 216
+	if at, ok := metadataRegister(f); ok {
+		return at
 	}
 	return -1
 }

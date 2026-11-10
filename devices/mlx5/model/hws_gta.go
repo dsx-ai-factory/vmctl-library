@@ -9,7 +9,7 @@ import (
 	"hash/crc32"
 	"math/bits"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // OFED hws/send.h: control(16), GTA control(48), STE data(64). Only single
@@ -45,6 +45,13 @@ func (m *Model) selectTagFormatLegacy(def *hwsLeaf, match [512]byte, format byte
 		return tag, selectorError(def, "jumbo tag mask is unsupported", diagnostic.Field{Label: "jumbo mask", Value: fmt.Sprintf("%x", def.context[84:96])}, diagnostic.Field{Label: "expected jumbo mask", Value: "000000000000000000000000"})
 	}
 	var hl [1024]byte
+	// Public HWS eth_l3_inner begins at byte 76; byte 77 is DSCP/ECN.
+	if family := get(match[128:], "fte_match_set_lyr_2_4", "ip_version"); family == 4 || family == 6 {
+		hl[77] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ip_dscp")<<2 | get(match[128:], "fte_match_set_lyr_2_4", "ip_ecn"))
+	}
+	copy(hl[388:396], match[400:408])
+	copy(hl[624:627], match[504:507]) // Passive PLB classification metadata.
+
 	// OFED definer.h: registers.register_c_0 is byte592; source_gvmi
 	// is byte114, translated from vport through the queried VHCA identity.
 	copy(hl[592:596], match[236:240])
@@ -61,6 +68,17 @@ func (m *Model) selectTagFormatLegacy(def *hwsLeaf, match [512]byte, format byte
 	} else if get(match[:], "fte_match_set_lyr_2_4", "ip_version") == 6 {
 		copy(hl[272:288], match[48:64])
 		copy(hl[304:320], match[32:48])
+	}
+	// Linux HWS definer.h: inner Ethernet at 16/40 and inner IP at 264/288/320.
+	copy(hl[16:22], match[136:142])
+	copy(hl[22:24], match[134:136])
+	copy(hl[40:46], match[128:134])
+	if get(match[128:], "fte_match_set_lyr_2_4", "ip_version") == 4 {
+		copy(hl[264:268], match[172:176])
+		copy(hl[268:272], match[188:192])
+	} else if get(match[128:], "fte_match_set_lyr_2_4", "ip_version") == 6 {
+		copy(hl[288:304], match[176:192])
+		copy(hl[320:336], match[160:176])
 	}
 	family := get(match[:], "fte_match_set_lyr_2_4", "ip_version")
 	if family == 4 || family == 6 {
@@ -105,6 +123,12 @@ func (m *Model) selectTagFormatLegacy(def *hwsLeaf, match [512]byte, format byte
 		l3, bwc, extended := selectHeaderTypes(match[pair.matchAt : pair.matchAt+64])
 		hl[pair.hlAt+9] = l3<<4 | bwc<<2
 		hl[pair.hlAt+12] = extended << 4
+	}
+	hl[24] = byte(get(match[128:], "fte_match_set_lyr_2_4", "frag")&1) << 4
+	if get(match[128:], "fte_match_set_lyr_2_4", "svlan_tag") != 0 {
+		hl[25] |= 1
+	} else if get(match[128:], "fte_match_set_lyr_2_4", "cvlan_tag") != 0 {
+		hl[25] |= 2
 	}
 	// HWS definer.h eth_l2_outer: fragmented is HL8 bit4;
 	// first VLAN qualifier is HL9 bits1:0 (NONE0, SVLAN1, CVLAN2).
@@ -158,15 +182,17 @@ func (m *Model) selectTagFormatLegacy(def *hwsLeaf, match [512]byte, format byte
 // byte. This is a mapping query, not a fallible validation operation.
 func selectorMask(src int) byte {
 	switch {
-	case src == 8:
+	case src >= 388 && src < 396 || src >= 624 && src < 627:
+		return 0xff
+	case src == 8 || src == 24:
 		return 0x10
 	case src == 9:
 		return 0x3f
 	case src == 25:
-		return 0x3c
+		return 0x3f
 	case src == 12 || src == 28:
 		return 0xf0
-	case src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116:
+	case src == 77 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116:
 		return 0xff
 	default:
 		return 0

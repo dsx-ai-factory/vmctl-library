@@ -3,7 +3,7 @@
 package mlx5
 
 import (
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 	"testing"
 )
 

@@ -2,6 +2,9 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 
+# Builds the VM BMC image: the vm-bmc-mock adapter on the pinned upstream
+# bmc-mock library, assembled by assemble.sh and compiled by Containerfile.
+
 set -eu
 
 if [ "$#" -ne 1 ] && { [ "$#" -ne 2 ] || [ "$2" != --local ]; } && { [ "$#" -ne 3 ] || [ "$2" != --archive ]; }; then
@@ -39,12 +42,10 @@ script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 engine=${BMC_MOCK_CONTAINER_ENGINE:-docker}
 case $engine in docker|podman) ;; *) echo 'unsupported BMC container engine' >&2; exit 2;; esac
-for command_name in curl sha256sum tar patch "$engine"; do
-  command -v "$command_name" >/dev/null 2>&1 || {
-    echo "required command is unavailable: $command_name" >&2
-    exit 1
-  }
-done
+command -v "$engine" >/dev/null 2>&1 || {
+  echo "required command is unavailable: $engine" >&2
+  exit 1
+}
 
 work_dir=$(mktemp -d /tmp/vm-bmc-mock-build.XXXXXX)
 [ -n "$work_dir" ] || {
@@ -54,29 +55,8 @@ work_dir=$(mktemp -d /tmp/vm-bmc-mock-build.XXXXXX)
 cleanup_dir=$work_dir
 trap 'rm -rf -- "$cleanup_dir"' EXIT HUP INT TERM
 
-archive=$work_dir/infra-controller.tar.gz
-curl --fail --location --silent --show-error \
-  "$BMC_MOCK_UPSTREAM_ARCHIVE_URL" \
-  --output "$archive"
-printf '%s  %s\n' "$BMC_MOCK_UPSTREAM_ARCHIVE_SHA256" "$archive" | \
-  sha256sum --check
-tar -xzf "$archive" -C "$work_dir"
-
-source_dir=$work_dir/infra-controller-$BMC_MOCK_UPSTREAM_COMMIT
-[ -f "$source_dir/crates/bmc-mock/Dockerfile" ] || {
-  echo "pinned archive is missing crates/bmc-mock/Dockerfile" >&2
-  exit 1
-}
-for patch_file in \
-  persistent-libvirt-boot-order.patch \
-  once-libvirt-boot-override.patch \
-  dpu-config-media.patch \
-  boot-once-virtual-media.patch \
-  hpe-warm-reset.patch \
-  nvswitch-tray-profiles.patch; do
-  patch --batch --fuzz=0 --directory "$source_dir" -p1 \
-    <"$script_dir/$patch_file"
-done
+# The pinned upstream workspace with the vm-bmc-mock adapter as a member.
+source_dir=$(sh "$script_dir/assemble.sh" "$work_dir")
 
 short_commit=$(printf '%s' "$BMC_MOCK_UPSTREAM_COMMIT" | cut -c1-12)
 output_archive=
@@ -94,21 +74,33 @@ else
   publish=true
   set -- --push
 fi
+# Optional mirror settings (see Containerfile), passed only when set.
+mirror_args=
+for setting in RUST_IMAGE RUNTIME_IMAGE DEBIAN_MIRROR CARGO_REGISTRY; do
+  eval "value=\${BMC_MOCK_$setting:-}"
+  [ -n "$value" ] || continue
+  case "$value" in
+    *[!A-Za-z0-9._:/@+-]*) echo "invalid BMC_MOCK_$setting" >&2; exit 2 ;;
+  esac
+  mirror_args="$mirror_args --build-arg $setting=$value"
+done
 if [ "$engine" = podman ]; then
-  podman build --platform "$bmc_mock_platform" \
+  # shellcheck disable=SC2086 # mirror_args holds validated words.
+  podman build $mirror_args --platform "$bmc_mock_platform" \
     --build-arg "BUILDPLATFORM=$bmc_mock_platform" \
     --build-arg "TARGETPLATFORM=$bmc_mock_platform" \
     --build-arg "TARGETARCH=${bmc_mock_platform#linux/}" \
-    --build-arg "VERSION=vm-patched-$short_commit" \
+    --build-arg "VERSION=vm-adapter-$short_commit" \
     --build-arg "CI_COMMIT_SHORT_SHA=$short_commit" \
-    --file "$source_dir/crates/bmc-mock/Dockerfile" \
+    --file "$script_dir/Containerfile" \
     --tag "$image_reference" "$source_dir"
   if [ "$publish" = true ]; then podman push "$image_reference"; fi
 else
-  docker buildx build --platform "$bmc_mock_platform" "$@" \
-    --build-arg "VERSION=vm-patched-$short_commit" \
+  # shellcheck disable=SC2086 # mirror_args holds validated words.
+  docker buildx build --platform "$bmc_mock_platform" "$@" $mirror_args \
+    --build-arg "VERSION=vm-adapter-$short_commit" \
     --build-arg "CI_COMMIT_SHORT_SHA=$short_commit" \
-    --file "$source_dir/crates/bmc-mock/Dockerfile" \
+    --file "$script_dir/Containerfile" \
     --tag "$image_reference" "$source_dir"
 fi
 if [ -n "$output_archive" ]; then

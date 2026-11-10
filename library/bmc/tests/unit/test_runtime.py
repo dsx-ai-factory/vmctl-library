@@ -52,6 +52,17 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn('--dpu-bmc-firmware mock-bmc', calls[-1])
         self.assertIn('localhost/custom/bmc:preloaded', calls[-1])
 
+    def test_hpe_ilo5_legacy_graceful_restart_is_opt_in(self):
+        result, calls = self.launch()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('--hpe-ilo5-legacy-graceful-restart', calls[-1])
+        result, calls = self.launch(overrides='BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART=true\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('--hpe-ilo5-legacy-graceful-restart', calls[-1])
+        result, calls = self.launch(overrides='BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART=yes\n')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(calls, [])
+
     def test_invalid_configuration_does_not_start_container(self):
         result, calls = self.launch(overrides='BMC_INSTANCE_INDEX=invalid\n')
         self.assertNotEqual(result.returncode, 0)

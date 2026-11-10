@@ -1,10 +1,10 @@
-module github.com/nvidia-dev/vmctl/devices/rshim
+module github.com/NVIDIA/vmctl/devices/rshim
 
 go 1.26.10
 
 require (
 	github.com/diskfs/go-diskfs v1.9.2
-	github.com/nvidia-dev/vmctl v0.0.0
+	github.com/NVIDIA/vmctl v0.0.0
 	github.com/ulikunitz/xz v0.5.15
 )
 
@@ -15,4 +15,4 @@ require (
 
 // Use the Core revision pinned by the deps/vmctl submodule for checkout builds.
 // Device package builds through vm use its embedded SDK.
-replace github.com/nvidia-dev/vmctl => ../../deps/vmctl
+replace github.com/NVIDIA/vmctl => ../../deps/vmctl

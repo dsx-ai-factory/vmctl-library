@@ -5,7 +5,7 @@ package frontend
 
 import (
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
 	"sync"
 	"testing"
 )

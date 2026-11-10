@@ -22,7 +22,7 @@ Split any step further if it is too large to review. A compatibility workaround 
 ## Dependency findings from the current checkout
 
 - Device modules resolve Core through `../../deps/vmctl`, using the repository's pinned Core submodule. Tagged Go dependencies are planned after Core's first release.
-- Device code directly imports core `internal/diagnostic`; mlx5 guest code imports `internal/clients/dpuovs`; some tests import `internal/domain` or `internal/subprocess`. Their module paths remain under `github.com/nvidia-dev/vmctl`, which permits these imports under Go's internal-package rules. They remain coupled to the pinned Core revision.
+- Device code directly imports core `internal/diagnostic`; mlx5 guest code imports `internal/clients/dpuovs`; some tests import `internal/domain` or `internal/subprocess`. Their module paths remain under `github.com/NVIDIA/vmctl`, which permits these imports under Go's internal-package rules. They remain coupled to the pinned Core revision.
 - Core's public device packages themselves use core internals. That is legal within the core module; it does not justify copying the whole SDK or relocating the entire runtime here.
 - DPU helpers use `internal/installermedia` and diagnostics. The DPU input staging script also consumes the mlx5 guest backend.
 - `tools/builder` has a checkout-relative core replacement and imports core internals. Keep core untouched: first evaluate its existing installed interface against an external catalog. If insufficient, add independently owned tooling here rather than assume a core change is available.

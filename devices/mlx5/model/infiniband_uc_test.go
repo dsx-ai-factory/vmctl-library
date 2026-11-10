@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 func ibUCPair(t *testing.T) (*Model, *memory, *Model, *memory, uint32, uint32) {

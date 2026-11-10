@@ -5,7 +5,7 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // dmaRing stores only guest addresses. Every transfer returns through this

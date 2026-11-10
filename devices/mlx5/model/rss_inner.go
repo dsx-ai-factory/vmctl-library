@@ -24,6 +24,12 @@ func validRSSSelectors(ctx []byte) bool {
 
 func packetMatch(frame []byte) [512]byte {
 	match := packetMatchOuter(frame)
+	if vxlanEthernet(frame) != nil {
+		_, _, udp, _, _ := boundedIP(frame)
+		// misc5 tunnel_header_0/1 preserve the complete validated VXLAN header.
+		copy(match[400:408], frame[udp+8:udp+16])
+		set(match[64:], "fte_match_set_misc", "vxlan_vni", uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
+	}
 	if inner := vxlanInner(frame); inner != nil {
 		parsed := packetMatchOuter(inner) // Exactly one tunnel layer; no recursion.
 		copy(match[128:192], parsed[:64])
@@ -151,4 +157,33 @@ func validTransportHeader(frame []byte, l4, end int, protocol byte) bool {
 		return n >= 8 && n <= end-l4
 	}
 	return false
+}
+
+func vxlanEthernet(frame []byte) []byte {
+	_, end, udp, proto, ok := boundedIP(frame)
+	if !ok || proto != 17 || end-udp < 16 || binary.BigEndian.Uint16(frame[udp+2:]) != 4789 {
+		return nil
+	}
+	n := int(binary.BigEndian.Uint16(frame[udp+4:]))
+	if n < 16 || n > end-udp {
+		return nil
+	}
+	vx := frame[udp+8 : udp+16]
+	if vx[0] != 8 || !allZero(vx[1:4]) || vx[7] != 0 {
+		return nil
+	}
+	inner := frame[udp+16 : udp+n]
+	if len(inner) < 14 {
+		return nil
+	}
+	for at := 12; ; at += 4 {
+		kind := binary.BigEndian.Uint16(inner[at : at+2])
+		if kind != 0x8100 && kind != 0x88a8 {
+			break
+		}
+		if len(inner) < at+6 {
+			return nil
+		}
+	}
+	return inner
 }
