@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"maps"
 
 	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 )
@@ -37,6 +38,36 @@ const (
 // Status values are management register protocol outcomes; storage errors must
 // propagate to the backend and must never become a successful hardware reply.
 func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, factory bool, data []byte) ([]byte, byte, error) {
+	return s.nvConfig(ctx, role, kind, write, factory, false, data)
+}
+
+// NVCurrentConfig reads the value a TLV had when the device firmware last
+// started (MNVDA's CURRENT access mode), rather than the next-boot value. MFT
+// compares the two to list pending changes: mlxconfig q shows them and
+// mlxfwreset status reports a reset only for the TLVs that differ. Settings
+// that take effect immediately (host privilege, parameter-owned PCI) and the
+// read-only records read the same as next boot.
+func (s *Store) NVCurrentConfig(ctx context.Context, role Role, kind uint32, data []byte) ([]byte, byte, error) {
+	return s.nvConfig(ctx, role, kind, false, false, true, data)
+}
+
+// ApplyNVConfig makes the saved next-boot configuration the current one, as a
+// firmware start does. The primary DPU authority calls it when it starts.
+func (s *Store) ApplyNVConfig(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return err
+	}
+	if s.state.Current != nil && maps.EqualFunc(s.state.Current, s.state.NV, bytes.Equal) {
+		return nil
+	}
+	next := s.copyState()
+	next.Current = maps.Clone(s.state.NV)
+	return s.commit(next)
+}
+
+func (s *Store) nvConfig(ctx context.Context, role Role, kind uint32, write, factory, current bool, data []byte) ([]byte, byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := s.available(ctx); err != nil {
@@ -171,10 +202,40 @@ func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, fac
 	if factory {
 		return defaults, 0, nil
 	}
+	if current && kind == NVGlobalPCI {
+		// SR-IOV and the VF count take effect at the host reset that
+		// activates them (Activate), not when the firmware starts, so
+		// CURRENT reports the active ones.
+		out := s.nvApplied(kind, defaults)
+		active := s.state.Effective
+		word := binary.BigEndian.Uint32(out[4:]) &^ (1<<31 | 0xffff)
+		if active.SRIOV {
+			word |= 1 << 31
+		}
+		binary.BigEndian.PutUint32(out[4:], word|uint32(active.VFs))
+		return out, 0, nil
+	}
+	if current {
+		return s.nvApplied(kind, defaults), 0, nil
+	}
 	if stored, ok := s.state.NV[kind]; ok {
 		return bytes.Clone(stored), 0, nil
 	}
 	return defaults, 0, nil
+}
+
+// nvApplied returns a copy of the value a TLV had when the firmware last
+// started. State written before ApplyNVConfig existed has no record and reads
+// the saved value, so nothing reads as pending.
+func (s *Store) nvApplied(kind uint32, defaults []byte) []byte {
+	applied := s.state.NV
+	if s.state.Current != nil {
+		applied = s.state.Current
+	}
+	if data, ok := applied[kind]; ok {
+		return bytes.Clone(data)
+	}
+	return defaults
 }
 
 // InvalidateNVConfig discards one TLV's saved next-boot value (MNVDI), so its

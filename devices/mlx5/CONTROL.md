@@ -40,6 +40,17 @@ report the same configured values. Reset does not depend on the firmware peer
 and does not change parameter-owned settings. Internal CPU mode remains stored but does not
 change CPU topology.
 
+Other saved NV settings take effect when the device authority starts on the
+primary DPU's function, that is, when the DPU VM starts and the device attaches.
+A reboot of the host VM alone, or an OS reboot inside a running VM, does not
+apply them. On the legacy path, saved SR-IOV and VF settings take effect at the
+next host reset instead. MNVDA's CURRENT access mode reads the applied values
+and NEXT reads the saved ones, so `mlxconfig q` and `mlxfwreset status` list
+only the settings changed since. Internal CPU mode always reads its factory
+value as current, so a saved non-factory CPU mode stays listed as pending. The
+state file records the applied values; builds without this record cannot open
+it.
+
 Core device storage survives removal of a VM binding. `vm stack down` removes
 the logical device and its state; it is not an OS-only replacement operation.
 Guest forwarding services do not own firmware state.

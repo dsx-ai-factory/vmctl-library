@@ -33,7 +33,11 @@ type persistentState struct {
 	DeviceID            uint32  `json:"device_id"`
 	Serial              string  `json:"serial"`
 	Snapshot
-	NV        map[uint32][]byte `json:"nv"`
+	NV map[uint32][]byte `json:"nv"`
+	// Current is the NV configuration the device applied when its firmware
+	// last started (ApplyNVConfig). Nil in state written before it existed:
+	// reads of the current configuration then return the saved values.
+	Current   map[uint32][]byte `json:"current"`
 	Effective PCISettings       `json:"effective"`
 	Resets    map[uint64]bool   `json:"resets"`
 }
@@ -162,6 +166,11 @@ func validateState(state persistentState) error {
 			invalid = true
 		}
 	}
+	for kind, data := range state.Current {
+		if !validNVData(kind, data) {
+			invalid = true
+		}
+	}
 	if state.ParameterControlled {
 		data := state.NV[NVGlobalPCI]
 		if len(data) != 12 {
@@ -240,6 +249,7 @@ func (s *Store) available(ctx context.Context) error {
 func (s *Store) copyState() persistentState {
 	next := s.state
 	next.NV = maps.Clone(next.NV)
+	next.Current = maps.Clone(next.Current)
 	next.Resets = maps.Clone(next.Resets)
 	return next
 }
