@@ -202,16 +202,40 @@ func (s *Store) nvConfig(ctx context.Context, role Role, kind uint32, write, fac
 	if factory {
 		return defaults, 0, nil
 	}
-	if current && s.state.Current != nil {
-		if applied, ok := s.state.Current[kind]; ok {
-			return bytes.Clone(applied), 0, nil
+	if current && kind == NVGlobalPCI {
+		// SR-IOV and the VF count take effect at the host reset that
+		// activates them (Activate), not when the firmware starts, so
+		// CURRENT reports the active ones.
+		out := s.nvApplied(kind, defaults)
+		active := s.state.Effective
+		word := binary.BigEndian.Uint32(out[4:]) &^ (1<<31 | 0xffff)
+		if active.SRIOV {
+			word |= 1 << 31
 		}
-		return defaults, 0, nil
+		binary.BigEndian.PutUint32(out[4:], word|uint32(active.VFs))
+		return out, 0, nil
+	}
+	if current {
+		return s.nvApplied(kind, defaults), 0, nil
 	}
 	if stored, ok := s.state.NV[kind]; ok {
 		return bytes.Clone(stored), 0, nil
 	}
 	return defaults, 0, nil
+}
+
+// nvApplied returns a copy of the value a TLV had when the firmware last
+// started. State written before ApplyNVConfig existed has no record and reads
+// the saved value, so nothing reads as pending.
+func (s *Store) nvApplied(kind uint32, defaults []byte) []byte {
+	applied := s.state.NV
+	if s.state.Current != nil {
+		applied = s.state.Current
+	}
+	if data, ok := applied[kind]; ok {
+		return bytes.Clone(data)
+	}
+	return defaults
 }
 
 // InvalidateNVConfig discards one TLV's saved next-boot value (MNVDI), so its
