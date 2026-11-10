@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
-	"github.com/nvidia-dev/vmctl/internal/devicefs"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/internal/devicefs"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 func TestReceiveBootPreservesBackpressuredStreamAndClosingTail(t *testing.T) {

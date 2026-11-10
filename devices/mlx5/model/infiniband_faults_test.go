@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 func ibFaultFrame(t *testing.T, opcode byte, psn uint32) []byte {

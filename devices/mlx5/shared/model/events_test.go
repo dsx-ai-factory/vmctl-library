@@ -8,7 +8,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type eventCount struct{ calls atomic.Int64 }

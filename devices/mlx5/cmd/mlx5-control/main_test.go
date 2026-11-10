@@ -5,7 +5,7 @@ package main
 
 import (
 	"bytes"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
 	"testing"
 )
 

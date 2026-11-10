@@ -4,7 +4,7 @@ package dpa
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 )
 
 // Outbox implements device-owned submission. Methods run under the process

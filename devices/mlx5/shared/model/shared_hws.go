@@ -6,9 +6,9 @@ package model
 import (
 	"errors"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/limits"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 var compileTagPlan = hws.CompileTagPlan

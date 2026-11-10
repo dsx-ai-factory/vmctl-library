@@ -6,10 +6,10 @@ package model
 import (
 	"encoding/binary"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // OFED hws/send.h: control(16), GTA control(48), STE data(64). Only single

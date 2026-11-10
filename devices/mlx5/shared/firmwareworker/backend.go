@@ -11,8 +11,8 @@ import (
 	"fmt"
 	"io"
 
-	wire "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmware"
-	state "github.com/nvidia-dev/vmctl/pkg/device/firmware"
+	wire "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
+	state "github.com/NVIDIA/vmctl/pkg/device/firmware"
 )
 
 type Options struct {

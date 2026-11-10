@@ -23,8 +23,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/internal/installermedia"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/installermedia"
 )
 
 const (

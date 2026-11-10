@@ -3,9 +3,9 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/pcc"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/rc"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/rc"
 	"time"
 )
 

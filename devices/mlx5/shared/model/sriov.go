@@ -3,9 +3,9 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/virtualfunction"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/virtualfunction"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // Capacity is independently bounded for this device; BF3 retains its 32 slots.

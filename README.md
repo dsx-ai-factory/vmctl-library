@@ -64,5 +64,5 @@ Source dependencies are separate projects and retain their own licenses:
 | --- | --- | --- |
 | `deps/vmctl` | [source](https://github.com/NVIDIA/vmctl) | [MIT](deps/vmctl/LICENSE) |
 
-The embedded Mokka GB200 fixture retains [Apache-2.0](third_party/k8s-test-infra/LICENSE).
-See [third-party notices](THIRD_PARTY_NOTICES.md) for its source and attribution.
+External sources are fetched by the build recipes. See
+[source dependency scope](THIRD_PARTY_NOTICES.md) for their licenses and use.

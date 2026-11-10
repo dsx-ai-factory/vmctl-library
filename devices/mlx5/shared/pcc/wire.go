@@ -7,8 +7,8 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/roce"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce"
 )
 
 // This is an explicitly versioned emulator-to-emulator correlation format in

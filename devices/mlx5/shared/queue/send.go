@@ -5,7 +5,7 @@ package queue
 import (
 	"encoding/binary"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 )
 
 var ErrSend = errors.New("invalid mlx5 SEND work request")

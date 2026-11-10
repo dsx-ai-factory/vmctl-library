@@ -8,7 +8,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/management"
 )
 
 const (

@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/roce"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce"
 	"testing"
 )
 

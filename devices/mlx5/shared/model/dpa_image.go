@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 
 // readDPAImage is called with the model resource lock held. The shared snapshot
 // reader bounds allocation; this adapter validates live model ownership and DMA.

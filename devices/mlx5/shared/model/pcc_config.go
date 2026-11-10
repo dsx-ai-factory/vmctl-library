@@ -4,7 +4,7 @@ package model
 import (
 	"encoding/binary"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 )
 
 // A staged object retains the public host's multi-slot batch and pins its

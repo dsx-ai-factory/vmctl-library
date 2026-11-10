@@ -5,7 +5,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 	"testing"
 )
 

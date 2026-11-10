@@ -2,9 +2,9 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/pcc"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/roce"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce"
 	"time"
 )
 

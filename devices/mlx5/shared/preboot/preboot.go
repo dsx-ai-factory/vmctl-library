@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"math/bits"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
 )
 
 // The NODNIC Ethernet interface is used by the upstream iPXE golan driver.

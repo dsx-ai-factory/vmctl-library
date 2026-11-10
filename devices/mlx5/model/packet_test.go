@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 )
 
 type testLink struct {

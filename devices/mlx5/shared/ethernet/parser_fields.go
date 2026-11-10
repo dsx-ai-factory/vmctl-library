@@ -3,7 +3,7 @@
 
 package ethernet
 
-import wire "github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+import wire "github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 
 // Resolve fixed parser fields once; packet processing does not hash field names.
 var (

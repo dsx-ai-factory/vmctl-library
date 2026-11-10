@@ -7,7 +7,7 @@ import (
 	"context"
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
 )
 
 // Handle executes a validated client request at the primary DPU authority. Caller
@@ -33,7 +33,7 @@ func Handle(ctx context.Context, store *control.Store, role control.Role, reques
 // executes. Other register IDs stay with the PCI function's own model.
 func Supported(reg uint16) bool {
 	switch reg {
-	case 0x907f, 0x9060, 0x9061, 0x9062, 0x9063, 0x9064, 0x9033, 0x9034, 0x904a, 0x9020, 0x9030, 0x9024:
+	case 0x907f, 0x9060, 0x9061, 0x9062, 0x9063, 0x9064, 0x9033, 0x9034, 0x904a, 0x9020, 0x9030, 0x9024, 0x9025, 0x9028:
 		return true
 	}
 	return false
@@ -65,6 +65,33 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 			return 7, nil
 		}
 		return store.ResetNVConfig(ctx, role)
+	case 0x9025: // MNVDI: invalidate one TLV's next-boot value, SET only.
+		if !write {
+			return 6, nil
+		}
+		// The NV header (length 0, no data) and the TLV type; the rest is
+		// reserved (mstflint tools_open_mnvdi).
+		if len(data) != 12 {
+			return 7, nil
+		}
+		header := binary.BigEndian.Uint32(data)
+		kind := binary.BigEndian.Uint32(data[4:])
+		if header&0x1ff != 0 || header>>22&3 != 0 || binary.BigEndian.Uint32(data[8:]) != 0 {
+			return 7, nil
+		}
+		if otherHost(kind) {
+			return 7, nil
+		}
+		return store.InvalidateNVConfig(ctx, role, kind)
+	case 0x9028: // MFRL: reset levels for mlxfwreset query, status and reset.
+		rescan := false
+		if !write && len(data) == mfrlSize {
+			var err error
+			if rescan, err = store.PCIRescanRequired(ctx); err != nil {
+				return 0, err
+			}
+		}
+		return mfrl(write, rescan, data), nil
 	case 0x9034: // MNVGC
 		if write {
 			return 6, nil
@@ -73,7 +100,8 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 			return 7, nil
 		}
 		clear(data)
-		value := uint32(1) // factory settings; current-setting reads not advertised
+		// nvda_read_factory_settings and nvda_read_current_settings.
+		value := uint32(1 | 2)
 		if role == control.DPU {
 			value |= 4
 		}
@@ -117,7 +145,9 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 			return 7, nil
 		}
 		kind := binary.BigEndian.Uint32(data)
-		binary.BigEndian.PutUint32(data[4:], control.NVSupport(kind))
+		// support_rd and support_wr are bits 0 and 1; version is bits 4..7
+		// (mstflint reg_access_hca_mnvqc_reg_ext).
+		binary.BigEndian.PutUint32(data[4:], control.NVSupport(kind)|control.NVVersion(kind)<<4)
 	case 0x9024: // MNVDA
 		if len(data) < 12 {
 			return 7, nil
@@ -128,22 +158,28 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 		if length == 0 || length%4 != 0 || length > 256 || 12+length > len(data) {
 			return 7, nil
 		}
-		// Only our single external host is addressable. The DPU has no
-		// second, independent host privilege TLV.
-		if kind>>24 == 7 && kind&0x00fc0000 != 0 {
+		if otherHost(kind) {
 			return 7, nil
 		}
 		mode := (header >> 22) & 3
 		// MNVDA access modes are NEXT=0, CURRENT=1, FACTORY=2.
-		// MFT also reads CURRENT internal-CPU configuration after set_raw,
-		// even when MNVGC does not advertise general current-setting reads.
-		currentCPU := mode == 1 && kind == control.NVInternalCPU
-		if mode != 0 && mode != 2 && !currentCPU || write && mode != 0 {
+		if mode == 3 || write && mode != 0 {
 			return 7, nil
 		}
-		// The modeled CPU remains embedded; pending NV writes do not change
-		// that active profile. Its current value equals the factory profile.
-		out, status, err := store.NVConfig(ctx, role, kind, write, mode == 2 || currentCPU, data[12:12+length])
+		var out []byte
+		var status byte
+		var err error
+		switch {
+		case mode == 2 || mode == 1 && kind == control.NVInternalCPU:
+			// The modeled CPU remains embedded; pending NV writes do not
+			// change that active profile. Its current value equals the
+			// factory profile.
+			out, status, err = store.NVConfig(ctx, role, kind, false, true, data[12:12+length])
+		case mode == 1:
+			out, status, err = store.NVCurrentConfig(ctx, role, kind, data[12:12+length])
+		default:
+			out, status, err = store.NVConfig(ctx, role, kind, write, false, data[12:12+length])
+		}
 		if err != nil || status != 0 {
 			return status, err
 		}
@@ -156,4 +192,11 @@ func access(ctx context.Context, store *control.Store, role control.Role, reg ui
 		return 4, nil
 	}
 	return 0, nil
+}
+
+// otherHost reports whether kind is a class-7 (host) TLV that selects a host
+// other than host 0. Only our single external host is addressable. The DPU
+// has no second, independent host privilege TLV.
+func otherHost(kind uint32) bool {
+	return kind>>24 == 7 && kind&0x00fc0000 != 0
 }

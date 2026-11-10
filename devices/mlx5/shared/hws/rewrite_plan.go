@@ -5,8 +5,8 @@ package hws
 import (
 	"encoding/binary"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/docaflow"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+	"github.com/NVIDIA/vmctl/devices/docaflow"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 )
 
 type rewriteOperation struct {

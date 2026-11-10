@@ -3,8 +3,8 @@
 package model
 
 import (
-	shared "github.com/nvidia-dev/vmctl/devices/mlx5/shared/model"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	shared "github.com/NVIDIA/vmctl/devices/mlx5/shared/model"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type Model = shared.Model

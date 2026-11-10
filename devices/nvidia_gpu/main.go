@@ -9,9 +9,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/nvidia-dev/vmctl/devices/nvidia_gpu/model"
-	"github.com/nvidia-dev/vmctl/pkg/device"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/nvidia_gpu/model"
+	"github.com/NVIDIA/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
 // GB200 is the identity of a GB200 GPU: NVIDIA's vendor ID, the GB200 device

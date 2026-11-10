@@ -4,8 +4,8 @@
 package hws
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 )
 
 var boundedIP = ethernet.BoundedIP

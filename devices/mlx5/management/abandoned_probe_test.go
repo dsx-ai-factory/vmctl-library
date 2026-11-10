@@ -3,8 +3,8 @@
 package management_test
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/management"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"testing"
 	"testing/synctest"
 	"time"

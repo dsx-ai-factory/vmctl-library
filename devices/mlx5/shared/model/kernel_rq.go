@@ -5,7 +5,7 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/queue"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue"
 )
 
 func (m *Model) kernelReceiveResource(op uint16, in, out []byte) error {

@@ -4,9 +4,9 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/queue"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue"
 )
 
 func (m *Model) localQPTransition(qp *rdmaQP, in, out []byte) error {

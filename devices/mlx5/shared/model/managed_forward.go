@@ -4,8 +4,8 @@ package model
 
 import (
 	"bytes"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/statistics"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"time"
 )
 

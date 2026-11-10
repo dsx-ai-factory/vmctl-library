@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 
 // bindNetworkFlow uses stable QPN sharding over the guest's ordered worker
 // list. This is a software scheduling policy, not a hardware hash claim.

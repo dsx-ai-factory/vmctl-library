@@ -6,7 +6,7 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
 )
 
 // rtcTableCommand handles RTC tables. Only kernel-owned tables may become

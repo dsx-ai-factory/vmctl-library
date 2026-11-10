@@ -4,9 +4,9 @@ package functionpeer
 
 import (
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/peerpacket"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/peerpacket"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // Function is one generation-bound VF channel within the authorized PF peer.

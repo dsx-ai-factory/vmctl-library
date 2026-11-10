@@ -3,7 +3,7 @@
 
 package model
 
-import "github.com/nvidia-dev/vmctl/internal/diagnostic"
+import "github.com/NVIDIA/vmctl/internal/diagnostic"
 
 // SFInitSegment contains the changing/nonzero dwords in the first 4 KiB of
 // an SF initialization segment, expressed as little-endian BAR read values.

@@ -4,7 +4,7 @@ package model
 
 import (
 	"fmt"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // ConfigureHostMAC sets the paired physical slot's factory identity before probe.

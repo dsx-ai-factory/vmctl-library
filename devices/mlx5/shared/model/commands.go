@@ -6,11 +6,11 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/commandcapture"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/uctx"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/commandcapture"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/uctx"
 )
 
 const (

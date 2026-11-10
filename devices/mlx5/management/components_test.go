@@ -8,7 +8,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
 )
 
 func TestFlintComponentDiscovery(t *testing.T) {
@@ -38,6 +38,15 @@ func TestFlintComponentDiscovery(t *testing.T) {
 		query(0x9061, info)
 		if binary.BigEndian.Uint32(info[24:]) != 3 || !bytes.Equal(info[28:], make([]byte, 120)) {
 			t.Fatalf("read-only capabilities: %x", info)
+		}
+		// No image is staged: the pending-version read fails, so Flint
+		// reports no pending firmware and mlxfwreset status needs no reset.
+		pending := make([]byte, 148)
+		pending[0], pending[11] = 0x80, 1
+		binary.BigEndian.PutUint16(pending[22:], 128)
+		before := bytes.Clone(pending)
+		if status, err := access(t.Context(), nil, role, 0x9061, false, pending); err != nil || status != 7 || !bytes.Equal(pending, before) {
+			t.Fatalf("pending version: status=%d error=%v response=%x", status, err, pending)
 		}
 		info[0] = 0 // Running version query.
 		info[11] = 1
@@ -163,10 +172,11 @@ func TestFlintStringsCanBeReadInChunks(t *testing.T) {
 }
 
 // NICo requires vendor Flint to report both numeric version and release date.
+// With no pending image, Flint takes both from the running version.
 func TestFlintSoftwareReleaseInventory(t *testing.T) {
-	for _, pending := range []byte{0, 0x80} {
+	{
 		info := make([]byte, 148)
-		info[0], info[11] = pending, 1
+		info[11] = 1
 		binary.BigEndian.PutUint16(info[22:], 128)
 		status, err := access(t.Context(), nil, control.DPU, 0x9061, false, info)
 		if err != nil || status != 0 {

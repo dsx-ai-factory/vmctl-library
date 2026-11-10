@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package functionpeer
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 
 func (e *Endpoint) SetLocalVport(v functioncontrol.VportSnapshot) {
 	if e.manager {

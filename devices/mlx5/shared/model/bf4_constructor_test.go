@@ -2,6 +2,6 @@
 
 package model
 
-import "github.com/nvidia-dev/vmctl/pkg/device"
+import "github.com/NVIDIA/vmctl/pkg/device"
 
 func newProfileModel(memory device.Memory) (*Model, error) { return New(memory) }

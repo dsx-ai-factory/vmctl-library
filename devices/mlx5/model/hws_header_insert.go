@@ -4,8 +4,8 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 const headerInsertSize = 50

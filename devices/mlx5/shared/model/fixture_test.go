@@ -6,8 +6,8 @@ package model
 import (
 	"encoding/binary"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/command"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/command"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
 )
 
 var xor = command.XOR

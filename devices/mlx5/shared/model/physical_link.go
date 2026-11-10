@@ -2,8 +2,8 @@
 package model
 
 import (
-	portqos "github.com/nvidia-dev/vmctl/devices/mlx5/shared/qos"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	portqos "github.com/NVIDIA/vmctl/devices/mlx5/shared/qos"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"time"
 )
 

@@ -5,8 +5,8 @@
 package frontend
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"sync"
 )
 

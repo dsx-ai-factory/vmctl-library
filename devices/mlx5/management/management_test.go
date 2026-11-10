@@ -4,16 +4,17 @@
 package management_test
 
 import (
+	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testfs"
 	"testing"
 	"testing/synctest"
 	"time"
 
 	"context"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/management"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type bus struct {
@@ -149,6 +150,10 @@ func TestOfficialRegisterPathSharesModeAndPersistsAtAuthority(t *testing.T) {
 		if status != 0 || (binary.BigEndian.Uint32(out)&4 != 0) != (g == dpu) {
 			t.Fatalf("caller privilege capability: %x status=%d", out, status)
 		}
+		// mlxconfig q and mlxfwreset status read factory and current values.
+		if binary.BigEndian.Uint32(out)&3 != 3 {
+			t.Fatalf("factory/current read capability: %x", out)
+		}
 	}
 	// mlxconfig reset sends MNVIA SET with an eight-byte, zeroed payload.
 	if _, status := exchange(dpu, 0x9024, 2, nv(control.NVInternalCPU, make([]byte, 16))); status != 0 {
@@ -283,10 +288,17 @@ func TestOfficialRegisterPathSharesModeAndPersistsAtAuthority(t *testing.T) {
 	if status != 0 || binary.BigEndian.Uint32(next[12:]) != 0 {
 		t.Fatalf("pending CPU configuration lost: %x, %d", next, status)
 	}
-	unsupported := nv(control.NVGlobalPCI, make([]byte, 256))
-	binary.BigEndian.PutUint32(unsupported, 0x02490100)
-	if _, status := exchange(dpu, 0x9024, 1, unsupported); status != 7 {
-		t.Fatalf("unmodeled current configuration accepted: %d", status)
+	// Other TLVs read their configuration as of the last firmware start, so
+	// mlxconfig q and mlxfwreset status list only real pending changes.
+	currentPCI := nv(control.NVGlobalPCI, make([]byte, 256))
+	binary.BigEndian.PutUint32(currentPCI, 0x02490100)
+	if out, status := exchange(dpu, 0x9024, 1, currentPCI); status != 0 || binary.BigEndian.Uint32(out)&0x1ff != 12 {
+		t.Fatalf("current PCI configuration: %x, %d", out, status)
+	}
+	reserved := nv(control.NVGlobalPCI, make([]byte, 256))
+	binary.BigEndian.PutUint32(reserved, 0x02c90100)
+	if _, status := exchange(dpu, 0x9024, 1, reserved); status != 7 {
+		t.Fatalf("reserved access mode accepted: %d", status)
 	}
 
 }
@@ -371,4 +383,102 @@ func (a *registerAuthority) step(ctx context.Context) error {
 		a.pending = nil
 	}
 	return nil
+}
+
+// A saved PCI layout change makes MFRL report pci_rescan_required to both
+// functions, and MNVDA reads it as pending (CURRENT differs from NEXT), until
+// the device authority starts with it. mlxfwreset status then tells DPF's DPU
+// agent "Reboot external host is required" (SystemLevelReset) instead of a
+// firmware reset command it does not run by default.
+func TestMFRLReportsPCIRescanForPendingPCILayout(t *testing.T) {
+	path := testfs.New(t)
+	if err := control.Initialize(t.Context(), path, control.ZeroTrust); err != nil {
+		t.Fatal(err)
+	}
+	// open opens the state; start also applies the saved configuration, as
+	// the device authority does when it starts.
+	open := func(start bool) *control.Store {
+		store, err := control.Open(t.Context(), path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := store.Close(); err != nil {
+				t.Error(err)
+			}
+		})
+		if start {
+			if err := store.ApplyNVConfig(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return store
+	}
+	mfrl := func(store *control.Store, want uint32) {
+		t.Helper()
+		for _, role := range []control.Role{control.Host, control.DPU} {
+			data := make([]byte, 8)
+			status, err := management.Access(t.Context(), store, role, 0x9028, false, data)
+			if err != nil || status != 0 {
+				t.Fatalf("role %v: MFRL GET status=%d error=%v", role, status, err)
+			}
+			if got := binary.BigEndian.Uint32(data[4:]); got != want || binary.BigEndian.Uint32(data) != 0 {
+				t.Fatalf("role %v: MFRL %x, want %#08x", role, data, want)
+			}
+		}
+	}
+	// pfPCI reads PF0's PCI TLV in an MNVDA access mode (0 NEXT, 1 CURRENT).
+	pfPCI := func(store *control.Store, mode uint32) []byte {
+		t.Helper()
+		request := nv(control.NVPFPCI, make([]byte, 16))
+		binary.BigEndian.PutUint32(request, 0x03000200|mode<<22|16)
+		if status, err := management.Access(t.Context(), store, control.DPU, 0x9024, false, request); err != nil || status != 0 {
+			t.Fatalf("MNVDA mode %d GET status=%d error=%v", mode, status, err)
+		}
+		return request[12:]
+	}
+	store := open(true)
+	mfrl(store, 0x00000140)
+	factory := pfPCI(store, 1)
+
+	// PF_TOTAL_SF=30 on PF0, as DPF's flavor sets it with mlxconfig.
+	pf := make([]byte, 16)
+	binary.BigEndian.PutUint32(pf, 10<<24|1<<23|30)
+	binary.BigEndian.PutUint32(pf[4:], 228)
+	if status, err := management.Access(t.Context(), store, control.DPU, 0x9024, true, nv(control.NVPFPCI, pf)); err != nil || status != 0 {
+		t.Fatalf("MNVDA SET status=%d error=%v", status, err)
+	}
+	pending := func(store *control.Store) {
+		t.Helper()
+		mfrl(store, 0x80000140)
+		if next, current := pfPCI(store, 0), pfPCI(store, 1); !bytes.Equal(next, pf) || !bytes.Equal(current, factory) {
+			t.Fatalf("NEXT %x CURRENT %x, want %x and %x", next, current, pf, factory)
+		}
+	}
+	pending(store)
+
+	// mlxconfig arms the reset after the set; the GET still reports the rescan.
+	arm := make([]byte, 8)
+	binary.BigEndian.PutUint32(arm[4:], 1<<6|1<<3)
+	if status, err := management.Access(t.Context(), store, control.DPU, 0x9028, true, arm); err != nil || status != 0 {
+		t.Fatalf("MFRL SET status=%d error=%v", status, err)
+	}
+	pending(store)
+
+	// Reopening the state is not a firmware start.
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	store = open(false)
+	pending(store)
+
+	// The device authority starts with the saved configuration.
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	store = open(true)
+	mfrl(store, 0x00000140)
+	if next, current := pfPCI(store, 0), pfPCI(store, 1); !bytes.Equal(next, pf) || !bytes.Equal(current, pf) {
+		t.Fatalf("after the start NEXT %x CURRENT %x, want %x", next, current, pf)
+	}
 }

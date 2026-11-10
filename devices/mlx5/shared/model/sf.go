@@ -4,9 +4,9 @@
 package model
 
 import (
-	sfstate "github.com/nvidia-dev/vmctl/devices/mlx5/shared/subfunction"
+	sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 const (

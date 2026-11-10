@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
 )
 
 func benchmarkUDPFrame(ipv6 bool) []byte {

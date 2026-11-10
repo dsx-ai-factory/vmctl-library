@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/command"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/command"
 )
 
 func TestMailboxSnapshotReuse(t *testing.T) {

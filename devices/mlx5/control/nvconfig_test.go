@@ -152,3 +152,102 @@ func TestNVResetPersistsDefaultsWithoutChangingActiveMode(t *testing.T) {
 		t.Fatalf("active mode changed: %+v %v", state, err)
 	}
 }
+
+// MFRL.pci_rescan_required follows pending PCI layout changes, with the same
+// applied values as MNVDA's CURRENT reads: a saved PF_TOTAL_SF change is
+// pending until the device authority's next start applies it, and a saved VF
+// count until the host reset that activates it. Reopening the state alone
+// applies nothing.
+func TestPCIRescanFollowsPendingPCILayout(t *testing.T) {
+	store, path := openTestStore(t, ZeroTrust)
+	rescan := func(s *Store, want bool) {
+		t.Helper()
+		if got, err := s.PCIRescanRequired(t.Context()); err != nil || got != want {
+			t.Fatalf("PCIRescanRequired = %v, %v; want %v", got, err, want)
+		}
+	}
+	set := func(s *Store, kind uint32, data []byte) {
+		t.Helper()
+		if _, status, err := s.NVConfig(t.Context(), DPU, kind, true, false, data); err != nil || status != 0 {
+			t.Fatalf("set %#08x: status=%d, %v", kind, status, err)
+		}
+	}
+	// restart closes the state and opens it again; start also applies the
+	// saved configuration, as the device authority does when it starts.
+	restart := func(s *Store, start bool) *Store {
+		t.Helper()
+		if err := s.Close(); err != nil {
+			t.Fatal(err)
+		}
+		reopened, err := Open(t.Context(), path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { reopened.Close() })
+		if start {
+			if err := reopened.ApplyNVConfig(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return reopened
+	}
+	if err := store.ApplyNVConfig(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	rescan(store, false)
+
+	// Saving the factory values explicitly changes nothing.
+	set(store, NVPFPCI, nvProfile(NVPFPCI))
+	set(store, NVGlobalPCI, globalPCIDefaults())
+	rescan(store, false)
+
+	// Other settings do not change the PCI functions, and neither do the
+	// global PCI flag bits outside SR-IOV and the VF count.
+	set(store, NVInternalCPU, make([]byte, 16))
+	flags := globalPCIDefaults()
+	binary.BigEndian.PutUint32(flags[4:], binary.BigEndian.Uint32(flags[4:])|1<<28)
+	set(store, NVGlobalPCI, flags)
+	rescan(store, false)
+	set(store, NVGlobalPCI, globalPCIDefaults())
+
+	// DPF's flavor reserves 30 SFs on PF1 (PF_TOTAL_SF=30).
+	sfs := nvProfile(NVPFPCI | nvPF1)
+	binary.BigEndian.PutUint32(sfs, 10<<24|1<<23|30)
+	set(store, NVPFPCI|nvPF1, sfs)
+	rescan(store, true)
+	set(store, NVPFPCI|nvPF1, nvProfile(NVPFPCI|nvPF1))
+	rescan(store, false)
+	set(store, NVPFPCI|nvPF1, sfs)
+
+	// Reopening the state is not a firmware start; the authority's start is.
+	store = restart(store, false)
+	rescan(store, true)
+	store = restart(store, true)
+	rescan(store, false)
+
+	// A saved VF count applies at the host reset that activates it, not at a
+	// firmware start.
+	vfs := globalPCIDefaults()
+	binary.BigEndian.PutUint32(vfs[4:], 0x80000010) // NUM_OF_VFS=16
+	set(store, NVGlobalPCI, vfs)
+	rescan(store, true)
+	store = restart(store, true)
+	rescan(store, true)
+	if _, err := store.Activate(t.Context(), 1); err != nil {
+		t.Fatal(err)
+	}
+	rescan(store, false)
+
+	// Invalidating the saved configuration (MNVIA) restores the factory
+	// layout at the next start, which is a change again.
+	if status, err := store.ResetNVConfig(t.Context(), DPU); err != nil || status != 0 {
+		t.Fatalf("reset: status=%d, %v", status, err)
+	}
+	rescan(store, true)
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.PCIRescanRequired(t.Context()); err == nil {
+		t.Fatal("closed store answered PCIRescanRequired")
+	}
+}

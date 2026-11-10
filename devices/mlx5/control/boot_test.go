@@ -4,11 +4,12 @@
 package control
 
 import (
+	"bytes"
 	"encoding/binary"
 	"sync"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testfs"
 )
 
 func bootParameters(t *testing.T, values map[string]string) BootParameters {
@@ -186,5 +187,41 @@ func TestBootMACAndFactoryPrivilege(t *testing.T) {
 	corrupt.Effective.VFs = 32
 	if err := validateState(corrupt); err == nil {
 		t.Fatal("accepted contradictory stored/effective parameters")
+	}
+}
+
+// When boot parameters own NV_GLOBAL_PCI, MNVDI of it succeeds without
+// changing the saved value or the generation: next-boot and factory reads
+// keep returning the configured value.
+func TestInvalidateParameterControlledGlobalPCIIsNoOp(t *testing.T) {
+	files := testfs.New(t)
+	p := bootParameters(t, map[string]string{"num_vfs": "32", "privilege_mode": "trusted-host"})
+	if _, err := LoadBootConfiguration(t.Context(), files, p); err != nil {
+		t.Fatal(err)
+	}
+	store, err := Open(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	saved := bytes.Clone(store.state.NV[NVGlobalPCI])
+	generation := store.state.Generation
+	for _, role := range []Role{DPU, Host} {
+		if status, err := store.InvalidateNVConfig(t.Context(), role, NVGlobalPCI); err != nil || status != 0 {
+			t.Fatalf("invalidate by %d: %d %v", role, status, err)
+		}
+	}
+	if !bytes.Equal(store.state.NV[NVGlobalPCI], saved) || store.state.Generation != generation {
+		t.Fatalf("invalidate changed parameter-owned state: %x generation %d", store.state.NV[NVGlobalPCI], store.state.Generation)
+	}
+	for _, factory := range []bool{false, true} {
+		out, status, err := store.NVConfig(t.Context(), DPU, NVGlobalPCI, false, factory, make([]byte, 12))
+		if err != nil || status != 0 || binary.BigEndian.Uint32(out[4:]) != 0x80000020 {
+			t.Fatalf("read factory=%v: %x %d %v", factory, out, status, err)
+		}
 	}
 }

@@ -3,7 +3,7 @@
 
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
 
 var validRSSSelectors = ethernet.ValidRSSSelectors
 var packetMatch = ethernet.PacketMatch

@@ -5,9 +5,9 @@ package main
 import (
 	"context"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/bf4/model"
-	firmwareworker "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmwareworker"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/bf4/model"
+	firmwareworker "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmwareworker"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"log"
 	"sync/atomic"
 )

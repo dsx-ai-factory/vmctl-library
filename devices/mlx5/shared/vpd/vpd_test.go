@@ -4,7 +4,7 @@ package vpd_test
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/vpd"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/vpd"
 	"strings"
 	"testing"
 )

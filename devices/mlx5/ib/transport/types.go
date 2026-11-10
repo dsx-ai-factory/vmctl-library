@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 const PSNMask uint32 = 0xffffff

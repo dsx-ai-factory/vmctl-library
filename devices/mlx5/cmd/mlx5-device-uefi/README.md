@@ -25,7 +25,7 @@ do not advertise an option ROM.
 
 The script downloads and verifies a pinned iPXE source archive. Building on
 an x86 host requires the `aarch64-linux-gnu-` cross compiler; `CROSS` can override
-that prefix. Standard iPXE build dependencies, curl, Python 3, make, tar, patch,
+that prefix. Standard iPXE build dependencies, curl, Python 3, make, tar,
 and a host C compiler (`HOST_CC`, default `cc`)
 are required. `IPXE_BUILD_DIR`, `IPXE_JOBS`, and `IPXE_DEBUG` are optional.
 Generated ROM bytes, their hash and provenance (`../../shared/optionrom/rom/15b3a2dc/SOURCE.json`), and the iPXE
@@ -36,24 +36,33 @@ distributed ROM.
 
 The build uses upstream `CONFIG=qemu`. This selects `EFI_DOWNGRADE_UX`, leaving
 boot selection and the first HTTP download to UEFI's network stack instead of
-installing iPXE's competing LoadFile boot service. A local patch binds each
+installing iPXE's competing LoadFile boot service. An NVIDIA-authored build-time transformation binds each
 successful NODNIC probe to its own removal callback. Upstream re-queries PCI
 capabilities during removal; a failed query at `ExitBootServices` can select
 normal-driver cleanup for NODNIC private state and crash the firmware.
-The patch avoids that teardown-time query, without changing normal-driver
-cleanup. Its SHA-256 is recorded in `../../shared/optionrom/rom/15b3a2dc/SOURCE.json`, and patched source trees
-are cached separately by patch hash. No proprietary NVIDIA option ROM is used.
+The transformation avoids that teardown-time query, without changing normal-driver
+cleanup. Its SHA-256 is recorded in `../../shared/optionrom/rom/15b3a2dc/SOURCE.json`, and prepared source trees
+are cached separately by transformation hash. No proprietary NVIDIA option ROM is used.
+`prepare-driver.py` verifies the exact upstream driver hash before changing
+the customer-fetched source. No upstream context or removed code is stored
+in a distributed patch. Generated source and ROMs retain the applicable iPXE
+licenses, including GPL-2.0-or-later for the golan driver.
 The generated ROM is unsigned;
 the tested firmware has Secure Boot disabled.
 
-A second patch preserves the upper 32 bits of the normal driver's command
+To verify the source transformation before building a ROM, run
+`python3 devices/mlx5/cmd/mlx5-device-uefi/test-prepare-driver.py /path/to/downloaded/golan.c`.
+This reproduces the upstream failure, verifies the prepared driver and rejects
+unexpected or already-prepared sources.
+
+An additional patch preserves the upper 32 bits of the normal driver's command
 queue DMA address. The pinned source writes zero to that register, so firmware
 allocations above 4 GiB cannot initialize the NIC. `test-command-address.py`
 compiles the actual queue setup function and checks addresses below and above
-that boundary. A third patch applies big-endian conversions when updating the
+that boundary. Another patch applies big-endian conversions when updating the
 normal driver's checksum flags and QP limit; `test-capability-byteorder.py`
 checks the actual setter and verifies that unrelated capability bits survive.
-A fourth patch registers BF4 PCI ID `15b3:a2df` with the same driver.
+The final patch registers BF4 PCI ID `15b3:a2df` with the same driver.
 All patch hashes are recorded in the generated provenance.
 
 The ROM build runs `test-driver-dispatch.py` with the host C compiler before

@@ -4,7 +4,7 @@ package model
 
 import (
 	"encoding/binary"
-	portqos "github.com/nvidia-dev/vmctl/devices/mlx5/shared/qos"
+	portqos "github.com/NVIDIA/vmctl/devices/mlx5/shared/qos"
 	"testing"
 )
 

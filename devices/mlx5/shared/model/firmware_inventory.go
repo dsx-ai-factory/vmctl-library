@@ -4,7 +4,7 @@ package model
 
 import (
 	"encoding/binary"
-	sharedfirmware "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmware"
+	sharedfirmware "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
 )
 
 func (m *Model) firmwareInventoryRegister(id uint16, write bool, in, out []byte) bool {

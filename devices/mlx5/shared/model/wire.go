@@ -3,7 +3,7 @@
 
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 
 type wireField = protocol.Field
 

@@ -6,7 +6,7 @@ package frontend
 import (
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
 )
 
 // Literal offsets exercise the published extension independently of its Go

@@ -4,9 +4,9 @@
 package main
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/optionrom"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/mlx5"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/optionrom"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 	"log"
 	"os"
 )

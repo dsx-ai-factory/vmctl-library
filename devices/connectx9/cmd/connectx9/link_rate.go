@@ -3,8 +3,8 @@ package main
 
 import (
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/connectx9/model"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/connectx9/model"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 	"strconv"
 )
 

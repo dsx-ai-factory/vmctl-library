@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 
 // pccWorkerReady checks runtime liveness independently of configuration
 // ownership. A running operational state includes a worker waiting for its

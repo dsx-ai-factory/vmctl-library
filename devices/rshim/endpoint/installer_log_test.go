@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/rshim/model"
+	"github.com/NVIDIA/vmctl/devices/rshim/model"
 )
 
 func TestInstallerLogRequiresCompleteActualStatusLines(t *testing.T) {

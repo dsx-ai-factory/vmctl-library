@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/internal/usage"
+import "github.com/NVIDIA/vmctl/devices/mlx5/internal/usage"
 
 type stcUse struct {
 	entry *hwsEntry

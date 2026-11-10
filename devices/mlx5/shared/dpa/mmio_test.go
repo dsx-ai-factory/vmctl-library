@@ -6,7 +6,7 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 	"testing"
 )
 

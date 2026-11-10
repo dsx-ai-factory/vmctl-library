@@ -8,8 +8,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // modifySTC implements NEW_STC descriptor replacement, not packet execution.

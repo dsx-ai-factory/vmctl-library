@@ -3,7 +3,7 @@
 
 package dma
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 
 // Keys borrows live contexts/translations owned by a device. No state is cached,
 // so invalidation and permission changes take effect before the next transfer.

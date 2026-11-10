@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/nvidia_gpu/model"
+	"github.com/NVIDIA/vmctl/devices/nvidia_gpu/model"
 	"gopkg.in/yaml.v3"
 )
 
@@ -93,7 +93,7 @@ type profileView struct {
 func generate(t *testing.T, sysfs string) profileView {
 	t.Helper()
 	output := filepath.Join(t.TempDir(), "etc/nvml-mock/config.yaml")
-	if err := run([]string{"profile", "--base", "testdata/gb200.yaml", "--output", output, "--sysfs", sysfs}, &bytes.Buffer{}); err != nil {
+	if err := run([]string{"profile", "--base", "testdata/profile.yaml", "--output", output, "--sysfs", sysfs}, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
 	data, err := os.ReadFile(output)
@@ -116,7 +116,7 @@ func TestProfileDescribesBoundGPUs(t *testing.T) {
 	if p.ChassisSerialNumber != "1822725100777" || p.SlotNumber != 22 || p.TrayIndex != 12 || p.HostID != 2 {
 		t.Fatalf("platform = %+v", p)
 	}
-	if view.DeviceDefaults.Name != "NVIDIA GB200" || p.PeerType != "switch_connected" {
+	if view.DeviceDefaults.Name != "Synthetic test GPU" || p.PeerType != "switch_connected" {
 		t.Fatalf("base profile values were not kept: name %q, peer type %q", view.DeviceDefaults.Name, p.PeerType)
 	}
 	wantOrder := []struct {
@@ -136,8 +136,9 @@ func TestProfileDescribesBoundGPUs(t *testing.T) {
 			got.UUID != gpu.UUID || got.Platform.ModuleID != int(gpu.ModuleID) {
 			t.Fatalf("device %d = %+v, want bus %s, %+v", position, got, want.busID, gpu)
 		}
-		if got.Serial == "" {
-			t.Fatalf("device %d lost its base board serial", position)
+		wantSerial := fmt.Sprintf("TEST-BOARD-%c", 'A'+want.gpu)
+		if got.Serial != wantSerial {
+			t.Fatalf("device %d serial = %q, want %q", position, got.Serial, wantSerial)
 		}
 	}
 }
@@ -241,7 +242,7 @@ func TestProfileErrors(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			output := filepath.Join(t.TempDir(), "config.yaml")
-			err := run([]string{"profile", "--base", "testdata/gb200.yaml", "--output", output, "--sysfs", tt.sysfs}, &bytes.Buffer{})
+			err := run([]string{"profile", "--base", "testdata/profile.yaml", "--output", output, "--sysfs", tt.sysfs}, &bytes.Buffer{})
 			if err == nil {
 				t.Fatal("profile succeeded")
 			}

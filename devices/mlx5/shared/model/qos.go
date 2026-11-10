@@ -5,7 +5,7 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	portqos "github.com/nvidia-dev/vmctl/devices/mlx5/shared/qos"
+	portqos "github.com/NVIDIA/vmctl/devices/mlx5/shared/qos"
 )
 
 // qosRegister shares state between kernel ACCESS_REG and MFT management access.

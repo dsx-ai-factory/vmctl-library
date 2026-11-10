@@ -4,8 +4,8 @@
 package model
 
 import (
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
 )
 
 var receiveChecksum = ethernet.ReceiveChecksum

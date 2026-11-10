@@ -6,7 +6,7 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/privilege"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/privilege"
 	"testing"
 )
 

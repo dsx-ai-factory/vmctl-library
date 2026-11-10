@@ -4,12 +4,12 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/queue"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/rc"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/roce"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/rc"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce"
 )
 
 type rdmaQP struct {

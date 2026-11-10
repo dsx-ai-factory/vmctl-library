@@ -3,8 +3,8 @@
 
 package model
 
-import "github.com/nvidia-dev/vmctl/internal/diagnostic"
-import sfstate "github.com/nvidia-dev/vmctl/devices/mlx5/shared/subfunction"
+import "github.com/NVIDIA/vmctl/internal/diagnostic"
+import sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"
 
 // SFInitSegment contains the changing/nonzero dwords in the first 4 KiB of
 // an SF initialization segment, expressed as little-endian BAR read values.

@@ -7,12 +7,12 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/limits"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/steering"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/steering"
 	"slices"
 
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 type flowTable struct {

@@ -5,8 +5,8 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/steering"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/steering"
 )
 
 // metadataSet represents bounded SET/COPY operations on supported C registers. These actions

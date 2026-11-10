@@ -4,7 +4,7 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 )
 
 var vportEventFields = []string{"arm_change_event", "event_on_mtu", "event_on_promisc_change", "event_on_vlan_change", "event_on_mc_address_change", "event_on_uc_address_change"}

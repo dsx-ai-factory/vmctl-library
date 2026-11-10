@@ -4,7 +4,7 @@ package model
 
 import (
 	"bytes"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 	"testing"
 )
 

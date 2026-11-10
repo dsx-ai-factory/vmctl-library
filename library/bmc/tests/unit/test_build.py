@@ -16,12 +16,13 @@ class BuildTests(unittest.TestCase):
             root = Path(directory)
             recipe = root / 'recipe'
             shutil.copytree(ROOT / 'bmc-mock', recipe)
+            shutil.copytree(ROOT / 'adapter', root / 'adapter')
             (recipe / 'source.env').write_text('BMC_MOCK_UPSTREAM_COMMIT=test\nBMC_MOCK_UPSTREAM_ARCHIVE_URL=https://unused.invalid/source\nBMC_MOCK_UPSTREAM_ARCHIVE_SHA256=test\n')
             commands = {
                 'curl': 'import sys\nfrom pathlib import Path\nPath(sys.argv[sys.argv.index("--output")+1]).touch()',
                 'sha256sum': 'import sys\nsys.stdin.read()',
                 'patch': 'import sys\nsys.stdin.read()',
-                'tar': 'import sys\nfrom pathlib import Path\np=Path(sys.argv[sys.argv.index("-C")+1])/"infra-controller-test/crates/bmc-mock/Dockerfile"\np.parent.mkdir(parents=True)\np.touch()',
+                'tar': 'import sys\nfrom pathlib import Path\nw=Path(sys.argv[sys.argv.index("-C")+1])/"infra-controller-test"\n(w/"crates/bmc-mock").mkdir(parents=True)\n(w/"crates/bmc-mock/Cargo.toml").touch()\n(w/"Cargo.lock").touch()',
                 'docker': 'import os,sys,json\nwith open(os.environ["CALL_LOG"],"a") as f: f.write(json.dumps(sys.argv[1:])+"\\n")\nif os.environ.get("FAIL_BUILD") and sys.argv[1]=="buildx": sys.exit(1)',
             }
             commands['podman'] = commands['docker'].replace('=="buildx"', 'in ("buildx", "build")')
@@ -64,6 +65,13 @@ class BuildTests(unittest.TestCase):
         self.assertIn('BUILDPLATFORM=linux/arm64', calls[0])
         self.assertIn('TARGETARCH=arm64', calls[0])
         self.assertNotIn('--push', calls[0])
+
+    def test_build_uses_the_adapter_workspace_and_containerfile(self):
+        calls = self.build(False, local=True, engine='podman')
+        build = calls[0]
+        self.assertEqual(Path(build[build.index('--file') + 1]).name, 'Containerfile')
+        self.assertEqual(Path(build[-1]).name, 'infra-controller-test')
+        self.assertIn('VERSION=vm-adapter-test', build)
 
     def test_guest_build_failure_is_terminal(self):
         calls = self.build(False, fail=True, local=True, engine='podman')

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/privilege"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/privilege"
 
 // Managed hosts already lack board/port ownership in this profile. Exposing its
 // fixed policy does not introduce mutable privilege or grant an SF DPU authority.

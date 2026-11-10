@@ -7,8 +7,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"maps"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
 )
 
 const (
@@ -37,6 +38,36 @@ const (
 // Status values are management register protocol outcomes; storage errors must
 // propagate to the backend and must never become a successful hardware reply.
 func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, factory bool, data []byte) ([]byte, byte, error) {
+	return s.nvConfig(ctx, role, kind, write, factory, false, data)
+}
+
+// NVCurrentConfig reads the value a TLV had when the device firmware last
+// started (MNVDA's CURRENT access mode), rather than the next-boot value. MFT
+// compares the two to list pending changes: mlxconfig q shows them and
+// mlxfwreset status reports a reset only for the TLVs that differ. Settings
+// that take effect immediately (host privilege, parameter-owned PCI) and the
+// read-only records read the same as next boot.
+func (s *Store) NVCurrentConfig(ctx context.Context, role Role, kind uint32, data []byte) ([]byte, byte, error) {
+	return s.nvConfig(ctx, role, kind, false, false, true, data)
+}
+
+// ApplyNVConfig makes the saved next-boot configuration the current one, as a
+// firmware start does. The primary DPU authority calls it when it starts.
+func (s *Store) ApplyNVConfig(ctx context.Context) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return err
+	}
+	if s.state.Current != nil && maps.EqualFunc(s.state.Current, s.state.NV, bytes.Equal) {
+		return nil
+	}
+	next := s.copyState()
+	next.Current = maps.Clone(s.state.NV)
+	return s.commit(next)
+}
+
+func (s *Store) nvConfig(ctx context.Context, role Role, kind uint32, write, factory, current bool, data []byte) ([]byte, byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := s.available(ctx); err != nil {
@@ -113,8 +144,7 @@ func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, fac
 		defaults = make([]byte, 16)
 		binary.BigEndian.PutUint32(defaults, 1)
 	case NVGlobalPCI:
-		defaults = make([]byte, 12)
-		binary.BigEndian.PutUint32(defaults[4:], 0x80000002)
+		defaults = globalPCIDefaults()
 	case NVGlobalPCICap:
 		if write {
 			return nil, NVWriteDenied, nil
@@ -171,10 +201,90 @@ func (s *Store) NVConfig(ctx context.Context, role Role, kind uint32, write, fac
 	if factory {
 		return defaults, 0, nil
 	}
+	if current && kind == NVGlobalPCI {
+		// SR-IOV and the VF count take effect at the host reset that
+		// activates them (Activate), not when the firmware starts, so
+		// CURRENT reports the active ones.
+		out := s.nvApplied(kind, defaults)
+		active := s.state.Effective
+		word := binary.BigEndian.Uint32(out[4:]) &^ (1<<31 | 0xffff)
+		if active.SRIOV {
+			word |= 1 << 31
+		}
+		binary.BigEndian.PutUint32(out[4:], word|uint32(active.VFs))
+		return out, 0, nil
+	}
+	if current {
+		return s.nvApplied(kind, defaults), 0, nil
+	}
 	if stored, ok := s.state.NV[kind]; ok {
 		return bytes.Clone(stored), 0, nil
 	}
 	return defaults, 0, nil
+}
+
+// nvApplied returns a copy of the value a TLV had when the firmware last
+// started. State written before ApplyNVConfig existed has no record and reads
+// the saved value, so nothing reads as pending.
+func (s *Store) nvApplied(kind uint32, defaults []byte) []byte {
+	applied := s.state.NV
+	if s.state.Current != nil {
+		applied = s.state.Current
+	}
+	if data, ok := applied[kind]; ok {
+		return bytes.Clone(data)
+	}
+	return defaults
+}
+
+// InvalidateNVConfig discards one TLV's saved next-boot value (MNVDI), so its
+// next-boot reads return the default again. mlxconfig set --with_default sends
+// it for each TLV whose requested values are all defaults. Callers may
+// invalidate only what they may write. When boot parameters own the global
+// PCI settings, its next-boot and factory reads both return the configured
+// value, so invalidating it succeeds and changes nothing.
+func (s *Store) InvalidateNVConfig(ctx context.Context, role Role, kind uint32) (byte, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return 0, err
+	}
+	if role != Host && role != DPU {
+		return 7, nil
+	}
+	switch kind {
+	case NVHostPrivilege, NVBaseMACGUID, NVBaseMACGUIDCap, NVGlobalPCICap:
+		// Privilege has its own authority; the rest are read-only.
+		return NVWriteDenied, nil
+	case NVInternalCPU:
+		if role != DPU {
+			return NVWriteDenied, nil
+		}
+	case NVGlobalPCI:
+	default:
+		if nvProfile(kind) == nil {
+			return 4, nil
+		}
+		if NVSupport(kind)&2 == 0 {
+			return NVWriteDenied, nil
+		}
+	}
+	if role == Host && s.state.Snapshot.Mode == ZeroTrust {
+		return NVWriteDenied, nil
+	}
+	if kind == NVGlobalPCI && s.state.ParameterControlled {
+		return 0, nil
+	}
+	if _, exists := s.state.NV[kind]; !exists {
+		return 0, nil
+	}
+	next := s.copyState()
+	delete(next.NV, kind)
+	next.Generation++
+	if err := s.commit(next); err != nil {
+		return 0, err
+	}
+	return 0, nil
 }
 
 // ResetNVConfig invalidates saved next-boot configuration. Active mode and
@@ -202,6 +312,56 @@ func (s *Store) ResetNVConfig(ctx context.Context, role Role) (byte, error) {
 		return 0, err
 	}
 	return 0, nil
+}
+
+// pfLayoutTLVs are the per-PF saved settings that change the PCI functions
+// the host enumerates. The model accepts changes only to PF_TOTAL_SF in them.
+var pfLayoutTLVs = [...]uint32{NVPFPCI, NVPFPCI | nvPF1}
+
+// PCIRescanRequired reports whether a saved setting that changes the PCI
+// functions the host enumerates is not yet applied. Firmware then reports
+// MFRL.pci_rescan_required: the PCI functions change when the setting takes
+// effect, so the host must enumerate them again.
+//
+// It uses the same applied values as MNVDA's CURRENT reads, so mlxfwreset
+// status sees the rescan only while it also lists the setting as pending:
+//   - per-PF layout (PF_TOTAL_SF): pending until the device authority's next
+//     start applies it (ApplyNVConfig);
+//   - SR-IOV and the VF count: pending until the host reset that activates
+//     them (Activate), as on the legacy path. Parameter-controlled devices
+//     never have a pending change, because they deny writes of other values.
+func (s *Store) PCIRescanRequired(ctx context.Context) (bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.available(ctx); err != nil {
+		return false, err
+	}
+	if c := s.configuration(); c.Saved != c.Effective {
+		return true, nil
+	}
+	for _, kind := range pfLayoutTLVs {
+		defaults := nvProfile(kind)
+		if !bytes.Equal(s.nvSaved(kind, defaults), s.nvApplied(kind, defaults)) {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// nvSaved returns the saved next-boot value of a TLV, or its default when none
+// is saved.
+func (s *Store) nvSaved(kind uint32, defaults []byte) []byte {
+	if data, ok := s.state.NV[kind]; ok {
+		return data
+	}
+	return defaults
+}
+
+// globalPCIDefaults is the factory global PCI TLV: SR-IOV enabled, two VFs.
+func globalPCIDefaults() []byte {
+	data := make([]byte, 12)
+	binary.BigEndian.PutUint32(data[4:], 0x80000002)
+	return data
 }
 
 func validNVData(kind uint32, data []byte) bool {

@@ -10,10 +10,10 @@ import (
 	"crypto/rand"
 	"encoding/binary"
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/pcccontrol"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/peerpacket"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcccontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/peerpacket"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type Endpoint struct {

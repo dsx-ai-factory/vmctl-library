@@ -6,10 +6,11 @@ package firmware
 import (
 	"bytes"
 	"context"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/internal/testfs"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"encoding/binary"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/testfs"
+	"github.com/NVIDIA/vmctl/devices/mlx5/packet"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -396,4 +397,69 @@ func TestAuthorityAccessFailsAfterClose(t *testing.T) {
 	if _, err := a.Access(ctx, control.DPU, 0x9020, false, make([]byte, 160)); err == nil {
 		t.Fatal("access after close succeeded")
 	}
+}
+
+// A saved PF_TOTAL_SF change is pending on the register path, CURRENT
+// differing from NEXT and MFRL reporting pci_rescan_required, until the device
+// authority starts again: its start is the firmware start that applies the
+// saved configuration.
+func TestAuthorityStartAppliesSavedNVConfig(t *testing.T) {
+	n := testNetwork()
+	directory := testfs.New(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	a := startTestAuthority(t, directory, packet.NewRouter(n["dpu"]))
+	t.Cleanup(func() {
+		if err := a.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	factory := mnvda(ctx, t, a, mnvdaNext, nil)
+	sfs := bytes.Clone(factory)
+	binary.BigEndian.PutUint32(sfs, binary.BigEndian.Uint32(sfs)&^0xffff|30) // PF_TOTAL_SF=30
+	mnvda(ctx, t, a, mnvdaNext, sfs)
+	pending := func(a *Authority, current []byte, rescan bool) {
+		t.Helper()
+		if got := mnvda(ctx, t, a, mnvdaNext, nil); !bytes.Equal(got, sfs) {
+			t.Fatalf("NEXT %x, want %x", got, sfs)
+		}
+		if got := mnvda(ctx, t, a, mnvdaCurrent, nil); !bytes.Equal(got, current) {
+			t.Fatalf("CURRENT %x, want %x", got, current)
+		}
+		mfrl := make([]byte, 8)
+		if status, err := a.Access(ctx, control.DPU, 0x9028, false, mfrl); err != nil || status != 0 {
+			t.Fatalf("MFRL: status %d, err %v", status, err)
+		}
+		if got := binary.BigEndian.Uint32(mfrl[4:])>>31 == 1; got != rescan {
+			t.Fatalf("MFRL %x: pci_rescan_required %v, want %v", mfrl, got, rescan)
+		}
+	}
+	pending(a, factory, true)
+
+	// The firmware restarts with the saved configuration.
+	if err := a.Close(); err != nil {
+		t.Fatal(err)
+	}
+	a = startTestAuthority(t, directory, packet.NewRouter(n["dpu"]))
+	pending(a, sfs, false)
+}
+
+// MNVDA access modes (header bits 23..22).
+const (
+	mnvdaNext    = 0
+	mnvdaCurrent = 1
+)
+
+// mnvda reads PF1's PCI TLV in the given access mode through the authority's
+// register path, or writes it when value is not nil, and returns the TLV data.
+func mnvda(ctx context.Context, t *testing.T, a *Authority, mode uint32, value []byte) []byte {
+	t.Helper()
+	data := make([]byte, 12+16)
+	binary.BigEndian.PutUint32(data, 0x03000200|mode<<22|16)
+	binary.BigEndian.PutUint32(data[4:], control.NVPFPCI|1<<10)
+	copy(data[12:], value)
+	if status, err := a.Access(ctx, control.DPU, 0x9024, value != nil, data); err != nil || status != 0 {
+		t.Fatalf("MNVDA mode %d write=%v: status %d, err %v", mode, value != nil, status, err)
+	}
+	return data[12:]
 }

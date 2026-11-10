@@ -10,10 +10,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	wire "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmware"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
-	"github.com/nvidia-dev/vmctl/pkg/device/firmware"
+	wire "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device/firmware"
 )
 
 type Latch interface {

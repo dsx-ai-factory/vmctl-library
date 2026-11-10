@@ -5,8 +5,8 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 // VF observations and policies belong to the ECPF. No view contains host DMA.

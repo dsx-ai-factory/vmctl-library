@@ -3,7 +3,7 @@ package queue
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 )
 
 // CopyQueue executes the public FlexIO local-DMA (opcode 0x32, opmod 1)

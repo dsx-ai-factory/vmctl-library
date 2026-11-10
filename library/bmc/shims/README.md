@@ -28,10 +28,15 @@ These commands are standalone developer builds. Library image builds use
 `build/inputs`. The image recipe compiles the shim with the pinned Go toolchain
 inside the guest after cache lookup; it does not require host Go compilation.
 
-The shim accepts `dumpxml --inactive` and `define` only for bmc-mock's bounded
-disk/network boot-order sequence. A network-first definition arms durable
-one-shot state on the bound target; a disk-first definition disarms it. The
-daemon consumes the pending override only after a successful target launch.
+The shim accepts `dumpxml [--inactive]` and `define` only for bmc-mock's bounded
+disk/network boot-order sequence. The vm daemon keeps one definition, so the
+live and saved definitions are the same. Both list bmc-mock's CD-ROM drives as
+`<disk>` devices, `Cd` at `sdb` and `ConfigCd` at `sdc` (aliases
+`ua-bmc-mock-vmedia-Cd` and `ua-bmc-mock-vmedia-ConfigCd`), so bmc-mock finds
+them at startup and does not attach them. A DPU BMC configures only
+`ConfigCd`. A network-first definition arms durable one-shot state on the bound
+target; a disk-first definition disarms it. The daemon consumes the pending
+override only after a successful target launch.
 The shim also exposes `boot-once-media power-target MEDIA_ID`,
 `boot-selection power-target`, and `boot-default power-target` as explicit
 BMC extensions. They select one exact inserted medium, query pending and
@@ -40,12 +45,19 @@ vsock connection. See [BMC media boot once](../../../docs/bmc-media-boot-once.md
 for the protocol, recovery semantics, and firmware validation status.
 
 For DPU configuration media, the shim accepts only bmc-mock's
-`domblklist --details`, `attach-device`, and `detach-disk` forms for the fixed
-`power-target`. It validates a read-only raw `ConfigCd` device at `sdc`, fetches
-its HTTP(S) block image into a bounded temporary file, and composes daemon
-`list`, `create`, `insert`, `eject`, and `destroy` operations. It still rejects
-general libvirt inventory, other device forms, arbitrary disks, suspend,
-resume, and NMI commands and never reports success for effects it cannot apply.
+`domblklist --details`, `update-device`, `attach-device`, and `detach-disk`
+forms for the fixed `power-target`. `update-device power-target FILE` with
+`--config`, `--live`, or `--live --config` changes the medium in place: a raw
+`ConfigCd` device at `sdc` with an HTTP(S) source inserts it, and the empty
+drive ejects it. The daemon keeps one medium, at `sdc`, so `Cd` at `sdb`
+accepts only the empty drive. `attach-device` with the same flags accepts only
+an empty owned drive, which is always present, and changes nothing. The
+earlier `attach-device ... --persistent` form validates a read-only raw
+`ConfigCd` device at `sdc`. An insert fetches the HTTP(S) block image into a
+bounded temporary file and composes daemon `list`, `create`, `insert`,
+`eject`, and `destroy` operations. It still rejects general libvirt
+inventory, other device forms, arbitrary disks, suspend, resume, and NMI
+commands and never reports success for effects it cannot apply.
 The media boot extensions do not map Redfish `Cd` or `UefiTarget` to an
 arbitrary attachment.
 

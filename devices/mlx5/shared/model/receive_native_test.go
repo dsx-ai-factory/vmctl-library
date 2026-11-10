@@ -8,7 +8,7 @@ package model
 import (
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/testdma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/testdma"
 )
 
 type borrowedMemory struct{ *memory }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 
 // SetLinkRateMbps configures the nominal emulated port rate before guest
 // initialization. It is independent of achieved host/emulator throughput.

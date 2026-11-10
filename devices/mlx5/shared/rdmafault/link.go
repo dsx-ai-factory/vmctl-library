@@ -5,7 +5,7 @@ package rdmafault
 
 import (
 	"bytes"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/roce"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce"
 )
 
 type Link interface {

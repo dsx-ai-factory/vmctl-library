@@ -10,7 +10,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/docaflow"
+	"github.com/NVIDIA/vmctl/devices/docaflow"
 )
 
 var benchmarkRewriteFrame []byte

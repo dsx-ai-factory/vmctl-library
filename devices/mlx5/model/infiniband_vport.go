@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/management"
 )
 
 // Layouts and selection semantics are pinned to Linux v7.0 mlx5_ifc.h and

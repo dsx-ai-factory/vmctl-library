@@ -6,7 +6,7 @@ package model
 
 import (
 	"encoding/binary"
-	sharedfirmware "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmware"
+	sharedfirmware "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
 	"testing"
 )
 

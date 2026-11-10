@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/nvconfig"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/nvconfig"
 
 func (m *Model) fixedLinkRegister(id uint16, write bool, in, out []byte) bool {
 	if id != 0x9030 && id != 0x9024 || len(in) < 16 || len(in) != len(out) {

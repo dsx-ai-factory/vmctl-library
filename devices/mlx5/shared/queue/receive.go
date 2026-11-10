@@ -5,7 +5,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 )
 
 var ErrReceive = errors.New("invalid or unavailable mlx5 receive work request")

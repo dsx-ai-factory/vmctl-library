@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package dma
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 
 // KeyBudget bounds the shared key namespace and translation backing. Free UMR
 // cache entries have a separate ceiling so speculative kernel cache fills

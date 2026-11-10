@@ -16,7 +16,7 @@ root, core, workspace = map(pathlib.Path, sys.argv[1:])
 modules = ('devices/mlx5/shared', 'devices/bf4', 'devices/connectx9',
            'devices/mlx5', 'devices/mlx5/docaflow')
 workspace.write_text('go 1.26.10\nuse (\n' + '\n'.join(json.dumps(str(root / m)) for m in modules) +
-                     '\n)\nreplace github.com/nvidia-dev/vmctl v0.0.0 => ' + json.dumps(str(core)) + '\n')
+                     '\n)\nreplace github.com/NVIDIA/vmctl v0.0.0 => ' + json.dumps(str(core)) + '\n')
 PY
 for pci_id in 15b3a2dc 15b3a2df; do
     bash "$root/devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh" "$pci_id"

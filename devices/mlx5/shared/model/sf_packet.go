@@ -5,7 +5,7 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // SFs share the parent's DMA callback owner, not the separately attached host's

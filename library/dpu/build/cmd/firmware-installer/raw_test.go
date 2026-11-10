@@ -18,7 +18,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/internal/installermedia"
+	"github.com/NVIDIA/vmctl/internal/installermedia"
 )
 
 func TestRawBFBResumesInterruptedCompressedStream(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ibdevice"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ibdevice"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
 func init() {

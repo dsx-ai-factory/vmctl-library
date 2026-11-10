@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/preboot"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/preboot"
 
 type prebootState = preboot.State
 type prebootRing = preboot.Ring

@@ -8,21 +8,21 @@ package model
 import (
 	"encoding/binary"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
-	sharedfirmware "github.com/nvidia-dev/vmctl/devices/mlx5/shared/firmware"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/pcc"
-	portqos "github.com/nvidia-dev/vmctl/devices/mlx5/shared/qos"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	sharedfirmware "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc"
+	portqos "github.com/NVIDIA/vmctl/devices/mlx5/shared/qos"
 	"math/bits"
 	"sync/atomic"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/command"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/command"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/functioncontrol"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/statistics"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/usage"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/usage"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 const (

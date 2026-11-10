@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/ib/transport"
+	"github.com/NVIDIA/vmctl/devices/mlx5/ib/transport"
 )
 
 func ibSessionResetQP(t *testing.T, m *Model, qpn, remote uint32, lid uint16) {

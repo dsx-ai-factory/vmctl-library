@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
 )
 
 func cvlanRequest(mask uint32, flags byte, tci uint16) []byte {

@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/model"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/mlx5/model"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 func faultParameters(port string, parameter func(string) (string, bool)) (model.InfiniBandFaultConfig, error) {

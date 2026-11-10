@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 
 func (m *Model) mkeyBudget() dma.KeyBudget {
 	b := dma.KeyBudget{Total: 64, Free: 64, TranslationBytes: 64 << 20}

@@ -5,7 +5,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/docaflow"
+	"github.com/NVIDIA/vmctl/devices/docaflow"
 	"testing"
 )
 

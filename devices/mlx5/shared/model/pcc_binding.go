@@ -3,7 +3,7 @@ package model
 
 import (
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"sort"
 )
 

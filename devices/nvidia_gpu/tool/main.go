@@ -29,7 +29,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/nvidia-dev/vmctl/devices/nvidia_gpu/model"
+	"github.com/NVIDIA/vmctl/devices/nvidia_gpu/model"
 )
 
 func main() {

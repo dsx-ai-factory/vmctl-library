@@ -7,7 +7,7 @@ package queue
 import (
 	"errors"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 )
 
 // Pending uses the common low 16 consumer bits. CQs are bounded to 2^15 entries.

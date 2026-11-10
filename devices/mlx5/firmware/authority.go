@@ -12,11 +12,11 @@ import (
 	"io/fs"
 	"sync/atomic"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/control"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/management"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/packet"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
-	"github.com/nvidia-dev/vmctl/pkg/device"
+	"github.com/NVIDIA/vmctl/devices/mlx5/control"
+	"github.com/NVIDIA/vmctl/devices/mlx5/management"
+	"github.com/NVIDIA/vmctl/devices/mlx5/packet"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type Authority struct {
@@ -158,6 +158,11 @@ func (a *Authority) run(ctx context.Context, filesystem device.FileSystem, route
 		if err := store.ConfigureFactoryMAC(ctx, a.FactoryMAC); err != nil {
 			return err
 		}
+	}
+	// Starting the primary DPU's firmware is the device's firmware reset:
+	// saved NV configuration takes effect and becomes the current one.
+	if err := store.ApplyNVConfig(ctx); err != nil {
+		return err
 	}
 	err = a.serve(ctx, store, router, changes)
 	if errors.Is(err, context.Canceled) && ctx.Err() != nil {

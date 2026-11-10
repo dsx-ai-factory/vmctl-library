@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 
 // Called under the DPA interpreter lock. Only serialized model state may be
 // touched here: no process API, DMA, or recursive runtime entry.

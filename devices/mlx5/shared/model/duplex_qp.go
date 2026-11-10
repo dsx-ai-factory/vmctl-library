@@ -3,7 +3,7 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 )
 
 func (m *Model) duplexQPCreate(in, out []byte) error {

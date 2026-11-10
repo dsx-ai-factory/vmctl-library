@@ -6,7 +6,7 @@ package ethernet
 import (
 	"encoding/binary"
 
-	wire "github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+	wire "github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 )
 
 func ValidRSSSelectors(ctx []byte) bool {

@@ -4,9 +4,9 @@ package model
 
 import (
 	"errors"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dma"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/queue"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue"
 )
 
 // dpaSendOutbox only enqueues while Run holds the process lock. It retains no

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 )
 
 type memory struct {

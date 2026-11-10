@@ -5,7 +5,7 @@ package control
 
 import (
 	"context"
-	"github.com/nvidia-dev/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 	"net"
 )
 

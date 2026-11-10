@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package model
 
-import "github.com/nvidia-dev/vmctl/devices/mlx5/shared/dpa"
+import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 
 // pccResources captures identities, not merely reusable wire IDs. Resource
 // admission must pin these dependencies before publishing a PCC_CONFIG.

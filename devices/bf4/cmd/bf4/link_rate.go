@@ -3,8 +3,8 @@ package main
 
 import (
 	"fmt"
-	"github.com/nvidia-dev/vmctl/devices/bf4/model"
-	"github.com/nvidia-dev/vmctl/pkg/device/native"
+	"github.com/NVIDIA/vmctl/devices/bf4/model"
+	"github.com/NVIDIA/vmctl/pkg/device/native"
 	"strconv"
 )
 
