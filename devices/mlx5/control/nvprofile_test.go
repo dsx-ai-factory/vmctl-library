@@ -11,7 +11,7 @@ import (
 
 func TestFlavorNVProfilesRoundTripAndRejectUnavailableModes(t *testing.T) {
 	store, _ := openTestStore(t, ZeroTrust)
-	for _, kind := range []uint32{NVInternalCPUCap, NVPowerCap, NVPower, NVLinkPort1, NVLinkPort2, NVPFPCI, NVPFPCI | 1<<10} {
+	for _, kind := range []uint32{NVInternalCPUCap, NVPowerCap, NVPower, NVLinkPort1, NVLinkPort2, NVPFPCI, NVPFPCI | nvPF1} {
 		factory, status, err := store.NVConfig(t.Context(), DPU, kind, false, true, make([]byte, 256))
 		if err != nil || status != 0 {
 			t.Fatalf("read %x: %d %v", kind, status, err)

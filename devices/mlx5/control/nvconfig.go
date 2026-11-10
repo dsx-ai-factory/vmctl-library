@@ -316,7 +316,7 @@ func (s *Store) ResetNVConfig(ctx context.Context, role Role) (byte, error) {
 
 // pfLayoutTLVs are the per-PF saved settings that change the PCI functions
 // the host enumerates. The model accepts changes only to PF_TOTAL_SF in them.
-var pfLayoutTLVs = [...]uint32{NVPFPCI, NVPFPCI | 1<<10}
+var pfLayoutTLVs = [...]uint32{NVPFPCI, NVPFPCI | nvPF1}
 
 // PCIRescanRequired reports whether a saved setting that changes the PCI
 // functions the host enumerates is not yet applied. Firmware then reports

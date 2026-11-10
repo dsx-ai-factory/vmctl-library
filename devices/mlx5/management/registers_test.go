@@ -264,26 +264,28 @@ func TestMNVDIInvalidatesOneTLV(t *testing.T) {
 // mlxconfig sends, including writer_host_id.
 func TestMNVDIByTrustedHost(t *testing.T) {
 	store := openRegisterStore(t, control.TrustedHost)
-	kind := control.NVPFPCI | 1<<10
-	nv := make([]byte, 12+16)
-	binary.BigEndian.PutUint32(nv, 1<<25|9<<16|16)
-	binary.BigEndian.PutUint32(nv[4:], kind)
-	binary.BigEndian.PutUint32(nv[12:], 10<<24|1<<23|30)
-	binary.BigEndian.PutUint32(nv[16:], 228)
-	if status, err := access(t.Context(), store, control.Host, 0x9024, true, nv); err != nil || status != 0 {
-		t.Fatalf("host MNVDA write PF_TOTAL_SF=30: %d %v", status, err)
-	}
+	kind := control.NVPFPCI | 1<<10 // PF1
+	// Each header form invalidates a saved value: save PF_TOTAL_SF=30 again
+	// before each one, and check that next boot reads the default 63 after.
 	for _, hostIDValid := range []bool{true, false} {
+		nv := make([]byte, 12+16)
+		binary.BigEndian.PutUint32(nv, 1<<25|9<<16|16)
+		binary.BigEndian.PutUint32(nv[4:], kind)
+		binary.BigEndian.PutUint32(nv[12:], 10<<24|1<<23|30)
+		binary.BigEndian.PutUint32(nv[16:], 228)
+		if status, err := access(t.Context(), store, control.Host, 0x9024, true, nv); err != nil || status != 0 {
+			t.Fatalf("host MNVDA write PF_TOTAL_SF=30: %d %v", status, err)
+		}
 		if status, err := access(t.Context(), store, control.Host, 0x9025, true, mnvdi(kind, hostIDValid)); err != nil || status != 0 {
 			t.Fatalf("host MNVDI writer_host_id=%v: %d %v", hostIDValid, status, err)
 		}
-	}
-	nv = make([]byte, 12+256)
-	binary.BigEndian.PutUint32(nv, 0x02090100)
-	binary.BigEndian.PutUint32(nv[4:], kind)
-	if status, err := access(t.Context(), store, control.Host, 0x9024, false, nv); err != nil || status != 0 ||
-		binary.BigEndian.Uint32(nv[12:])&0xffff != 63 {
-		t.Fatalf("next-boot PF_TOTAL_SF after host MNVDI: %x %d %v", nv[12:16], status, err)
+		nv = make([]byte, 12+256)
+		binary.BigEndian.PutUint32(nv, 0x02090100)
+		binary.BigEndian.PutUint32(nv[4:], kind)
+		if status, err := access(t.Context(), store, control.Host, 0x9024, false, nv); err != nil || status != 0 ||
+			binary.BigEndian.Uint32(nv[12:])&0xffff != 63 {
+			t.Fatalf("next-boot PF_TOTAL_SF after host MNVDI writer_host_id=%v: %x %d %v", hostIDValid, nv[12:16], status, err)
+		}
 	}
 	if status, err := access(t.Context(), store, control.Host, 0x9025, true, mnvdi(control.NVInternalCPU, true)); err != nil ||
 		status != control.NVWriteDenied {
