@@ -279,9 +279,9 @@ func setupClient(s *native.Setup, withControl bool) error {
 		if tl != nil && debugLogging(s) {
 			gateway.Trace = func(b []byte) { tl.Printf("mlx5 management request=%x", b[:min(len(b), 320)]) }
 		}
-		port := s.Port()
-		gateway.Log = func(format string, args ...any) {
-			log.Printf("mlx5 %s management: "+format, append([]any{port}, args...)...)
+		gateway.Log = managementLogf("warning: mlx5 " + s.Port() + " management: ")
+		if debugLogging(s) {
+			gateway.Debug = managementLogf("mlx5 " + s.Port() + " management: ")
 		}
 		if err := s.PCIVendorCapability(24, gateway.Read, gateway.Write); err != nil {
 			return err
@@ -426,6 +426,12 @@ func parseLogLevel(value string) (string, error) {
 	default:
 		return "", &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 log level is invalid", Fields: []diagnostic.Field{{Label: "log level", Value: value}}, Hint: "set parameters.log_level to off, error, or debug"}
 	}
+}
+
+// managementLogf returns a gateway log function that writes to the standard
+// logger. The prefix is not a format string.
+func managementLogf(prefix string) func(string, ...any) {
+	return func(format string, args ...any) { log.Printf("%s"+format, append([]any{prefix}, args...)...) }
 }
 
 func debugLogging(s *native.Setup) bool {
