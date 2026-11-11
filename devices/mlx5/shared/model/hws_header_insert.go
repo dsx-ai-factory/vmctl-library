@@ -18,7 +18,7 @@ type headerInsertEdit struct {
 
 func (m *Model) validHeaderInsertBinding(uid uint16, aid, offset, size uint32, pd *uint32) bool {
 	arg := m.argLeaf(aid)
-	if arg == nil || arg.owner != uid || (size != headerInsertSize && size != maxHeaderInsertSize) {
+	if arg == nil || arg.owner != uid || !hws.ValidHeaderInsertSize(size) {
 		return false
 	}
 	start := (uint64(aid%arg.count) + uint64(offset)) * 64

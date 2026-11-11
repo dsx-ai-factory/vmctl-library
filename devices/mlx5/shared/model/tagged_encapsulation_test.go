@@ -7,8 +7,8 @@ import "testing"
 func TestTaggedVXLANAdvertisedBound(t *testing.T) {
 	m, _ := newTestModel(t)
 	caps := m.general2Caps()
-	if caps[20] != 54 {
-		t.Fatalf("advertised encapsulation bound%d, want54", caps[20])
+	if caps[20] < 54 {
+		t.Fatalf("advertised encapsulation bound%d cannot insert54-byte tagged header", caps[20])
 	}
 }
 

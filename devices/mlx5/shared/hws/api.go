@@ -44,7 +44,13 @@ type HeaderInsert struct {
 
 const HeaderInsertSize = 50
 const headerInsertSize = HeaderInsertSize
-const MaxHeaderInsertSize = HeaderInsertSize + 4
+const TaggedHeaderInsertSize = HeaderInsertSize + 4
+const GeneveTLVHeaderInsertSize = HeaderInsertSize + 8
+const MaxHeaderInsertSize = GeneveTLVHeaderInsertSize
+
+func ValidHeaderInsertSize(size uint32) bool {
+	return size == HeaderInsertSize || size == TaggedHeaderInsertSize || size == GeneveTLVHeaderInsertSize
+}
 
 func (p *Packet) acquire(n int) []byte {
 	if p.AcquirePacket != nil {
