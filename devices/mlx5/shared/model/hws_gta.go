@@ -207,11 +207,11 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			aid := binary.BigEndian.Uint32(ctx[36:40])
 			offset := binary.BigEndian.Uint32(w[92:96])
 			pd := binary.BigEndian.Uint32(rtc.context[16:20]) & 0xffffff
-			if !m.validHeaderInsertBinding(rtc.owner, aid, offset, &pd) {
+			if !m.validHeaderInsertBinding(rtc.owner, aid, offset, uint32(ctx[35])*2, &pd) {
 				return nil, gtaValidationError(sq.owner, w, "header insertion argument binding invalid")
 			}
 			arg := m.argLeaf(aid)
-			entry.flow.headerInsert = &headerInsertEdit{argument: arg, offset: (aid%arg.count + offset) * 64}
+			entry.flow.headerInsert = &headerInsertEdit{argument: arg, offset: (aid%arg.count + offset) * 64, size: uint32(ctx[35]) * 2}
 			entry.flow.reparse = entry.flow.reparse || ctx[16] == 2
 			continue
 		}

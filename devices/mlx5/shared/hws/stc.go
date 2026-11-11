@@ -71,7 +71,7 @@ func DecodeSTC(direction byte, ctx []byte) (STCDescriptor, error) {
 		}
 	case 0x0b:
 		vlan := param[0] == 0x44 && param[1] == 0 && param[2] == 6 && param[3] == 2 && allZero(param[4:])
-		encap := param[0] == 0x48 && param[1] == 0 && param[2] == 0 && param[3] == HeaderInsertSize/2 && allZero(param[8:])
+		encap := param[0] == 0x48 && param[1] == 0 && param[2] == 0 && (param[3] == HeaderInsertSize/2 || param[3] == MaxHeaderInsertSize/2) && allZero(param[8:])
 		if position != 6 || (!vlan && !encap) {
 			return reject(3, "encapsulation format or position")
 		}

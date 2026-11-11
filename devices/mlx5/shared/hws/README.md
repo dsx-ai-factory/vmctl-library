@@ -23,6 +23,12 @@ model or the device SDK:
   WQE DW7. This form requires no ARG object and remains distinct from the
   existing ARG-backed tunnel insertion. Runtime VLAN words and frame bounds
   are validated, borrowed input is preserved, and reparse is explicit.
+- ARG-backed tunnel insertion accepts a 50-byte Ethernet/IPv4/UDP/VXLAN
+  header or a 54-byte header with one outer 802.1Q/802.1ad tag. The STC size
+  is carried through argument binding and packet execution; direct callers may
+  leave `HeaderInsert.Size` zero to infer either supported shape. Execution
+  preserves the tag and inner frame, updates outer lengths/checksums and UDP
+  entropy, and rejects truncated arguments, unsupported sizes and frame overflow.
 - VXLAN decapsulation through `HEADER_REMOVE` STC 0x09 at DW5:
   packet-start to inner-MAC, with decapsulation enabled. Execution removes
   one bounded standard UDP/4789 VXLAN envelope (IPv4/IPv6 outer IP), validates
@@ -31,7 +37,7 @@ model or the device SDK:
   forms and tunnel protocols remain rejected. The common Ethernet parser
   separates structural VXLAN validation from RSS's stricter inner-IP checks.
 
-These are the bounded formats already implemented by BF3. Captured versus
+These mechanisms implement bounded wire formats. Captured versus
 inferred vendor compatibility notes stay with their implementations. Extraction
 does not establish support for every hardware generation or enable capabilities.
 

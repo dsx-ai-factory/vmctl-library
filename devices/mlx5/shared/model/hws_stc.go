@@ -46,7 +46,7 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 			return nil
 		}
 	case 0x0b:
-		if param[0] == 0x48 && !m.validHeaderInsertBinding(leaf.owner, binary.BigEndian.Uint32(param[4:8]), 0, nil) {
+		if param[0] == 0x48 && !m.validHeaderInsertBinding(leaf.owner, binary.BigEndian.Uint32(param[4:8]), 0, uint32(param[3])*2, nil) {
 			m.resourceFailure(out, 3)
 			return nil
 		}

@@ -201,7 +201,7 @@ func (m *Model) general2Caps() [256]byte {
 		// Owned priority queues and PCC_CONFIG option52 implement this path.
 		caps[0x2e] |= 0x80
 	}
-	caps[20] = headerInsertSize // Existing bounded ARG IPv4/UDP/VXLAN insertion.
+	caps[20] = maxHeaderInsertSize // Ethernet[/one VLAN]/IPv4/UDP/VXLAN insertion.
 	set(caps[:], "cmd_hca_cap_2", "flow_counter_bulk_log_max_alloc", flowCounterMaxLog)
 	return caps
 }
