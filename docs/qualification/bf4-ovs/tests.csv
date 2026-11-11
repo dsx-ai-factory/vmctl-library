@@ -16,9 +16,9 @@ BF4-OVS-T014,test-ovs-dpdk-ct-geneve-2.sh,fail,fail,accepted_throughput_failure,
 BF4-OVS-T015,test-ovs-dpdk-ct-geneve-tlv-2.sh,fail,fail,fail,BF4-OVS-20261111-GENEVE-TLV-TWO-AFTER-FIXTURES,BF4-OVS-I003,unresolved,BF4-PATCH-014,1b5528aa1017b0804c38501923afa09dbd56df23,committed
 BF4-OVS-T016,test-ovs-dpdk-ct-geneve-tlv.sh,fail,fail,fail,BF4-OVS-20261111-GENEVE-TLV-AFTER-INSERT-FIX,BF4-OVS-I002,device_candidate,BF4-PATCH-005;BF4-PATCH-012;BF4-PATCH-013,2e38b090cb84107ca7b6f11402f46d504dc4c6c1;2e38b090cb84107ca7b6f11402f46d504dc4c6c1,proposed;committed;committed
 BF4-OVS-T017,test-ovs-dpdk-ct-geneve.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-GENEVE-PLAIN-REPEAT,BF4-OVS-I002,device_candidate,BF4-PATCH-005;BF4-PATCH-012;BF4-PATCH-013,2e38b090cb84107ca7b6f11402f46d504dc4c6c1;2e38b090cb84107ca7b6f11402f46d504dc4c6c1,proposed;committed;committed
-BF4-OVS-T018,test-ovs-dpdk-ct-gre-2.sh,fail,fail,fail,BF4-OVS-20261111-CORRECTED,BF4-OVS-I008,prerequisite_or_device,,,
-BF4-OVS-T019,test-ovs-dpdk-ct-gre-dec-ttl.sh,fail,fail,fail,BF4-OVS-20261111-CORRECTED,BF4-OVS-I008,prerequisite_or_device,,,
-BF4-OVS-T020,test-ovs-dpdk-ct-gre.sh,fail,fail,fail,BF4-OVS-20261111-CORRECTED,BF4-OVS-I008,prerequisite_or_device,,,
+BF4-OVS-T018,test-ovs-dpdk-ct-gre-2.sh,fail,fail,fail,BF4-OVS-20261111-GRE-TWO-CURRENT-FIXTURES,BF4-OVS-I008,prerequisite_or_device,,,
+BF4-OVS-T019,test-ovs-dpdk-ct-gre-dec-ttl.sh,fail,fail,fail,BF4-OVS-20261111-GRE-TTL-CURRENT-FIXTURES,BF4-OVS-I008,prerequisite_or_device,,,
+BF4-OVS-T020,test-ovs-dpdk-ct-gre.sh,fail,fail,fail,BF4-OVS-20261111-GRE-SEND-DIAG1,BF4-OVS-I008,prerequisite_or_device,,,
 BF4-OVS-T021,test-ovs-dpdk-ct-icmp-no-offload-mark.sh,pass,pass,pass,BF4-OVS-20261111-CORRECTED,,,,,
 BF4-OVS-T022,test-ovs-dpdk-ct-multi-pmd-simple.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-READD-FIX2-PMD,BF4-OVS-I004;BF4-OVS-I010,device_candidate;performance_or_harness,BF4-PATCH-002,16535890432bb597adabd9e7d2061693ce571d8b,committed
 BF4-OVS-T023,test-ovs-dpdk-ct-multi-pmd.sh,fail,fail,fail,BF4-OVS-20261111-CT-MULTI-PMD-DISTRIBUTION,BF4-OVS-I011,lab_confounder,,,

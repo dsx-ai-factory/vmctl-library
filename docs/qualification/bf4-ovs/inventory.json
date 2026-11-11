@@ -8262,6 +8262,570 @@
         "BF4-PATCH-015",
         "BF4-PATCH-016"
       ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-CURRENT-FIXTURES",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T020",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/gre-current-fixtures/reset-suite-a-dpu.log",
+            "runs/gre-current-fixtures/reset-suite-a.log",
+            "runs/gre-current-fixtures/reset-suite-b-dpu.log",
+            "runs/gre-current-fixtures/reset-suite-b.log",
+            "runs/gre-current-fixtures/result.json",
+            "runs/gre-current-fixtures/source-audit-after.json",
+            "runs/gre-current-fixtures/source-audit-before.json",
+            "runs/gre-current-fixtures/suite-a-dpu-device.log",
+            "runs/gre-current-fixtures/suite-a-dpu-ovs-live.log",
+            "runs/gre-current-fixtures/suite-b-dpu-device.log",
+            "runs/gre-current-fixtures/suite-b-dpu-ovs-live.log",
+            "runs/gre-current-fixtures/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss",
+            "tc_gre_priming"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Original tcgre helper chooses hostPF representor c1pf0 instead of intended VF0; TC operation not supported. Do not assume priming error causes ping failure; OVS also records tunnel neighbor cache misses.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-TWO-CURRENT-FIXTURES",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T018",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/gre-two-current-fixtures/reset-suite-a-dpu.log",
+            "runs/gre-two-current-fixtures/reset-suite-a.log",
+            "runs/gre-two-current-fixtures/reset-suite-b-dpu.log",
+            "runs/gre-two-current-fixtures/reset-suite-b.log",
+            "runs/gre-two-current-fixtures/result.json",
+            "runs/gre-two-current-fixtures/source-audit-after.json",
+            "runs/gre-two-current-fixtures/source-audit-before.json",
+            "runs/gre-two-current-fixtures/suite-a-dpu-device.log",
+            "runs/gre-two-current-fixtures/suite-a-dpu-ovs-live.log",
+            "runs/gre-two-current-fixtures/suite-b-dpu-device.log",
+            "runs/gre-two-current-fixtures/suite-b-dpu-ovs-live.log",
+            "runs/gre-two-current-fixtures/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss",
+            "tc_gre_priming"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Original tcgre helper chooses hostPF representor c1pf0 instead of intended VF0; TC operation not supported. Do not assume priming error causes ping failure; OVS also records tunnel neighbor cache misses.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-TTL-CURRENT-FIXTURES",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T019",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/gre-ttl-current-fixtures/reset-suite-a-dpu.log",
+            "runs/gre-ttl-current-fixtures/reset-suite-a.log",
+            "runs/gre-ttl-current-fixtures/reset-suite-b-dpu.log",
+            "runs/gre-ttl-current-fixtures/reset-suite-b.log",
+            "runs/gre-ttl-current-fixtures/result.json",
+            "runs/gre-ttl-current-fixtures/source-audit-after.json",
+            "runs/gre-ttl-current-fixtures/source-audit-before.json",
+            "runs/gre-ttl-current-fixtures/suite-a-dpu-device.log",
+            "runs/gre-ttl-current-fixtures/suite-a-dpu-ovs-live.log",
+            "runs/gre-ttl-current-fixtures/suite-b-dpu-device.log",
+            "runs/gre-ttl-current-fixtures/suite-b-dpu-ovs-live.log",
+            "runs/gre-ttl-current-fixtures/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss",
+            "tc_gre_priming"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Original tcgre helper chooses hostPF representor c1pf0 instead of intended VF0; TC operation not supported. Do not assume priming error causes ping failure; OVS also records tunnel neighbor cache misses.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-UNDERLAY-CURRENT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T020",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/gre-underlay-current/reset-suite-a-dpu.log",
+            "runs/gre-underlay-current/reset-suite-a.log",
+            "runs/gre-underlay-current/reset-suite-b-dpu.log",
+            "runs/gre-underlay-current/reset-suite-b.log",
+            "runs/gre-underlay-current/result.json",
+            "runs/gre-underlay-current/source-audit-after.json",
+            "runs/gre-underlay-current/source-audit-before.json",
+            "runs/gre-underlay-current/suite-a-dpu-device.log",
+            "runs/gre-underlay-current/suite-a-dpu-ovs-live.log",
+            "runs/gre-underlay-current/suite-a-dpu-underlay.json",
+            "runs/gre-underlay-current/suite-b-dpu-device.log",
+            "runs/gre-underlay-current/suite-b-dpu-ovs-live.log",
+            "runs/gre-underlay-current/suite-b-dpu-underlay.json",
+            "runs/gre-underlay-current/suite-b-underlay.json",
+            "runs/gre-underlay-current/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-OUTER-INNER-CAPTURE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T020",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/gre-outer-inner-capture/packet-capture-status.json",
+            "runs/gre-outer-inner-capture/reset-suite-a-dpu.log",
+            "runs/gre-outer-inner-capture/reset-suite-a.log",
+            "runs/gre-outer-inner-capture/reset-suite-b-dpu.log",
+            "runs/gre-outer-inner-capture/reset-suite-b.log",
+            "runs/gre-outer-inner-capture/result.json",
+            "runs/gre-outer-inner-capture/source-audit-after.json",
+            "runs/gre-outer-inner-capture/source-audit-before.json",
+            "runs/gre-outer-inner-capture/suite-a-dpu-device.log",
+            "runs/gre-outer-inner-capture/suite-a-dpu-ovs-live.log",
+            "runs/gre-outer-inner-capture/suite-a-inner-startup.pcap",
+            "runs/gre-outer-inner-capture/suite-a-inner-tcpdump.log",
+            "runs/gre-outer-inner-capture/suite-b-dpu-device.log",
+            "runs/gre-outer-inner-capture/suite-b-dpu-ovs-live.log",
+            "runs/gre-outer-inner-capture/suite-b-inner-startup.pcap",
+            "runs/gre-outer-inner-capture/suite-b-inner-tcpdump.log",
+            "runs/gre-outer-inner-capture/suite-b-outer-startup.pcap",
+            "runs/gre-outer-inner-capture/suite-b-outer-tcpdump.log",
+            "runs/gre-outer-inner-capture/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-TC-EXPLICIT-REPRESENTORS",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": false,
+      "results": [],
+      "note": "Controlled TC capability probe, excluded from qualification counts. Both host PF and explicit VF0 accept skip_sw drop (exit0) and reject original GRE priming action (exit2/EOPNOTSUPP). Temporary rules, route and GRE link removed. Evidence runs/gre-tc-explicit-representors/manifest.json.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-FLOW-EARLY-CAPTURE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T020",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/gre-flow-early-capture/packet-capture-status.json",
+            "runs/gre-flow-early-capture/reset-suite-a-dpu.log",
+            "runs/gre-flow-early-capture/reset-suite-a.log",
+            "runs/gre-flow-early-capture/reset-suite-b-dpu.log",
+            "runs/gre-flow-early-capture/reset-suite-b.log",
+            "runs/gre-flow-early-capture/result.json",
+            "runs/gre-flow-early-capture/source-audit-after.json",
+            "runs/gre-flow-early-capture/source-audit-before.json",
+            "runs/gre-flow-early-capture/suite-a-dpu-device.log",
+            "runs/gre-flow-early-capture/suite-a-dpu-flow-diagnostics.json",
+            "runs/gre-flow-early-capture/suite-a-dpu-ovs-live.log",
+            "runs/gre-flow-early-capture/suite-a-inner-startup.pcap",
+            "runs/gre-flow-early-capture/suite-a-inner-tcpdump.log",
+            "runs/gre-flow-early-capture/suite-b-dpu-device.log",
+            "runs/gre-flow-early-capture/suite-b-dpu-ovs-live.log",
+            "runs/gre-flow-early-capture/suite-b-inner-startup.pcap",
+            "runs/gre-flow-early-capture/suite-b-inner-tcpdump.log",
+            "runs/gre-flow-early-capture/suite-b-outer-startup.pcap",
+            "runs/gre-flow-early-capture/suite-b-outer-tcpdump.log",
+            "runs/gre-flow-early-capture/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GRE-SEND-DIAG1",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:8bf3e7937b8d620417de16a4a13a1f41c6e2c2222b8a96c900477bc35af4169b",
+      "device_source_commit": null,
+      "source_snapshot": "patches/gre-send-diagnostic-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T020",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/gre-send-diag1/packet-capture-status.json",
+            "runs/gre-send-diag1/reset-suite-a-dpu.log",
+            "runs/gre-send-diag1/reset-suite-a.log",
+            "runs/gre-send-diag1/reset-suite-b-dpu.log",
+            "runs/gre-send-diag1/reset-suite-b.log",
+            "runs/gre-send-diag1/result.json",
+            "runs/gre-send-diag1/source-audit-after.json",
+            "runs/gre-send-diag1/source-audit-before.json",
+            "runs/gre-send-diag1/suite-a-dpu-device.log",
+            "runs/gre-send-diag1/suite-a-dpu-flow-diagnostics.json",
+            "runs/gre-send-diag1/suite-a-dpu-ovs-live.log",
+            "runs/gre-send-diag1/suite-a-inner-startup.pcap",
+            "runs/gre-send-diag1/suite-a-inner-tcpdump.log",
+            "runs/gre-send-diag1/suite-b-dpu-device.log",
+            "runs/gre-send-diag1/suite-b-dpu-ovs-live.log",
+            "runs/gre-send-diag1/suite-b-inner-startup.pcap",
+            "runs/gre-send-diag1/suite-b-inner-tcpdump.log",
+            "runs/gre-send-diag1/suite-b-outer-startup.pcap",
+            "runs/gre-send-diag1/suite-b-outer-tcpdump.log",
+            "runs/gre-send-diag1/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Diagnostic package adds only opt-in rejected-send metadata. No send-reject or send-frame-reject events observed in either DPU log; this is not proof of successful forwarding or receipt.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
     }
   ],
   "issues": [
@@ -8474,7 +9038,13 @@
       "observations": [
         "tcgre.sh creates a temporary TC flower skip_sw GRE encapsulation rule to prime firmware entropy.",
         "RTNETLINK reports Operation not supported; GRE ping subsequently fails.",
-        "Standalone tcgre.sh has its own older platform detection."
+        "Standalone tcgre.sh has its own older platform detection.",
+        "All three current original GRE CT scripts fail ping0/10 under corrected fixtures/package24a0. tcgre.sh uses architecture-specific is_bf detection, then prefix-match pf0; sorted netdev names select enp8s0f0nc1pf0 (c1pf0 hostPF) before eth0(c1pf0vf0). TCpriming returnsEOPNOTSUPP. OVS records tunnel-neighbor-cache-miss drops; do not attribute ping failure to TCpriming without underlay evidence.",
+        "Read-only live snapshots in gre-underlay-current show local br-phy7.7.7.7 and resolved OVS neighbor7.7.7.8; remote host p0 retains7.7.7.8 and tunnel1 retains1.1.1.8. Persistent underlay address/neighbor loss was not observed.",
+        "Controlled gre-tc-explicit-representors probe: skip_sw drop succeeds on both c1pf0 and c1pf0vf0; original GRE tunnel_key/mirred action fails EOPNOTSUPP on both. Wrong helper representor selection is not the sole cause of TC rejection. This does not establish the cause of failed ping.",
+        "gre-outer-inner-capture: local VF capture has ARP attempts, remote p0 has remote-originated keyed GRE carrying IPv6 multicast but no observed local-to-remote GRE; capture startup may omit initial packets. Original ping remains0/10; no throughput waiver.",
+        "gre-flow-early-capture: OVS receives local VF ARP, records tnl_push keyed GRE to7.7.7.8 / resolved02:00:00:04:92:01; tunnel TX counters advance and PF reports no TX errors. Failure boundary needs device/native TX and remote ingress diagnostics; no root cause or device fix claimed.",
+        "gre-send-diag1 on diagnostic package8bf3: original ping0/10, no send-reject/send-frame-reject event in either DPU device log. Shared race/CX9 model tests passed, retained guest update preserves all identities. No packet semantics changed, no fix claimed."
       ],
       "hypothesis": "Kernel TC capability or helper platform detection is incompatible with this model/setup.",
       "root_cause_confirmed": false,
@@ -8482,7 +9052,7 @@
         "devices/mlx5/shared/model/switch_caps.go",
         "devices/mlx5/shared/model/steering.go"
       ],
-      "next_step": "Trace the exact rejected tc command and confirm correct representor selection; separate TC prerequisite from userspace DOCA support.",
+      "next_step": "Trace keyed GRE through local native TX steering/eswitch delivery and remote ingress; compare those boundaries against a plain forwarding control. Treat unsupported TC GRE action separately from ping failure.",
       "scope_note": "Observed on BF4 only; shared code is a candidate location, not evidence of CX9 behavior."
     },
     {

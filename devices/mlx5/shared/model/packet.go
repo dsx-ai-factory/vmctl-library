@@ -285,6 +285,9 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 }
 
 func (m *Model) failSend(id uint32, sq *nicObject, ctrl []byte, blocks uint32, syndrome byte) (bool, error) {
+	if m.ResourceTrace != nil {
+		m.ResourceTrace("mlx5 send-reject sq=%d consumer=%d opcode=%#x syndrome=%#x", id, sq.consumer, ctrl[3], syndrome)
+	}
 	var event [64]byte
 	event[63] = 0xd0
 	event[55] = syndrome
@@ -355,6 +358,9 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 		return frames, ok, nil
 	}
 	if len(frame) > limits.MaxFrame || !checksumPacket(frame, wqe[20]) {
+		if m.ResourceTrace != nil {
+			m.ResourceTrace("mlx5 send-frame-reject bytes=%d checksum_flags=%#x ethertype=%#x", len(frame), wqe[20], binary.BigEndian.Uint16(frame[12:14]))
+		}
 		return nil, false, nil
 	}
 	clear(sq.txFrames)
