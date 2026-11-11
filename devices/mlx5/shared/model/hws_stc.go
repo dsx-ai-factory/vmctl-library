@@ -98,8 +98,19 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 		}
 		var err error
 		old := leaf.actions[offset]
-		if old[19] == 8 && old[18] == 5 && descriptor.Action == 0x83 && descriptor.Position == 3 && old[17] == descriptor.Direction && (old[17] == 0xa || old[17] == 0xb || old[17] == 0xc) {
-			err = m.retireActiveVLANRemovalSTC(leaf, offset)
+		var retireSlots uint8
+		if old[19] == 8 && old[18] == 5 {
+			retireSlots = 1 << 2
+		} else if old[19] == 6 && old[18] == 6 {
+			// Captured inline IPv4 address SET retirement. Metadata SET,
+			// other packet fields and arbitrary live edits remain pinned.
+			field := binary.BigEndian.Uint16(old[32:34])
+			if field == 0x1015 || field == 0x1016 {
+				retireSlots = 1 << 3
+			}
+		}
+		if retireSlots != 0 && descriptor.Action == 0x83 && descriptor.Position == 3 && old[17] == descriptor.Direction && (old[17] == 0xa || old[17] == 0xb || old[17] == 0xc) {
+			err = m.retireActivePacketEditSTC(leaf, offset, retireSlots)
 		} else {
 			err = m.replaceActiveSTCTerminal(leaf, offset, descriptor.Context)
 		}
@@ -204,13 +215,13 @@ func (m *Model) stcReferencesVport(port uint16) bool {
 	return false
 }
 
-// DOCA retires its shared VLAN-removal action before all referencing rules are
-// removed. Accept this one-way FDB transition, replacing packet edits by DROP
+// DOCA retires shared VLAN-removal and inline IPv4 address SET actions before
+// all referencing rules are removed. Replace these validated FDB packet edits by DROP
 // and preserving counters. The slot remains pinned until those rules disappear.
-func (m *Model) retireActiveVLANRemovalSTC(leaf *hwsLeaf, offset uint32) error {
-	entries := m.referencingSTCEntries(leaf, offset, 1<<2)
+func (m *Model) retireActivePacketEditSTC(leaf *hwsLeaf, offset uint32, slots uint8) error {
+	entries := m.referencingSTCEntries(leaf, offset, slots)
 	if len(entries) == 0 {
-		return fmt.Errorf("active VLAN-removal STC has no published referencing rule: uid=%d offset=%d", leaf.owner, offset)
+		return fmt.Errorf("active packet-edit STC has no published referencing rule: uid=%d offset=%d", leaf.owner, offset)
 	}
 	for entry := range entries {
 		entry.retired = true
