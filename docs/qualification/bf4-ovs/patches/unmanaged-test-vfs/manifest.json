@@ -1,0 +1,4 @@
+{
+  "patches/unmanaged-test-vfs/unmanage-suite-vfs.py": "b0b91e9ccd66b43647edd2980fd5daf2f315b9a16eaa1c7ffbac45093857d5bd",
+  "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json": "61580279ada56c1067866e5e0c0ee2fa757ae162d31d0ff78433d2576ff32e81"
+}
