@@ -1,0 +1,5 @@
+--- FAIL: TestOuterTCPFlagsSelector (0.00s)
+    tcp_flags_selector_test.go:28: format=4 family=4 proto=6 flags=0: got=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 legacy=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 want=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 err=mlx5 selector validation failed: parser field or mask is unsupported oldErr=mlx5 selector validation failed: parser field or mask is unsupported
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.002s
+FAIL

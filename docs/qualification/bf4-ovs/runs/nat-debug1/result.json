@@ -1,0 +1,29 @@
+{
+  "name": "test-ovs-dpdk-ct-dnat-tcp.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 45.4,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 10,
+    "positiveCounterFlows": 7
+  },
+  "errors": [
+    "ERROR: Server traffic is 17, lower than limit 50",
+    "ERROR: Client traffic is 3, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    16.9,
+    26.8,
+    2.69
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/45a068737fc3e848cc6dc5ecf6e548e8c6623404bf830f31c3ca668388923a14/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

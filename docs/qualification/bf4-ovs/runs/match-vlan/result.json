@@ -1,0 +1,25 @@
+{
+  "name": "test-ovs-dpdk-match-on-vlan.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 109.4,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 0,
+    "positiveCounterFlows": 0
+  },
+  "errors": [
+    "ERROR: ovs-appctl failed",
+    "ERROR: ovs-appctl failed"
+  ],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/344ec2fceb0884562acb0eee18545a1e6f8abf82bed16be79b83aaee6a7a31d0/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

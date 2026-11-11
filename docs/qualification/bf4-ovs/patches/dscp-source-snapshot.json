@@ -1,0 +1,32 @@
+{
+  "device_package_digest": "sha256:51e2bdb06b2ac9cdd74394d3ebc5d811c11f3cd5852bb204f9cecb546f22565c",
+  "device_source_commit": null,
+  "base_snapshot": "patches/vlan-retire-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009"
+  ],
+  "files": {
+    "devices/mlx5/shared/hws/doca_rewrite.go": "90e1a795555a8411e4658b00d96682178775b0bd616c219c24400bb2ef00b0f4",
+    "devices/mlx5/shared/hws/pattern.go": "b2574f6fd0dc64be781c1733d607df81771c372ef516ab6f734fb7de8962c2ff",
+    "devices/mlx5/shared/hws/rewrite_plan.go": "62c2f0f086828c05c02816fda74b96eb67d6d6f7f9b6cf781c5822310ab9857f",
+    "devices/mlx5/docaflow/actions.go": "10ca5c730ada950eff87abe41cf2d97b828fc410e22dd06a03138c6cf13f6c20",
+    "devices/mlx5/shared/hws/dscp_rewrite_test.go": "0a61deebac7199645326f1d1bc840b25005a1c65783b23ce8dc136d532993274",
+    "devices/mlx5/docaflow/dscp_test.go": "205549c27434d027e42c21ff3deaf69aa26adccda1647fbf7907e05c8f1dbd03"
+  },
+  "note": "Shared HWS/model/docaflow race and explicit CX9 model checks pass. Two live TOS runs offload both DSCP rewrite rules but still fail the whole-script offload count5/4; no acceptance waiver. TaggedVXLAN final10/10ping3/3offload and emptyNAT regressions pass functional checks. Package built before new commits; executable delta hashes and post-build documentation hash retained.",
+  "base_source_archive": "patches/dscp-base-source.tar.gz",
+  "documentation_after_build": {
+    "devices/mlx5/docaflow/README.md": "e0902d8fd34173fd1aaaef60054d829e4c1775fa9e880116d0b8c36528fdcf14"
+  },
+  "commit_mapping": {
+    "BF4-PATCH-007": "2582268160a011cb802fa33bc4b62f0125fcf3b9",
+    "BF4-PATCH-008": "3a78ade80cf0210e66624bcb42419da9218fad21",
+    "BF4-PATCH-009": "8c85dfd5f0ecc595b4183a0d65a06b6b68969b60"
+  }
+}

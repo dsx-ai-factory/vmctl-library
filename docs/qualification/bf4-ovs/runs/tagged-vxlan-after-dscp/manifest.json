@@ -1,0 +1,15 @@
+{
+  "runs/tagged-vxlan-after-dscp/observed-doca-flows.txt": "b8c4d01ea93a2879d0110cba0d71c537f8d48e3fb0d0cffab8fdcc4ff50d97a3",
+  "runs/tagged-vxlan-after-dscp/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/tagged-vxlan-after-dscp/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/tagged-vxlan-after-dscp/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/tagged-vxlan-after-dscp/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/tagged-vxlan-after-dscp/result.json": "458ca52fe27354815e1f46289b14ab902d607d4aa75db90af0105d879f5f1af0",
+  "runs/tagged-vxlan-after-dscp/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/tagged-vxlan-after-dscp/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/tagged-vxlan-after-dscp/suite-a-dpu-device.log": "2e6c305db2651b593fb14f0064c7b631e097d260dfc12ed35e0937c777bb633f",
+  "runs/tagged-vxlan-after-dscp/suite-a-dpu-ovs-live.log": "6aacfb063a21726d11401028bfcd9fb44d5499531dd877f41f16ad5881c522c9",
+  "runs/tagged-vxlan-after-dscp/suite-b-dpu-device.log": "a2df8be623d41fc0aa6d84c7e3bf5949c2481b39ff729548f9b5762a9e88711e",
+  "runs/tagged-vxlan-after-dscp/suite-b-dpu-ovs-live.log": "d3a615661c82c3c2b84192a7d8d15a85bf6c12ade6a448c834f0fc5973dbfca7",
+  "runs/tagged-vxlan-after-dscp/test.log": "7207c80f106992004e4186f98296bb4497af505211b4ad881cd4cadcc7190035"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "test-ovs-dpdk-icmp-type-code.sh",
+  "status": "pass",
+  "acceptance": "pass",
+  "exitCode": 0,
+  "seconds": 35.8,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 6,
+    "positiveCounterFlows": 3
+  },
+  "errors": [],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/a743b183f13e7c0d3f221b4f59b039e0593ca8baa2ab6e9cdf540d7786bdfe61/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

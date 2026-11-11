@@ -1,0 +1,10 @@
+--- a/devices/mlx5/shared/model/steering.go
++++ b/devices/mlx5/shared/model/steering.go
+@@ -576,6 +576,7 @@
+ 				return nil, match, flowInvalid, invalid("modify-header pattern requires packet context")
+ 			}
+ 			if !packet.applyPattern(hit.pattern, &match) {
++				if m.ResourceTrace != nil { m.ResourceTrace("NAT_DEBUG pattern failure len=%d frame=%x ops=%x offset=%d args=%x",len(packet.frame),packet.frame[:min(len(packet.frame),96)],hit.pattern.pattern.pattern,hit.pattern.offset,hit.pattern.argument.argData[:min(len(hit.pattern.argument.argData),128)]) }
+ 				return nil, match, flowDrop, nil
+ 			}
+ 		}

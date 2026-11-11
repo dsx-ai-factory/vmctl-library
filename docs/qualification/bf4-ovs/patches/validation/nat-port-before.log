@@ -1,0 +1,5 @@
+--- FAIL: TestCapturedNATUDPPortFieldsOnTCP (0.00s)
+    nat_port_rewrite_test.go:39: captured NAT rejected proto6 ownedfalse
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.002s
+FAIL

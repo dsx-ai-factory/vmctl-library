@@ -1,0 +1,15 @@
+{
+  "runs/vlan-retire-repeat/observed-doca-flows.txt": "de30ecc5f9a086d23f8bddaa8757148befddeb397269a8eacd4993dedff1edbb",
+  "runs/vlan-retire-repeat/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/vlan-retire-repeat/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/vlan-retire-repeat/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/vlan-retire-repeat/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/vlan-retire-repeat/result.json": "09d0e1959eed8b0636205d4195ee67b9d618edcacdf418643959be8d2e2f6e37",
+  "runs/vlan-retire-repeat/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/vlan-retire-repeat/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/vlan-retire-repeat/suite-a-dpu-device.log": "ed581acab8b216c9b9fddacb63cfa6ba7820954c227f53b1668dc85bc7dd094f",
+  "runs/vlan-retire-repeat/suite-a-dpu-ovs-live.log": "221b8e0d6181d0738bb8b673c041ef01099e41c4f7f5adf2f70c84925e6531bd",
+  "runs/vlan-retire-repeat/suite-b-dpu-device.log": "e427b4490e32e35d02dc1614eb035309ae2eb940e41c3f22f89c804005645767",
+  "runs/vlan-retire-repeat/suite-b-dpu-ovs-live.log": "80d923af07608428d3007b34c362582eeeb8a75cacda023a67d8c08034cf388f",
+  "runs/vlan-retire-repeat/test.log": "34e36be49c115697aafb7a723eedc2abe23b127625c357b1c24f914706117f6c"
+}

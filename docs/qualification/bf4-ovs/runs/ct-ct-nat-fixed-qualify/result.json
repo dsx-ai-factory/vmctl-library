@@ -1,0 +1,37 @@
+{
+  "name": "test-ovs-dpdk-ct-ct-dnat-tcp.sh",
+  "status": "pass",
+  "acceptance": "pass",
+  "exitCode": 0,
+  "seconds": 41.6,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 12,
+    "positiveCounterFlows": 7
+  },
+  "errors": [],
+  "positiveRateSamples": [
+    58.2,
+    80.6,
+    85.6,
+    89.7,
+    90.1,
+    84.8,
+    81.5,
+    82.3,
+    65.1,
+    80.4,
+    93.7,
+    72.7,
+    81.7,
+    81.5
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/2adf41743c5877ab2249dcbf1c8d90986e4862958f842b7b59c8f23cbe4e81b3/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}
