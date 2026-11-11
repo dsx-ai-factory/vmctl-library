@@ -70,6 +70,9 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 	switch getField(match[:], parserL2IpProtocol) {
 	case 6:
 		copy(hl[96:100], match[20:24])
+		if family == 4 || family == 6 {
+			hl[101] = byte(getField(match[:], parserL2TcpFlags))
+		}
 	case 17:
 		copy(hl[96:100], match[28:32])
 	}
@@ -165,6 +168,9 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 // selectorMask describes implemented parser bits; zero denotes an unsupported
 // byte. This is a mapping query, not a fallible validation operation.
 func selectorMask(src int) byte {
+	if src == 101 {
+		return 0xff // eth_l4_outer.tcp_flags; neighboring integrity bits stay unsupported.
+	}
 	switch {
 	case src >= 388 && src < 396 || src >= 624 && src < 627:
 		return 0xff

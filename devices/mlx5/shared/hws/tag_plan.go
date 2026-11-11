@@ -194,6 +194,10 @@ func selectTagFormat(context *[128]byte, match [512]byte, format byte, sourceGVM
 				v = byte(getField(match[at:], tagFields.frag)&1) << 4
 			case 100:
 				v = byte(getField(match[:], tagFields.frag)&1) << 1
+			case 101:
+				if (family == 4 || family == 6) && proto == 6 {
+					v = byte(getField(match[:], parserL2TcpFlags))
+				}
 			case 9, 12, 25, 28:
 				at := 0
 				if src >= 16 {
