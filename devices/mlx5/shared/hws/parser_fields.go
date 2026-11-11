@@ -20,6 +20,8 @@ var (
 	parserL2Smac150           = field("fte_match_set_lyr_2_4", "smac_15_0")
 	parserL2Smac4716          = field("fte_match_set_lyr_2_4", "smac_47_16")
 	parserL2SvlanTag          = field("fte_match_set_lyr_2_4", "svlan_tag")
+	parserL2TcpSport          = field("fte_match_set_lyr_2_4", "tcp_sport")
+	parserL2TcpDport          = field("fte_match_set_lyr_2_4", "tcp_dport")
 	parserL2TcpFlags          = field("fte_match_set_lyr_2_4", "tcp_flags")
 	parserL2TtlHoplimit       = field("fte_match_set_lyr_2_4", "ttl_hoplimit")
 	parserMiscInnerEspSpi     = field("fte_match_set_misc", "inner_esp_spi")

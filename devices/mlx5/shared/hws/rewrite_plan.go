@@ -111,7 +111,19 @@ func (plan *RewritePlan) Apply(frame []byte, owned bool, args []byte, match *[51
 		if op.opcode == 2 {
 			operation = docaflow.Add
 		}
-		updated, err := editor.Edit(docaflow.Action{Operation: operation, Field: op.targetField, Offset: op.shift, Length: op.length, Value: value})
+		targetField, parsedField := op.targetField, op.match
+		// Captured DOCA CT NAT patterns address the shared L4 port locations
+		// using UDP field IDs even for TCP. Keep the logical executor typed
+		// and update the parsed transport fields for the actual protocol.
+		if getField(next[:], parserL2IpProtocol) == 6 {
+			switch targetField {
+			case docaflow.UDPSourcePort:
+				targetField, parsedField = docaflow.TCPSourcePort, parserL2TcpSport
+			case docaflow.UDPDestinationPort:
+				targetField, parsedField = docaflow.TCPDestinationPort, parserL2TcpDport
+			}
+		}
+		updated, err := editor.Edit(docaflow.Action{Operation: operation, Field: targetField, Offset: op.shift, Length: op.length, Value: value})
 		if err != nil {
 			return nil, err
 		}
@@ -120,7 +132,7 @@ func (plan *RewritePlan) Apply(frame []byte, owned bool, args []byte, match *[51
 			setField(next[:], parserL2FirstCfi, uint64(updated>>12&1))
 			setField(next[:], parserL2FirstPrio, uint64(updated>>13&7))
 		} else {
-			setField(next[:], op.match, uint64(updated))
+			setField(next[:], parsedField, uint64(updated))
 		}
 	}
 	if owned {
