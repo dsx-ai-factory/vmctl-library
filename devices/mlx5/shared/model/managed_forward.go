@@ -131,6 +131,10 @@ func (m *Model) forwardManagedHops(source uint16, sqn uint32, frame []byte, meta
 	}
 
 	packet := flowPacket{frame: frame, registerB: registerB, flowTag: flowTag}
+	if m.remoteRoot != 0 {
+		m.forwardRemoteRoot(match, &packet, hops)
+		return
+	}
 	if m.fdbRoot == 0 {
 		destination := uint32(uplinkVport)
 		if source == uplinkVport {
@@ -179,6 +183,22 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 	}
 	frame := packet.frame
 	destination := hit.destination
+	if hit.destinationOwner != 0 {
+		if hit.kind != 0 || !m.validRemoteDestination(destination, hit.destinationOwner) ||
+			hit.destinationEpoch != m.remoteDestinationEpoch(destination) {
+			m.stats.Add(statistics.SwitchUnavailable, 1)
+			return
+		}
+		if destination != managerVport || !m.multiportVportLag || !m.remoteUplinkAvailable(m.multiportOwner) {
+			if m.transmitMultiportDestination(destination, match, packet, hops) != device.SendQueued {
+				m.stats.Add(statistics.SwitchUnavailable, 1)
+			}
+			return // A remote destination must never fall back to the local wire.
+		}
+		// Vport LAG gathers manager receive traffic at the master NIC pipeline.
+		// Its demux table sends slave traffic back after shared receive rules.
+		packet.egressDone = true
+	}
 	if hit.kind == 2 {
 		rqn, _ := m.resolveTIR(hit, match)
 		rq := m.objects[resourceKey{0x908, rqn}]
@@ -192,17 +212,49 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		}
 		return
 	}
-	if destination == managerVport {
-		if !packet.tagSet && packet.flowTag == 0 {
-			packet.flowTag = hit.flowTag
+	if destination == managerVport && !packet.tagSet && packet.flowTag == 0 {
+		packet.flowTag = hit.flowTag
+	}
+	if !packet.egressDone {
+		packet.egressDone = true
+		if root := m.egressRoots[uint16(destination)]; root != 0 {
+			evaluation := flowEvaluation{octets: uint64(len(frame)), now: time.Now()}
+			effects := flowWalkEffects{evaluation: &evaluation, applyMeters: true}
+			rule, nextMatch, end, err := m.walkPacketFlowResult(root, match, &effects, packet)
+			evaluation.commit()
+			if err != nil {
+				m.tracePacketDrop(err)
+				return
+			}
+			if end == flowHit && rule != nil && rule.action&1 == 0 {
+				if rule.action&4 != 0 {
+					m.deliverManagedFlow(rule, nextMatch, packet, hops)
+				}
+				return
+			}
+			if end != flowMiss && end != flowHit {
+				return
+			}
+			match, frame = nextMatch, packet.frame
 		}
+	}
+	if destination == managerVport {
+
 		if !m.managerAvailable() {
 			return
 		}
 		if !m.managerC0Pass {
 			clear(match[236:240])
 		}
-		rqn, tag, registerB, packet, receiveMatch, err := m.steerPacketTagged(match, frame, packet.registerB, packet.flowTag)
+		rx := &flowPacket{frame: frame, registerB: packet.registerB, flowTag: packet.flowTag}
+		receiveHit, receiveMatch, _, err := m.walkPacketFlowResult(m.rootTable, match, nil, rx)
+		if err == nil && receiveHit != nil && receiveHit.destinationOwner != 0 {
+			if m.transmitMultiportDestination(managerVport, receiveMatch, rx, hops) != device.SendQueued {
+				m.stats.Add(statistics.SwitchUnavailable, 1)
+			}
+			return
+		}
+		rqn, _ := m.resolveTIR(receiveHit, receiveMatch)
 		if err != nil {
 			m.tracePacketDrop(err)
 			return
@@ -212,7 +264,7 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 			m.stats.Add(statistics.RXNoQueue, 1)
 			return
 		}
-		if _, err := m.dispatchReceive(rq, packet, tag, registerB, receiveMatch, hops); err != nil {
+		if _, err := m.dispatchReceive(rq, rx.frame, rx.flowTag, rx.registerB, receiveMatch, hops); err != nil {
 			set(rq.context, "rqc", "state", 3)
 			m.tracePacketDrop(err)
 		}
@@ -275,7 +327,7 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 	}
 }
 func (m *Model) validTableMask(kind byte, enabled uint64, mask []byte) bool {
-	if kind == 0 || kind == 1 || kind == 4 {
+	if kind == 0 || kind == 1 || kind == 2 || kind == 4 {
 		allowed := uint64(9)
 		if m.embedded && kind != 1 {
 			allowed = 11
@@ -291,6 +343,9 @@ func (m *Model) validTableMask(kind byte, enabled uint64, mask []byte) bool {
 		if m.embedded && enabled&2 != 0 {
 			set(copyMask[64:], "fte_match_set_misc", "source_port", 0)
 			set(copyMask[64:], "fte_match_set_misc", "source_sqn", 0)
+			if kind == 2 || kind == 4 {
+				set(copyMask[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", 0)
+			}
 		}
 		return validMatchMask(copyMask)
 	}
@@ -307,6 +362,9 @@ func (m *Model) validTableMask(kind byte, enabled uint64, mask []byte) bool {
 	clear(copyMask[236:240])
 	set(copyMask[64:], "fte_match_set_misc", "source_port", 0)
 	set(copyMask[64:], "fte_match_set_misc", "source_sqn", 0)
+	if kind == 2 || kind == 4 {
+		set(copyMask[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", 0)
+	}
 	if enabled&2 == 0 && !bytes.Equal(copyMask[64:128], mask[64:128]) {
 		return false
 	}

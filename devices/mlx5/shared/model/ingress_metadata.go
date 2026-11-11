@@ -15,6 +15,9 @@ func (m *Model) ingressMatchMetadata(source uint16, sqn uint32, frame []byte, me
 	}
 	set(match[64:], "fte_match_set_misc", "source_port", uint64(source))
 	set(match[64:], "fte_match_set_misc", "source_sqn", uint64(sqn))
+	if m.embedded {
+		set(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", get(m.caps[:], "cmd_hca_cap", "vhca_id"))
+	}
 	root := m.ingressRoots[source]
 	if root == 0 {
 		return match, true, nil

@@ -6,6 +6,7 @@ package command
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"slices"
 
@@ -81,20 +82,34 @@ func (m *Transport) Command(d *[Stride]byte, dispatch func([]byte, []byte) error
 	for i, block := range inBlocks {
 		copy(input[16+i*512:], block.Data[:512])
 	}
+
+	finish := func() error {
+		copy(d[32:48], output)
+		for i := range outBlocks {
+			block := &outBlocks[i]
+			clear(block.Data[:512])
+			copy(block.Data[:512], output[16+i*512:])
+			block.Data[574] = ^XOR(block.Data[512:574])
+			block.Data[575] = ^XOR(block.Data[:575])
+			if err := m.Memory.Write(block.Address, block.Data[:]); err != nil {
+				return failure("write output mailbox", err)
+			}
+		}
+		return nil
+	}
 	if err := dispatch(input, output); err != nil {
+		var pending *Pending
+		if errors.As(err, &pending) {
+			// The next command may reuse the transport's mailbox scratch storage.
+			outBlocks = slices.Clone(outBlocks)
+			pending.output, pending.finish = output, finish
+		}
 		return 6, err
 	}
-	copy(d[32:48], output)
-	for i := range outBlocks {
-		block := &outBlocks[i]
-		clear(block.Data[:512])
-		copy(block.Data[:512], output[16+i*512:])
-		block.Data[574] = ^XOR(block.Data[512:574])
-		block.Data[575] = ^XOR(block.Data[:575])
-		if err := m.Memory.Write(block.Address, block.Data[:]); err != nil {
-			return 6, failure("write output mailbox", err)
-		}
+	if err := finish(); err != nil {
+		return 6, err
 	}
+
 	return 0, nil
 }
 

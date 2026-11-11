@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
 """Stage mlx5/BF4/CX9 plus shared sources for the native module-scoped builder."""
 import argparse
 import importlib.util
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +23,8 @@ def stage(device, core, destination):
         raise ValueError('Core must provide pkg/device/firmware; the current repository pin lacks this prerequisite')
     if device != 'mlx5' and 'func (s *Setup) BAR64' not in (core / 'pkg/device/native/setup.go').read_text():
         raise ValueError('Core must provide native.Setup.BAR64 for the BF4 SF BAR')
+    if device in ("bf4", "connectx9"):
+        subprocess.run([sys.executable, str(ROOT / "devices/mlx5/shared/dpalibrary/prepare.py")], check=True)
     sources = [(ROOT / 'devices' / device, ''), (ROOT / 'devices/mlx5/shared', 'deps/mlx5/'),
                (ROOT / 'devices/mlx5/docaflow', 'docaflow/')]
     destination = destination.resolve()

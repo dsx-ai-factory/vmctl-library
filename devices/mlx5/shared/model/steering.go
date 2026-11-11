@@ -16,15 +16,16 @@ import (
 )
 
 type flowTable struct {
-	rtc     bool
-	rtcs    [2]uint32
-	owner   uint16
-	kind    byte
-	vport   uint16
-	context []byte
-	groups  map[uint32]*flowGroup
-	entries map[uint32]*flowEntry
-	indices []uint32
+	lagDemux bool
+	rtc      bool
+	rtcs     [2]uint32
+	owner    uint16
+	kind     byte
+	vport    uint16
+	context  []byte
+	groups   map[uint32]*flowGroup
+	entries  map[uint32]*flowEntry
+	indices  []uint32
 }
 type flowGroup struct {
 	start, end uint32
@@ -56,16 +57,18 @@ type flowEntry struct {
 	branches []uint32 // Bounded FDB FLOW_TABLE replication destinations.
 	// HWS TAG action, including an explicit zero.
 
-	vlanPush     uint32
-	vlanPush2    uint32
-	modifyHeader uint32
-	counter      uint32
-	group        uint32
-	value        []byte
-	action       uint64
-	destination  uint32
-	flowTag      uint32
-	kind         byte
+	vlanPush         uint32
+	vlanPush2        uint32
+	modifyHeader     uint32
+	counter          uint32
+	group            uint32
+	value            []byte
+	action           uint64
+	destination      uint32
+	destinationOwner uint16
+	destinationEpoch uint64
+	flowTag          uint32
+	kind             byte
 }
 
 var flowCommands = map[uint16]int{0x92f: 64, 0x930: 64, 0x931: 64, 0x933: 1024, 0x934: 64, 0x936: 832, 0x938: 64, 0x93c: 64}
@@ -83,6 +86,12 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 4)
 		return nil
 	}
+	if op == 0x92f && len(in) >= 32 && in[28]&0x80 != 0 {
+		return m.setRemoteRoot(in, out)
+	}
+	if op == 0x92f && in[16] == 4 && m.remoteRoot != 0 {
+		return m.releaseRemoteRoot(in, out)
+	}
 	if m.rtcTableCommand(op, in, out) {
 		return nil
 	}
@@ -92,13 +101,13 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 	}
 
 	vport, valid := m.flowVport(in)
-	if !owned || !valid || uid != 0 && (op == 0x92f || in[16] == 4 && !m.eswitchManager || in[16] == 3) ||
-		(uid != 0 || in[16] == 3) && !(validFirmwareFlowCommand(op, in) || m.sharedAnchorOwner(uid) && validSharedFlowCommand(op, in)) {
+	if !owned || !valid || uid != 0 && (op == 0x92f || in[16] == 4 && !m.eswitchManager || in[16] == 2 || in[16] == 3) ||
+		(uid != 0 || in[16] == 2 || in[16] == 3) && !(validFirmwareFlowCommand(op, in) || m.sharedAnchorOwner(uid) && validSharedFlowCommand(op, in)) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
 	mod := binary.BigEndian.Uint16(in[6:8])
-	if mod != 0 && !(op == 0x936 && mod == 1) && !(op == 0x92f && mod == 1) {
+	if mod != 0 && !(op == 0x936 && mod == 1) && !(op == 0x92f && mod == 1) && !(op == 0x930 && mod == 1 && uid == 0 && in[16] == 0 && m.multiportVportLag) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
@@ -116,6 +125,10 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 	}
 	if op != 0x930 && ft == nil && !(op == 0x92f && mod == 1) {
 		m.resourceFailure(out, 5)
+		return nil
+	}
+	if ft != nil && ft.lagDemux && op != 0x92f && op != 0x931 && op != 0x93c && op != 0x930 {
+		m.resourceFailure(out, 2)
 		return nil
 	}
 	switch op {
@@ -139,13 +152,17 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
+		if mod == 1 && !m.validLAGNext(0, get32(ctx, "flow_table_context", "lag_master_next_table_id")) {
+			m.resourceFailure(out, 3)
+			return nil
+		}
 		next := get32(ctx, "flow_table_context", "table_miss_id")
 		if get(ctx, "flow_table_context", "table_miss_action") == 1 && (m.tables[next] == nil || m.tables[next].owner != uid || m.tables[next].kind != in[16] || m.tables[next].vport != vport || (uid != 0) && get(m.tables[next].context, "flow_table_context", "level") <= get(ctx, "flow_table_context", "level")) {
 			m.resourceFailure(out, 5)
 			return nil
 		}
 		if id := m.freeFlowTableID(in[16]); id != 0 {
-			candidate := &flowTable{owner: uid, kind: in[16], vport: vport, context: bytes.Clone(ctx), groups: make(map[uint32]*flowGroup), entries: make(map[uint32]*flowEntry)}
+			candidate := &flowTable{lagDemux: mod == 1, owner: uid, kind: in[16], vport: vport, context: bytes.Clone(ctx), groups: make(map[uint32]*flowGroup), entries: make(map[uint32]*flowEntry)}
 			if !m.validRTCMissGraph(id, candidate) {
 				m.resourceFailure(out, 3)
 				return nil
@@ -156,6 +173,14 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		}
 		m.resourceFailure(out, 0xf)
 	case 0x92f:
+		if in[16] == 2 {
+			if mod == 1 {
+				delete(m.egressRoots, vport)
+			} else {
+				m.egressRoots[vport] = id
+			}
+			break
+		}
 		if in[16] == 3 {
 			if mod == 1 {
 				delete(m.ingressRoots, vport)
@@ -185,6 +210,10 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			}
 		}
 	case 0x931:
+		if m.peerRootPinned(id) || m.rootReplacement == ft {
+			m.resourceFailure(out, 6)
+			return nil
+		}
 
 		if uid != 0 && uid != sharedSteeringUID && ft.rtc {
 			m.retireTable(id, ft)
@@ -199,7 +228,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			return nil
 		}
 		for _, other := range m.tables {
-			if get(other.context, "flow_table_context", "table_miss_action") == 1 && get(other.context, "flow_table_context", "table_miss_id") == uint64(id) {
+			if other.lagDemux && get32(other.context, "flow_table_context", "lag_master_next_table_id") == id || get(other.context, "flow_table_context", "table_miss_action") == 1 && get(other.context, "flow_table_context", "table_miss_id") == uint64(id) {
 				m.resourceFailure(out, 6)
 				return nil
 			}
@@ -211,6 +240,9 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			}
 		}
 		delete(m.tables, id)
+		if ft.kind == 2 && m.egressRoots[ft.vport] == id {
+			delete(m.egressRoots, ft.vport)
+		}
 		if ft.kind == 3 && m.ingressRoots[ft.vport] == id {
 			delete(m.ingressRoots, ft.vport)
 		}
@@ -225,6 +257,15 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			m.fdbRoot = 0
 		}
 	case 0x93c:
+		if ft.lagDemux {
+			next := get32(in[24:64], "flow_table_context", "lag_master_next_table_id")
+			if binary.BigEndian.Uint32(in[12:16]) != 1<<15 || !m.validLAGNext(id, next) {
+				m.resourceFailure(out, 3)
+				return nil
+			}
+			set(ft.context, "flow_table_context", "lag_master_next_table_id", uint64(next))
+			break
+		}
 		// MODIFY_FLOW_TABLE places its context at byte 24, like CREATE.
 		ctx := in[24:64]
 		next := get32(ctx, "flow_table_context", "table_miss_id")
@@ -247,6 +288,12 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		mask := section(in, "create_flow_group_in", "match_criteria")
 		enabled := get(in, "create_flow_group_in", "match_criteria_enable")
 		if start > end || uint64(end) >= uint64(1)<<get(ft.context, "flow_table_context", "log_size") || !m.validTableMask(ft.kind, enabled, mask) {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		ownerMask := get(mask[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id")
+		ownerValid := get(in, "create_flow_group_in", "source_eswitch_owner_vhca_id_valid") != 0
+		if ownerValid != (ownerMask != 0) || ownerValid && (ft.kind != 2 && ft.kind != 4 || !m.embedded || !m.eswitchManager) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -298,7 +345,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		action := get(ctx, "flow_context", "action")
 		counters := get(ctx, "flow_context", "flow_counter_list_size")
 		baseAction := action &^ (uint64(8) | 0x4000 | 0x40 | 0xd80)
-		if group == nil || index < group.start || index > group.end || count > 16 || count > 1 && (ft.kind != 4 || !m.eswitchManager) || get(ctx, "flow_context", "extended_destination") != 0 || counters > 1 || baseAction != 2 && baseAction != 4 && !((ft.kind == 1 || ft.kind == 3) && baseAction == 1) || uint64(len(in)) != 832+(count+counters)*8 || (action&8 != 0) != (counters == 1) || (baseAction != 4 && count != 0) {
+		if group == nil || index < group.start || index > group.end || count > 16 || count > 1 && (ft.kind != 4 || !m.eswitchManager) || get(ctx, "flow_context", "extended_destination") != 0 || counters > 1 || baseAction != 2 && baseAction != 4 && !((ft.kind == 1 || ft.kind == 2 || ft.kind == 3) && baseAction == 1) || uint64(len(in)) != 832+(count+counters)*8 || (action&8 != 0) != (counters == 1) || (baseAction != 4 && count != 0) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -395,17 +442,23 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				}
 			} else {
 				dest := ctx[768:776]
-				if dest[4]&0x7f != 0 || dest[5] != 0 || dest[4]&0x80 != 0 && get(dest, "dest_format_struct", "destination_eswitch_owner_vhca_id") != get(m.caps[:], "cmd_hca_cap", "vhca_id") {
+				owner := uint16(get(dest, "dest_format_struct", "destination_eswitch_owner_vhca_id"))
+				foreign := dest[4]&0x80 != 0 && owner != uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id"))
+				if dest[4]&0x7f != 0 || dest[5] != 0 || foreign &&
+					(dest[0] != 0 || !m.validRemoteDestination(binary.BigEndian.Uint32(dest[:4])&0xffffff, owner)) {
 					m.resourceFailure(out, 3)
 					return nil
 				}
 				entry.kind = dest[0]
 				entry.destination = binary.BigEndian.Uint32(dest[:4]) & 0xffffff
+				if foreign {
+					entry.destinationOwner, entry.destinationEpoch = owner, m.remoteDestinationEpoch(entry.destination)
+				}
 				switch entry.kind {
 				case 0:
-					// The common check above permits only our local VHCA when
-					// owner-valid is set. Without it, owner bytes must be zero.
-					if ft.kind != 4 || !m.embedded || (entry.destination > 0xffff || !m.managedPortExists(uint16(entry.destination))) || dest[4] == 0 && !allZero(dest[6:]) {
+					// Foreign wire destinations require an active sibling session.
+					// Without owner-valid, owner bytes must be zero.
+					if (ft.kind != 4 && ft.kind != 2) || !m.embedded || (entry.destination > 0xffff || !foreign && !m.managedPortExists(uint16(entry.destination))) || dest[4] == 0 && !allZero(dest[6:]) {
 						m.resourceFailure(out, 3)
 						return nil
 					}
@@ -441,7 +494,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			if entry.group != old.group || !bytes.Equal(entry.value, old.value) ||
 				mask&1 == 0 && (entry.action != old.action || entry.modifyHeader != old.modifyHeader || entry.vlanPush != old.vlanPush || entry.vlanPush2 != old.vlanPush2) ||
 				mask&2 == 0 && entry.flowTag != old.flowTag ||
-				mask&4 == 0 && (entry.kind != old.kind || entry.destination != old.destination || !slices.Equal(entry.branches, old.branches)) {
+				mask&4 == 0 && (entry.kind != old.kind || entry.destination != old.destination || entry.destinationOwner != old.destinationOwner || entry.destinationEpoch != old.destinationEpoch || !slices.Equal(entry.branches, old.branches)) {
 				m.resourceFailure(out, 3)
 				return nil
 			}
@@ -515,6 +568,20 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 					return nil, match, flowMiss, nil
 				}
 				return nil, match, flowInvalid, invalid("flow table missing or retired")
+			}
+			if ft.lagDemux {
+				if !m.multiportVportLag || !m.remoteUplinkAvailable(m.multiportOwner) {
+					return nil, match, flowInvalid, invalid("vport LAG inactive")
+				}
+				owner := uint16(get(match[64:128], "fte_match_set_misc", "source_eswitch_owner_vhca_id"))
+				if owner == m.multiportOwner {
+					return &flowEntry{destination: managerVport, destinationOwner: owner, destinationEpoch: m.remoteDestinationEpoch(managerVport), action: 4}, match, flowHit, nil
+				}
+				if owner != 0 && owner != uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
+					return nil, match, flowInvalid, invalid("foreign LAG source")
+				}
+				table = get32(ft.context, "flow_table_context", "lag_master_next_table_id")
+				continue
 			}
 			if ft.rtc {
 				var next uint32
@@ -733,4 +800,26 @@ func (m *Model) resolveTIR(hit *flowEntry, match [512]byte) (uint32, uint32) {
 	count := get(rqt.context, "rqtc", "rqt_actual_size")
 	hash := rssHash(tir.context, match)
 	return binary.BigEndian.Uint32(rqt.context[240+(uint64(hash)&(count-1))*4:]) & 0xffffff, hit.flowTag
+}
+
+// LAG demux continuations stay in the kernel NIC receive pipeline. Following
+// the graph here prevents a control-plane update from creating a cycle.
+func (m *Model) validLAGNext(id, next uint32) bool {
+	for range 64 {
+		if next == 0 {
+			return true
+		}
+		ft := m.tables[next]
+		if next == id || ft == nil || ft.owner != 0 || ft.kind != 0 {
+			return false
+		}
+		if ft.lagDemux {
+			next = get32(ft.context, "flow_table_context", "lag_master_next_table_id")
+		} else if get(ft.context, "flow_table_context", "table_miss_action") == 1 {
+			next = get32(ft.context, "flow_table_context", "table_miss_id")
+		} else {
+			return true
+		}
+	}
+	return false
 }

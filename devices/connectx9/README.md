@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: MIT -->
 # CONNECTX9 Weave device
 
 This independent native device model was qualified with the two-node Weave
@@ -52,3 +54,8 @@ the whole devlink device when using network namespaces so its netdev and
 devlink namespaces remain aligned.
 
 Multi-domain PCI placement and Nico ASTRA fabric acceptance remain pending.
+
+The staging helper embeds the pinned public FlexIO 26.01.3154 CP application
+library through `devices/mlx5/shared/dpalibrary`. It verifies both the Debian
+package and extracted library hashes. `dpa_libraries: libflexio-al-cp.so` selects
+these embedded bytes; no per-device filesystem provisioning is required.

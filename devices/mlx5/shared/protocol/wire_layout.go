@@ -877,10 +877,15 @@ var wireLayouts = map[string]wireLayout{
 	"flow_table_eswitch_cap": {size: 4096, fields: map[string]Field{
 		"fdb_to_vport_reg_c_id":                 {0, 8},
 		"flow_table_properties_esw_acl_ingress": {0x400, 512},
+		"flow_table_properties_esw_acl_egress":  {0x600, 512},
+		"egress_acl_forward_to_vport":           {0x1b, 1},
 		"flow_table_properties_nic_esw_fdb":     {0x200, 512},
 	}},
 	"e_switch_cap": {size: 4096, fields: map[string]Field{
+		"esw_shared_ingress_acl":          {7, 1},
 		"esw_uplink_ingress_acl":          {8, 1},
+		"root_ft_on_other_esw":            {9, 1},
+		"merged_eswitch":                  {0x1d, 1},
 		"vport_cvlan_strip":               {0x1, 1},
 		"vport_cvlan_insert_if_not_exist": {0x3, 1},
 		"esw_functions_changed":           {0x19, 1},

@@ -15,7 +15,7 @@ const (
 	hwsSTC         = hws.STC
 	hwsLeafLimit   = 256 // Per-type slots, not merely allocation descriptors.
 	hwsSTEAllocLog = 16  // Vendor hash matcher row14 + column2.
-	hwsSTECountLog = 19  // Shared budget: native vendor matchers plus indexed action tables.
+	hwsSTECountLog = 20  // Multiport HBN needs more than 512K live matcher/action slots.
 	hwsSTELimit    = 1 << hwsSTECountLog
 	hwsSTCAllocLog = 10 // Fixed-size vendor action pools need more than 128 slots.
 	hwsSTCCountLog = 13 // Shared occupied slots across owners and table domains.
@@ -111,6 +111,9 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 			limit = hwsSTCLimit
 		}
 		if used > limit || count > limit-used {
+			if m.ResourceTrace != nil {
+				m.ResourceTrace("mlx5 HWS capacity kind=%#x uid=%d used=%d requested=%d limit=%d", kind, uid, used, count, limit)
+			}
 			m.resourceFailure(out, 0xf)
 			return nil
 		}

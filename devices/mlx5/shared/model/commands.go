@@ -65,6 +65,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		input = bytes.Clone(input)
 		clear(input[2:4])
 	}
+	if opcode >= 0x840 && opcode <= 0x845 {
+		return m.multiportCommand(input, output)
+	}
 	if opcode == 0xb31 {
 		uid := binary.BigEndian.Uint16(input[2:4])
 		if !m.enabled {
@@ -453,6 +456,14 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			// These limits are enforced by meterCommand for every owner.
 			output[16+37] = meterObjectMaxLog
 			output[16+38] = meterObjectMaxLog
+		case 0x25:
+			if m.multiportFDB == nil {
+				m.resourceFailure(output, 2)
+			} else if len(input) != 16 || !allZero(input[4:6]) || !allZero(input[8:]) {
+				m.resourceFailure(output, 3)
+			} else {
+				output[18] = 0x80
+			} // port_select_flow_table, public bit 0x10.
 		case 8, 9:
 			m.switchCaps(modifier>>1, input, output)
 		default:
@@ -502,7 +513,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			m.resourceFailure(output, 3)
 			return nil
 		}
-		if len(m.eqs) != 0 || len(m.resources) != 0 || len(m.mkeys) != 0 || len(m.cqs) != 0 || len(m.objects) != 0 || len(m.tables) != 0 || len(m.qCounters) != 0 || len(m.meters) != 0 || len(m.flowCounters) != 0 || len(m.modifyHeaders) != 0 || len(m.retiredSlots) != 0 || len(m.hwsLeaves) != 0 {
+		if m.multiportState.Active() || m.remoteRoot != 0 || len(m.pendingPeerCommands) != 0 || len(m.eqs) != 0 || len(m.resources) != 0 || len(m.mkeys) != 0 || len(m.cqs) != 0 || len(m.objects) != 0 || len(m.tables) != 0 || len(m.qCounters) != 0 || len(m.meters) != 0 || len(m.flowCounters) != 0 || len(m.modifyHeaders) != 0 || len(m.retiredSlots) != 0 || len(m.hwsLeaves) != 0 {
 			m.resourceFailure(output, 6)
 			return nil
 		}

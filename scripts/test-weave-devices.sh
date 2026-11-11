@@ -21,6 +21,7 @@ PY
 for pci_id in 15b3a2dc 15b3a2df; do
     bash "$root/devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh" "$pci_id"
 done
+python3 "$root/devices/mlx5/shared/dpalibrary/prepare.py"
 export GOWORK=$workspace
 for module in devices/mlx5/shared devices/mlx5/docaflow; do
     go -C "$root/$module" test ./...

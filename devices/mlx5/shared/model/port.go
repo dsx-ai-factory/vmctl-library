@@ -46,7 +46,7 @@ func (m *Model) initPort() {
 	// plane-local and explicit destination VHCA owners are validated separately.
 	// Other profiles retain their independent E-Switch identities.
 	switchGUID := nodeGUID
-	if !m.connectX9 {
+	if !m.connectX9 && m.multiportFDB == nil {
 		switchGUID ^= uint64(m.plane) << 56
 	}
 	set(m.port.context[:], "nic_vport_context", "system_image_guid", switchGUID)

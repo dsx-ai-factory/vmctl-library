@@ -6,6 +6,10 @@ package model
 import "encoding/binary"
 
 func (m *Model) flowVport(in []byte) (uint16, bool) {
+	if in[16] == 2 {
+		port, valid := m.eswContextVport(in)
+		return port, valid && m.eswitchManager && !m.connectX9 && m.sf == nil && port != uplinkVport
+	}
 	if in[16] == 3 {
 		return m.eswContextVport(in)
 	}
@@ -107,7 +111,7 @@ func validFirmwareFlowCommand(op uint16, in []byte) bool {
 	case 0x92f, 0x931:
 		return len(in) == 64 && allZero(in[24:])
 	case 0x933:
-		return len(in) == 1024 && allZero(in[24:28]) && allZero(in[32:36]) && allZero(in[40:63]) && allZero(in[576:])
+		return len(in) == 1024 && in[24]&0x7f == 0 && allZero(in[25:28]) && allZero(in[32:36]) && allZero(in[40:63]) && allZero(in[576:])
 	case 0x934:
 		return len(in) == 64 && allZero(in[28:])
 	case 0x938:

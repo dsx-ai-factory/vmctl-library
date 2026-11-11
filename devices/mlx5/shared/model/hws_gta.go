@@ -328,6 +328,11 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			if ctx[19] == 0x86 {
 				entry.flow.destination = 0xffff
 			}
+			owner := binary.BigEndian.Uint16(ctx[32:34])
+			if ctx[36]&0x80 != 0 && owner != uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
+				entry.flow.destinationOwner = owner
+				entry.flow.destinationEpoch = m.remoteDestinationEpoch(entry.flow.destination)
+			}
 		default:
 			return nil, gtaValidationError(sq.owner, w, "unsupported terminal action")
 		}

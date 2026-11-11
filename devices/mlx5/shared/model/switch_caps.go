@@ -15,6 +15,15 @@ func (m *Model) switchCaps(group uint16, in, out []byte) {
 	}
 	clear(out[16:])
 	if group == 9 {
+		if m.multiportFDB != nil {
+			// Released drivers retain this legacy shared-FDB prerequisite even
+			// though they use reserved uplink metadata instead of a shared ACL.
+			// Upstream removed that stale gate in Linux commit 66b25da0cfed.
+			// Keep it scoped to the complete native shared-FDB backend.
+			set(out[16:], "e_switch_cap", "esw_shared_ingress_acl", 1)
+			set(out[16:], "e_switch_cap", "root_ft_on_other_esw", 1)
+			set(out[16:], "e_switch_cap", "merged_eswitch", 1)
+		}
 		// This ECPF uses the uplink netdev for its own traffic. Do not advertise
 		// a separate ECPF representor: the stock reporter path has no devlink port
 		// for that vport. The external host PF representor remains discoverable.
@@ -24,6 +33,17 @@ func (m *Model) switchCaps(group uint16, in, out []byte) {
 		return
 	}
 	set(out[16:], "flow_table_eswitch_cap", "fdb_to_vport_reg_c_id", 1)
+	if m.multiportFDB != nil {
+		set(out[16:], "flow_table_eswitch_cap", "egress_acl_forward_to_vport", 1)
+		egress := section(out[16:], "flow_table_eswitch_cap", "flow_table_properties_esw_acl_egress")
+		for name, value := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": 128, "log_max_ft_num": 6, "log_max_flow": 12} {
+			set(egress, "flow_table_prop_layout", name, value)
+		}
+		for _, name := range []string{"ft_field_support", "ft_field_bitmask_support"} {
+			set(section(egress, "flow_table_prop_layout", name), "flow_table_fields_supported", "source_eswitch_port", 1)
+		}
+	}
+
 	acl := section(out[16:], "flow_table_eswitch_cap", "flow_table_properties_esw_acl_ingress")
 	for name, value := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": 128, "log_max_ft_num": 6, "log_max_flow": 12, "log_max_modify_header_context": 6, "max_modify_header_actions": 1} {
 		set(acl, "flow_table_prop_layout", name, value)

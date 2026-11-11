@@ -118,7 +118,8 @@ func (m *Model) stcReferences(action byte, base, count uint32) bool {
 }
 
 // OFED hws/prm.h stc_ste_param_vport: owner VHCA (16), vport (16),
-// owner-valid (1), reserved (95). Only the local switch domain is represented.
+// owner-valid (1), reserved (95). Foreign wire destinations require an active
+// sibling transport; other foreign vports remain unsupported.
 // OFED action.c converts FDB ALLOW to the manager's exact vport identity;
 // it converts an uplink vport to action 0x86 with vport zero in BOTH FDB
 // directions. Do not reinterpret host PF zero as "self" or accept 0xffff
@@ -128,9 +129,11 @@ func (m *Model) validSTCDestination(action byte, param []byte) bool {
 	port := binary.BigEndian.Uint16(param[2:4])
 	local := uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id") & 0xffff)
 	if param[4]&0x7f != 0 || !allZero(param[5:]) ||
-		param[4]&0x80 != 0 && owner != local ||
 		param[4]&0x80 == 0 && owner != 0 && owner != local {
 		return false
+	}
+	if param[4]&0x80 != 0 && owner != local {
+		return action == 0x86 && (port == 0 || port == 0xffff) && m.validRemoteDestination(uplinkVport, owner) || action == 0x85 && port != uplinkVport && m.validRemoteDestination(uint32(port), owner)
 	}
 	if action == 0x86 {
 		// Public DPDK clears the port; live nv_hws preserves WIRE_PORT.

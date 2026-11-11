@@ -132,6 +132,15 @@ def configure_rms(text, domain):
         "        dnsNames:\n"
         "          - rms-api-server.rack-manager.svc.cluster.local\n"
     )
+    # The lab Vault issuer caps certificates at 30 days, regardless of the
+    # requested duration. A 30-day renewal lead would cause immediate renewal.
+    match = re.search(r"^certificates:\n(?:[ \t].*\n|\n)*", text, re.MULTILINE)
+    if match:
+        block = yaml.safe_load(match.group())
+        block["certificates"]["renewBefore"] = "168h0m0s"
+        text = text[:match.start()] + yaml.safe_dump(block, sort_keys=False) + text[match.end():]
+    else:
+        text += "\ncertificates:\n  renewBefore: 168h0m0s\n"
     return re.sub(r"^apiServer:\n", lambda _: settings, text, count=1, flags=re.MULTILINE)
 
 

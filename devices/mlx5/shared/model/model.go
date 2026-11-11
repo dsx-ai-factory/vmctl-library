@@ -10,6 +10,7 @@ import (
 	"errors"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	sharedfirmware "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/multiport"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc"
 	portqos "github.com/NVIDIA/vmctl/devices/mlx5/shared/qos"
 	"math/bits"
@@ -36,6 +37,13 @@ const (
 )
 
 type Model struct {
+	multiportVportLag                        bool
+	multiportState                           multiport.State
+	multiportFDB                             multiport.Backend
+	multiportUplink                          MultiportUplink
+	multiportOwner                           uint16
+	multiportEpoch                           uint64
+	multiportGeneration                      uint64
 	preboot                                  prebootState
 	connectX9                                bool
 	wireAttached, wireUp                     bool
@@ -77,6 +85,15 @@ type Model struct {
 	activeSTCUsage                           usage.Index[stcUse, stcTarget]
 	hwsHashScratch                           [44]byte
 	ingressRoots                             map[uint16]uint32
+	pendingPeerCommands                      map[uint64]*pendingPeerCommand
+	rootReplacement                          *flowTable
+	peerRoot                                 uint32
+	peerRootToken                            uint64
+	remoteRootToken                          uint64
+	peerRootEpoch                            uint64
+	remoteRoot                               uint32
+	remoteRootEpoch                          uint64
+	egressRoots                              map[uint16]uint32
 	modifyHeaders                            map[uint32]*modifyHeader
 	managerC0Pass                            bool
 	embedded                                 bool
@@ -309,6 +326,7 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 }
 
 func (m *Model) Reset() {
+	m.resetMultiport()
 	m.preboot = prebootState{}
 	m.wireUp = false
 	m.wireSchedule.Reset()
@@ -368,6 +386,9 @@ func dmaFailure(operation string, cause error) error {
 }
 
 func (m *Model) execute(address uint64) error {
+	if m.pendingPeerCommands[address] != nil {
+		return nil
+	}
 	var descriptor [commandStride]byte
 	if err := m.memory.Read(address, descriptor[:]); err != nil {
 		return dmaFailure("read command descriptor", err)
@@ -383,6 +404,14 @@ func (m *Model) execute(address uint64) error {
 		}
 	}
 	status, err := m.command(&descriptor)
+	var pending *command.Pending
+	if errors.As(err, &pending) {
+		if m.pendingPeerCommands == nil {
+			m.pendingPeerCommands = make(map[uint64]*pendingPeerCommand)
+		}
+		m.pendingPeerCommands[address] = &pendingPeerCommand{pending: pending, descriptor: &descriptor, eqs: completionEQs}
+		return nil
+	}
 	if err != nil {
 		// If the descriptor remains writable, release it with a firmware delivery
 		// error. If it does not, retain HW ownership and let the driver time out.

@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: MIT -->
 # BF4 Weave device
 
 This independent native device model was qualified with the two-node Weave
@@ -42,3 +44,8 @@ The other host function and DPU functions do not expose a ROM. Building the
 device without the generated ROM fails with the generation command. See the
 [shared ROM workflow](../mlx5/cmd/mlx5-device-uefi/README.md) for the compiler,
 firmware, source-distribution, and DHCP requirements.
+
+The staging helper embeds the pinned public FlexIO 26.01.3154 CP application
+library through `devices/mlx5/shared/dpalibrary`. It verifies both the Debian
+package and extracted library hashes. `dpa_libraries: libflexio-al-cp.so` selects
+these embedded bytes; no per-device filesystem provisioning is required.

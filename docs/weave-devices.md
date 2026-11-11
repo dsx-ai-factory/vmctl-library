@@ -1,3 +1,5 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: MIT -->
 # BF4 and ConnectX-9 Weave qualification
 
 These device frontends select independent BF4 and CX9 profiles of the common
@@ -12,6 +14,24 @@ Peer transport, capacity constants and the RDMA fault injector also live under
 `devices/mlx5/shared`; device frontends retain their PCI declarations and
 attachment wiring. All shared mechanisms belong to one Go module under mlx5. Staging makes private build copies
 because the native builder packages one device module directory.
+
+## November 11 Spark4 checkpoint
+
+Native shared-FDB multiport mode remained active on both ports of both BF4
+DPUs under the official drivers. All four HBN uplinks established without the
+previous p0-only routing workaround. Both hosts installed the 3.322-GB tenant
+image and booted from disk. All 16 Weave attachments reached phase 2.
+
+Custom probes passed HTTP and 1500-byte ICMP in both directions across eight
+CX9 rail pairs. Cold forward probes saw startup loss; a subsequent warm run
+received 320/320 packets. Host 2 passed 16 one-MiB BF4 TCP transfers and one
+32-MiB transfer in 11.129 seconds. The tested local BF4 build digest was
+`sha256:500b1292e7a1041ded10cdc5375c23e884e953d4b01ecbeb522d9a254990713b`.
+
+RDMA, isolation, GPU direct memory and throughput targets were not qualified
+on this build. This was a recovered lab with local companion Core changes;
+no upstream WeavePhysical rerun, public artifact publication or unattended
+exact-pin deployment is claimed. Earlier results below remain historical.
 
 ## Build prerequisite
 
@@ -32,6 +52,15 @@ python3 scripts/stage-weave-device.py connectx9 --core /path/to/compatible/core
 vm devices build build/bf4/cmd/bf4
 vm devices build build/connectx9/cmd/connectx9
 ```
+
+BF4/CX9 staging also prepares the pinned public FlexIO 26.01.3154 CP library
+for embedding through `devices/mlx5/shared/dpalibrary`. Package and extracted
+payload checksums are verified before building. The resulting device packages
+contain the library selected by `dpa_libraries: libflexio-al-cp.so`; fresh stacks
+need no file imports. For an offline build, first run the shared package's
+`prepare.py --package /path/to/flexio-sdk_26.01.3154-1_arm64.deb`.
+The installed runtime's embedded SDK must include `pkg/device/firmware` as well
+as the native API, even when a full Core checkout is staged alongside the device.
 
 The staging tool also accepts `mlx5` and returns `build/mlx5/cmd/mlx5-direct`.
 It includes the shared dependency in the module-scoped native build input.

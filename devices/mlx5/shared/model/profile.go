@@ -79,6 +79,11 @@ func (m *Model) hostMaximumCaps() [256]byte {
 
 func (m *Model) maximumCaps() [256]byte {
 	caps := m.hostMaximumCaps()
+	if m.multiportFDB != nil && m.embedded && m.eswitchManager && m.sf == nil && !m.connectX9 {
+		for name, value := range map[string]uint64{"num_lag_ports": 2, "lag_master": 1, "lag_native_fdb_selection": 1, "create_lag_when_not_master_up": 1, "port_selection_cap": 1} {
+			set(caps[:], "cmd_hca_cap", name, value)
+		}
+	}
 	if m.pccReactionPoint && m.sf == nil {
 		set(caps[:], "cmd_hca_cap", "apu", 1)
 		set(caps[:], "cmd_hca_cap", "event_cap", 1)

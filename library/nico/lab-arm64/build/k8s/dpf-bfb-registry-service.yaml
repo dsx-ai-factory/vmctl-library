@@ -12,8 +12,8 @@ spec:
     app.kubernetes.io/part-of: bfb-registry
     dpu.nvidia.com/component: bfb-registry
   ports:
-    - name: http
-      port: 8082
-      targetPort: 8082
+    - name: https
+      port: 8443
+      targetPort: 8443
       nodePort: 30085
       protocol: TCP

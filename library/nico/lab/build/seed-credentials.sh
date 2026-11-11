@@ -139,6 +139,7 @@ spec:
               add_once credential add-uefi --kind=dpu --password="\$DPU_UEFI"
               add_once credential add-host-factory-default --vendor=dell --username=root --password="\$HOST_FACTORY"
               add_once credential add-dpu-factory-default --model=bf3 --username=root --password="\$DPU_FACTORY"
+              add_once credential add-dpu-factory-default --model=bf4 --username=admin --password="\$DPU_FACTORY"
               for number in \$(seq 1 "$dpu_count"); do
                 mac=\$(printf '02:00:00:%02d:00:01' "\$number")
                 "\$cli" credential add-bmc --kind=bmc-root --username=root \

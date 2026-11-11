@@ -200,6 +200,13 @@ func setup(s *native.Setup) error {
 
 	if control != nil && manager && planes == "2" {
 		control.EnablePCC(m.AccessSiblingPCC)
+		sibling, err := control.EnableMultiportUplink(m.ReceiveMultiportUplink)
+		if err != nil {
+			return err
+		}
+		if err := m.ConfigureMultiportUplink(2+2*uint16(plane^1), sibling); err != nil {
+			return err
+		}
 	}
 	gateway.AccessRegister = func(id uint16, write bool, payload []byte) byte {
 		if id == dpa.PPCCRegister && plane == 1 && control != nil && m.CanForwardPCC() {
@@ -307,6 +314,9 @@ func setup(s *native.Setup) error {
 			}
 		}
 		if manager && control != nil {
+			if err := m.PollMultiportCommands(); err != nil {
+				return err
+			}
 			m.ForwardManaged()
 		}
 		err := m.HandleEvents()

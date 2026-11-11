@@ -11,12 +11,14 @@ import (
 	"encoding/binary"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/multiport"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcccontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/peerpacket"
 	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type Endpoint struct {
+	multiport                  *multiport.Wire
 	connectX9                  bool
 	pcc                        [4]*pcccontrol.Endpoint
 	functions                  [64]*Function
@@ -102,6 +104,9 @@ func (e *Endpoint) challenge() {
 	e.pending = &m
 }
 func (e *Endpoint) Reset() {
+	if e.multiport != nil {
+		e.multiport.Reset()
+	}
 	for _, pcc := range e.pcc {
 		if pcc != nil {
 			pcc.Reset()
@@ -137,6 +142,10 @@ func (e *Endpoint) Reset() {
 func (e *Endpoint) Poll() error {
 	role := e.peerPort(e.manager, e.plane)
 	e.members = device.AppendPeers(e.peers, e.members[:0])
+	e.multiportMembership()
+	if e.multiport != nil {
+		defer e.multiport.Poll(e.sendMultiport)
+	}
 	e.pccMembership()
 	defer e.pollPCC()
 	var id device.PeerID
@@ -179,6 +188,10 @@ func (e *Endpoint) Poll() error {
 			break
 		}
 		if e.receivePCC(string(packet.From), packet.Data) {
+			device.ReleasePacketConsume(packet.Data)
+			continue
+		}
+		if e.multiport != nil && e.multiport.Receive(string(packet.From), packet.Data) {
 			device.ReleasePacketConsume(packet.Data)
 			continue
 		}

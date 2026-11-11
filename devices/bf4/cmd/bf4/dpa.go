@@ -4,7 +4,7 @@ package main
 import (
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/bf4/model"
-	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpalibrary"
 	"github.com/NVIDIA/vmctl/pkg/device/native"
 	"strconv"
 	"strings"
@@ -15,11 +15,7 @@ func configureDPALibraries(s *native.Setup, m *model.Model) error {
 	if names == "" {
 		return nil
 	}
-	files, err := s.VMD().FS()
-	if err != nil {
-		return err
-	}
-	libraries, err := dpa.ReadLibraries(files, strings.Split(names, ","))
+	libraries, err := dpalibrary.Load(strings.Split(names, ","))
 	if err != nil {
 		return err
 	}

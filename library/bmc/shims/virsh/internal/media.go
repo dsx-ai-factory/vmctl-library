@@ -21,21 +21,19 @@ import (
 	"time"
 
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device/firmware"
 )
 
 const (
-	MediaPort         uint32 = 4052
-	ConfigMediaTarget        = "sdc"
-	configMediaSerial        = "ConfigCd"
-	// OSMediaTarget is the host BMC's operating system CD. The daemon keeps one
-	// medium, at ConfigMediaTarget, so this drive is always empty.
-	OSMediaTarget                   = "sdb"
-	osMediaSerial                   = "Cd"
-	mediaAliasPrefix                = "ua-bmc-mock-vmedia-"
-	mediaProtocolVersion            = 1
-	maximumMediaResponseBytes       = 16 << 10
-	maximumMediaXMLBytes            = 64 << 10
-	maximumMediaUploadBytes   int64 = 4 << 30
+	MediaPort                 uint32 = 4052
+	ConfigMediaTarget                = "sdc"
+	configMediaSerial                = "ConfigCd"
+	osMediaSerial                    = "Cd"
+	mediaAliasPrefix                 = "ua-bmc-mock-vmedia-"
+	mediaProtocolVersion             = 1
+	maximumMediaResponseBytes        = 64 << 10
+	maximumMediaXMLBytes             = 64 << 10
+	maximumMediaUploadBytes   int64  = 4 << 30
 )
 
 type HTTPDoer interface {
@@ -78,14 +76,16 @@ func renderMediaDevices() string {
 type mediaCommand struct {
 	operation mediaOperation
 	deviceXML string
+	target    string
 }
 
 type mediaRequest struct {
-	Version   int    `json:"version"`
-	Operation string `json:"operation"`
-	MediaID   string `json:"media_id,omitempty"`
-	SizeBytes int64  `json:"size_bytes,omitempty"`
-	SHA256    string `json:"sha256,omitempty"`
+	Manifest  *firmware.Manifest `json:"manifest,omitempty"`
+	Version   int                `json:"version"`
+	Operation string             `json:"operation"`
+	MediaID   string             `json:"media_id,omitempty"`
+	SizeBytes int64              `json:"size_bytes,omitempty"`
+	SHA256    string             `json:"sha256,omitempty"`
 }
 
 type mediaDevice struct {
@@ -96,10 +96,11 @@ type mediaDevice struct {
 }
 
 type mediaResponse struct {
-	Version int            `json:"version"`
-	Device  *mediaDevice   `json:"device,omitempty"`
-	Media   *[]mediaDevice `json:"media,omitempty"`
-	Error   string         `json:"error,omitempty"`
+	Firmware *firmware.Snapshot `json:"firmware,omitempty"`
+	Version  int                `json:"version"`
+	Device   *mediaDevice       `json:"device,omitempty"`
+	Media    *[]mediaDevice     `json:"media,omitempty"`
+	Error    string             `json:"error,omitempty"`
 }
 
 type virtualMediaXML struct {
@@ -138,29 +139,28 @@ func (c Client) runMediaCommand(ctx context.Context, command mediaCommand) (stri
 		if response.Media == nil {
 			return "", &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "BMC virtual media list response is invalid"}
 		}
-		return renderBlockList(*response.Media), nil
-	case mediaAttach:
-		source, err := mediaSourceFromXML(command.deviceXML)
+		slots, err := loadMediaSlots(c.mediaSlotsFile())
 		if err != nil {
 			return "", err
 		}
-		return "", c.replaceVirtualMedia(ctx, source)
+		return renderBlockList(*response.Media, slots), nil
+	case mediaAttach:
+		source, target, err := mediaSourceFromXML(command.deviceXML)
+		if err != nil {
+			return "", err
+		}
+		return "", c.replaceVirtualMedia(ctx, source, target)
 	case mediaDetach:
-		return "", c.removeVirtualMedia(ctx)
+		return "", c.removeVirtualMedia(ctx, command.target)
 	case mediaUpdate:
 		target, source, err := mediaUpdateFromXML(command.deviceXML)
 		if err != nil {
 			return "", err
 		}
-		switch {
-		case source != nil:
-			return "", c.replaceVirtualMedia(ctx, source)
-		case target == ConfigMediaTarget:
-			return "", c.removeVirtualMedia(ctx)
-		default:
-			// The OS CD never holds a medium, so ejecting it changes nothing.
-			return "", nil
+		if source != nil {
+			return "", c.replaceVirtualMedia(ctx, source, target)
 		}
+		return "", c.removeVirtualMedia(ctx, target)
 	case mediaAttachEmpty:
 		// Every owned drive is always present (see renderMediaDevices), so
 		// attaching an empty one changes nothing.
@@ -177,26 +177,27 @@ func (c Client) runMediaCommand(ctx context.Context, command mediaCommand) (stri
 	}
 }
 
-func renderBlockList(media []mediaDevice) string {
+func renderBlockList(media []mediaDevice, slots mediaSlots) string {
 	var output strings.Builder
 	output.WriteString("Type Device Target Source\n")
 	for _, device := range media {
 		if device.Inserted {
-			output.WriteString("file cdrom " + ConfigMediaTarget + " vm-media://" + device.ID + "\n")
+			output.WriteString("file cdrom " + slots.targetFor(device.ID) + " vm-media://" + device.ID + "\n")
 		}
 	}
 	return output.String()
 }
 
-func mediaSourceFromXML(path string) (*url.URL, error) {
+func mediaSourceFromXML(path string) (*url.URL, string, error) {
 	device, err := readMediaXML(path)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	if device.Type != "network" || device.Device != "cdrom" || device.Driver.Name != "qemu" || device.Driver.Type != "raw" || device.Target.Device != ConfigMediaTarget || device.Target.Bus != "sata" || device.ReadOnly == nil || device.Alias.Name != mediaAliasPrefix+configMediaSerial {
-		return nil, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "BMC virtual media device is not supported"}
+	if device.Type != "network" || device.Device != "cdrom" || device.Driver.Name != "qemu" || device.Driver.Type != "raw" || !validMediaTarget(device.Target.Device) || device.Target.Bus != "sata" || device.ReadOnly == nil || device.Alias.Name != mediaAliasPrefix+mediaTargetSerial[device.Target.Device] {
+		return nil, "", &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "BMC virtual media device is not supported"}
 	}
-	return networkMediaSource(device)
+	source, err := networkMediaSource(device)
+	return source, device.Target.Device, err
 }
 
 // mediaUpdateFromXML reads the CD-ROM XML bmc-mock pipes to update-device or
@@ -224,9 +225,6 @@ func mediaUpdateFromXML(path string) (string, *url.URL, error) {
 	}
 	if device.Type != "network" {
 		return "", nil, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "BMC virtual media source must be an HTTP or HTTPS URL"}
-	}
-	if device.Target.Device != ConfigMediaTarget {
-		return "", nil, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "virtual media target must be " + ConfigMediaTarget + " to hold a medium"}
 	}
 	source, err := networkMediaSource(device)
 	if err != nil {
@@ -312,7 +310,7 @@ func ensureXMLEOF(decoder *xml.Decoder) error {
 	}
 }
 
-func (c Client) replaceVirtualMedia(ctx context.Context, source *url.URL) (returnErr error) {
+func (c Client) replaceVirtualMedia(ctx context.Context, source *url.URL, target string) (returnErr error) {
 	path, size, digest, err := c.downloadVirtualMedia(ctx, source)
 	if err != nil {
 		return err
@@ -322,6 +320,11 @@ func (c Client) replaceVirtualMedia(ctx context.Context, source *url.URL) (retur
 			returnErr = errors.Join(returnErr, &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "temporary BMC virtual media cannot be removed", Cause: cleanupErr})
 		}
 	}()
+	unlock, err := lockMediaSlots(c.mediaSlotsFile())
+	if err != nil {
+		return err
+	}
+	defer func() { returnErr = errors.Join(returnErr, unlock()) }()
 	listed, err := c.sendMediaRequest(ctx, mediaRequest{Version: mediaProtocolVersion, Operation: "list"}, nil)
 	if err != nil {
 		return err
@@ -329,13 +332,25 @@ func (c Client) replaceVirtualMedia(ctx context.Context, source *url.URL) (retur
 	if listed.Media == nil {
 		return &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "BMC virtual media list response is invalid"}
 	}
-	if len(*listed.Media) == 1 {
-		existing := (*listed.Media)[0]
-		if existing.ID != "" && existing.Inserted && existing.SHA256 == digest && existing.SizeBytes == size {
-			return nil
+	slots, err := loadMediaSlots(c.mediaSlotsFile())
+	if err != nil {
+		return err
+	}
+	// An identical retry keeps the inserted medium, and with it any pending boot
+	// that names its ID.
+	for _, existing := range *listed.Media {
+		if existing.ID != "" && slots.targetFor(existing.ID) == target && existing.Inserted && existing.SHA256 == digest && existing.SizeBytes == size {
+			slots[target] = existing.ID
+			return slots.save(c.mediaSlotsFile())
 		}
 	}
-	if err := c.removeListedVirtualMedia(ctx, *listed.Media); err != nil {
+	if err := c.removeListedVirtualMedia(ctx, slots.removable(target, *listed.Media)); err != nil {
+		return err
+	}
+	// Record the removal before uploading the replacement, so a failed upload
+	// cannot leave the record naming a destroyed medium.
+	delete(slots, target)
+	if err := slots.save(c.mediaSlotsFile()); err != nil {
 		return err
 	}
 	file, err := os.Open(path) // #nosec G304,G703 -- downloadVirtualMedia returns an os.CreateTemp path containing the bounded downloaded media.
@@ -354,10 +369,16 @@ func (c Client) replaceVirtualMedia(ctx context.Context, source *url.URL) (retur
 		_, cleanupErr := c.sendMediaRequest(ctx, mediaRequest{Version: mediaProtocolVersion, Operation: "destroy", MediaID: created.Device.ID}, nil)
 		return errors.Join(err, cleanupErr)
 	}
-	return nil
+	slots[target] = created.Device.ID
+	return slots.save(c.mediaSlotsFile())
 }
 
-func (c Client) removeVirtualMedia(ctx context.Context) error {
+func (c Client) removeVirtualMedia(ctx context.Context, target string) (returnErr error) {
+	unlock, err := lockMediaSlots(c.mediaSlotsFile())
+	if err != nil {
+		return err
+	}
+	defer func() { returnErr = errors.Join(returnErr, unlock()) }()
 	listed, err := c.sendMediaRequest(ctx, mediaRequest{Version: mediaProtocolVersion, Operation: "list"}, nil)
 	if err != nil {
 		return err
@@ -365,7 +386,15 @@ func (c Client) removeVirtualMedia(ctx context.Context) error {
 	if listed.Media == nil {
 		return &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "BMC virtual media list response is invalid"}
 	}
-	return c.removeListedVirtualMedia(ctx, *listed.Media)
+	slots, err := loadMediaSlots(c.mediaSlotsFile())
+	if err != nil {
+		return err
+	}
+	if err := c.removeListedVirtualMedia(ctx, slots.removable(target, *listed.Media)); err != nil {
+		return err
+	}
+	delete(slots, target)
+	return slots.save(c.mediaSlotsFile())
 }
 
 func (c Client) removeListedVirtualMedia(ctx context.Context, media []mediaDevice) error {
