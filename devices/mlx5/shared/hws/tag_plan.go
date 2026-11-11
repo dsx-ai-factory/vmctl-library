@@ -197,6 +197,11 @@ func selectTagFormat(context *[128]byte, match [512]byte, format byte, sourceGVM
 				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
 					v = byte(getField(inner, tagFields.dscp)<<2 | getField(inner, tagFields.ecn))
 				}
+			case 79:
+				inner := match[128:192]
+				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
+					v = byte(getField(inner, tagFields.proto))
+				}
 			case 8, 24:
 				at := 0
 				if src == 24 {
