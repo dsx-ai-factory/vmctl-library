@@ -96,7 +96,14 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 		if leaf.actions[offset] == descriptor.Context {
 			return nil
 		}
-		if err := m.replaceActiveSTCTerminal(leaf, offset, descriptor.Context); err != nil {
+		var err error
+		old := leaf.actions[offset]
+		if old[19] == 8 && old[18] == 5 && descriptor.Action == 0x83 && descriptor.Position == 3 && old[17] == descriptor.Direction && (old[17] == 0xa || old[17] == 0xb || old[17] == 0xc) {
+			err = m.retireActiveVLANRemovalSTC(leaf, offset)
+		} else {
+			err = m.replaceActiveSTCTerminal(leaf, offset, descriptor.Context)
+		}
+		if err != nil {
 			m.traceValidationError(err)
 			m.resourceFailure(out, 6)
 			return nil
@@ -119,23 +126,7 @@ func (m *Model) replaceActiveSTCTerminal(leaf *hwsLeaf, offset uint32, next [128
 		old[17] != 0xa && old[17] != 0xb && old[17] != 0xc || !terminal(old[19]) || !terminal(next[19]) {
 		return fmt.Errorf("active STC update requires compatible FDB terminal actions: uid=%d offset=%d old=%x new=%x", leaf.owner, offset, old, next)
 	}
-	entries := make(map[*hwsEntry]struct{})
-	for key, rtc := range m.hwsLeaves {
-		if key.kind != hwsRTC {
-			continue
-		}
-		collect := func(entry *hwsEntry) {
-			if entry.stc == leaf && entry.used&2 != 0 && entry.offsets[1] == offset {
-				entries[entry] = struct{}{}
-			}
-		}
-		for _, entry := range rtc.entries {
-			collect(entry)
-		}
-		for _, entry := range rtc.indexed {
-			collect(entry)
-		}
-	}
+	entries := m.referencingSTCEntries(leaf, offset, 1<<1)
 	if len(entries) == 0 {
 		return fmt.Errorf("active STC has no published referencing rule: uid=%d offset=%d", leaf.owner, offset)
 	}
@@ -151,6 +142,9 @@ func (m *Model) replaceActiveSTCTerminal(leaf *hwsLeaf, offset uint32, next [128
 		target = 0xffff
 	}
 	for entry := range entries {
+		if entry.retired {
+			continue
+		}
 		entry.flow.action = action | entry.flow.action&8 // Preserve the rule's counter.
 		entry.flow.kind, entry.flow.destination = kind, target
 	}
@@ -208,4 +202,46 @@ func (m *Model) stcReferencesVport(port uint16) bool {
 		}
 	}
 	return false
+}
+
+// DOCA retires its shared VLAN-removal action before all referencing rules are
+// removed. Accept this one-way FDB transition, replacing packet edits by DROP
+// and preserving counters. The slot remains pinned until those rules disappear.
+func (m *Model) retireActiveVLANRemovalSTC(leaf *hwsLeaf, offset uint32) error {
+	entries := m.referencingSTCEntries(leaf, offset, 1<<2)
+	if len(entries) == 0 {
+		return fmt.Errorf("active VLAN-removal STC has no published referencing rule: uid=%d offset=%d", leaf.owner, offset)
+	}
+	for entry := range entries {
+		entry.retired = true
+		entry.flow = flowEntry{action: 2 | entry.flow.action&8, counter: entry.flow.counter}
+	}
+	return nil
+}
+
+func (m *Model) referencingSTCEntries(leaf *hwsLeaf, offset uint32, slots uint8) map[*hwsEntry]struct{} {
+	entries := make(map[*hwsEntry]struct{})
+	for key, rtc := range m.hwsLeaves {
+		if key.kind != hwsRTC {
+			continue
+		}
+		collect := func(entry *hwsEntry) {
+			if entry.stc != leaf {
+				return
+			}
+			for slot, selected := range entry.offsets {
+				if entry.used&slots&(1<<slot) != 0 && selected == offset {
+					entries[entry] = struct{}{}
+					return
+				}
+			}
+		}
+		for _, entry := range rtc.entries {
+			collect(entry)
+		}
+		for _, entry := range rtc.indexed {
+			collect(entry)
+		}
+	}
+	return entries
 }

@@ -23,6 +23,7 @@ type hwsEntry struct {
 	stc     *hwsLeaf
 	offsets [5]uint32
 	used    uint8
+	retired bool // A live action was retired to DROP; only rule replacement can revive it.
 	flow    flowEntry
 }
 
