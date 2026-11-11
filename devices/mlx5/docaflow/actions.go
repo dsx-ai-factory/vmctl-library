@@ -212,6 +212,10 @@ func (e *Editor) locate(field Field) (location, error) {
 		l.at, l.size, l.width = ip+8, 1, 8
 		return l, nil
 	}
+	if field == IPv4DSCP {
+		l.at, l.size, l.width, l.shift = ip+1, 1, 6, 2
+		return l, nil
+	}
 	l4 := ip + 20
 	protocol := frame[ip+9]
 	if !e.transportChecked {
@@ -261,8 +265,6 @@ func (e *Editor) locate(field Field) (location, error) {
 		l.at, l.size = ip+2, 2
 	case IPv4Protocol:
 		l.at, l.size = ip+9, 1
-	case IPv4DSCP:
-		l.at, l.size, l.width, l.shift = ip+1, 1, 6, 2
 	case IPv4ECN:
 		l.at, l.size, l.width = ip+1, 1, 2
 	}
@@ -303,7 +305,7 @@ func (e *Editor) Edit(action Action) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	if action.Field >= IPv4TotalLength && action.Field != OuterVLANTCI {
+	if action.Field >= IPv4TotalLength && action.Field != OuterVLANTCI && action.Field != IPv4DSCP {
 		return 0, failure(ErrInvalidAction, action.Field, "field access", "a writable field", "read-only field")
 	}
 	if action.Length == 0 || action.Length > l.width || uint16(action.Offset)+uint16(action.Length) > uint16(l.width) {
@@ -317,6 +319,16 @@ func (e *Editor) Edit(action Action) (uint32, error) {
 	updated := old & ^(mask<<action.Offset) | (action.Value&mask)<<action.Offset
 	if action.Operation == Add {
 		updated = (old + action.Value) & mask
+	}
+	if action.Field == IPv4DSCP {
+		// DSCP occupies the upper six TOS bits. ECN and transport bytes stay
+		// unchanged; only the IPv4 header checksum includes this word.
+		oldTOS := frame[l.at]
+		newTOS := byte(updated<<2) | oldTOS&3
+		at := l.ip + 10
+		binary.BigEndian.PutUint16(frame[at:], ChecksumDelta(binary.BigEndian.Uint16(frame[at:]), uint32(oldTOS), uint32(newTOS)))
+		frame[l.at] = newTOS
+		return updated, nil
 	}
 	if action.Field == IPv4TTL {
 		at := l.ip + 10

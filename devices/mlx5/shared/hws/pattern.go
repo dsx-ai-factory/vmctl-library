@@ -88,13 +88,14 @@ func validPatternOp(a [8]byte) bool {
 	}
 	switch op {
 	case 1:
-		// Only address SET and existing metadata registers are implemented.
+		// Bounded packet SET and existing metadata registers are implemented.
 		return (packetSetField(field) || field == 0x15 || field == 0x16 || field == 3 && a[2] == 0 && a[3] == 16 || patternRegister(field) >= 0) && allZero(a[4:])
 	case 2:
 		return field == 0xa && a[2] == 0 && a[3] == 8 && allZero(a[4:])
 	case 3:
 		dst := binary.BigEndian.Uint16(a[4:6])
-		return !packetSetField(field) && field != 3 && a[4]&0xf0 == 0 && a[6]&0xe0 == 0 && a[7] == 0 && patternRegister(dst) >= 0 && uint32(a[6])+length <= 32
+		// DSCP-to-metadata COPY predates writable DSCP support.
+		return (!packetSetField(field) || field == 6) && field != 3 && a[4]&0xf0 == 0 && a[6]&0xe0 == 0 && a[7] == 0 && patternRegister(dst) >= 0 && uint32(a[6])+length <= 32
 	}
 	return false
 }

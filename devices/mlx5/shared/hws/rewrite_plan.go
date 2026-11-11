@@ -162,6 +162,6 @@ var patternPacketFields = map[uint16]struct {
 	0x16:  {docaflow.IPv4Destination, ""},
 	0x11d: {docaflow.IPv4TotalLength, ""},
 	0x4a:  {docaflow.IPv4Protocol, ""},
-	6:     {docaflow.IPv4DSCP, ""},
+	6:     {docaflow.IPv4DSCP, "ip_dscp"},
 	0x73:  {docaflow.IPv4ECN, ""},
 }
