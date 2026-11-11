@@ -1,0 +1,39 @@
+{
+  "name": "test-ovs-dpdk-modify-tos.sh",
+  "status": "fail",
+  "acceptance": "accepted_throughput_failure",
+  "exitCode": 1,
+  "seconds": 37.2,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 6,
+    "positiveCounterFlows": 5
+  },
+  "errors": [
+    "ERROR: Server traffic is 2, lower than limit 50",
+    "ERROR: Client traffic is 1, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.5,
+    0.5,
+    0.87,
+    1.13,
+    1.5,
+    0.9,
+    0.62,
+    0.62,
+    1.13,
+    1.0,
+    1.37,
+    0.95,
+    0.9
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

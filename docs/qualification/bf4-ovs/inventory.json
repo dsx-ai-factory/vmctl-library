@@ -5791,6 +5791,2477 @@
         }
       ],
       "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-TOS-TIMELINE-CURRENT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T097",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/tos-timeline-current/diagnostic-result.json",
+            "runs/tos-timeline-current/flow-timeline.jsonl",
+            "runs/tos-timeline-current/observed-doca-flows.txt",
+            "runs/tos-timeline-current/reset-suite-a-dpu.log",
+            "runs/tos-timeline-current/reset-suite-a.log",
+            "runs/tos-timeline-current/reset-suite-b-dpu.log",
+            "runs/tos-timeline-current/reset-suite-b.log",
+            "runs/tos-timeline-current/result.json",
+            "runs/tos-timeline-current/source-audit-after.json",
+            "runs/tos-timeline-current/source-audit-before.json",
+            "runs/tos-timeline-current/suite-a-dpu-device.log",
+            "runs/tos-timeline-current/suite-a-dpu-ovs-live.log",
+            "runs/tos-timeline-current/suite-b-dpu-device.log",
+            "runs/tos-timeline-current/suite-b-dpu-ovs-live.log",
+            "runs/tos-timeline-current/test.log",
+            "runs/tos-timeline-current/timeline-summary.json"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.02,
+                1.02
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-TOS-CURRENT-REPEAT1",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T097",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/tos-current-repeat1/observed-doca-flows.txt",
+            "runs/tos-current-repeat1/reset-suite-a-dpu.log",
+            "runs/tos-current-repeat1/reset-suite-a.log",
+            "runs/tos-current-repeat1/reset-suite-b-dpu.log",
+            "runs/tos-current-repeat1/reset-suite-b.log",
+            "runs/tos-current-repeat1/result.json",
+            "runs/tos-current-repeat1/source-audit-after.json",
+            "runs/tos-current-repeat1/source-audit-before.json",
+            "runs/tos-current-repeat1/suite-a-dpu-device.log",
+            "runs/tos-current-repeat1/suite-a-dpu-ovs-live.log",
+            "runs/tos-current-repeat1/suite-b-dpu-device.log",
+            "runs/tos-current-repeat1/suite-b-dpu-ovs-live.log",
+            "runs/tos-current-repeat1/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "fail",
+              "expected_flows": 5,
+              "offloaded_flows": 4
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "offload_count_mismatch"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-TOS-CURRENT-REPEAT2",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T097",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/tos-current-repeat2/observed-doca-flows.txt",
+            "runs/tos-current-repeat2/reset-suite-a-dpu.log",
+            "runs/tos-current-repeat2/reset-suite-a.log",
+            "runs/tos-current-repeat2/reset-suite-b-dpu.log",
+            "runs/tos-current-repeat2/reset-suite-b.log",
+            "runs/tos-current-repeat2/result.json",
+            "runs/tos-current-repeat2/source-audit-after.json",
+            "runs/tos-current-repeat2/source-audit-before.json",
+            "runs/tos-current-repeat2/suite-a-dpu-device.log",
+            "runs/tos-current-repeat2/suite-a-dpu-ovs-live.log",
+            "runs/tos-current-repeat2/suite-b-dpu-device.log",
+            "runs/tos-current-repeat2/suite-b-dpu-ovs-live.log",
+            "runs/tos-current-repeat2/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.5,
+                1.37
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-CT-MULTI-PMD-CURRENT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T023",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/ct-multi-pmd-current/observed-doca-flows.txt",
+            "runs/ct-multi-pmd-current/reset-suite-a-dpu.log",
+            "runs/ct-multi-pmd-current/reset-suite-a.log",
+            "runs/ct-multi-pmd-current/reset-suite-b-dpu.log",
+            "runs/ct-multi-pmd-current/reset-suite-b.log",
+            "runs/ct-multi-pmd-current/result.json",
+            "runs/ct-multi-pmd-current/source-audit-after.json",
+            "runs/ct-multi-pmd-current/source-audit-before.json",
+            "runs/ct-multi-pmd-current/suite-a-dpu-device.log",
+            "runs/ct-multi-pmd-current/suite-a-dpu-ovs-live.log",
+            "runs/ct-multi-pmd-current/suite-b-dpu-device.log",
+            "runs/ct-multi-pmd-current/suite-b-dpu-ovs-live.log",
+            "runs/ct-multi-pmd-current/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "ct_capacity",
+              "verdict": "fail",
+              "expected_connections": 4096,
+              "peak_offloaded_connections": 2150
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "ct_capacity",
+            "traffic_generator_error"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-TOS-POSTASSERT-CURRENT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T097",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/tos-postassert-current/observed-doca-flows.txt",
+            "runs/tos-postassert-current/post-assertion-flow-timeline.jsonl",
+            "runs/tos-postassert-current/post-assertion-summary.json",
+            "runs/tos-postassert-current/reset-suite-a-dpu.log",
+            "runs/tos-postassert-current/reset-suite-a.log",
+            "runs/tos-postassert-current/reset-suite-b-dpu.log",
+            "runs/tos-postassert-current/reset-suite-b.log",
+            "runs/tos-postassert-current/result.json",
+            "runs/tos-postassert-current/source-audit-after.json",
+            "runs/tos-postassert-current/source-audit-before.json",
+            "runs/tos-postassert-current/suite-a-dpu-device.log",
+            "runs/tos-postassert-current/suite-a-dpu-ovs-live.log",
+            "runs/tos-postassert-current/suite-b-dpu-device.log",
+            "runs/tos-postassert-current/suite-b-dpu-ovs-live.log",
+            "runs/tos-postassert-current/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "fail",
+              "expected_flows": 5,
+              "offloaded_flows": 4
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.25,
+                1.02
+              ]
+            },
+            {
+              "id": "eventual_rst_offload",
+              "verdict": "pass",
+              "ufid": "b262d969-f67b-40ee-a0bd-b06d6cf103a7",
+              "packet_count": 4,
+              "later_offloaded_samples": 35,
+              "note": "Supplemental diagnostic only; does not waive failed original snapshot count."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "offload_observation_race",
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-CT-MULTI-PMD-DISTRIBUTION",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T023",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/ct-multi-pmd-distribution/ct-distribution.json",
+            "runs/ct-multi-pmd-distribution/observed-doca-flows.txt",
+            "runs/ct-multi-pmd-distribution/reset-suite-a-dpu.log",
+            "runs/ct-multi-pmd-distribution/reset-suite-a.log",
+            "runs/ct-multi-pmd-distribution/reset-suite-b-dpu.log",
+            "runs/ct-multi-pmd-distribution/reset-suite-b.log",
+            "runs/ct-multi-pmd-distribution/result.json",
+            "runs/ct-multi-pmd-distribution/source-audit-after.json",
+            "runs/ct-multi-pmd-distribution/source-audit-before.json",
+            "runs/ct-multi-pmd-distribution/suite-a-dpu-device.log",
+            "runs/ct-multi-pmd-distribution/suite-a-dpu-ovs-live.log",
+            "runs/ct-multi-pmd-distribution/suite-b-dpu-device.log",
+            "runs/ct-multi-pmd-distribution/suite-b-dpu-ovs-live.log",
+            "runs/ct-multi-pmd-distribution/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "ct_capacity",
+              "verdict": "fail",
+              "expected_connections": 4096,
+              "peak_offloaded_connections": 2150
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "ct_worker_capacity"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-CT-MULTI-PMD-TWO-RXQ-PROBE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": false,
+      "results": [],
+      "experiment": {
+        "related_test_id": "BF4-OVS-T023",
+        "raw_verdict": "fail",
+        "description": "Two RX queues per DPDK interface; original assertion statements retained, modified setup copy outside pinned suite. Not an upstream qualification result.",
+        "upstream_sources_preserved": true,
+        "evidence": [
+          "runs/ct-multi-pmd-two-rxq-probe/ct-distribution.json",
+          "runs/ct-multi-pmd-two-rxq-probe/ct-multi-pmd-two-rxq.patch",
+          "runs/ct-multi-pmd-two-rxq-probe/ct-multi-pmd-two-rxq.sh",
+          "runs/ct-multi-pmd-two-rxq-probe/ct-multi-pmd-upstream.sh",
+          "runs/ct-multi-pmd-two-rxq-probe/observed-doca-flows.txt",
+          "runs/ct-multi-pmd-two-rxq-probe/reset-suite-a-dpu.log",
+          "runs/ct-multi-pmd-two-rxq-probe/reset-suite-a.log",
+          "runs/ct-multi-pmd-two-rxq-probe/reset-suite-b-dpu.log",
+          "runs/ct-multi-pmd-two-rxq-probe/reset-suite-b.log",
+          "runs/ct-multi-pmd-two-rxq-probe/result.json",
+          "runs/ct-multi-pmd-two-rxq-probe/run-ct-two-rxq.py",
+          "runs/ct-multi-pmd-two-rxq-probe/source-audit-after.json",
+          "runs/ct-multi-pmd-two-rxq-probe/source-audit-before.json",
+          "runs/ct-multi-pmd-two-rxq-probe/suite-a-dpu-device.log",
+          "runs/ct-multi-pmd-two-rxq-probe/suite-a-dpu-ovs-live.log",
+          "runs/ct-multi-pmd-two-rxq-probe/suite-b-dpu-device.log",
+          "runs/ct-multi-pmd-two-rxq-probe/suite-b-dpu-ovs-live.log",
+          "runs/ct-multi-pmd-two-rxq-probe/test.log"
+        ],
+        "expected_connections": 4096,
+        "peak_offloaded_connections": 3962,
+        "rx_queues": {
+          "pf0": 2,
+          "pf0vf0": 2
+        },
+        "pmd_received_samples": [
+          {
+            "1": 1670,
+            "2": 1615
+          },
+          {
+            "1": 4516,
+            "2": 4335
+          },
+          {
+            "1": 6788,
+            "2": 6487
+          }
+        ],
+        "original_test_score_unchanged": true
+      },
+      "note": "Controlled setup/workload experiment; excluded from upstream test verdicts and counts. Exact modifications and original assertion text retained in evidence."
+    },
+    {
+      "id": "BF4-OVS-20261111-CT-MULTI-PMD-TWO-RXQ-LOWLOAD-PROBE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": false,
+      "results": [],
+      "experiment": {
+        "related_test_id": "BF4-OVS-T023",
+        "raw_verdict": "fail",
+        "description": "Two RX queues per DPDK interface,1kbit/s perstream,60secondhold;4096assertionretained. Modified workload/setup copy outside pinned suite. Not an upstream qualification result.",
+        "upstream_sources_preserved": true,
+        "evidence": [
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/client-logs-capture.json",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/client-logs.json",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/client-summary.json",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/collect-ct-clients.py",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/ct-distribution.json",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/ct-multi-pmd-two-rxq-lowload.sh",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/ct-multi-pmd-upstream.sh",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/observed-doca-flows.txt",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/probe.patch",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/reset-suite-a-dpu.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/reset-suite-a.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/reset-suite-b-dpu.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/reset-suite-b.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/result.json",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/run-ct-two-rxq-lowload.py",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/source-audit-after.json",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/source-audit-before.json",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/suite-a-dpu-device.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/suite-a-dpu-ovs-live.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/suite-b-dpu-device.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/suite-b-dpu-ovs-live.log",
+          "runs/ct-multi-pmd-two-rxq-lowload-probe/test.log"
+        ],
+        "expected_connections": 4096,
+        "peak_offloaded_connections": 3960,
+        "rx_queues": {
+          "pf0vf0": 2,
+          "pf0": 2
+        },
+        "pmd_received_samples": [
+          {
+            "1": 1999,
+            "2": 2102
+          },
+          {
+            "1": 4882,
+            "2": 5028
+          },
+          {
+            "1": 6721,
+            "2": 6728
+          }
+        ],
+        "original_test_score_unchanged": true
+      },
+      "note": "Controlled setup/workload experiment; excluded from upstream test verdicts and counts. Exact modifications and original assertion text retained in evidence."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-CURRENT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T017",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-current/observed-doca-flows.txt",
+            "runs/geneve-current/reset-suite-a-dpu.log",
+            "runs/geneve-current/reset-suite-a.log",
+            "runs/geneve-current/reset-suite-b-dpu.log",
+            "runs/geneve-current/reset-suite-b.log",
+            "runs/geneve-current/result.json",
+            "runs/geneve-current/source-audit-after.json",
+            "runs/geneve-current/source-audit-before.json",
+            "runs/geneve-current/suite-a-dpu-device.log",
+            "runs/geneve-current/suite-a-dpu-ovs-live.log",
+            "runs/geneve-current/suite-b-dpu-device.log",
+            "runs/geneve-current/suite-b-dpu-ovs-live.log",
+            "runs/geneve-current/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                0.0,
+                0.0
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "zero_completed_traffic"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-CURRENT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-current/reset-suite-a-dpu.log",
+            "runs/geneve-two-current/reset-suite-a.log",
+            "runs/geneve-two-current/reset-suite-b-dpu.log",
+            "runs/geneve-two-current/reset-suite-b.log",
+            "runs/geneve-two-current/result.json",
+            "runs/geneve-two-current/source-audit-after.json",
+            "runs/geneve-two-current/source-audit-before.json",
+            "runs/geneve-two-current/suite-a-dpu-device.log",
+            "runs/geneve-two-current/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-current/suite-b-dpu-device.log",
+            "runs/geneve-two-current/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-current/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "setup_helper_missing",
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Local bridge setup fails with config_simple_bridge_with_rep/config_remote_bridge_tunnel/config_local_tunnel_ip command not found before ping; this run does not isolate device tunnel behavior."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-EARLY-CACHE-FIX",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-early-cache-fix/reset-suite-a-dpu.log",
+            "runs/geneve-two-early-cache-fix/reset-suite-a.log",
+            "runs/geneve-two-early-cache-fix/reset-suite-b-dpu.log",
+            "runs/geneve-two-early-cache-fix/reset-suite-b.log",
+            "runs/geneve-two-early-cache-fix/result.json",
+            "runs/geneve-two-early-cache-fix/source-audit-after.json",
+            "runs/geneve-two-early-cache-fix/source-audit-before.json",
+            "runs/geneve-two-early-cache-fix/suite-a-dpu-device.log",
+            "runs/geneve-two-early-cache-fix/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-early-cache-fix/suite-b-dpu-device.log",
+            "runs/geneve-two-early-cache-fix/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-early-cache-fix/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "setup_helper_missing",
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Local bridge setup fails with config_simple_bridge_with_rep/config_remote_bridge_tunnel/config_local_tunnel_ip command not found before ping; this run does not isolate device tunnel behavior."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-AFTER-PLAIN-FIX",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:bfcb28011d071c3c3a2f08fd3f7629b74b562cc9a72ed38f46e89055de2934c5",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-plain-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T017",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-after-plain-fix/observed-doca-flows.txt",
+            "runs/geneve-after-plain-fix/reset-suite-a-dpu.log",
+            "runs/geneve-after-plain-fix/reset-suite-a.log",
+            "runs/geneve-after-plain-fix/reset-suite-b-dpu.log",
+            "runs/geneve-after-plain-fix/reset-suite-b.log",
+            "runs/geneve-after-plain-fix/result.json",
+            "runs/geneve-after-plain-fix/source-audit-after.json",
+            "runs/geneve-after-plain-fix/source-audit-before.json",
+            "runs/geneve-after-plain-fix/suite-a-dpu-device.log",
+            "runs/geneve-after-plain-fix/suite-a-dpu-ovs-live.log",
+            "runs/geneve-after-plain-fix/suite-b-dpu-device.log",
+            "runs/geneve-after-plain-fix/suite-b-dpu-ovs-live.log",
+            "runs/geneve-after-plain-fix/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 7,
+              "offloaded_flows": 7
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.12,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-PLAIN-REPEAT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:bfcb28011d071c3c3a2f08fd3f7629b74b562cc9a72ed38f46e89055de2934c5",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-plain-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T017",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-plain-repeat/observed-doca-flows.txt",
+            "runs/geneve-plain-repeat/reset-suite-a-dpu.log",
+            "runs/geneve-plain-repeat/reset-suite-a.log",
+            "runs/geneve-plain-repeat/reset-suite-b-dpu.log",
+            "runs/geneve-plain-repeat/reset-suite-b.log",
+            "runs/geneve-plain-repeat/result.json",
+            "runs/geneve-plain-repeat/source-audit-after.json",
+            "runs/geneve-plain-repeat/source-audit-before.json",
+            "runs/geneve-plain-repeat/suite-a-dpu-device.log",
+            "runs/geneve-plain-repeat/suite-a-dpu-ovs-live.log",
+            "runs/geneve-plain-repeat/suite-b-dpu-device.log",
+            "runs/geneve-plain-repeat/suite-b-dpu-ovs-live.log",
+            "runs/geneve-plain-repeat/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 7,
+              "offloaded_flows": 7
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.12,
+                1.13
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TLV-AFTER-PLAIN",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:bfcb28011d071c3c3a2f08fd3f7629b74b562cc9a72ed38f46e89055de2934c5",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-plain-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T016",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-tlv-after-plain/observed-doca-flows.txt",
+            "runs/geneve-tlv-after-plain/reset-suite-a-dpu.log",
+            "runs/geneve-tlv-after-plain/reset-suite-a.log",
+            "runs/geneve-tlv-after-plain/reset-suite-b-dpu.log",
+            "runs/geneve-tlv-after-plain/reset-suite-b.log",
+            "runs/geneve-tlv-after-plain/result.json",
+            "runs/geneve-tlv-after-plain/source-audit-after.json",
+            "runs/geneve-tlv-after-plain/source-audit-before.json",
+            "runs/geneve-tlv-after-plain/suite-a-dpu-device.log",
+            "runs/geneve-tlv-after-plain/suite-a-dpu-ovs-live.log",
+            "runs/geneve-tlv-after-plain/suite-b-dpu-device.log",
+            "runs/geneve-tlv-after-plain/suite-b-dpu-ovs-live.log",
+            "runs/geneve-tlv-after-plain/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "fail",
+              "expected_flows": 7,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.25
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "offload_count_mismatch"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-GENEVE-PLAIN",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:bfcb28011d071c3c3a2f08fd3f7629b74b562cc9a72ed38f46e89055de2934c5",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-plain-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T146",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vxlan-rewrite-after-geneve-plain/observed-doca-flows.txt",
+            "runs/vxlan-rewrite-after-geneve-plain/reset-suite-a-dpu.log",
+            "runs/vxlan-rewrite-after-geneve-plain/reset-suite-a.log",
+            "runs/vxlan-rewrite-after-geneve-plain/reset-suite-b-dpu.log",
+            "runs/vxlan-rewrite-after-geneve-plain/reset-suite-b.log",
+            "runs/vxlan-rewrite-after-geneve-plain/result.json",
+            "runs/vxlan-rewrite-after-geneve-plain/source-audit-after.json",
+            "runs/vxlan-rewrite-after-geneve-plain/source-audit-before.json",
+            "runs/vxlan-rewrite-after-geneve-plain/suite-a-dpu-device.log",
+            "runs/vxlan-rewrite-after-geneve-plain/suite-a-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-geneve-plain/suite-b-dpu-device.log",
+            "runs/vxlan-rewrite-after-geneve-plain/suite-b-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-geneve-plain/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 11,
+              "received": 10,
+              "packet_loss_percent": 9.09091
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.02
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "throughput",
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-GENEVE-REPEAT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:bfcb28011d071c3c3a2f08fd3f7629b74b562cc9a72ed38f46e89055de2934c5",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-plain-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T146",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vxlan-rewrite-after-geneve-repeat/observed-doca-flows.txt",
+            "runs/vxlan-rewrite-after-geneve-repeat/reset-suite-a-dpu.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/reset-suite-a.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/reset-suite-b-dpu.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/reset-suite-b.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/result.json",
+            "runs/vxlan-rewrite-after-geneve-repeat/source-audit-after.json",
+            "runs/vxlan-rewrite-after-geneve-repeat/source-audit-before.json",
+            "runs/vxlan-rewrite-after-geneve-repeat/suite-a-dpu-device.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/suite-a-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/suite-b-dpu-device.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/suite-b-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-geneve-repeat/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.13,
+                1.25
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TLV-AFTER-INSERT-FIX",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T016",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-tlv-after-insert-fix/observed-doca-flows.txt",
+            "runs/geneve-tlv-after-insert-fix/reset-suite-a-dpu.log",
+            "runs/geneve-tlv-after-insert-fix/reset-suite-a.log",
+            "runs/geneve-tlv-after-insert-fix/reset-suite-b-dpu.log",
+            "runs/geneve-tlv-after-insert-fix/reset-suite-b.log",
+            "runs/geneve-tlv-after-insert-fix/result.json",
+            "runs/geneve-tlv-after-insert-fix/source-audit-after.json",
+            "runs/geneve-tlv-after-insert-fix/source-audit-before.json",
+            "runs/geneve-tlv-after-insert-fix/suite-a-dpu-device.log",
+            "runs/geneve-tlv-after-insert-fix/suite-a-dpu-ovs-live.log",
+            "runs/geneve-tlv-after-insert-fix/suite-b-dpu-device.log",
+            "runs/geneve-tlv-after-insert-fix/suite-b-dpu-ovs-live.log",
+            "runs/geneve-tlv-after-insert-fix/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "fail",
+              "expected_flows": 7,
+              "offloaded_flows": 6
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.13
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "offload_count_mismatch"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-PRELOADED-HELPERS",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-preloaded-helpers/reset-suite-a-dpu.log",
+            "runs/geneve-two-preloaded-helpers/reset-suite-a.log",
+            "runs/geneve-two-preloaded-helpers/reset-suite-b-dpu.log",
+            "runs/geneve-two-preloaded-helpers/reset-suite-b.log",
+            "runs/geneve-two-preloaded-helpers/result.json",
+            "runs/geneve-two-preloaded-helpers/source-audit-after.json",
+            "runs/geneve-two-preloaded-helpers/source-audit-before.json",
+            "runs/geneve-two-preloaded-helpers/suite-a-dpu-device.log",
+            "runs/geneve-two-preloaded-helpers/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-preloaded-helpers/suite-b-dpu-device.log",
+            "runs/geneve-two-preloaded-helpers/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-preloaded-helpers/test.log"
+          ],
+          "checks": [
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "lab_fixture_role_detection"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. First preload attempt restores upstream architecture predicates and loses x86 DPU role override; failed fixture attempt, not a device regression claim.",
+      "lab_fixture_snapshot": "patches/preloaded-helpers/preload-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-VLAN-MATCH-PRELOADED-HELPERS",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T084",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vlan-match-preloaded-helpers/reset-suite-a-dpu.log",
+            "runs/vlan-match-preloaded-helpers/reset-suite-a.log",
+            "runs/vlan-match-preloaded-helpers/reset-suite-b-dpu.log",
+            "runs/vlan-match-preloaded-helpers/reset-suite-b.log",
+            "runs/vlan-match-preloaded-helpers/result.json",
+            "runs/vlan-match-preloaded-helpers/source-audit-after.json",
+            "runs/vlan-match-preloaded-helpers/source-audit-before.json",
+            "runs/vlan-match-preloaded-helpers/suite-a-dpu-device.log",
+            "runs/vlan-match-preloaded-helpers/suite-a-dpu-ovs-live.log",
+            "runs/vlan-match-preloaded-helpers/suite-b-dpu-device.log",
+            "runs/vlan-match-preloaded-helpers/suite-b-dpu-ovs-live.log",
+            "runs/vlan-match-preloaded-helpers/test.log"
+          ],
+          "checks": [
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "lab_fixture_role_detection"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. First preload attempt restores upstream architecture predicates and loses x86 DPU role override; failed fixture attempt, not a device regression claim.",
+      "lab_fixture_snapshot": "patches/preloaded-helpers/preload-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-PRELOAD-V2",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-preload-v2/reset-suite-a-dpu.log",
+            "runs/geneve-two-preload-v2/reset-suite-a.log",
+            "runs/geneve-two-preload-v2/reset-suite-b-dpu.log",
+            "runs/geneve-two-preload-v2/reset-suite-b.log",
+            "runs/geneve-two-preload-v2/result.json",
+            "runs/geneve-two-preload-v2/source-audit-after.json",
+            "runs/geneve-two-preload-v2/source-audit-before.json",
+            "runs/geneve-two-preload-v2/suite-a-dpu-device.log",
+            "runs/geneve-two-preload-v2/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-preload-v2/suite-b-dpu-device.log",
+            "runs/geneve-two-preload-v2/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-preload-v2/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "lab_fixture_pci_lookup",
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Preload-v2 fixture restores role predicates but still disrupts PCI lookup/state. Original script remains failed; superseded by cache-only fixture.",
+      "lab_fixture_snapshot": "patches/preloaded-helpers-v2/preload-fixture-v2-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-VLAN-MATCH-PRELOAD-V2",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T084",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vlan-match-preload-v2/reset-suite-a-dpu.log",
+            "runs/vlan-match-preload-v2/reset-suite-a.log",
+            "runs/vlan-match-preload-v2/reset-suite-b-dpu.log",
+            "runs/vlan-match-preload-v2/reset-suite-b.log",
+            "runs/vlan-match-preload-v2/result.json",
+            "runs/vlan-match-preload-v2/source-audit-after.json",
+            "runs/vlan-match-preload-v2/source-audit-before.json",
+            "runs/vlan-match-preload-v2/suite-a-dpu-device.log",
+            "runs/vlan-match-preload-v2/suite-a-dpu-ovs-live.log",
+            "runs/vlan-match-preload-v2/suite-b-dpu-device.log",
+            "runs/vlan-match-preload-v2/suite-b-dpu-ovs-live.log",
+            "runs/vlan-match-preload-v2/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 100,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "lab_fixture_pci_lookup",
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Preload-v2 fixture restores role predicates but still disrupts PCI lookup/state. Original script remains failed; superseded by cache-only fixture.",
+      "lab_fixture_snapshot": "patches/preloaded-helpers-v2/preload-fixture-v2-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-FRESH-HELPER-CACHE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-fresh-helper-cache/observed-doca-flows.txt",
+            "runs/geneve-two-fresh-helper-cache/reset-suite-a-dpu.log",
+            "runs/geneve-two-fresh-helper-cache/reset-suite-a.log",
+            "runs/geneve-two-fresh-helper-cache/reset-suite-b-dpu.log",
+            "runs/geneve-two-fresh-helper-cache/reset-suite-b.log",
+            "runs/geneve-two-fresh-helper-cache/result.json",
+            "runs/geneve-two-fresh-helper-cache/source-audit-after.json",
+            "runs/geneve-two-fresh-helper-cache/source-audit-before.json",
+            "runs/geneve-two-fresh-helper-cache/suite-a-dpu-device.log",
+            "runs/geneve-two-fresh-helper-cache/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-fresh-helper-cache/suite-b-dpu-device.log",
+            "runs/geneve-two-fresh-helper-cache/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-fresh-helper-cache/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 7,
+              "offloaded_flows": 7
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.05,
+                1.05
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Cache-only fixture wraps the pinned upstream copier with a per-call cache; full script/helper source audit1053 remains unchanged. No preload/global-state reload.",
+      "lab_fixture_snapshot": "patches/fresh-helper-cache/helper-cache-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-VLAN-MATCH-FRESH-HELPER-CACHE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T084",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vlan-match-fresh-helper-cache/reset-suite-a-dpu.log",
+            "runs/vlan-match-fresh-helper-cache/reset-suite-a.log",
+            "runs/vlan-match-fresh-helper-cache/reset-suite-b-dpu.log",
+            "runs/vlan-match-fresh-helper-cache/reset-suite-b.log",
+            "runs/vlan-match-fresh-helper-cache/result.json",
+            "runs/vlan-match-fresh-helper-cache/source-audit-after.json",
+            "runs/vlan-match-fresh-helper-cache/source-audit-before.json",
+            "runs/vlan-match-fresh-helper-cache/suite-a-dpu-device.log",
+            "runs/vlan-match-fresh-helper-cache/suite-a-dpu-ovs-live.log",
+            "runs/vlan-match-fresh-helper-cache/suite-b-dpu-device.log",
+            "runs/vlan-match-fresh-helper-cache/suite-b-dpu-ovs-live.log",
+            "runs/vlan-match-fresh-helper-cache/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 100,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Cache-only wrapper fixes missing helpers; remote cleanup still deletes local bridge because per-node peer-host alias reverses destination on nested hop.",
+      "lab_fixture_snapshot": "patches/fresh-helper-cache/helper-cache-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-VLAN-MATCH-STABLE-ENDPOINTS",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T084",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vlan-match-stable-endpoints/observed-doca-flows.txt",
+            "runs/vlan-match-stable-endpoints/reset-suite-a-dpu.log",
+            "runs/vlan-match-stable-endpoints/reset-suite-a.log",
+            "runs/vlan-match-stable-endpoints/reset-suite-b-dpu.log",
+            "runs/vlan-match-stable-endpoints/reset-suite-b.log",
+            "runs/vlan-match-stable-endpoints/result.json",
+            "runs/vlan-match-stable-endpoints/source-audit-after.json",
+            "runs/vlan-match-stable-endpoints/source-audit-before.json",
+            "runs/vlan-match-stable-endpoints/suite-a-dpu-device.log",
+            "runs/vlan-match-stable-endpoints/suite-a-dpu-ovs-live.log",
+            "runs/vlan-match-stable-endpoints/suite-b-dpu-device.log",
+            "runs/vlan-match-stable-endpoints/suite-b-dpu-ovs-live.log",
+            "runs/vlan-match-stable-endpoints/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 100,
+              "received": 100,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "ping_1",
+              "verdict": "fail",
+              "transmitted": 100,
+              "received": 0,
+              "packet_loss_percent": 100.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 2,
+              "offloaded_flows": 2
+            },
+            {
+              "id": "doca_offload_1",
+              "verdict": "pass",
+              "expected_flows": 0,
+              "offloaded_flows": 0
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-STABLE-ENDPOINTS",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-stable-endpoints/observed-doca-flows.txt",
+            "runs/geneve-two-stable-endpoints/reset-suite-a-dpu.log",
+            "runs/geneve-two-stable-endpoints/reset-suite-a.log",
+            "runs/geneve-two-stable-endpoints/reset-suite-b-dpu.log",
+            "runs/geneve-two-stable-endpoints/reset-suite-b.log",
+            "runs/geneve-two-stable-endpoints/result.json",
+            "runs/geneve-two-stable-endpoints/source-audit-after.json",
+            "runs/geneve-two-stable-endpoints/source-audit-before.json",
+            "runs/geneve-two-stable-endpoints/suite-a-dpu-device.log",
+            "runs/geneve-two-stable-endpoints/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-stable-endpoints/suite-b-dpu-device.log",
+            "runs/geneve-two-stable-endpoints/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-stable-endpoints/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 7,
+              "offloaded_flows": 7
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.12,
+                1.12
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-TAGGED-VXLAN-AFTER-TLV-INSERT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T126",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/tagged-vxlan-after-tlv-insert/observed-doca-flows.txt",
+            "runs/tagged-vxlan-after-tlv-insert/reset-suite-a-dpu.log",
+            "runs/tagged-vxlan-after-tlv-insert/reset-suite-a.log",
+            "runs/tagged-vxlan-after-tlv-insert/reset-suite-b-dpu.log",
+            "runs/tagged-vxlan-after-tlv-insert/reset-suite-b.log",
+            "runs/tagged-vxlan-after-tlv-insert/result.json",
+            "runs/tagged-vxlan-after-tlv-insert/source-audit-after.json",
+            "runs/tagged-vxlan-after-tlv-insert/source-audit-before.json",
+            "runs/tagged-vxlan-after-tlv-insert/suite-a-dpu-device.log",
+            "runs/tagged-vxlan-after-tlv-insert/suite-a-dpu-ovs-live.log",
+            "runs/tagged-vxlan-after-tlv-insert/suite-b-dpu-device.log",
+            "runs/tagged-vxlan-after-tlv-insert/suite-b-dpu-ovs-live.log",
+            "runs/tagged-vxlan-after-tlv-insert/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 3,
+              "offloaded_flows": 3
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.12,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-VFS",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T084",
+          "verdict": "pass",
+          "exit_code": 0,
+          "evidence": [
+            "runs/vlan-match-unmanaged-vfs/observed-doca-flows.txt",
+            "runs/vlan-match-unmanaged-vfs/reset-suite-a-dpu.log",
+            "runs/vlan-match-unmanaged-vfs/reset-suite-a.log",
+            "runs/vlan-match-unmanaged-vfs/reset-suite-b-dpu.log",
+            "runs/vlan-match-unmanaged-vfs/reset-suite-b.log",
+            "runs/vlan-match-unmanaged-vfs/result.json",
+            "runs/vlan-match-unmanaged-vfs/source-audit-after.json",
+            "runs/vlan-match-unmanaged-vfs/source-audit-before.json",
+            "runs/vlan-match-unmanaged-vfs/suite-a-dpu-device.log",
+            "runs/vlan-match-unmanaged-vfs/suite-a-dpu-ovs-live.log",
+            "runs/vlan-match-unmanaged-vfs/suite-b-dpu-device.log",
+            "runs/vlan-match-unmanaged-vfs/suite-b-dpu-ovs-live.log",
+            "runs/vlan-match-unmanaged-vfs/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 100,
+              "received": 100,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "ping_1",
+              "verdict": "pass",
+              "transmitted": 100,
+              "received": 100,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 2,
+              "offloaded_flows": 2
+            },
+            {
+              "id": "doca_offload_1",
+              "verdict": "pass",
+              "expected_flows": 2,
+              "offloaded_flows": 2
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": []
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Host VF/VLAN addresses controlled by original suite; networkd test-slot unmanaged fixture. Both100/100ping and2/2offload validations pass.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-UNMANAGED-REGRESSION",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-unmanaged-regression/observed-doca-flows.txt",
+            "runs/geneve-two-unmanaged-regression/reset-suite-a-dpu.log",
+            "runs/geneve-two-unmanaged-regression/reset-suite-a.log",
+            "runs/geneve-two-unmanaged-regression/reset-suite-b-dpu.log",
+            "runs/geneve-two-unmanaged-regression/reset-suite-b.log",
+            "runs/geneve-two-unmanaged-regression/result.json",
+            "runs/geneve-two-unmanaged-regression/source-audit-after.json",
+            "runs/geneve-two-unmanaged-regression/source-audit-before.json",
+            "runs/geneve-two-unmanaged-regression/suite-a-dpu-device.log",
+            "runs/geneve-two-unmanaged-regression/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-unmanaged-regression/suite-b-dpu-device.log",
+            "runs/geneve-two-unmanaged-regression/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-unmanaged-regression/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 11,
+              "received": 10,
+              "packet_loss_percent": 9.09091
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 7,
+              "offloaded_flows": 7
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "throughput",
+            "packet_loss"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-REPEAT",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T084",
+          "verdict": "pass",
+          "exit_code": 0,
+          "evidence": [
+            "runs/vlan-match-unmanaged-repeat/observed-doca-flows.txt",
+            "runs/vlan-match-unmanaged-repeat/reset-suite-a-dpu.log",
+            "runs/vlan-match-unmanaged-repeat/reset-suite-a.log",
+            "runs/vlan-match-unmanaged-repeat/reset-suite-b-dpu.log",
+            "runs/vlan-match-unmanaged-repeat/reset-suite-b.log",
+            "runs/vlan-match-unmanaged-repeat/result.json",
+            "runs/vlan-match-unmanaged-repeat/source-audit-after.json",
+            "runs/vlan-match-unmanaged-repeat/source-audit-before.json",
+            "runs/vlan-match-unmanaged-repeat/suite-a-dpu-device.log",
+            "runs/vlan-match-unmanaged-repeat/suite-a-dpu-ovs-live.log",
+            "runs/vlan-match-unmanaged-repeat/suite-b-dpu-device.log",
+            "runs/vlan-match-unmanaged-repeat/suite-b-dpu-ovs-live.log",
+            "runs/vlan-match-unmanaged-repeat/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 100,
+              "received": 100,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "ping_1",
+              "verdict": "pass",
+              "transmitted": 100,
+              "received": 100,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 2,
+              "offloaded_flows": 2
+            },
+            {
+              "id": "doca_offload_1",
+              "verdict": "pass",
+              "expected_flows": 2,
+              "offloaded_flows": 2
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": []
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TLV-TWO-AFTER-FIXTURES",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T015",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-tlv-two-after-fixtures/observed-doca-flows.txt",
+            "runs/geneve-tlv-two-after-fixtures/reset-suite-a-dpu.log",
+            "runs/geneve-tlv-two-after-fixtures/reset-suite-a.log",
+            "runs/geneve-tlv-two-after-fixtures/reset-suite-b-dpu.log",
+            "runs/geneve-tlv-two-after-fixtures/reset-suite-b.log",
+            "runs/geneve-tlv-two-after-fixtures/result.json",
+            "runs/geneve-tlv-two-after-fixtures/source-audit-after.json",
+            "runs/geneve-tlv-two-after-fixtures/source-audit-before.json",
+            "runs/geneve-tlv-two-after-fixtures/suite-a-dpu-device.log",
+            "runs/geneve-tlv-two-after-fixtures/suite-a-dpu-ovs-live.log",
+            "runs/geneve-tlv-two-after-fixtures/suite-b-dpu-device.log",
+            "runs/geneve-tlv-two-after-fixtures/suite-b-dpu-ovs-live.log",
+            "runs/geneve-tlv-two-after-fixtures/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "fail",
+              "expected_flows": 7,
+              "offloaded_flows": 6
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                2.35,
+                2.35
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "offload_count_mismatch"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
+    },
+    {
+      "id": "BF4-OVS-20261111-GENEVE-TWO-STARTUP-CAPTURE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T014",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/geneve-two-startup-capture/observed-doca-flows.txt",
+            "runs/geneve-two-startup-capture/packet-capture-status.json",
+            "runs/geneve-two-startup-capture/reset-suite-a-dpu.log",
+            "runs/geneve-two-startup-capture/reset-suite-a.log",
+            "runs/geneve-two-startup-capture/reset-suite-b-dpu.log",
+            "runs/geneve-two-startup-capture/reset-suite-b.log",
+            "runs/geneve-two-startup-capture/result.json",
+            "runs/geneve-two-startup-capture/source-audit-after.json",
+            "runs/geneve-two-startup-capture/source-audit-before.json",
+            "runs/geneve-two-startup-capture/suite-a-dpu-device.log",
+            "runs/geneve-two-startup-capture/suite-a-dpu-ovs-live.log",
+            "runs/geneve-two-startup-capture/suite-a-startup.pcap",
+            "runs/geneve-two-startup-capture/suite-a-tcpdump.log",
+            "runs/geneve-two-startup-capture/suite-b-dpu-device.log",
+            "runs/geneve-two-startup-capture/suite-b-dpu-ovs-live.log",
+            "runs/geneve-two-startup-capture/suite-b-startup.pcap",
+            "runs/geneve-two-startup-capture/suite-b-tcpdump.log",
+            "runs/geneve-two-startup-capture/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 7,
+              "offloaded_flows": 7
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 6
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree. Non-promiscuous read-only startup capture: original ping10/10; localpcap10requests/10replies, peerpcapempty. Capture children end when interface disappears on teardown. Startup loss not reproduced, not fixed; do not infer direction from incomplete peer capture.",
+      "lab_fixture_snapshot": "patches/stable-remote-endpoints/stable-endpoint-fixture-evidence.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016"
+      ]
     }
   ],
   "issues": [
@@ -5838,7 +8309,11 @@
       ],
       "observations": [
         "Software entries report unable to get miss context id in recirc, Input/Output Operation Failed, or Invalid input.",
-        "Some DOCA flows have positive counters, while required data flows remain software."
+        "Some DOCA flows have positive counters, while required data flows remain software.",
+        "Current package f003: ping10/10, CT6>=5, offloads5/5, but completed traffic zero. Shared executor accepts VXLAN headers only; plain Geneve insertion/inner-match regressions fail before candidate012.",
+        "Candidate012 packagebfcb: original plainGeneve CT10/10ping,6>=5CT,7/7offloads,positive completed all5streams; accepted throughput-only. GeneveTLV remains open.",
+        "After plainGeneve fix, original GeneveTLV has positive completed traffic but offload-count mismatch. Sampled return flow uses58-byte header with critical class0xffff/type0x80/len4 option0x1234, dp:ovs, dp-offload-info Invalid input; current advertised/executed insertion bound54bytes. No STC validation rejection in native log for this run.",
+        "PATCH013 package24a0 removes Header size must not exceed54 rejection. Original TLV CT6>=5 and completed positive traffic, but6/7offloads; ingress flow unable to create geneve_opt parser, driver reports insufficient capabilities. Bounded receive parser/object/sample-query/extraction still required."
       ],
       "hypothesis": "Recirculation metadata or tunnel action handling is incomplete or incompatible.",
       "root_cause_confirmed": false,
@@ -5848,7 +8323,7 @@
         "devices/mlx5/shared/model/hws_header_insert.go",
         "devices/mlx5/shared/hws"
       ],
-      "next_step": "Reproduce plain Geneve CT before adding TLV options; correlate rejected actions with model command diagnostics.",
+      "next_step": "Implement and regress owned receive TLV parser lifecycle, sample-query mapping and packet extraction before advertising parser capability; keep partial insertion fix separate.",
       "scope_note": "Observed on BF4 only; shared code is a candidate location, not evidence of CX9 behavior."
     },
     {
@@ -5863,7 +8338,11 @@
       ],
       "observations": [
         "Ping succeeds or mostly succeeds, but expected offloaded CT connections remain0.",
-        "iperf reports zero-byte transfers; sampled DOCA flows alone do not establish TCP correctness."
+        "iperf reports zero-byte transfers; sampled DOCA flows alone do not establish TCP correctness.",
+        "Current two-sided rerun fails before tunnel traffic: three bridge/tunnel helpers missing, local br-int absent, ping0/10. Early lab-helper cache isolation alone did not fix setup.",
+        "Cache-only fixture014 with plainGeneve device012 clears original two-sided plainGeneve CT:10/10ping,6>=5CT,7/7offloads,positive completed allstreams; accepted throughput-only. No helpers missing or empty PCI.",
+        "Two clean original two-sidedGeneve runs accepted throughput-only after cache fix. Later regression with networkd excluded has11sent/10received startup ping; strict inventory keeps latest run failed despite7/7offloads andpositive completed traffic. Distinguish initial packet loss from original missing-helper failure and TLV parser gap.",
+        "With all fixture fixes, original two-sidedGeneveTLV passes10/10ping,CT6>=5 and positive completed streams but6/7offloads. Both DPUs explicitly report unsupported GeneveTLV parser; previous setup blocker is removed."
       ],
       "hypothesis": "TCP/CT tunnel forwarding, remote setup, or traffic generation fails; relationship to I002 is unproven.",
       "root_cause_confirmed": false,
@@ -5871,7 +8350,7 @@
         "devices/mlx5/shared/model/hws_metadata.go",
         "devices/mlx5/shared/model/flow_packet.go"
       ],
-      "next_step": "Capture SYN/SYN-ACK on both hosts and DPUs and compare tunnel metadata; verify corrected remote mapping.",
+      "next_step": "Owned Geneve receive parser implementation for TLV; investigate plainGeneve startup ping loss separately asI020.",
       "scope_note": "Observed on BF4 only; shared code is a candidate location, not evidence of CX9 behavior."
     },
     {
@@ -6056,7 +8535,7 @@
     },
     {
       "id": "BF4-OVS-I011",
-      "title": "CT scale misses4096 with invalid CPU affinity",
+      "title": "CT scale fails4096 despite valid multi-PMD CPU allocation",
       "status": "investigating",
       "category": "lab_confounder",
       "priority": "P1",
@@ -6066,13 +8545,24 @@
       "observations": [
         "Test sets CT capacity4096 itself and peaks at4081 connections before counts fall.",
         "pmd-cpu-mask0x6 requests CPUs1,2; DPU VM has CPUs0,1.",
-        "Guest allocation is2 CPUs/6144MiB per DPU."
+        "Guest allocation is2 CPUs/6144MiB per DPU.",
+        "Current retained lab now has4vCPUs perDPU, so CPUmask0x6 selects existingCPUs1and2. Original scale test is being rerun without changing its4096assertion.",
+        "Four-CPU rerun stillFAIL:peak2150/4096, no old invalid-affinity warning.",
+        "Vendor CT worker logs Thread0table0full,connections4300/2304 and failedinsertDOCA-CTentry24(No more space in resource). BothPMDcores1and2start; reported failures are onpmd-c01.",
+        "No native model validation/packet-drop rejection captured. iperf also reports incomplete JSON results; remains functionalFAIL, not a throughput exception.",
+        "Read-only distribution capture:both pf0 and pf0vf0 reportn_rxq=1,n_txq=3;PMDcore2 has0receivedpackets across3samples whilecore1receives/processestraffic. Bothcoresactuallystart. Per-worker saturation is consistentwiththisimbalance; controlled2RXqueuecomparisonpending.",
+        "ControlledtwoRXqueuesperportactivatesbothPMDs(nearbalancedpacketcounters),removesworker-table-fullerrors,andraisespeakfrom2150to3962. Modifiedsetupcopyisrecordedasexperiment,notupstreamqualification.",
+        "ControlledtwoRXqueues+1kbit/sperstream+60secondholdstillpeaks3960/4096withnoworker-fullerrors. Of32clientlogs,28finishand4donot;162per-streamsender/receiversummariesreportzerobytes. No device-capacityPASSclaim."
       ],
-      "hypothesis": "Invalid affinity and traffic timing confound a device-capacity conclusion.",
+      "hypothesis": "Investigate per-worker CT table allocation and RX queue/PMD distribution before inferring global device capacity.",
       "root_cause_confirmed": false,
       "candidate_device_paths": [],
-      "next_step": "Allocate at least3 DPU CPUs (resize outer allocation accordingly), capture affinity warnings and rerun unchanged scale assertion.",
-      "scope_note": "Observed on BF4 only; shared code is a candidate location, not evidence of CX9 behavior."
+      "next_step": "Capture stalledTCPcontrol/data streams in twoRXqueueprobe; distinguish workload/transportincompletion from CT resource capacity. Keep original4096assertionFAIL and experiments excluded from score.",
+      "scope_note": "Observed on BF4 only; shared code is a candidate location, not evidence of CX9 behavior.",
+      "diagnostic_run_ids": [
+        "BF4-OVS-20261111-CT-MULTI-PMD-TWO-RXQ-PROBE",
+        "BF4-OVS-20261111-CT-MULTI-PMD-TWO-RXQ-LOWLOAD-PROBE"
+      ]
     },
     {
       "id": "BF4-OVS-I012",
@@ -6102,20 +8592,23 @@
     {
       "id": "BF4-OVS-I013",
       "title": "Remote VLAN match setup loses the local OVS datapath",
-      "status": "investigating",
-      "category": "harness_candidate",
+      "status": "fix_committed",
+      "category": "lab_fixture",
       "priority": "P1",
       "test_ids": [
         "BF4-OVS-T084"
       ],
       "observations": [
         "Both100-packet pings fail; ovs-appctl reports no datapaths after remote cleanup/configuration.",
-        "Copied-function cache uses logical SSH aliases that resolve differently on each host; inspect remote helper state before attributing to hardware."
+        "Copied-function cache uses logical SSH aliases that resolve differently on each host; inspect remote helper state before attributing to hardware.",
+        "Cache-only014 still fails VLAN match. Script calls on_remote_exec cleanup_test after local bridge setup; remote cleanup_test with serialized __USING_REMOTE_SERVER1 sends cleanup back via peer-host, whose relative mapping on peer now targets initiator. Local bridge gets deleted. Stable remote identity fixture015 pending original run.",
+        "Stable endpoints015 preserve bridge; original VLAN-match now untagged100/100 with2offloads, tagged0/100/nooffload. networkd journal confirms new enp9s0f0v0.3458 selected broad Name=e* DHCP config. Early unmanaged test-slot rule016 pending original test.",
+        "With cache014, stable endpoints015 and unmanaged VF/VLAN016 fixtures, unchanged original VLAN-match fullPASS: both100/100pings,2/2required offloads each. Upstream1053-file audits preserved."
       ],
       "hypothesis": "Remote copied-function state or cleanup targets the wrong controller.",
-      "root_cause_confirmed": false,
+      "root_cause_confirmed": true,
       "candidate_device_paths": [],
-      "next_step": "Trace controller identity and bridge existence through remote cleanup/config; retain upstream source unchanged.",
+      "next_step": "Committed fixture fixes; retain fullPASS original VLAN-match runs and failed setup/network ownership evidence.",
       "scope_note": "New result; no claim that the VLAN patch introduced this failure."
     },
     {
@@ -6185,7 +8678,9 @@
         "Captured MODIFY_STC operand100600060000003f is rejected as single SET/COPY operand or position.",
         "PacketSetField excludes DSCP; logical executor also marks DSCP read-only, and parsed field mapping is empty.",
         "Before-failing decoder/executor tests reproduced both gaps. Bounded DSCP SET preserves ECN, IPv4 checksum residual, transport bytes, borrowed input and existing DSCP-to-metadata COPY.",
-        "Package51e2bdb0 removes descriptor rejection and offloads both DSCP rewrite flows in two live runs. Both original scripts still fail overall5/4offloads due recent TCPRST with tos0x8; this residual is unclassified and not waived."
+        "Package51e2bdb0 removes descriptor rejection and offloads both DSCP rewrite flows in two live runs. Both original scripts still fail overall5/4offloads due recent TCPRST with tos0x8; this residual is unclassified and not waived.",
+        "Currentf0034b48 TOS trace passes all original functional assertions. Sampled RSTUFID6e15f0bd is already offloaded at first100ms sample; no software\u2192hardware transition observed. This does not establish why prior5/4count snapshots failed. Two ordinary reruns pending.",
+        "Residual offload-count failure now separatelytrackedasI019:post-error capture provesexactRSTUFIDbecomesDOCaoffloadedwithunchangedpacketcount. DSCPbothrewriteflowsremainoffloaded."
       ],
       "hypothesis": "Captured DSCP SET support is missing in descriptor and logical packet editor.",
       "root_cause_confirmed": true,
@@ -6195,7 +8690,7 @@
         "devices/mlx5/shared/hws/rewrite_plan.go",
         "devices/mlx5/docaflow/actions.go"
       ],
-      "next_step": "Trace recent software TCPRST rule in TOS test before claiming whole-test acceptance; descriptor/executor patch is component validated.",
+      "next_step": "Retain committed DSCP fix/componentqualification. Track residual single-snapshot count race inI019 without waiving originalFAIL.",
       "scope_note": "No throughput waiver while rewrite/offload checks fail. DSCP SET only; ECN SET remains unsupported."
     },
     {
@@ -6254,6 +8749,51 @@
       ],
       "next_step": "Live qualification complete; preserve separate source/commit boundaries and map signed commits when explicitly authorized. Continue I016 residual TOS TCPRST offload-count mismatch.",
       "scope_note": "New functional failure on existing51e2bdb0 package; no claim that the latest commits introduced it."
+    },
+    {
+      "id": "BF4-OVS-I019",
+      "title": "TOS count assertion observes a new RST before asynchronous offload publication",
+      "status": "investigating",
+      "category": "harness",
+      "priority": "P2",
+      "test_ids": [
+        "BF4-OVS-T097"
+      ],
+      "observations": [
+        "On identicalf0034b48package:tracedfunctionalPASS,ordinaryFAILthenfunctionalPASS,andpostassertiondiagnosticFAIL. All rateFAILretained.",
+        "Failed snapshot shows RSTUFIDb262d969-f67b-40ee-a0bd-b06d6cf103a7 insoftware,4packets,used0.012s. First sampler query afterERROR shows sameUFIDoffloaded:yes,dp:doca,4packets,used0.250s;35subsequent capturedsamplesareoffloaded.",
+        "Sampler starts after original failureline; it cannot change the alreadyrecorded single-snapshot assertion.",
+        "Pinnedcheck_dpdk_offloads writes oneflowdump then compares total/offloaded counts withoutwaiting forpendingpublication. Originalassertions/helpers andauditsunchanged."
+      ],
+      "hypothesis": "Confirmedsingle-snapshot/asynchronouspublicationrace; hardwareprogrammingcompleteslater.",
+      "root_cause_confirmed": true,
+      "candidate_device_paths": [],
+      "next_step": "Keep originalFAIL; if maintaining suite compatibility, propose a boundedretry around unchanged equality/nonzeroassertions rather than changing device semantics. Continue device CTdistribution diagnosis.",
+      "scope_note": "This residual is separate from missingDSCPSETsupport alreadyfixedbyPATCH009. No functional waiver or new device patch claimed."
+    },
+    {
+      "id": "BF4-OVS-I020",
+      "title": "Intermittent startup ping loss on tunnel tests",
+      "status": "investigating",
+      "category": "intermittent_functional",
+      "priority": "P2",
+      "test_ids": [
+        "BF4-OVS-T014",
+        "BF4-OVS-T146"
+      ],
+      "observations": [
+        "Original fast ping occasionally reports11transmitted/10received; strict inventory rejects this run despite later complete offload counts and positive traffic.",
+        "Seen on VXLAN rewrite after plainGeneve update and on plain two-sidedGeneve after fixture corrections; clean reruns also exist. No root cause established.",
+        "Read-only startup capture run has10/10ping; localpcap10requests/10replies. Peer captureempty; no valid lost-direction inference. Previous11/10failure retained."
+      ],
+      "hypothesis": "Initial ARP/ICMP or asynchronous flow publication may lose one packet; suite timing or ping behavior has not been excluded.",
+      "root_cause_confirmed": false,
+      "candidate_device_paths": [
+        "devices/mlx5/shared/model/steering.go",
+        "devices/mlx5/shared/model/events.go"
+      ],
+      "next_step": "Reproduce startup loss with capture coverage verified before ping on both hosts; avoid attributing incomplete peer capture to datapath drop.",
+      "scope_note": "Intermittent failure remains visible independently of source/pattern fixes and throughput acceptance."
     }
   ],
   "patches": [
@@ -6635,6 +9175,166 @@
         "BF4-OVS-20261111-VLAN-AFTER-IPV4-RETIRE"
       ],
       "commit_mapping_note": "Commit files match preserved tested source hashes; package built before commit, without a clean-tree test claim."
+    },
+    {
+      "id": "BF4-PATCH-012",
+      "scope": "device",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I002"
+      ],
+      "title": "mlx5: execute bounded plain Geneve tunnel actions and inner matches",
+      "commit_sha": "2e38b090cb84107ca7b6f11402f46d504dc4c6c1",
+      "repository": "vmctl-library-weave-devices",
+      "candidate_paths": [
+        "devices/mlx5/shared/ethernet/rss.go",
+        "devices/mlx5/shared/hws/encapsulation.go",
+        "devices/mlx5/shared/hws/packet.go",
+        "devices/mlx5/shared/hws/geneve_test.go"
+      ],
+      "source_snapshot": "patches/geneve-plain-source-snapshot.json",
+      "verification_ids": [],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261111-GENEVE-CURRENT"
+      ],
+      "acceptance": "Original plain Geneve CT:10/10ping,CT6>=5,7/7offloads,positive completed sender/receiver traffic for all5streams; only throughput threshold FAIL. Shared race and explicit CX9 model checks pass.",
+      "note": "Implemented locally, not committed. Two original plainGeneve CT runs accepted throughput-only. Original VXLAN rewrite repeat:10/10ping,5/5offloads,positive completed streams, no action-retirement rejection; accepted throughput-only. First VXLAN run11sent/10received remains failed evidence, so intermittent loss remains an observation. GeneveTLV still fails offload count; exact package/source hashes preserved, no clean committed-tree claim.",
+      "qualification_run_ids": [
+        "BF4-OVS-20261111-GENEVE-AFTER-PLAIN-FIX",
+        "BF4-OVS-20261111-GENEVE-PLAIN-REPEAT"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-GENEVE-PLAIN",
+        "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-GENEVE-REPEAT"
+      ],
+      "commit_mapping_note": "Combined signed commit contains both plainGeneve and bounded TLV insertion. Final package24a0 executable delta hashes match committed files; original packagebfcb is an intermediate pre-TLV snapshot, not an exact combined-commit build. Unrelated local source in package prevents a clean committed-tree build claim."
+    },
+    {
+      "id": "BF4-PATCH-013",
+      "scope": "device",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I002"
+      ],
+      "title": "mlx5: insert bounded58-byte Geneve TLV headers",
+      "commit_sha": "2e38b090cb84107ca7b6f11402f46d504dc4c6c1",
+      "repository": "vmctl-library-weave-devices",
+      "candidate_paths": [
+        "devices/mlx5/shared/hws/api.go",
+        "devices/mlx5/shared/hws/encapsulation.go",
+        "devices/mlx5/shared/hws/stc.go",
+        "devices/mlx5/shared/model/hws_header_insert.go",
+        "devices/mlx5/shared/model/profile.go",
+        "devices/mlx5/shared/model/tagged_encapsulation_test.go",
+        "devices/mlx5/shared/hws/geneve_tlv_test.go",
+        "devices/mlx5/shared/model/geneve_tlv_insert_test.go"
+      ],
+      "source_snapshot": "patches/geneve-tlv-source-snapshot.json",
+      "diff_file": "patches/BF4-PATCH-013.patch",
+      "verification_ids": [],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261111-GENEVE-TLV-AFTER-PLAIN"
+      ],
+      "acceptance": "Insertion size rejection removed. Original GeneveTLV test improves to6/7offloads but remains FAIL because receive parser is unsupported; do not count issue resolved.",
+      "note": "Vendor explicitly rejects58-byte encap against advertised54-byte bound. Extend descriptor, binding and bounded executor together; reject malformed TLVs atomically. Preserve50/54-byte forms and do not advertise receive TLV parsing. Original captured return encap is now offloaded; remaining ingress flow explicitly fails create geneve_opt parser with insufficient capabilities. No full qualification claim. Original taggedVXLAN54-byte and plainGeneve regressions accepted throughput-only with zero ping loss. Parser remains unsupported.",
+      "qualification_run_ids": [
+        "BF4-OVS-20261111-GENEVE-TLV-AFTER-INSERT-FIX"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261111-TAGGED-VXLAN-AFTER-TLV-INSERT",
+        "BF4-OVS-20261111-GENEVE-TWO-STABLE-ENDPOINTS"
+      ],
+      "commit_mapping_note": "Combined signed commit contains both plainGeneve and bounded TLV insertion. Final package24a0 executable delta hashes match committed files; original packagebfcb is an intermediate pre-TLV snapshot, not an exact combined-commit build. Unrelated local source in package prevents a clean committed-tree build claim."
+    },
+    {
+      "id": "BF4-PATCH-014",
+      "scope": "lab_fixture",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I003",
+        "BF4-OVS-I013"
+      ],
+      "title": "lab: isolate upstream remote helper snapshot cache per call",
+      "commit_sha": "1b5528aa1017b0804c38501923afa09dbd56df23",
+      "repository": "vmctl-library-weave-devices",
+      "candidate_paths": [
+        "docs/qualification/bf4-ovs/patches/fresh-helper-cache/isolate-helper-cache.py"
+      ],
+      "verification_ids": [],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261111-GENEVE-TWO-CURRENT",
+        "BF4-OVS-20261111-GENEVE-TWO-EARLY-CACHE-FIX"
+      ],
+      "acceptance": "Two original two-sided plainGeneve CT runs accepted throughput-only; zero ping loss and7/7offloads. VLAN cache delivery fixed but separate topology/network ownership fixes required.",
+      "note": "Cache-only lab-config wrapper clones the pinned upstream copier and gives each call a local empty cache, retaining its body and current variables/functions. This prevents early partial snapshots and alias cache reuse across nested hosts. Original config restored before adding wrapper; no preload. Two failed preload approaches preserved separately. Original assertions unchanged; qualification pending. Latest network-ownership Geneve regression has11sent/10received initial ping; strict inventory keeps that run FAILED despite provisional runner throughput acceptance. Previous clean7/7offload runs preserved. Fixture evidence committed locally; no remote publication.",
+      "qualification_run_ids": [
+        "BF4-OVS-20261111-GENEVE-TWO-FRESH-HELPER-CACHE",
+        "BF4-OVS-20261111-GENEVE-TWO-STABLE-ENDPOINTS",
+        "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-VFS",
+        "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-REPEAT",
+        "BF4-OVS-20261111-GENEVE-TWO-STARTUP-CAPTURE"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261111-GENEVE-TWO-UNMANAGED-REGRESSION"
+      ],
+      "commit_mapping_note": "Signed local commit preserves the exact tested fixture scripts/config snapshots and their evidence manifests."
+    },
+    {
+      "id": "BF4-PATCH-015",
+      "scope": "lab_fixture",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I013"
+      ],
+      "title": "lab: preserve remote endpoint identity through nested SSH",
+      "commit_sha": "1b5528aa1017b0804c38501923afa09dbd56df23",
+      "repository": "vmctl-library-weave-devices",
+      "candidate_paths": [
+        "docs/qualification/bf4-ovs/patches/stable-remote-endpoints/stable-remote-endpoints.py"
+      ],
+      "verification_ids": [],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261111-VLAN-MATCH-FRESH-HELPER-CACHE"
+      ],
+      "acceptance": "Bridge survives remote setup; untagged100/100 and2offloads. VLAN remains0/100/nooffloads due separate networkd ownership interference; retain FAIL.",
+      "note": "suite-a is retained test initiator. Replace relative peer-host/bf-remote aliases in configured remote destinations with stable lab addresses10.89.81.2/.4; retain own-controller bf-local resolution. Full per-node before/after hashes and final config preserved. Latest network-ownership Geneve regression has11sent/10received initial ping; strict inventory keeps that run FAILED despite provisional runner throughput acceptance. Previous clean7/7offload runs preserved. Fixture evidence committed locally; no remote publication.",
+      "qualification_run_ids": [
+        "BF4-OVS-20261111-VLAN-MATCH-STABLE-ENDPOINTS",
+        "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-VFS",
+        "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-REPEAT"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261111-GENEVE-TWO-UNMANAGED-REGRESSION"
+      ],
+      "commit_mapping_note": "Signed local commit preserves the exact tested fixture scripts/config snapshots and their evidence manifests."
+    },
+    {
+      "id": "BF4-PATCH-016",
+      "scope": "lab_network",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I013"
+      ],
+      "title": "lab: leave test VF/VLAN addresses under suite control",
+      "commit_sha": "1b5528aa1017b0804c38501923afa09dbd56df23",
+      "repository": "vmctl-library-weave-devices",
+      "candidate_paths": [
+        "docs/qualification/bf4-ovs/patches/unmanaged-test-vfs/unmanage-suite-vfs.py"
+      ],
+      "verification_ids": [],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261111-VLAN-MATCH-STABLE-ENDPOINTS"
+      ],
+      "acceptance": "Two original VLAN-match fullPASS runs:100/100untagged and100/100tagged;2/2required offloads each; no retirement rejection. Two-sidedGeneve works but intermittent startup ping loss retained in strict failure counts.",
+      "note": "Both hosts default netplan runtime Name=e* matches suite-created VLAN; journal confirms networkd configures it and raw flows show DHCP. Install early .network Name=enp9s* Unmanaged=yes for test slot09 and derived VLANs; no upstream script/assertion changes. Latest network-ownership Geneve regression has11sent/10received initial ping; strict inventory keeps that run FAILED despite provisional runner throughput acceptance. Previous clean7/7offload runs preserved. Fixture evidence committed locally; no remote publication.",
+      "qualification_run_ids": [
+        "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-VFS",
+        "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-REPEAT"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261111-GENEVE-TWO-UNMANAGED-REGRESSION"
+      ],
+      "commit_mapping_note": "Signed local commit preserves the exact tested fixture scripts/config snapshots and their evidence manifests."
     }
   ],
   "verifications": [],

@@ -1,0 +1,1352 @@
+tail: /var/log/openvswitch/ovs-vswitchd.log: file truncated
+
+2026-11-11T20:10:28.287Z|00033|pmd_perf|INFO|DPDK provided TSC frequency: 4193700 KHz
+2026-11-11T20:10:28.288Z|00001|netdev_offload(hw_offload3)|INFO|taking offload thread ID 1
+2026-11-11T20:10:28.288Z|00034|dpif_netdev_extract|INFO|Default MFEX Extract implementation is scalar.
+2026-11-11T20:10:28.288Z|00035|dpif_doca_impl|INFO|Default DPIF implementation is dpif_scalar.
+2026-11-11T20:10:28.296Z|00036|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-11T20:10:28.296Z|00037|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3 created.
+2026-11-11T20:10:28.296Z|00038|dpif_doca|INFO|There are 1 pmd threads on numa node 0
+2026-11-11T20:10:28.296Z|00001|dpdk(pmd-c03/id:6)|INFO|PMD thread uses DPDK lcore 1.
+2026-11-11T20:10:28.296Z|00039|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports recirculation
+2026-11-11T20:10:28.296Z|00040|ofproto_dpif|INFO|doca@ovs-doca: VLAN header stack length probed as 1
+2026-11-11T20:10:28.296Z|00041|ofproto_dpif|INFO|doca@ovs-doca: MPLS label stack length probed as 3
+2026-11-11T20:10:28.296Z|00042|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports truncate action
+2026-11-11T20:10:28.296Z|00043|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports unique flow ids
+2026-11-11T20:10:28.296Z|00044|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports clone action
+2026-11-11T20:10:28.297Z|00045|ofproto_dpif|INFO|doca@ovs-doca: Max sample nesting level probed as 10
+2026-11-11T20:10:28.297Z|00046|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports eventmask in conntrack action
+2026-11-11T20:10:28.297Z|00047|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_clear action
+2026-11-11T20:10:28.297Z|00048|ofproto_dpif|INFO|doca@ovs-doca: Max dp_hash algorithm probed to be 2
+2026-11-11T20:10:28.297Z|00049|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports check_pkt_len action
+2026-11-11T20:10:28.297Z|00050|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports timeout policy in conntrack action
+2026-11-11T20:10:28.297Z|00051|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zero_snat
+2026-11-11T20:10:28.297Z|00052|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports add_mpls action
+2026-11-11T20:10:28.297Z|00053|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state
+2026-11-11T20:10:28.297Z|00054|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zone
+2026-11-11T20:10:28.297Z|00055|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_mark
+2026-11-11T20:10:28.297Z|00056|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_label
+2026-11-11T20:10:28.297Z|00057|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state_nat
+2026-11-11T20:10:28.297Z|00058|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple
+2026-11-11T20:10:28.297Z|00059|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple6
+2026-11-11T20:10:28.297Z|00060|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports IPv6 ND Extensions
+2026-11-11T20:10:28.297Z|00061|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 0, setting n-revalidator-threads to 2
+2026-11-11T20:10:28.297Z|00062|ofproto_dpif_upcall|INFO|Starting 2 threads
+2026-11-11T20:10:28.304Z|00002|netdev_offload(pmd-c03/id:6)|INFO|taking offload thread ID 2
+2026-11-11T20:10:28.304Z|00063|dpif_doca|INFO|pmd-rxq-affinity isolates PMD core
+2026-11-11T20:10:28.304Z|00064|dpif_doca|INFO|PMD auto load balance interval set to 1 mins
+2026-11-11T20:10:28.305Z|00065|dpif_doca|INFO|PMD auto load balance improvement threshold set to 25%
+2026-11-11T20:10:28.305Z|00066|dpif_doca|INFO|PMD auto load balance load threshold set to 95%
+2026-11-11T20:10:28.305Z|00067|dpif_doca|INFO|PMD auto load balance is disabled.
+2026-11-11T20:10:28.305Z|00068|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-11T20:10:28.305Z|00069|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-11T20:10:28.305Z|00070|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-11T20:10:28.305Z|00071|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-11T20:10:28.305Z|00072|dpif_doca_ext|INFO|PMD quiescent idling mode disabled.
+2026-11-11T20:10:28.305Z|00073|dpif_doca_ext|INFO|Limiting hw-offload-ct-add-queue-size to the conntrack offload size 1024
+2026-11-11T20:10:28.305Z|00074|dpif_doca_ext|INFO|hw-offload-ct-add-queue-size = 1024
+2026-11-11T20:10:28.310Z|00075|netdev_offload|INFO|br-phy: Assigned flow API 'doca_flow_api'.
+2026-11-11T20:10:28.310Z|00076|bridge|INFO|bridge br-phy: added interface br-phy on port 65534
+2026-11-11T20:10:28.310Z|00077|bridge|INFO|bridge br-phy: using datapath ID 0000aa9f59cda34a
+2026-11-11T20:10:28.310Z|00078|connmgr|INFO|br-phy: added service controller "punix:/var/run/openvswitch/br-phy.mgmt"
+2026-11-11T20:10:28.357Z|00079|ovs_doca|WARN|[2026-11-11 20:10:28:357430][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.357Z|00080|ovs_doca|WARN|[2026-11-11 20:10:28:357453][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T20:10:28.357Z|00081|ovs_doca|WARN|[2026-11-11 20:10:28:357462][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.357Z|00082|ovs_doca|WARN|[2026-11-11 20:10:28:357464][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T20:10:28.357Z|00083|ovs_doca|WARN|[2026-11-11 20:10:28:357471][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.357Z|00084|ovs_doca|WARN|[2026-11-11 20:10:28:357472][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T20:10:28.357Z|00085|ovs_doca|WARN|[2026-11-11 20:10:28:357500][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.357Z|00086|ovs_doca|WARN|[2026-11-11 20:10:28:357502][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T20:10:28.371Z|00087|ovs_doca|WARN|[2026-11-11 20:10:28:371685][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.371Z|00088|ovs_doca|WARN|[2026-11-11 20:10:28:371708][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T20:10:28.371Z|00089|ovs_doca|WARN|[2026-11-11 20:10:28:371759][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.371Z|00090|ovs_doca|WARN|[2026-11-11 20:10:28:371761][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T20:10:28.371Z|00091|ovs_doca|WARN|[2026-11-11 20:10:28:371769][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.371Z|00092|ovs_doca|WARN|[2026-11-11 20:10:28:371770][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T20:10:28.371Z|00093|ovs_doca|WARN|[2026-11-11 20:10:28:371777][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:28.371Z|00094|ovs_doca|WARN|[2026-11-11 20:10:28:371779][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T20:10:28.375Z|00095|netdev_doca_ext|INFO|Created dev-cache. 8 entries
+2026-11-11T20:10:28.378Z|00096|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,cmd_fd=68,pd_handle=1'
+2026-11-11T20:10:28.405Z|00097|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T20:10:28.408Z|00098|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' attached to DPDK
+2026-11-11T20:10:28.408Z|00099|netdev_doca|INFO|Found ESW manager port 0 for device 0
+2026-11-11T20:10:28.408Z|00100|netdev_doca|INFO|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:28.408Z|00101|netdev_doca|INFO|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:28.408Z|00102|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-11T20:10:28.408Z|00103|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-11T20:10:28.460Z|00104|ovs_doca|INFO|pf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-11T20:10:28.763Z|00105|netdev_offload|INFO|taking offload thread ID 0
+2026-11-11T20:10:28.983Z|00106|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x8809 rule
+2026-11-11T20:10:28.984Z|00107|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x88cc rule
+2026-11-11T20:10:28.984Z|00108|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x888e rule
+2026-11-11T20:10:28.990Z|00109|dpdk_offload_doca|INFO|Number of connections: requested 1024, effective 1024
+2026-11-11T20:10:29.109Z|00110|netdev_offload|INFO|pf0: Assigned flow API 'doca_flow_api'.
+2026-11-11T20:10:29.110Z|00111|netdev_doca|INFO|Port 0: 02:00:00:04:91:81
+2026-11-11T20:10:29.111Z|00112|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T20:10:29.112Z|00113|bridge|INFO|bridge br-phy: added interface pf0 on port 1
+2026-11-11T20:10:29.161Z|00114|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=68,pd_handle=1'
+2026-11-11T20:10:29.183Z|00115|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T20:10:29.185Z|00116|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T20:10:29.185Z|00117|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T20:10:29.185Z|00118|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:29.185Z|00119|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:29.185Z|00120|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T20:10:29.185Z|00121|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T20:10:29.185Z|00122|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T20:10:29.235Z|00123|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T20:10:29.241Z|00124|ovs_doca|WARN|[2026-11-11 20:10:29:241123][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:29.241Z|00125|ovs_doca|WARN|[2026-11-11 20:10:29:241149][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T20:10:29.241Z|00126|ovs_doca|WARN|[2026-11-11 20:10:29:241159][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:29.241Z|00127|ovs_doca|WARN|[2026-11-11 20:10:29:241163][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T20:10:29.241Z|00128|ovs_doca|WARN|[2026-11-11 20:10:29:241169][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:29.241Z|00129|ovs_doca|WARN|[2026-11-11 20:10:29:241171][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T20:10:29.241Z|00130|ovs_doca|WARN|[2026-11-11 20:10:29:241177][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:29.241Z|00131|ovs_doca|WARN|[2026-11-11 20:10:29:241178][2839163840][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T20:10:29.245Z|00132|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T20:10:29.247Z|00133|netdev_offload|INFO|pf0vf0: Assigned flow API 'doca_flow_api'.
+2026-11-11T20:10:29.248Z|00134|netdev_doca|INFO|Port 1: 22:69:4b:9c:0e:47
+2026-11-11T20:10:29.248Z|00135|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T20:10:29.250Z|00136|bridge|INFO|bridge br-phy: added interface pf0vf0 on port 2
+2026-11-11T20:10:29.402Z|00137|dpif_doca|WARN|Reconfiguring PMD threads requires restarting the daemon. Change to PMD coremask is ignored.
+2026-11-11T20:10:29.517Z|00138|bridge|INFO|bridge br-phy: deleted interface br-phy on port 65534
+2026-11-11T20:10:29.518Z|00139|bridge|INFO|bridge br-phy: deleted interface pf0vf0 on port 2
+2026-11-11T20:10:29.519Z|00140|bridge|INFO|bridge br-phy: deleted interface pf0 on port 1
+2026-11-11T20:10:29.519Z|00141|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T20:10:29.524Z|00142|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T20:10:29.525Z|00143|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T20:10:29.528Z|00144|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T20:10:30.478Z|00001|fatal_signal(revalidator8)|WARN|terminating with signal 15 (Terminated)
+2026-11-11T20:10:31.767Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-11T20:10:31.771Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-11T20:10:31.771Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-11T20:10:31.771Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-11T20:10:31.771Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-11T20:10:31.772Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-11T20:10:31.773Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-11T20:10:31.773Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-11T20:10:31.773Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-11T20:10:31.773Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-11T20:10:31.773Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-11T20:10:31.773Z|00012|ovs_doca|INFO|[2026-11-11 20:10:31:773084][1469985728][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-11T20:10:31.773Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-11T20:10:31.773Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-11T20:10:31.773Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-11T20:10:31.773Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-17640 --in-memory --lcores 0@0.
+2026-11-11T20:10:31.781Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-11T20:10:31.781Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-11T20:10:31.781Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-11T20:10:31.783Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-11T20:10:31.783Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-11T20:10:31.887Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-11T20:10:31.887Z|00023|conntrack_offload|INFO|Conntrack offload size set to 4096
+2026-11-11T20:10:31.887Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-11T20:10:31.887Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-11T20:10:31.887Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-11T20:10:31.887Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-11T20:10:31.887Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-11T20:10:31.887Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-11T20:10:31.889Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-11T20:10:31.889Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-11T20:10:31.897Z|00032|pmd_perf|INFO|DPDK provided TSC frequency: 4193700 KHz
+2026-11-11T20:10:31.897Z|00001|netdev_offload(hw_offload3)|INFO|taking offload thread ID 1
+2026-11-11T20:10:31.897Z|00033|dpif_netdev_extract|INFO|Default MFEX Extract implementation is scalar.
+2026-11-11T20:10:31.897Z|00034|dpif_doca_impl|INFO|Default DPIF implementation is dpif_scalar.
+2026-11-11T20:10:31.901Z|00035|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-11T20:10:31.901Z|00036|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3 created.
+2026-11-11T20:10:31.901Z|00037|dpif_doca|INFO|There are 1 pmd threads on numa node 0
+2026-11-11T20:10:31.901Z|00001|dpdk(pmd-c03/id:6)|INFO|PMD thread uses DPDK lcore 1.
+2026-11-11T20:10:31.901Z|00038|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports recirculation
+2026-11-11T20:10:31.901Z|00039|ofproto_dpif|INFO|doca@ovs-doca: VLAN header stack length probed as 1
+2026-11-11T20:10:31.901Z|00040|ofproto_dpif|INFO|doca@ovs-doca: MPLS label stack length probed as 3
+2026-11-11T20:10:31.901Z|00041|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports truncate action
+2026-11-11T20:10:31.901Z|00042|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports unique flow ids
+2026-11-11T20:10:31.901Z|00043|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports clone action
+2026-11-11T20:10:31.901Z|00044|ofproto_dpif|INFO|doca@ovs-doca: Max sample nesting level probed as 10
+2026-11-11T20:10:31.901Z|00045|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports eventmask in conntrack action
+2026-11-11T20:10:31.901Z|00046|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_clear action
+2026-11-11T20:10:31.901Z|00047|ofproto_dpif|INFO|doca@ovs-doca: Max dp_hash algorithm probed to be 2
+2026-11-11T20:10:31.901Z|00048|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports check_pkt_len action
+2026-11-11T20:10:31.901Z|00049|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports timeout policy in conntrack action
+2026-11-11T20:10:31.901Z|00050|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zero_snat
+2026-11-11T20:10:31.901Z|00051|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports add_mpls action
+2026-11-11T20:10:31.901Z|00052|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state
+2026-11-11T20:10:31.901Z|00053|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zone
+2026-11-11T20:10:31.901Z|00054|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_mark
+2026-11-11T20:10:31.901Z|00055|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_label
+2026-11-11T20:10:31.901Z|00056|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state_nat
+2026-11-11T20:10:31.901Z|00057|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple
+2026-11-11T20:10:31.901Z|00058|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple6
+2026-11-11T20:10:31.901Z|00059|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports IPv6 ND Extensions
+2026-11-11T20:10:31.901Z|00060|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 0, setting n-revalidator-threads to 2
+2026-11-11T20:10:31.901Z|00061|ofproto_dpif_upcall|INFO|Starting 2 threads
+2026-11-11T20:10:31.904Z|00002|netdev_offload(pmd-c03/id:6)|INFO|taking offload thread ID 2
+2026-11-11T20:10:31.905Z|00062|dpif_doca|INFO|pmd-rxq-affinity isolates PMD core
+2026-11-11T20:10:31.905Z|00063|dpif_doca|INFO|PMD auto load balance interval set to 1 mins
+2026-11-11T20:10:31.905Z|00064|dpif_doca|INFO|PMD auto load balance improvement threshold set to 25%
+2026-11-11T20:10:31.905Z|00065|dpif_doca|INFO|PMD auto load balance load threshold set to 95%
+2026-11-11T20:10:31.905Z|00066|dpif_doca|INFO|PMD auto load balance is disabled.
+2026-11-11T20:10:31.905Z|00067|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-11T20:10:31.905Z|00068|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-11T20:10:31.905Z|00069|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-11T20:10:31.905Z|00070|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-11T20:10:31.905Z|00071|dpif_doca_ext|INFO|PMD quiescent idling mode disabled.
+2026-11-11T20:10:31.905Z|00072|dpif_doca_ext|INFO|Limiting hw-offload-ct-add-queue-size to the conntrack offload size 4096
+2026-11-11T20:10:31.905Z|00073|dpif_doca_ext|INFO|hw-offload-ct-add-queue-size = 4096
+2026-11-11T20:10:31.905Z|00074|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3 destroyed.
+2026-11-11T20:10:31.905Z|00003|netdev_offload(pmd-c03/id:6)|INFO|releasing offload thread ID 2
+2026-11-11T20:10:31.905Z|00004|dpdk(pmd-c03/id:6)|INFO|PMD thread released DPDK lcore 1.
+2026-11-11T20:10:31.905Z|00075|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  1, max sleep:    0 us.
+2026-11-11T20:10:31.905Z|00076|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  1 created.
+2026-11-11T20:10:31.905Z|00077|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  2, max sleep:    0 us.
+2026-11-11T20:10:31.905Z|00001|dpdk(pmd-c01/id:9)|INFO|PMD thread uses DPDK lcore 1.
+2026-11-11T20:10:31.906Z|00078|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  2 created.
+2026-11-11T20:10:31.906Z|00079|dpif_doca|INFO|There are 2 pmd threads on numa node 0
+2026-11-11T20:10:31.906Z|00080|netdev_offload|INFO|br-phy: Assigned flow API 'doca_flow_api'.
+2026-11-11T20:10:31.906Z|00001|dpdk(pmd-c02/id:10)|INFO|PMD thread uses DPDK lcore 2.
+2026-11-11T20:10:31.906Z|00081|bridge|INFO|bridge br-phy: added interface br-phy on port 65534
+2026-11-11T20:10:31.909Z|00002|netdev_offload(pmd-c01/id:9)|INFO|taking offload thread ID 2
+2026-11-11T20:10:31.909Z|00002|netdev_offload(pmd-c02/id:10)|INFO|taking offload thread ID 3
+2026-11-11T20:10:31.916Z|00082|ovs_doca|WARN|[2026-11-11 20:10:31:916110][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.916Z|00083|ovs_doca|WARN|[2026-11-11 20:10:31:916136][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T20:10:31.916Z|00084|ovs_doca|WARN|[2026-11-11 20:10:31:916147][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.916Z|00085|ovs_doca|WARN|[2026-11-11 20:10:31:916151][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T20:10:31.916Z|00086|ovs_doca|WARN|[2026-11-11 20:10:31:916160][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.916Z|00087|ovs_doca|WARN|[2026-11-11 20:10:31:916162][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T20:10:31.916Z|00088|ovs_doca|WARN|[2026-11-11 20:10:31:916171][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.916Z|00089|ovs_doca|WARN|[2026-11-11 20:10:31:916184][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T20:10:31.930Z|00090|ovs_doca|WARN|[2026-11-11 20:10:31:930029][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.930Z|00091|ovs_doca|WARN|[2026-11-11 20:10:31:930055][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T20:10:31.930Z|00092|ovs_doca|WARN|[2026-11-11 20:10:31:930065][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.930Z|00093|ovs_doca|WARN|[2026-11-11 20:10:31:930069][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T20:10:31.930Z|00094|ovs_doca|WARN|[2026-11-11 20:10:31:930077][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.930Z|00095|ovs_doca|WARN|[2026-11-11 20:10:31:930080][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T20:10:31.930Z|00096|ovs_doca|WARN|[2026-11-11 20:10:31:930089][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:31.930Z|00097|ovs_doca|WARN|[2026-11-11 20:10:31:930103][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T20:10:31.935Z|00098|netdev_doca_ext|INFO|Created dev-cache. 8 entries
+2026-11-11T20:10:31.938Z|00099|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,cmd_fd=67,pd_handle=1'
+2026-11-11T20:10:31.964Z|00100|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T20:10:31.967Z|00101|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' attached to DPDK
+2026-11-11T20:10:31.967Z|00102|netdev_doca|INFO|Found ESW manager port 0 for device 0
+2026-11-11T20:10:31.967Z|00103|netdev_doca|INFO|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:31.967Z|00104|netdev_doca|INFO|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:31.967Z|00105|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-11T20:10:31.967Z|00106|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-11T20:10:32.018Z|00107|ovs_doca|INFO|pf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-11T20:10:32.343Z|00108|netdev_offload|INFO|taking offload thread ID 0
+2026-11-11T20:10:32.574Z|00109|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x8809 rule
+2026-11-11T20:10:32.574Z|00110|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x88cc rule
+2026-11-11T20:10:32.574Z|00111|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x888e rule
+2026-11-11T20:10:32.582Z|00112|dpdk_offload_doca|INFO|Number of connections: requested 4096, effective 4300
+2026-11-11T20:10:32.726Z|00113|netdev_offload|INFO|pf0: Assigned flow API 'doca_flow_api'.
+2026-11-11T20:10:32.727Z|00114|netdev_doca|INFO|Port 0: 02:00:00:04:91:81
+2026-11-11T20:10:32.728Z|00115|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T20:10:32.733Z|00116|bridge|INFO|bridge br-phy: added interface pf0 on port 1
+2026-11-11T20:10:32.734Z|00117|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=67,pd_handle=1'
+2026-11-11T20:10:32.755Z|00118|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T20:10:32.757Z|00119|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T20:10:32.757Z|00120|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T20:10:32.757Z|00121|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:32.757Z|00122|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T20:10:32.757Z|00123|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T20:10:32.757Z|00124|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T20:10:32.757Z|00125|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T20:10:32.806Z|00126|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T20:10:32.812Z|00127|ovs_doca|WARN|[2026-11-11 20:10:32:812529][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:32.812Z|00128|ovs_doca|WARN|[2026-11-11 20:10:32:812558][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T20:10:32.812Z|00129|ovs_doca|WARN|[2026-11-11 20:10:32:812569][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:32.812Z|00130|ovs_doca|WARN|[2026-11-11 20:10:32:812572][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T20:10:32.812Z|00131|ovs_doca|WARN|[2026-11-11 20:10:32:812580][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:32.812Z|00132|ovs_doca|WARN|[2026-11-11 20:10:32:812583][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T20:10:32.812Z|00133|ovs_doca|WARN|[2026-11-11 20:10:32:812591][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T20:10:32.812Z|00134|ovs_doca|WARN|[2026-11-11 20:10:32:812594][1469985728][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T20:10:32.816Z|00135|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T20:10:32.818Z|00136|netdev_offload|INFO|pf0vf0: Assigned flow API 'doca_flow_api'.
+2026-11-11T20:10:32.819Z|00137|netdev_doca|INFO|Port 1: 22:69:4b:9c:0e:47
+2026-11-11T20:10:32.819Z|00138|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T20:10:32.821Z|00139|bridge|INFO|bridge br-phy: added interface pf0vf0 on port 2
+2026-11-11T20:10:32.822Z|00140|bridge|INFO|bridge br-phy: using datapath ID 0000aa9f59cda34a
+2026-11-11T20:10:32.822Z|00141|connmgr|INFO|br-phy: added service controller "punix:/var/run/openvswitch/br-phy.mgmt"
+2026-11-11T20:10:32.840Z|00142|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-11T20:10:35.526Z|00003|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:35:526427][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:35.526Z|00004|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.526Z|00005|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34792->1.1.1.8:5203 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.526Z|00006|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5203->1.1.1.7:34792 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.526Z|00007|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c131570 offload.
+2026-11-11T20:10:35.526Z|00008|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:35:526575][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:35.526Z|00009|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.526Z|00010|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:45952->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.526Z|00011|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:45952 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.526Z|00012|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c131db0 offload.
+2026-11-11T20:10:35.526Z|00013|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:35:526592][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:35.526Z|00014|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.526Z|00015|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37578->1.1.1.8:5201 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.526Z|00016|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5201->1.1.1.7:37578 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.526Z|00017|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c131fc0 offload.
+2026-11-11T20:10:35.527Z|00018|dpif_doca_ext(pmd-c01/id:9)|ERR|failed to add 3 connection offloads
+2026-11-11T20:10:35.527Z|00019|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:35:527187][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:35.527Z|00020|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.527Z|00021|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43142->1.1.1.8:5222 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.527Z|00022|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5222->1.1.1.7:43142 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.527Z|00023|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1323e0 offload.
+2026-11-11T20:10:35.527Z|00024|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:35:527283][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:35.527Z|00025|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.527Z|00026|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51350->1.1.1.8:5208 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.527Z|00027|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5208->1.1.1.7:51350 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.527Z|00028|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1321d0 offload.
+2026-11-11T20:10:35.527Z|00029|dpif_doca_ext(pmd-c01/id:9)|ERR|failed to add 2 connection offloads
+2026-11-11T20:10:35.529Z|00030|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00031|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:50688->1.1.1.8:5204 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00032|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5204->1.1.1.7:50688 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00033|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1325f0 offload.
+2026-11-11T20:10:35.530Z|00034|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00035|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56398->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00036|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5220->1.1.1.7:56398 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00037|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c132c20 offload.
+2026-11-11T20:10:35.530Z|00038|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00039|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49962->1.1.1.8:5223 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00040|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5223->1.1.1.7:49962 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00041|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c132800 offload.
+2026-11-11T20:10:35.530Z|00042|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00043|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38290->1.1.1.8:5226 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00044|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5226->1.1.1.7:38290 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00045|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c132e30 offload.
+2026-11-11T20:10:35.530Z|00046|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00047|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38740->1.1.1.8:5217 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00048|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5217->1.1.1.7:38740 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00049|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c132a10 offload.
+2026-11-11T20:10:35.530Z|00050|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00051|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43658->1.1.1.8:5211 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00052|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5211->1.1.1.7:43658 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00053|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133040 offload.
+2026-11-11T20:10:35.530Z|00054|dpif_doca_ext(pmd-c01/id:9)|ERR|failed to add 6 connection offloads
+2026-11-11T20:10:35.530Z|00055|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00056|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:45966->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00057|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:45966 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00058|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133250 offload.
+2026-11-11T20:10:35.530Z|00059|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00060|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:44644->1.1.1.8:5232 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00061|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5232->1.1.1.7:44644 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00062|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133460 offload.
+2026-11-11T20:10:35.530Z|00063|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00064|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34800->1.1.1.8:5203 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00065|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5203->1.1.1.7:34800 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00066|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133670 offload.
+2026-11-11T20:10:35.530Z|00067|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00068|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51166->1.1.1.8:5230 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00069|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5230->1.1.1.7:51166 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00070|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133880 offload.
+2026-11-11T20:10:35.530Z|00071|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00072|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47330->1.1.1.8:5202 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00073|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5202->1.1.1.7:47330 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00074|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133a90 offload.
+2026-11-11T20:10:35.530Z|00075|dpif_doca_ext(pmd-c01/id:9)|ERR|failed to add 5 connection offloads
+2026-11-11T20:10:35.530Z|00076|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.530Z|00077|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:48102->1.1.1.8:5205 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.530Z|00078|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5205->1.1.1.7:48102 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.530Z|00079|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133ca0 offload.
+2026-11-11T20:10:35.530Z|00080|dpif_doca_ext(pmd-c01/id:9)|ERR|failed to add 1 connection offloads
+2026-11-11T20:10:35.532Z|00081|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.532Z|00082|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59868->1.1.1.8:5215 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.532Z|00083|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5215->1.1.1.7:59868 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.532Z|00084|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1342d0 offload.
+2026-11-11T20:10:35.532Z|00085|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.532Z|00086|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37650->1.1.1.8:5224 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.532Z|00087|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5224->1.1.1.7:37650 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.532Z|00088|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c133eb0 offload.
+2026-11-11T20:10:35.532Z|00089|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.532Z|00090|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39426->1.1.1.8:5227 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.532Z|00091|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5227->1.1.1.7:39426 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.532Z|00092|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1340c0 offload.
+2026-11-11T20:10:35.532Z|00093|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.532Z|00094|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47422->1.1.1.8:5219 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.532Z|00095|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5219->1.1.1.7:47422 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.532Z|00096|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1344e0 offload.
+2026-11-11T20:10:35.532Z|00097|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.532Z|00098|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:44658->1.1.1.8:5232 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.533Z|00099|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5232->1.1.1.7:44658 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.533Z|00100|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1346f0 offload.
+2026-11-11T20:10:35.533Z|00101|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.534Z|00102|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:42392->1.1.1.8:5206 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.534Z|00103|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5206->1.1.1.7:42392 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.534Z|00104|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c134b10 offload.
+2026-11-11T20:10:35.534Z|00105|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.534Z|00106|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:53374->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.534Z|00107|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:53374 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.534Z|00108|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c134900 offload.
+2026-11-11T20:10:35.534Z|00109|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.534Z|00110|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39698->1.1.1.8:5209 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.534Z|00111|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5209->1.1.1.7:39698 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.534Z|00112|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c134d20 offload.
+2026-11-11T20:10:35.535Z|00113|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.535Z|00114|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49972->1.1.1.8:5223 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.535Z|00115|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5223->1.1.1.7:49972 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.535Z|00116|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c134f30 offload.
+2026-11-11T20:10:35.535Z|00117|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.535Z|00118|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54272->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.535Z|00119|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:54272 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.536Z|00120|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c145190 offload.
+2026-11-11T20:10:35.536Z|00121|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.536Z|00122|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59366->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.536Z|00123|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:59366 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.536Z|00124|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1453a0 offload.
+2026-11-11T20:10:35.536Z|00125|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.536Z|00126|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37458->1.1.1.8:5225 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.536Z|00127|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5225->1.1.1.7:37458 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.536Z|00128|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1455b0 offload.
+2026-11-11T20:10:35.538Z|00129|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.538Z|00130|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38742->1.1.1.8:5217 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.538Z|00131|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5217->1.1.1.7:38742 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.538Z|00132|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1457c0 offload.
+2026-11-11T20:10:35.538Z|00133|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.538Z|00134|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38296->1.1.1.8:5226 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.539Z|00135|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5226->1.1.1.7:38296 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.539Z|00136|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1459d0 offload.
+2026-11-11T20:10:35.539Z|00137|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.539Z|00138|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:45972->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.539Z|00139|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:45972 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.539Z|00140|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a3e30 offload.
+2026-11-11T20:10:35.539Z|00141|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.539Z|00142|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59872->1.1.1.8:5215 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.539Z|00143|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5215->1.1.1.7:59872 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.539Z|00144|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4040 offload.
+2026-11-11T20:10:35.540Z|00145|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.540Z|00146|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49980->1.1.1.8:5223 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.540Z|00147|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5223->1.1.1.7:49980 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.540Z|00148|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4250 offload.
+2026-11-11T20:10:35.541Z|00149|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.541Z|00150|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39704->1.1.1.8:5209 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.541Z|00151|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5209->1.1.1.7:39704 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.541Z|00152|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4460 offload.
+2026-11-11T20:10:35.541Z|00153|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.542Z|00154|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47340->1.1.1.8:5202 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.542Z|00155|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5202->1.1.1.7:47340 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.542Z|00156|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4670 offload.
+2026-11-11T20:10:35.542Z|00157|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.542Z|00158|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:35320->1.1.1.8:5228 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.542Z|00159|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5228->1.1.1.7:35320 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.542Z|00160|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4880 offload.
+2026-11-11T20:10:35.543Z|00161|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.543Z|00162|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:41012->1.1.1.8:5221 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.543Z|00163|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5221->1.1.1.7:41012 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.543Z|00164|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4a90 offload.
+2026-11-11T20:10:35.544Z|00165|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.544Z|00166|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47406->1.1.1.8:5218 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.544Z|00167|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5218->1.1.1.7:47406 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.544Z|00168|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4ca0 offload.
+2026-11-11T20:10:35.545Z|00169|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.545Z|00170|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51366->1.1.1.8:5208 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.545Z|00171|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5208->1.1.1.7:51366 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.545Z|00172|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a4eb0 offload.
+2026-11-11T20:10:35.545Z|00173|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.545Z|00174|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37656->1.1.1.8:5224 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.545Z|00175|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5224->1.1.1.7:37656 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.545Z|00176|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a52d0 offload.
+2026-11-11T20:10:35.546Z|00177|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.546Z|00178|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56402->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.546Z|00179|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5220->1.1.1.7:56402 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.546Z|00180|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a50c0 offload.
+2026-11-11T20:10:35.546Z|00181|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.546Z|00182|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:41026->1.1.1.8:5221 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.546Z|00183|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5221->1.1.1.7:41026 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.546Z|00184|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a56f0 offload.
+2026-11-11T20:10:35.546Z|00185|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.546Z|00186|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39442->1.1.1.8:5227 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.546Z|00187|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5227->1.1.1.7:39442 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.547Z|00188|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a54e0 offload.
+2026-11-11T20:10:35.547Z|00189|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.547Z|00190|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:42406->1.1.1.8:5206 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.547Z|00191|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5206->1.1.1.7:42406 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.547Z|00192|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a5900 offload.
+2026-11-11T20:10:35.549Z|00193|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.549Z|00194|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38306->1.1.1.8:5226 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.549Z|00195|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5226->1.1.1.7:38306 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.549Z|00196|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a5d20 offload.
+2026-11-11T20:10:35.549Z|00197|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.549Z|00198|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54592->1.1.1.8:5214 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.549Z|00199|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5214->1.1.1.7:54592 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.549Z|00200|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a5f30 offload.
+2026-11-11T20:10:35.549Z|00201|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.549Z|00202|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49442->1.1.1.8:5212 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.549Z|00203|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5212->1.1.1.7:49442 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.549Z|00204|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a5b10 offload.
+2026-11-11T20:10:35.549Z|00205|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.549Z|00206|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43152->1.1.1.8:5222 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.549Z|00207|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5222->1.1.1.7:43152 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.549Z|00208|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6140 offload.
+2026-11-11T20:10:35.550Z|00209|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.550Z|00210|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59882->1.1.1.8:5215 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.550Z|00211|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5215->1.1.1.7:59882 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.550Z|00212|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6350 offload.
+2026-11-11T20:10:35.550Z|00213|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.550Z|00214|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47342->1.1.1.8:5202 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.550Z|00215|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5202->1.1.1.7:47342 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.550Z|00216|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6560 offload.
+2026-11-11T20:10:35.552Z|00217|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.552Z|00218|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39448->1.1.1.8:5227 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.552Z|00219|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5227->1.1.1.7:39448 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.552Z|00220|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6770 offload.
+2026-11-11T20:10:35.553Z|00221|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.553Z|00222|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43672->1.1.1.8:5211 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.553Z|00223|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5211->1.1.1.7:43672 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.553Z|00224|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6980 offload.
+2026-11-11T20:10:35.554Z|00225|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.554Z|00226|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37668->1.1.1.8:5224 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.554Z|00227|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5224->1.1.1.7:37668 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.554Z|00228|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6b90 offload.
+2026-11-11T20:10:35.554Z|00229|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.554Z|00230|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37580->1.1.1.8:5201 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.554Z|00231|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5201->1.1.1.7:37580 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.554Z|00232|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6da0 offload.
+2026-11-11T20:10:35.555Z|00233|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.555Z|00234|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47412->1.1.1.8:5218 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.555Z|00235|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5218->1.1.1.7:47412 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.555Z|00236|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a73d0 offload.
+2026-11-11T20:10:35.555Z|00237|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.555Z|00238|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54608->1.1.1.8:5214 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.555Z|00239|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5214->1.1.1.7:54608 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.556Z|00240|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a71c0 offload.
+2026-11-11T20:10:35.556Z|00241|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.556Z|00242|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47352->1.1.1.8:5202 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.556Z|00243|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5202->1.1.1.7:47352 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.556Z|00244|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a75e0 offload.
+2026-11-11T20:10:35.556Z|00245|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.556Z|00246|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60400->1.1.1.8:5213 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.556Z|00247|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5213->1.1.1.7:60400 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.556Z|00248|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a77f0 offload.
+2026-11-11T20:10:35.558Z|00249|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.558Z|00250|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:44672->1.1.1.8:5232 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.558Z|00251|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5232->1.1.1.7:44672 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.558Z|00252|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8030 offload.
+2026-11-11T20:10:35.558Z|00253|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.558Z|00254|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37676->1.1.1.8:5224 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.558Z|00255|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5224->1.1.1.7:37676 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.558Z|00256|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a7c10 offload.
+2026-11-11T20:10:35.558Z|00257|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.558Z|00258|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51370->1.1.1.8:5208 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.558Z|00259|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5208->1.1.1.7:51370 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.558Z|00260|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a7a00 offload.
+2026-11-11T20:10:35.558Z|00261|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.558Z|00262|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59132->1.1.1.8:5231 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.558Z|00263|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5231->1.1.1.7:59132 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.558Z|00264|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a7e20 offload.
+2026-11-11T20:10:35.559Z|00265|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.559Z|00266|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51172->1.1.1.8:5230 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.560Z|00267|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5230->1.1.1.7:51172 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.560Z|00268|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8660 offload.
+2026-11-11T20:10:35.560Z|00269|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.560Z|00270|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38744->1.1.1.8:5217 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.560Z|00271|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5217->1.1.1.7:38744 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.560Z|00272|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8870 offload.
+2026-11-11T20:10:35.560Z|00273|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.560Z|00274|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49458->1.1.1.8:5212 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.560Z|00275|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5212->1.1.1.7:49458 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.560Z|00276|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8450 offload.
+2026-11-11T20:10:35.560Z|00277|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.560Z|00278|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47434->1.1.1.8:5219 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.560Z|00279|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5219->1.1.1.7:47434 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.560Z|00280|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8c90 offload.
+2026-11-11T20:10:35.560Z|00281|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.560Z|00282|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43676->1.1.1.8:5211 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.560Z|00283|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5211->1.1.1.7:43676 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.560Z|00284|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8a80 offload.
+2026-11-11T20:10:35.562Z|00285|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.562Z|00286|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56408->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.562Z|00287|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5220->1.1.1.7:56408 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.562Z|00288|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8240 offload.
+2026-11-11T20:10:35.562Z|00289|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.562Z|00290|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:48116->1.1.1.8:5205 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.562Z|00291|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5205->1.1.1.7:48116 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.562Z|00292|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a8ea0 offload.
+2026-11-11T20:10:35.562Z|00293|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.562Z|00294|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54284->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.562Z|00295|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:54284 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.562Z|00296|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a94d0 offload.
+2026-11-11T20:10:35.562Z|00297|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.562Z|00298|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43156->1.1.1.8:5222 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.562Z|00299|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5222->1.1.1.7:43156 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.562Z|00300|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a90b0 offload.
+2026-11-11T20:10:35.562Z|00301|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.562Z|00302|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39718->1.1.1.8:5209 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.562Z|00303|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5209->1.1.1.7:39718 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.562Z|00304|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a92c0 offload.
+2026-11-11T20:10:35.565Z|00305|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00306|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59380->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00307|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:59380 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00308|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a96e0 offload.
+2026-11-11T20:10:35.565Z|00309|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00310|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34802->1.1.1.8:5203 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00311|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5203->1.1.1.7:34802 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00312|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a9d10 offload.
+2026-11-11T20:10:35.565Z|00313|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00314|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:35336->1.1.1.8:5228 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00315|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5228->1.1.1.7:35336 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00316|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a98f0 offload.
+2026-11-11T20:10:35.565Z|00317|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00318|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:53382->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00319|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:53382 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00320|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aa130 offload.
+2026-11-11T20:10:35.565Z|00321|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00322|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39450->1.1.1.8:5227 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00323|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5227->1.1.1.7:39450 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00324|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aa340 offload.
+2026-11-11T20:10:35.565Z|00325|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00326|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49992->1.1.1.8:5223 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00327|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5223->1.1.1.7:49992 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00328|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a9b00 offload.
+2026-11-11T20:10:35.565Z|00329|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00330|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60416->1.1.1.8:5213 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00331|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5213->1.1.1.7:60416 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00332|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aa550 offload.
+2026-11-11T20:10:35.565Z|00333|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00334|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54618->1.1.1.8:5214 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.565Z|00335|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5214->1.1.1.7:54618 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.565Z|00336|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aa970 offload.
+2026-11-11T20:10:35.565Z|00337|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.565Z|00338|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:45984->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.566Z|00339|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:45984 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.566Z|00340|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a9f20 offload.
+2026-11-11T20:10:35.567Z|00341|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.567Z|00342|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59148->1.1.1.8:5231 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.567Z|00343|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5231->1.1.1.7:59148 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.567Z|00344|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aa760 offload.
+2026-11-11T20:10:35.567Z|00345|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.567Z|00346|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37472->1.1.1.8:5225 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.567Z|00347|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5225->1.1.1.7:37472 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.567Z|00348|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aab80 offload.
+2026-11-11T20:10:35.567Z|00349|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.567Z|00350|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54296->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.567Z|00351|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:54296 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.567Z|00352|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aafa0 offload.
+2026-11-11T20:10:35.568Z|00353|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.568Z|00354|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:44686->1.1.1.8:5232 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.568Z|00355|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5232->1.1.1.7:44686 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.568Z|00356|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0aad90 offload.
+2026-11-11T20:10:35.568Z|00357|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.568Z|00358|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38756->1.1.1.8:5217 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.568Z|00359|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5217->1.1.1.7:38756 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.568Z|00360|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0ab3c0 offload.
+2026-11-11T20:10:35.568Z|00361|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.568Z|00362|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51386->1.1.1.8:5208 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.568Z|00363|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5208->1.1.1.7:51386 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.568Z|00364|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0ab5d0 offload.
+2026-11-11T20:10:35.568Z|00365|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.568Z|00366|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47360->1.1.1.8:5202 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.568Z|00367|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5202->1.1.1.7:47360 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.568Z|00368|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0ab9f0 offload.
+2026-11-11T20:10:35.568Z|00369|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.568Z|00370|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59888->1.1.1.8:5215 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.568Z|00371|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5215->1.1.1.7:59888 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.568Z|00372|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0ab1b0 offload.
+2026-11-11T20:10:35.568Z|00373|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.568Z|00374|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56424->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.568Z|00375|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5220->1.1.1.7:56424 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.568Z|00376|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0ab7e0 offload.
+2026-11-11T20:10:35.568Z|00377|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.568Z|00378|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:48118->1.1.1.8:5205 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.568Z|00379|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5205->1.1.1.7:48118 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.568Z|00380|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0abc00 offload.
+2026-11-11T20:10:35.569Z|00381|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.569Z|00382|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:45988->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.569Z|00383|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:45988 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.569Z|00384|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c145be0 offload.
+2026-11-11T20:10:35.569Z|00385|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.569Z|00386|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49462->1.1.1.8:5212 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.569Z|00387|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5212->1.1.1.7:49462 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.569Z|00388|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c145df0 offload.
+2026-11-11T20:10:35.569Z|00389|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.569Z|00390|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47448->1.1.1.8:5219 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.569Z|00391|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5219->1.1.1.7:47448 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.569Z|00392|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146210 offload.
+2026-11-11T20:10:35.571Z|00393|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.571Z|00394|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:42410->1.1.1.8:5206 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.571Z|00395|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5206->1.1.1.7:42410 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.571Z|00396|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146000 offload.
+2026-11-11T20:10:35.571Z|00397|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.571Z|00398|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59890->1.1.1.8:5215 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.571Z|00399|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5215->1.1.1.7:59890 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.571Z|00400|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146420 offload.
+2026-11-11T20:10:35.571Z|00401|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.571Z|00402|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38320->1.1.1.8:5226 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.571Z|00403|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5226->1.1.1.7:38320 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.571Z|00404|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0a6fb0 offload.
+2026-11-11T20:10:35.571Z|00405|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.571Z|00406|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37688->1.1.1.8:5224 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.571Z|00407|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5224->1.1.1.7:37688 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.571Z|00408|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146630 offload.
+2026-11-11T20:10:35.572Z|00409|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.572Z|00410|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38768->1.1.1.8:5217 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.572Z|00411|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5217->1.1.1.7:38768 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.572Z|00412|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146a50 offload.
+2026-11-11T20:10:35.573Z|00413|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.573Z|00414|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:48122->1.1.1.8:5205 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.573Z|00415|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5205->1.1.1.7:48122 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.573Z|00416|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146c60 offload.
+2026-11-11T20:10:35.573Z|00417|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.573Z|00418|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51186->1.1.1.8:5230 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.573Z|00419|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5230->1.1.1.7:51186 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.573Z|00420|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146840 offload.
+2026-11-11T20:10:35.574Z|00421|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.574Z|00422|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:53398->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.574Z|00423|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:53398 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.574Z|00424|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c146e70 offload.
+2026-11-11T20:10:35.574Z|00425|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.574Z|00426|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:41034->1.1.1.8:5221 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.574Z|00427|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5221->1.1.1.7:41034 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.574Z|00428|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c147080 offload.
+2026-11-11T20:10:35.575Z|00429|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.575Z|00430|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43684->1.1.1.8:5211 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.575Z|00431|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5211->1.1.1.7:43684 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.575Z|00432|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c147290 offload.
+2026-11-11T20:10:35.575Z|00433|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.575Z|00434|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:50702->1.1.1.8:5204 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.575Z|00435|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5204->1.1.1.7:50702 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.575Z|00436|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1474a0 offload.
+2026-11-11T20:10:35.575Z|00437|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.575Z|00438|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60422->1.1.1.8:5213 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.575Z|00439|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5213->1.1.1.7:60422 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.575Z|00440|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1476b0 offload.
+2026-11-11T20:10:35.576Z|00441|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.576Z|00442|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39454->1.1.1.8:5227 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.576Z|00443|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5227->1.1.1.7:39454 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.576Z|00444|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1478c0 offload.
+2026-11-11T20:10:35.576Z|00445|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.576Z|00446|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37482->1.1.1.8:5225 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.576Z|00447|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5225->1.1.1.7:37482 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.576Z|00448|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c147ad0 offload.
+2026-11-11T20:10:35.576Z|00449|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.576Z|00450|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39724->1.1.1.8:5209 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.576Z|00451|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5209->1.1.1.7:39724 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.576Z|00452|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c147ce0 offload.
+2026-11-11T20:10:35.577Z|00453|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.577Z|00454|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37586->1.1.1.8:5201 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.577Z|00455|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5201->1.1.1.7:37586 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.577Z|00456|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c147ef0 offload.
+2026-11-11T20:10:35.578Z|00457|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.578Z|00458|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:35344->1.1.1.8:5228 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.578Z|00459|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5228->1.1.1.7:35344 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.578Z|00460|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148100 offload.
+2026-11-11T20:10:35.578Z|00461|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.578Z|00462|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47374->1.1.1.8:5202 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.578Z|00463|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5202->1.1.1.7:47374 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.578Z|00464|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148310 offload.
+2026-11-11T20:10:35.579Z|00465|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.579Z|00466|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47428->1.1.1.8:5218 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.579Z|00467|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5218->1.1.1.7:47428 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.579Z|00468|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148520 offload.
+2026-11-11T20:10:35.580Z|00469|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.580Z|00470|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54312->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.580Z|00471|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:54312 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.580Z|00472|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148730 offload.
+2026-11-11T20:10:35.580Z|00473|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.580Z|00474|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34812->1.1.1.8:5203 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.580Z|00475|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5203->1.1.1.7:34812 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.580Z|00476|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148940 offload.
+2026-11-11T20:10:35.581Z|00477|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.581Z|00478|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59156->1.1.1.8:5231 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.581Z|00479|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5231->1.1.1.7:59156 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.581Z|00480|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148b50 offload.
+2026-11-11T20:10:35.581Z|00481|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.581Z|00482|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51394->1.1.1.8:5208 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.581Z|00483|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5208->1.1.1.7:51394 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.581Z|00484|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148d60 offload.
+2026-11-11T20:10:35.582Z|00485|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.582Z|00486|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47438->1.1.1.8:5218 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.582Z|00487|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5218->1.1.1.7:47438 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.582Z|00488|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c148f70 offload.
+2026-11-11T20:10:35.583Z|00489|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.583Z|00490|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:50004->1.1.1.8:5223 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.583Z|00491|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5223->1.1.1.7:50004 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.583Z|00492|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c149180 offload.
+2026-11-11T20:10:35.584Z|00493|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.585Z|00494|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59158->1.1.1.8:5231 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.585Z|00495|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5231->1.1.1.7:59158 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.585Z|00496|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1495a0 offload.
+2026-11-11T20:10:35.585Z|00497|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.585Z|00498|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:44698->1.1.1.8:5232 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.585Z|00499|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5232->1.1.1.7:44698 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.585Z|00500|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c149390 offload.
+2026-11-11T20:10:35.585Z|00501|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.585Z|00502|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:41038->1.1.1.8:5221 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.585Z|00503|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5221->1.1.1.7:41038 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.586Z|00504|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1497b0 offload.
+2026-11-11T20:10:35.586Z|00505|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.586Z|00506|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54634->1.1.1.8:5214 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.586Z|00507|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5214->1.1.1.7:54634 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.586Z|00508|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1499c0 offload.
+2026-11-11T20:10:35.587Z|00509|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.587Z|00510|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37592->1.1.1.8:5201 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.587Z|00511|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5201->1.1.1.7:37592 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.587Z|00512|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c149bd0 offload.
+2026-11-11T20:10:35.587Z|00513|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.587Z|00514|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47456->1.1.1.8:5219 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.587Z|00515|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5219->1.1.1.7:47456 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.587Z|00516|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c149de0 offload.
+2026-11-11T20:10:35.587Z|00517|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.587Z|00518|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56432->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.587Z|00519|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5220->1.1.1.7:56432 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.587Z|00520|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c149ff0 offload.
+2026-11-11T20:10:35.589Z|00521|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.589Z|00522|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:46004->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.589Z|00523|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:46004 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.589Z|00524|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14a200 offload.
+2026-11-11T20:10:35.589Z|00525|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.589Z|00526|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:42416->1.1.1.8:5206 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.589Z|00527|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5206->1.1.1.7:42416 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.589Z|00528|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14a410 offload.
+2026-11-11T20:10:35.590Z|00529|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.590Z|00530|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:35356->1.1.1.8:5228 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.590Z|00531|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5228->1.1.1.7:35356 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.590Z|00532|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14a620 offload.
+2026-11-11T20:10:35.590Z|00533|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.590Z|00534|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43160->1.1.1.8:5222 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.590Z|00535|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5222->1.1.1.7:43160 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.590Z|00536|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14a830 offload.
+2026-11-11T20:10:35.590Z|00537|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.590Z|00538|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59386->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.590Z|00539|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:59386 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.590Z|00540|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14aa40 offload.
+2026-11-11T20:10:35.592Z|00541|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.592Z|00542|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:50716->1.1.1.8:5204 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.592Z|00543|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5204->1.1.1.7:50716 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.592Z|00544|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14ac50 offload.
+2026-11-11T20:10:35.593Z|00545|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.593Z|00546|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:43696->1.1.1.8:5211 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.593Z|00547|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5211->1.1.1.7:43696 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.593Z|00548|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14b280 offload.
+2026-11-11T20:10:35.594Z|00549|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.594Z|00550|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59904->1.1.1.8:5215 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.594Z|00551|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5215->1.1.1.7:59904 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.594Z|00552|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14b8b0 offload.
+2026-11-11T20:10:35.594Z|00553|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.594Z|00554|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34814->1.1.1.8:5203 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.594Z|00555|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5203->1.1.1.7:34814 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.594Z|00556|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14bac0 offload.
+2026-11-11T20:10:35.594Z|00557|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.594Z|00558|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:46020->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.594Z|00559|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:46020 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.594Z|00560|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14ae60 offload.
+2026-11-11T20:10:35.594Z|00561|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.594Z|00562|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37594->1.1.1.8:5201 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.594Z|00563|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5201->1.1.1.7:37594 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.594Z|00564|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14b070 offload.
+2026-11-11T20:10:35.594Z|00565|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.594Z|00566|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:53412->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.594Z|00567|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:53412 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.594Z|00568|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14b6a0 offload.
+2026-11-11T20:10:35.594Z|00569|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.594Z|00570|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51400->1.1.1.8:5208 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.594Z|00571|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5208->1.1.1.7:51400 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.594Z|00572|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14b490 offload.
+2026-11-11T20:10:35.598Z|00573|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.598Z|00574|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:50732->1.1.1.8:5204 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.598Z|00575|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5204->1.1.1.7:50732 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.598Z|00576|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14bee0 offload.
+2026-11-11T20:10:35.598Z|00577|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.598Z|00578|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:48124->1.1.1.8:5205 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.598Z|00579|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5205->1.1.1.7:48124 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.598Z|00580|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14bcd0 offload.
+2026-11-11T20:10:35.599Z|00581|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.599Z|00582|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:49474->1.1.1.8:5212 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.599Z|00583|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5212->1.1.1.7:49474 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.599Z|00584|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14c510 offload.
+2026-11-11T20:10:35.599Z|00585|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.599Z|00586|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:59394->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.599Z|00587|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:59394 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.599Z|00588|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14c300 offload.
+2026-11-11T20:10:35.599Z|00589|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.599Z|00590|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54316->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.599Z|00591|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:54316 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.599Z|00592|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14c0f0 offload.
+2026-11-11T20:10:35.604Z|00593|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.604Z|00594|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:42422->1.1.1.8:5206 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.604Z|00595|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5206->1.1.1.7:42422 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.604Z|00596|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14c930 offload.
+2026-11-11T20:10:35.604Z|00597|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.604Z|00598|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38326->1.1.1.8:5226 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.604Z|00599|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5226->1.1.1.7:38326 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.604Z|00600|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14c720 offload.
+2026-11-11T20:10:35.604Z|00601|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.604Z|00602|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:53426->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.604Z|00603|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:53426 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.604Z|00604|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14d590 offload.
+2026-11-11T20:10:35.604Z|00605|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.604Z|00606|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:37608->1.1.1.8:5201 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.605Z|00607|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5201->1.1.1.7:37608 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.605Z|00608|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14cb40 offload.
+2026-11-11T20:10:35.605Z|00609|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.605Z|00610|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:39738->1.1.1.8:5209 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:35.605Z|00611|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5209->1.1.1.7:39738 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:35.605Z|00612|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c14d7a0 offload.
+2026-11-11T20:10:35.626Z|00613|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 188 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:35.626Z|00614|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.725Z|00615|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 679 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:35.725Z|00616|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.826Z|00617|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 723 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:35.826Z|00618|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:35.927Z|00619|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 691 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:35.927Z|00620|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:36.000Z|00621|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:36:000896][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:36.001Z|00622|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:36:001340][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:36.001Z|00623|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:36:001411][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:36.001Z|00624|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:36:001538][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:36.001Z|00625|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:36:001578][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:36.027Z|00626|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 755 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:36.027Z|00627|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:36.126Z|00628|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 743 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:36.126Z|00629|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:36.226Z|00630|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 651 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:36.226Z|00631|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:36.328Z|00632|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 407 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:36.329Z|00633|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:36.427Z|00634|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 275 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:36.428Z|00635|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:36.555Z|00636|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 99 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:36.555Z|00637|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:37.294Z|00638|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:37:294514][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:37.294Z|00639|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 79 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:37.294Z|00640|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:37.294Z|00641|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:53642->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:37.294Z|00642|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:53642 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:37.294Z|00643|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1e7850 offload.
+2026-11-11T20:10:37.420Z|00644|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:37:420820][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:37.420Z|00645|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:37.420Z|00646|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:48412->1.1.1.8:5205 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:37.421Z|00647|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5205->1.1.1.7:48412 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:37.421Z|00648|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1f3e50 offload.
+2026-11-11T20:10:37.422Z|00649|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:37:422776][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:37.423Z|00650|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:37:423440][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:37.423Z|00651|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:37:423522][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:37.429Z|00652|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 64 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:37.430Z|00653|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:37.529Z|00654|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 207 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:37.529Z|00655|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:37.626Z|00656|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 211 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:37.627Z|00657|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:37.729Z|00658|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 107 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:37.729Z|00659|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:38.317Z|00660|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:38:317042][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:38.317Z|00661|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:38.317Z|00662|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:38.317Z|00663|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:53652->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:38.317Z|00664|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:53652 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:38.317Z|00665|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c1fba10 offload.
+2026-11-11T20:10:38.321Z|00666|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:38:321151][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:38.321Z|00667|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:38.325Z|00668|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:38:325406][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:38.510Z|00669|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:38:510035][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:38.510Z|00670|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:38.510Z|00671|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:38.510Z|00672|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60198->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:38.511Z|00673|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:38:511823][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:38.574Z|00674|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 18 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:38.574Z|00675|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:38.639Z|00676|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:38.640Z|00677|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:38.725Z|00678|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 139 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:38.725Z|00679|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:39.342Z|00680|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:39:342832][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:39.342Z|00681|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 47 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:39.342Z|00682|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:39.343Z|00683|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55284->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:39.343Z|00684|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:55284 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:39.343Z|00685|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c20f390 offload.
+2026-11-11T20:10:39.351Z|00686|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:39:351310][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:39.351Z|00687|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:39.351Z|00688|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55286->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:39.362Z|00689|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:39:362217][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:39.472Z|00690|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:39:472756][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:39.472Z|00691|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 6 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:39.472Z|00692|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:39.483Z|00693|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:39:483677][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:39.535Z|00694|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:39.535Z|00695|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:39.728Z|00696|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 31 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:39.728Z|00697|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:39.728Z|00698|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:52254->1.1.1.8:5208 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:39.827Z|00699|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 118 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:39.827Z|00700|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:40.443Z|00701|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:40:443835][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:40.443Z|00702|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 27 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:40.444Z|00703|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:40.444Z|00704|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55310->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:40.444Z|00705|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:55310 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:40.444Z|00706|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c217090 offload.
+2026-11-11T20:10:40.452Z|00707|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:40:452400][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:40.452Z|00708|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:40.452Z|00709|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55324->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:40.622Z|00710|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:40:622260][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:40.622Z|00711|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 2 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:40.622Z|00712|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:40.622Z|00713|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:40:622932][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:40.623Z|00714|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:40:623506][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:40.637Z|00715|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 23 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:40.637Z|00716|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:40.726Z|00717|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 39 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:40.726Z|00718|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:40.858Z|00719|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 23 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:40.858Z|00720|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:40.948Z|00721|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 19 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:40.948Z|00722|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:41.116Z|00723|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:41:116555][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:41.116Z|00724|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:41.116Z|00725|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:41.584Z|00726|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:41:584314][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:41.584Z|00727|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:41.584Z|00728|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:41.584Z|00729|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:54614->1.1.1.8:5224 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:41.584Z|00730|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5224->1.1.1.7:54614 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:41.584Z|00731|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c2174b0 offload.
+2026-11-11T20:10:41.584Z|00732|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:41:584582][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:41.584Z|00733|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:41.712Z|00734|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:41:712448][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:41.712Z|00735|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:41.712Z|00736|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:41.712Z|00737|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:41:712668][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:41.735Z|00738|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 23 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:41.735Z|00739|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:41.778Z|00143|memory|INFO|181960 kB peak resident set size after 10.0 seconds
+2026-11-11T20:10:41.778Z|00144|memory|INFO|idl-cells-Open_vSwitch:212 ports:3 revalidators:4 rules:10 udpif keys:22
+2026-11-11T20:10:41.835Z|00740|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 39 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:41.835Z|00741|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:41.930Z|00742|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 47 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:41.930Z|00743|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:42.225Z|00744|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:42:225563][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:42.225Z|00745|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 11 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:42.225Z|00746|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:42.225Z|00747|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47738->1.1.1.8:5203 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:42.225Z|00748|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5203->1.1.1.7:47738 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:42.543Z|00749|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:42:543591][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:42.543Z|00750|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 1 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:42.543Z|00751|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:42.543Z|00752|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55328->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:42.543Z|00753|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:55328 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:42.550Z|00754|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:42:550561][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:42.556Z|00755|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:42:556814][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:42.741Z|00756|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:42:741951][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:42.742Z|00757|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 9 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:42.742Z|00758|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:42.742Z|00759|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60208->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:42.865Z|00760|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 6 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:42.865Z|00761|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:42.934Z|00762|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 27 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:42.934Z|00763|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:43.253Z|00764|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:43:253453][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:43.253Z|00765|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 23 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:43.253Z|00766|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:43.253Z|00767|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:57824->1.1.1.8:5214 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:43.253Z|00768|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5214->1.1.1.7:57824 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:43.760Z|00769|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:43:760199][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:43.760Z|00770|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 1 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:43.760Z|00771|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:43.760Z|00772|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60224->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:43.760Z|00773|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:60224 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:43.760Z|00774|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c225160 offload.
+2026-11-11T20:10:43.760Z|00775|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:43:760452][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:43.760Z|00776|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:43.777Z|00777|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:43:777808][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:43.784Z|00778|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:43:784955][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:43.850Z|00779|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 11 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:43.850Z|00780|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:43.951Z|00781|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:43.951Z|00782|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:44.019Z|00783|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:44:019326][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:44.019Z|00784|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:44:019430][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:44.054Z|00785|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:44:054924][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:44.055Z|00786|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 15 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:44.055Z|00787|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:44.080Z|00788|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:44:080387][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:44.080Z|00789|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:44:080455][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:44.850Z|00790|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 11 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:44.850Z|00791|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:44.850Z|00792|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:51952->1.1.1.8:5218 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:44.850Z|00793|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5218->1.1.1.7:51952 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:44.850Z|00794|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c221380 offload.
+2026-11-11T20:10:44.852Z|00795|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:44.852Z|00796|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38114->1.1.1.8:5209 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:44.852Z|00797|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5209->1.1.1.7:38114 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:44.852Z|00798|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c221170 offload.
+2026-11-11T20:10:44.936Z|00799|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 32 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:44.936Z|00800|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:45.044Z|00801|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:45:044910][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:45.045Z|00802|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:45.045Z|00803|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:45.109Z|00804|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:45:109064][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:45.123Z|00805|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:45:123979][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:45.144Z|00806|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:45:144879][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:45.144Z|00807|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 11 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:45.145Z|00808|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:45.297Z|00809|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:45:297359][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:45.297Z|00810|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:45.297Z|00811|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:45.330Z|00812|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:45.330Z|00813|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:45.617Z|00814|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:45.617Z|00815|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:45.617Z|00816|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55352->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:45.812Z|00817|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 2 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:45.813Z|00818|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:45.813Z|00819|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60240->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:45.873Z|00820|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 2 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:45.873Z|00821|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:46.004Z|00822|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:46:004678][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:46.004Z|00823|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:46.004Z|00824|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:46.010Z|00825|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:46:010191][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:46.104Z|00826|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:46:104825][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:46.104Z|00827|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:46.104Z|00828|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:46.130Z|00829|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:46:130607][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:46.130Z|00830|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:46.130Z|00831|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:46.137Z|00832|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:46:137023][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:46.715Z|00833|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 39 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:46.715Z|00834|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:46.715Z|00835|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55368->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:46.715Z|00836|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:55368 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:46.715Z|00837|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c009560 offload.
+2026-11-11T20:10:46.776Z|00838|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:46.776Z|00839|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55382->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:47.026Z|00840|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:47:026764][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:47.026Z|00841|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 2 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:47.026Z|00842|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:47.026Z|00843|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55330->1.1.1.8:5219 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:47.026Z|00844|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5219->1.1.1.7:55330 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:47.038Z|00845|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:47:038626][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:47.063Z|00846|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:47:063623][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:47.096Z|00847|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:47:096828][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:47.096Z|00848|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:47:096909][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:47.156Z|00849|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 17 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:47.156Z|00850|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:47.236Z|00851|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 19 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:47.236Z|00852|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:47.349Z|00853|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 39 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:47.349Z|00854|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:47.794Z|00855|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:47.794Z|00856|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:47.794Z|00857|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:55394->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:47.794Z|00858|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:55394 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:47.794Z|00859|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c229780 offload.
+2026-11-11T20:10:48.114Z|00860|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:48:114276][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:48.114Z|00861|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:48.114Z|00862|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:47496->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:48.114Z|00863|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:47496 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:48.114Z|00864|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:48:114472][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:48.180Z|00865|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:48:180281][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:48.180Z|00866|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 5 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:48.180Z|00867|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:48.306Z|00868|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:48:306567][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:48.306Z|00869|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:48.306Z|00870|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:48.306Z|00871|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:48:306822][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:48.375Z|00872|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:48.375Z|00873|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:48.821Z|00874|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:48.821Z|00875|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:48.821Z|00876|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34240->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:48.821Z|00877|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:34240 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:48.821Z|00878|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22c2d0 offload.
+2026-11-11T20:10:48.952Z|00879|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:48.952Z|00880|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60248->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:49.001Z|00881|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:49:001966][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:49.137Z|00882|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:49:137212][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:49.137Z|00883|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 6 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:49.137Z|00884|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:49.137Z|00885|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60224->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:49.138Z|00886|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:49:138754][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:49.322Z|00887|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:49:322953][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:49.323Z|00888|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 6 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:49.323Z|00889|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:49.331Z|00890|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:49:331930][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:49.332Z|00891|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:49.332Z|00892|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:49.460Z|00893|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:49.460Z|00894|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:50.101Z|00895|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:50:101621][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:50.101Z|00896|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 7 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:50.101Z|00897|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:50.101Z|00898|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:45864->1.1.1.8:5210 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:50.101Z|00899|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5210->1.1.1.7:45864 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:50.101Z|00900|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22cf30 offload.
+2026-11-11T20:10:50.480Z|00901|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:50:480893][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:50.481Z|00902|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:50.481Z|00903|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56296->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:50.481Z|00904|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5220->1.1.1.7:56296 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:50.481Z|00905|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22d560 offload.
+2026-11-11T20:10:50.514Z|00906|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:50:514102][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:50.514Z|00907|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:50.514Z|00908|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56310->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:50.549Z|00909|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:50:549790][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:50.549Z|00910|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 2 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:50.549Z|00911|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:51.239Z|00912|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:51:239629][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:51.239Z|00913|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 3 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:51.239Z|00914|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:51.239Z|00915|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:56322->1.1.1.8:5220 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:51.239Z|00916|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5220->1.1.1.7:56322 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:51.239Z|00917|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22dfb0 offload.
+2026-11-11T20:10:51.285Z|00918|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:51:285081][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:51.285Z|00919|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:51.285Z|00920|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:58082->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:51.285Z|00921|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:58082 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:51.895Z|00922|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:51:895435][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:51.895Z|00923|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 1 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:51.895Z|00924|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:51.895Z|00925|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60248->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:51.895Z|00926|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:60248 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:51.895Z|00927|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22db90 offload.
+2026-11-11T20:10:51.997Z|00928|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:51:997358][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:51.997Z|00929|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:51.997Z|00930|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:60254->1.1.1.8:5216 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:51.997Z|00931|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5216->1.1.1.7:60254 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:52.056Z|00932|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:52:056157][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:52.056Z|00933|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 1 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:52.056Z|00934|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:52.075Z|00935|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:52:075379][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:52.116Z|00936|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:52:116938][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:52.405Z|00937|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:52:405226][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:52.405Z|00938|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 11 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:52.405Z|00939|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:52.405Z|00940|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:52576->1.1.1.8:5228 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:52.405Z|00941|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5228->1.1.1.7:52576 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:53.370Z|00942|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:53:370564][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:53.370Z|00943|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 1 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:53.370Z|00944|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:53.370Z|00945|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:58096->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:53.370Z|00946|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:58096 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:53.370Z|00947|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22e3d0 offload.
+2026-11-11T20:10:53.429Z|00948|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:53:429362][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:53.429Z|00949|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:53.429Z|00950|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38946->1.1.1.8:5228 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:53.429Z|00951|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5228->1.1.1.7:38946 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:53.429Z|00952|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22ee20 offload.
+2026-11-11T20:10:53.583Z|00953|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:53:583814][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:53.583Z|00954|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:53.584Z|00955|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:38948->1.1.1.8:5228 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:53.584Z|00956|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5228->1.1.1.7:38948 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:53.584Z|00957|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22f240 offload.
+2026-11-11T20:10:53.623Z|00958|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:53:623127][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:54.516Z|00959|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:54:516207][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:54.516Z|00960|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 4 log messages in last 0 seconds (most recently, 0 seconds ago) due to excessive rate
+2026-11-11T20:10:54.516Z|00961|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:54.516Z|00962|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34246->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:54.516Z|00963|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:34246 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:54.516Z|00964|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22d350 offload.
+2026-11-11T20:10:54.516Z|00965|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:54:516485][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:54.516Z|00966|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:54.516Z|00967|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:58098->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:54.516Z|00968|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:58098 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:54.516Z|00969|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22f030 offload.
+2026-11-11T20:10:54.686Z|00970|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:54:686658][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:54.686Z|00971|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:54.686Z|00972|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34248->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:54.686Z|00973|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:34248 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:55.731Z|00974|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:55:731846][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:55.731Z|00975|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 1 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:55.731Z|00976|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:55.731Z|00977|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34250->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:55.731Z|00978|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:34250 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:55.732Z|00979|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0f4800 offload.
+2026-11-11T20:10:55.732Z|00980|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:55:732023][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:55.732Z|00981|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:55.732Z|00982|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:58100->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:55.732Z|00983|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:58100 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:55.732Z|00984|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0f45f0 offload.
+2026-11-11T20:10:55.757Z|00985|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:55:757524][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:55.757Z|00986|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:55.757Z|00987|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34252->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:55.757Z|00988|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:34252 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:55.775Z|00989|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:55:775218][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:56.761Z|00990|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:56:761777][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:56.761Z|00991|dpdk_offload_doca(pmd-c01/id:9)|ERR|Dropped 5 log messages in last 1 seconds (most recently, 1 seconds ago) due to excessive rate
+2026-11-11T20:10:56.761Z|00992|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:56.761Z|00993|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:58114->1.1.1.8:5207 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:56.761Z|00994|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5207->1.1.1.7:58114 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:56.762Z|00995|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c0f4a10 offload.
+2026-11-11T20:10:56.819Z|00996|ovs_doca(pmd-c01/id:9)|WARN|[2026-11-11 20:10:56:819916][1358436032][DOCA][ERR][FLOW][ct_worker_rule.c:802] Thread 0 table 0 full, connections 4300/2304
+2026-11-11T20:10:56.820Z|00997|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0: failed to insert DOCA-CT entry: 24 (No more space in resource)
+2026-11-11T20:10:56.820Z|00998|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.7:34264->1.1.1.8:5229 zone_map=5 mark=0x00000000 label=0x00000000 state=0x22
+2026-11-11T20:10:56.820Z|00999|dpdk_offload_doca(pmd-c01/id:9)|ERR|conn create failed: zone 5 proto 6 1.1.1.8:5229->1.1.1.7:34264 zone_map=5 mark=0x00000000 label=0x00000000 state=0x2a
+2026-11-11T20:10:56.820Z|01000|dpdk_offload_doca(pmd-c01/id:9)|ERR|pf0vf0/pf0: Failed to insert connection 0x78563c22f660 offload.
+2026-11-11T20:11:15.258Z|00145|dpif_doca|WARN|Reconfiguring PMD threads requires restarting the daemon. Change to PMD coremask is ignored.
+2026-11-11T20:11:15.474Z|00146|bridge|INFO|bridge br-phy: deleted interface br-phy on port 65534
+2026-11-11T20:11:15.474Z|00147|bridge|INFO|bridge br-phy: deleted interface pf0vf0 on port 2
+2026-11-11T20:11:15.475Z|00148|bridge|INFO|bridge br-phy: deleted interface pf0 on port 1
+2026-11-11T20:11:15.475Z|00149|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T20:11:15.569Z|00150|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T20:11:15.571Z|00151|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T20:11:15.573Z|00152|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T20:11:15.816Z|00153|ovs_doca|INFO|pf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-11T20:11:16.118Z|00154|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' has been removed
+2026-11-11T20:11:16.119Z|00155|netdev_doca_ext|INFO|Destroyed dev-cache. 8 entries
+2026-11-11T20:11:16.184Z|01001|netdev_offload(pmd-c01/id:9)|INFO|releasing offload thread ID 2
+2026-11-11T20:11:16.184Z|01002|dpdk(pmd-c01/id:9)|INFO|PMD thread released DPDK lcore 1.
+2026-11-11T20:11:16.185Z|00003|netdev_offload(pmd-c02/id:10)|INFO|releasing offload thread ID 3
+2026-11-11T20:11:16.185Z|00004|dpdk(pmd-c02/id:10)|INFO|PMD thread released DPDK lcore 2.
+2026-11-11T20:11:17.487Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-11T20:11:17.490Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-11T20:11:17.490Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-11T20:11:17.490Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-11T20:11:17.490Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-11T20:11:17.492Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-11T20:11:17.492Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-11T20:11:17.492Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-11T20:11:17.492Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-11T20:11:17.492Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-11T20:11:17.492Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-11T20:11:17.492Z|00012|ovs_doca|INFO|[2026-11-11 20:11:17:492176][2564367296][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-11T20:11:17.492Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-11T20:11:17.492Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-11T20:11:17.492Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-11T20:11:17.492Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-18697 --in-memory --lcores 0@0.
+2026-11-11T20:11:17.500Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-11T20:11:17.500Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-11T20:11:17.500Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-11T20:11:17.502Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-11T20:11:17.502Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-11T20:11:17.605Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-11T20:11:17.605Z|00023|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-11T20:11:17.605Z|00024|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-11T20:11:17.605Z|00025|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-11T20:11:17.623Z|00026|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-11T20:11:17.623Z|00027|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-11T20:11:17.623Z|00028|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-11T20:11:17.625Z|00029|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-11T20:11:17.625Z|00030|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-11T20:11:17.633Z|00031|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-11T20:11:26.858Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-11T20:11:26.861Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-11T20:11:26.861Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-11T20:11:26.861Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-11T20:11:26.861Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-11T20:11:26.862Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-11T20:11:26.862Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-11T20:11:26.862Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-11T20:11:26.862Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-11T20:11:26.862Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-11T20:11:26.862Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-11T20:11:26.862Z|00012|ovs_doca|INFO|[2026-11-11 20:11:26:862840][2160149440][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-11T20:11:26.862Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-11T20:11:26.862Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-11T20:11:26.862Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-11T20:11:26.862Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-19054 --in-memory --lcores 0@0.
+2026-11-11T20:11:26.871Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-11T20:11:26.871Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-11T20:11:26.871Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-11T20:11:26.873Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-11T20:11:26.873Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-11T20:11:26.976Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-11T20:11:26.976Z|00023|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-11T20:11:26.976Z|00024|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-11T20:11:26.976Z|00025|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-11T20:11:26.992Z|00026|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-11T20:11:26.992Z|00027|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-11T20:11:26.992Z|00028|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-11T20:11:26.994Z|00029|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-11T20:11:26.994Z|00030|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-11T20:11:27.002Z|00031|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

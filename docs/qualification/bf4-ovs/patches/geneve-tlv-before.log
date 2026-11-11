@@ -1,0 +1,11 @@
+--- FAIL: TestGeneveTLVInsertion (0.00s)
+    geneve_tlv_test.go:32: captured 58-byte Geneve TLV template rejected
+--- FAIL: TestGeneveTLVDescriptor (0.00s)
+    geneve_tlv_test.go:51: 58-byte descriptor: mlx5 STC descriptor rejected: encapsulation format or position
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.003s
+--- FAIL: TestGeneveTLVAdvertisedBoundAndBinding (0.00s)
+    geneve_tlv_insert_test.go:11: insertion limit54, want58
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	0.003s
+FAIL

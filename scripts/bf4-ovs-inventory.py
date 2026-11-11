@@ -186,6 +186,16 @@ def main():
     counts = dict(collections.Counter(t["baseline_verdict"] for t in data["tests"]))
     print(f"Valid: {len(data['tests'])} tests, {len(data['issues'])} investigations, "
           f"{len(data['patches'])} patch slots; baseline {counts}")
+    latest = {result["test_id"]: (run, result)
+              for run in data["runs"] for result in run["results"]}
+    current = collections.Counter(
+        acceptance_verdict(data, *latest[test["id"]]) if test["id"] in latest else "not_run"
+        for test in data["tests"])
+    attempted = len(data["tests"]) - current["not_run"]
+    accepted = current["pass"] + current["accepted_throughput_failure"]
+    print(f"Latest acceptance: {dict(current)}")
+    print(f"Coverage: {attempted}/{len(data['tests'])} attempted; {accepted} accepted "
+          f"({current['pass']} full PASS + {current['accepted_throughput_failure']} throughput-only exceptions).")
 
 
 if __name__ == "__main__":

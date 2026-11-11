@@ -1,0 +1,24 @@
+{
+  "name": "test-ovs-dpdk-ct-multi-pmd.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 64.9,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 8,
+    "positiveCounterFlows": 6
+  },
+  "errors": [
+    "ERROR: Failed to reach 4096 connections"
+  ],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

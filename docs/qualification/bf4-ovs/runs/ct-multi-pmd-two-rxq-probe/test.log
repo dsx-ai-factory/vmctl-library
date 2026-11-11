@@ -1,0 +1,119 @@
+Start test
+[0;33m##################################[0;0m
+[0;33m## TEST ct-multi-pmd-two-rxq.sh ##[0;0m
+[0;33m##################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Wed Nov 11 20:15:35 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+Remote server peer-host
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[0;36m20:15:35 | [0;0mConfiguring bridge br-phy with 1 reps
+[0;36m20:15:35 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m20:15:35 | [0;0mAdd ovs dpdk port pf0
+[0;36m20:15:35 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m20:15:36 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m20:15:36 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m20:15:36 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Configuring remote nic[0;0m
+[0;36m* Configuring simple bridge br-phy over remote arm side[0;0m
+[0;36m20:15:42 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m20:15:42 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m20:15:42 | [0;0mAdd ovs dpdk port pf0
+[0;36m20:15:42 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m20:15:43 | [0;0mAdd ovs dpdk port pf0hpf
+[0;36m20:15:43 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0hpf -- set Interface pf0hpf type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[65535]
+[0;36m20:15:43 | [0;0mAdding ct rules
+[0;36m20:15:43 | [0;0mOVS flow rules:
+NXST_FLOW reply (xid=0x4):
+ cookie=0x0, duration=0.159s, table=0, n_packets=0, n_bytes=0, idle_age=0, arp actions=NORMAL
+ cookie=0x0, duration=0.127s, table=0, n_packets=0, n_bytes=0, idle_age=0, icmp actions=NORMAL
+ cookie=0x0, duration=0.100s, table=0, n_packets=0, n_bytes=0, idle_age=0, icmp6 actions=NORMAL
+ cookie=0x0, duration=0.074s, table=0, n_packets=0, n_bytes=0, idle_age=0, ct_state=-trk,tcp actions=ct(table=1,zone=5)
+ cookie=0x0, duration=0.050s, table=1, n_packets=0, n_bytes=0, idle_age=0, ct_state=+new+trk,tcp actions=ct(commit,zone=5),NORMAL
+ cookie=0x0, duration=0.028s, table=1, n_packets=0, n_bytes=0, idle_age=0, ct_state=+est+trk,ct_zone=5,tcp actions=NORMAL
+[0;36m20:15:43 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 ping -q -c 10 -w 2 -i 0.01 1.1.1.8 -s 56
+PING 1.1.1.8 (1.1.1.8) 56(84) bytes of data.
+
+--- 1.1.1.8 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 90ms
+rtt min/avg/max/mdev = 1.015/4.386/10.031/3.158 ms
+[0;36m* Run traffic and try to fill ct table entirely[0;0m
+[0;36m* Wait for traffic[0;0m
+Total CT bi-dir Connections: 14
+Total CT bi-dir Connections: 2036
+Total CT bi-dir Connections: 3962
+iperf3: error - unable to create thread: Resource temporarily unavailable
+Total CT bi-dir Connections: 3950
+iperf3: error - unable to create thread: Resource temporarily unavailable
+Total CT bi-dir Connections: 3915
+iperf3: error - control socket has closed unexpectedly
+iperf3: error - control socket has closed unexpectedly
+Total CT bi-dir Connections: 3584
+Total CT bi-dir Connections: 3584
+Total CT bi-dir Connections: 3584
+Total CT bi-dir Connections: 3584
+Total CT bi-dir Connections: 3584
+Total CT bi-dir Connections: 3529
+Total CT bi-dir Connections: 2867
+Total CT bi-dir Connections: 2190
+Total CT bi-dir Connections: 1794
+Total CT bi-dir Connections: 1073
+Total CT bi-dir Connections: 808
+Total CT bi-dir Connections: 630
+Total CT bi-dir Connections: 560
+Total CT bi-dir Connections: 246
+Total CT bi-dir Connections: 228
+Total CT bi-dir Connections: 216
+warning: JSON size of data read does not correspond to offered length - expected 19001 bytes but received 4344; errno=0
+iperf3: error - unable to receive results: 
+Total CT bi-dir Connections: 166
+Total CT bi-dir Connections: 163
+Total CT bi-dir Connections: 145
+warning: JSON size of data read does not correspond to offered length - expected 19027 bytes but received 5792; errno=0
+iperf3: error - unable to receive results: 
+Total CT bi-dir Connections: 128
+Total CT bi-dir Connections: 128
+Total CT bi-dir Connections: 128
+Total CT bi-dir Connections: 76
+Total CT bi-dir Connections: 0
+Total CT bi-dir Connections: 0
+[0;31mERROR: Failed to reach 4096 connections[0;0m
+[0;36m* Check tcp sequence[0;0m
+[0;36m20:16:28 | [0;0m[0;37mExecuting | [0;0mkillall -9 -q iperf3 &>/dev/null
+[0;36m20:16:28 | [0;0m[0;37mExecuting on remote | [0;0mkillall -9 -q iperf3 &>/dev/null
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+Wait for bgs 15629
+runtime: 1m10s
+[0;31mTEST FAILED[0;0m

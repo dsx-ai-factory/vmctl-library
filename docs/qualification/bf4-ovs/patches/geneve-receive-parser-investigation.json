@@ -1,0 +1,21 @@
+{
+  "source_urls": [
+    "https://raw.githubusercontent.com/DPDK/dpdk/main/drivers/common/mlx5/mlx5_prm.h",
+    "https://raw.githubusercontent.com/DPDK/dpdk/main/drivers/common/mlx5/mlx5_devx_cmds.c",
+    "https://raw.githubusercontent.com/DPDK/dpdk/main/drivers/net/mlx5/mlx5_flow_geneve.c"
+  ],
+  "download_sha256": {
+    "mlx5_flow_geneve.c": "fd37580e9b718d441efa66d13b1dc68f55f4b466904ef847444267818ca8a90f",
+    "mlx5_devx_cmds.c": "a9c2782ef106c6b1a0bb91c337d9d5d27ea7ddc263635a2dc6edaa87b88931c2",
+    "mlx5_prm.h": "360416d266e890161fb011a712ccdf886e6a7c907ba4ea270973e1a46c28d344"
+  },
+  "observed_failure": "DOCA hws_geneve_tlv_parser_module.c reports insufficient capabilities; first ingress Geneve-option flow remains software.",
+  "required_supported_surface": [
+    "general object type0xb create/query/destroy, bounded class/type/one-DW configuration, ownership/reset and live-rule lifetime",
+    "query_match_sample_info command0xb13 with sample field/OK-bit virtual header mappings",
+    "bounded Geneve base/TLV parsing, matched class/type/data, inner tuple and decapsulation; malformed/truncated packets atomic",
+    "cached and legacy definer extraction agree; mismatched class/type/data must not match; retain VXLAN/plain Geneve",
+    "only then advertise query_match_sample_info/general object/flex parser/max-option capabilities"
+  ],
+  "status": "research only; no receive parser capabilities enabled or device behavior claimed"
+}
