@@ -181,6 +181,17 @@ func selectTagFormat(context *[128]byte, match [512]byte, format byte, sourceGVM
 		case tagDerived:
 			var v byte
 			switch src {
+			case 10, 11, 26, 27:
+				at := 0
+				if src >= 16 {
+					at = 128
+				}
+				tci := vlanTCI(match[at:])
+				if src%2 == 0 {
+					v = byte(tci >> 8)
+				} else {
+					v = byte(tci)
+				}
 			case 77:
 				inner := match[128:192]
 				if f := getField(inner, tagFields.family); f == 4 || f == 6 {

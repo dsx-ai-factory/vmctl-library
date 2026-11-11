@@ -7,7 +7,7 @@ SPDX-License-Identifier: MIT
 
 `docaflow` provides the shared packet actions that enable DOCA Flow routing
 in emulated devices:
-MAC address replacement, IPv4 TTL SET/ADD, TCP/UDP port replacement, and checksum
+MAC address replacement, outer VLAN TCI replacement, IPv4 TTL SET/ADD, TCP/UDP port replacement, and checksum
 updates. IPv4 address replacement composes with those actions. The existing
 [mlx5 device](../README.md) uses this library from its pattern executor.
 
@@ -47,6 +47,11 @@ caller has exclusive ownership of the original frame. Discard a failed
 transaction without committing it. Never reuse an editor after publishing.
 Header layout is validated once per transaction; supported writes cannot change
 the lengths, fragmentation, protocol or offsets used by that validation.
+
+`OuterVLANTCI` exposes the outer tag's complete 16-bit control information
+(PCP, DEI and VID), with partial SET support. It requires a complete 802.1Q or
+802.1ad header and works independently of the encapsulated protocol. It preserves
+the tag protocol identifier, inner tags, payload and checksums.
 
 IPv4 edits support unfragmented packets without options, with zero or one VLAN
 tag. Address and port edits support TCP/UDP. Checksum updates preserve the input

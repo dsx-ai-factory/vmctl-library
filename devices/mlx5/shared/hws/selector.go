@@ -23,6 +23,8 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 		return tag, selectorError(context, "jumbo tag mask is unsupported", Field{Label: "jumbo mask", Value: fmt.Sprintf("%x", context[84:96])}, Field{Label: "expected jumbo mask", Value: "000000000000000000000000"})
 	}
 	var hl [1024]byte
+	binary.BigEndian.PutUint16(hl[10:12], vlanTCI(match[:]))
+	binary.BigEndian.PutUint16(hl[26:28], vlanTCI(match[128:]))
 	// Public HWS eth_l3_inner begins at byte 76; byte 77 is DSCP/ECN.
 	if family := getField(match[128:], parserL2IpVersion); family == 4 || family == 6 {
 		hl[77] = byte(getField(match[128:], parserL2IpDscp)<<2 | getField(match[128:], parserL2IpEcn))
@@ -168,6 +170,9 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 // selectorMask describes implemented parser bits; zero denotes an unsupported
 // byte. This is a mapping query, not a fallible validation operation.
 func selectorMask(src int) byte {
+	if src == 10 || src == 11 || src == 26 || src == 27 {
+		return 0xff
+	}
 	if src == 101 {
 		return 0xff // eth_l4_outer.tcp_flags; neighboring integrity bits stay unsupported.
 	}

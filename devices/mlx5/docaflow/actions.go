@@ -40,10 +40,11 @@ const (
 	IPv4Protocol
 	IPv4DSCP
 	IPv4ECN
+	OuterVLANTCI // Complete outer tag control information: PCP, DEI and VID.
 )
 
 func (f Field) String() string {
-	names := [...]string{"", "source MAC upper", "source MAC lower", "destination MAC upper", "destination MAC lower", "IPv4 source", "IPv4 destination", "IPv4 TTL", "TCP source port", "TCP destination port", "UDP source port", "UDP destination port", "IPv4 total length", "IPv4 protocol", "IPv4 DSCP", "IPv4 ECN"}
+	names := [...]string{"", "source MAC upper", "source MAC lower", "destination MAC upper", "destination MAC lower", "IPv4 source", "IPv4 destination", "IPv4 TTL", "TCP source port", "TCP destination port", "UDP source port", "UDP destination port", "IPv4 total length", "IPv4 protocol", "IPv4 DSCP", "IPv4 ECN", "outer VLAN TCI"}
 	if int(f) < len(names) && f != 0 {
 		return names[f]
 	}
@@ -151,13 +152,19 @@ func failure(cause error, field Field, condition, expected, actual string) error
 func (e *Editor) locate(field Field) (location, error) {
 	frame := e.data()
 	l := location{ip: -1, checksum: -1}
-	if field < SourceMACUpper || field > IPv4ECN {
+	if field < SourceMACUpper || field > OuterVLANTCI {
 		return l, failure(ErrInvalidAction, field, "header field", "a supported logical field", fmt.Sprint(uint8(field)))
 	}
 	if len(frame) < 14 {
 		return l, failure(ErrInvalidPacket, field, "Ethernet header length", "at least 14 bytes", fmt.Sprint(len(frame)))
 	}
 	switch field {
+	case OuterVLANTCI:
+		tpid := binary.BigEndian.Uint16(frame[12:14])
+		if (tpid != 0x8100 && tpid != 0x88a8) || len(frame) < 18 {
+			return l, failure(ErrInvalidPacket, field, "outer VLAN header", "a complete 802.1Q or 802.1ad tag", fmt.Sprintf("TPID %#04x, length %d", tpid, len(frame)))
+		}
+		l.at, l.size = 14, 2
 	case SourceMACUpper:
 		l.at, l.size = 6, 4
 	case SourceMACLower:
@@ -296,7 +303,7 @@ func (e *Editor) Edit(action Action) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	if action.Field >= IPv4TotalLength {
+	if action.Field >= IPv4TotalLength && action.Field != OuterVLANTCI {
 		return 0, failure(ErrInvalidAction, action.Field, "field access", "a writable field", "read-only field")
 	}
 	if action.Length == 0 || action.Length > l.width || uint16(action.Offset)+uint16(action.Length) > uint16(l.width) {

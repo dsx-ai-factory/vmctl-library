@@ -65,6 +65,8 @@ func (plan *RewritePlan) decode(ops [][8]byte) error {
 			op.match = protocol.Field{Offset: 44 * 8, Width: 32}
 		case 0x16:
 			op.match = protocol.Field{Offset: 60 * 8, Width: 32}
+		case 0x17:
+			// TCI is split across VID, CFI and priority in parsed match state.
 		default:
 			op.match = field("fte_match_set_lyr_2_4", mapping.match)
 		}
@@ -113,7 +115,13 @@ func (plan *RewritePlan) Apply(frame []byte, owned bool, args []byte, match *[51
 		if err != nil {
 			return nil, err
 		}
-		setField(next[:], op.match, uint64(updated))
+		if op.targetField == docaflow.OuterVLANTCI {
+			setField(next[:], parserL2FirstVid, uint64(updated&0xfff))
+			setField(next[:], parserL2FirstCfi, uint64(updated>>12&1))
+			setField(next[:], parserL2FirstPrio, uint64(updated>>13&7))
+		} else {
+			setField(next[:], op.match, uint64(updated))
+		}
 	}
 	if owned {
 		frame = editor.CommitOwned()
@@ -137,6 +145,7 @@ var patternPacketFields = map[uint16]struct {
 	0xb:   {docaflow.UDPSourcePort, "udp_sport"},
 	0xc:   {docaflow.UDPDestinationPort, "udp_dport"},
 	0xa:   {docaflow.IPv4TTL, "ttl_hoplimit"},
+	0x17:  {docaflow.OuterVLANTCI, ""},
 	0x15:  {docaflow.IPv4Source, ""},
 	0x16:  {docaflow.IPv4Destination, ""},
 	0x11d: {docaflow.IPv4TotalLength, ""},
