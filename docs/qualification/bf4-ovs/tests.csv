@@ -31,7 +31,7 @@ BF4-OVS-T029,test-ovs-dpdk-ct-tcp-no-offload.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T030,test-ovs-dpdk-ct-tcp-with-2-switches-one-removed.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T031,test-ovs-dpdk-ct-tcp-with-2-switches.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T032,test-ovs-dpdk-ct-tcp.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-CT-TCP-AFTER-RETIRE,BF4-OVS-I004;BF4-OVS-I010;BF4-OVS-I012,device_candidate;performance_or_harness,BF4-PATCH-002;BF4-PATCH-006,16535890432bb597adabd9e7d2061693ce571d8b;7ea0105c4387f2ec7c5df460441c1abc119fe1d0,committed;committed
-BF4-OVS-T033,test-ovs-dpdk-ct-udp.sh,not_run,pass,pass,BF4-OVS-20261111-CT-UDP-FIRST,,,,,
+BF4-OVS-T033,test-ovs-dpdk-ct-udp.sh,not_run,pass,pass,BF4-OVS-20261111-CT-UDP-AFTER-INNER-PROTO,,,,,
 BF4-OVS-T034,test-ovs-dpdk-ct-vgt-tcp.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T035,test-ovs-dpdk-ct-vlan.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-CT-VLAN,,,,,
 BF4-OVS-T036,test-ovs-dpdk-dec-ttl.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-CORRECTED,BF4-OVS-I010,performance_or_harness,,,
@@ -101,7 +101,7 @@ BF4-OVS-T099,test-ovs-dpdk-multi-pmd.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T100,test-ovs-dpdk-multiport-esw-inverse.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T101,test-ovs-dpdk-multiport-esw-mode.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T102,test-ovs-dpdk-openflow-rules-insertion.sh,not_run,not_run,not_run,,,,,,
-BF4-OVS-T103,test-ovs-dpdk-pre-ct-rewrite-tcp.sh,not_run,pass,fail,BF4-OVS-20261111-PRE-CT-REWRITE-FIRST,BF4-OVS-I017,device_candidate,,,
+BF4-OVS-T103,test-ovs-dpdk-pre-ct-rewrite-tcp.sh,not_run,pass,pass,BF4-OVS-20261111-PRE-CT-REWRITE-AFTER-RETIRE,BF4-OVS-I017,device,BF4-PATCH-011,7587429d97eb5a1c468d3fd88aa97ffce65b5e4a,committed
 BF4-OVS-T104,test-ovs-dpdk-prios.sh,fail,fail,fail,BF4-OVS-20261111-CORRECTED,BF4-OVS-I009,harness_candidate,,,
 BF4-OVS-T105,test-ovs-dpdk-rewrite-macs.sh,pass,pass,pass,BF4-OVS-20261111-CORRECTED,,,,,
 BF4-OVS-T106,test-ovs-dpdk-rule-stuck.sh,not_run,not_run,not_run,,,,,,
@@ -122,7 +122,7 @@ BF4-OVS-T120,test-ovs-dpdk-vf-vf-vxlan-mirror.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T121,test-ovs-dpdk-vf-vf.sh,pass,pass,pass,BF4-OVS-20261111-CORRECTED,,,,,
 BF4-OVS-T122,test-ovs-dpdk-vfs-add-del-offload-false.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T123,test-ovs-dpdk-vlan-gre.sh,not_run,not_run,not_run,,,,,,
-BF4-OVS-T124,test-ovs-dpdk-vlan-pop-push.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-VLAN-POP-PUSH-AFTER-RETIRE,BF4-OVS-I005,device_candidate,BF4-PATCH-003,32e5e40a96c8daf35f6282b3d50ec4bfbaa1ee7c,committed
+BF4-OVS-T124,test-ovs-dpdk-vlan-pop-push.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-VLAN-AFTER-IPV4-RETIRE,BF4-OVS-I005,device_candidate,BF4-PATCH-003,32e5e40a96c8daf35f6282b3d50ec4bfbaa1ee7c,committed
 BF4-OVS-T125,test-ovs-dpdk-vlan-push-rx-pop-tx.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-VLAN-VXLAN-REWRITE,,,,,
 BF4-OVS-T126,test-ovs-dpdk-vlan-vxlan.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-TAGGED-VXLAN-DSCP-FINAL,BF4-OVS-I014;BF4-OVS-I015,device,BF4-PATCH-007;BF4-PATCH-008,2582268160a011cb802fa33bc4b62f0125fcf3b9;3a78ade80cf0210e66624bcb42419da9218fad21,committed;committed
 BF4-OVS-T127,test-ovs-dpdk-vlan.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-VLAN-BASIC,,,,,
@@ -142,9 +142,9 @@ BF4-OVS-T140,test-ovs-dpdk-vxlan-entropy-with-dp-hash-align.sh,not_run,not_run,n
 BF4-OVS-T141,test-ovs-dpdk-vxlan-entropy.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T142,test-ovs-dpdk-vxlan-ipv6.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T143,test-ovs-dpdk-vxlan-load-action.sh,not_run,not_run,not_run,,,,,,
-BF4-OVS-T144,test-ovs-dpdk-vxlan-masked-rewrite-ipv4.sh,not_run,fail,fail,BF4-OVS-20261111-VXLAN-MASKED-REWRITE-FIRST,BF4-OVS-I018,unclassified,,,
+BF4-OVS-T144,test-ovs-dpdk-vxlan-masked-rewrite-ipv4.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-VXLAN-MASKED-AFTER-RETIRE,BF4-OVS-I017;BF4-OVS-I018,device,BF4-PATCH-010;BF4-PATCH-011,98fa7a704399c2531b0b2a2a2d40a2255e120c66;7587429d97eb5a1c468d3fd88aa97ffce65b5e4a,committed;committed
 BF4-OVS-T145,test-ovs-dpdk-vxlan-meter.sh,not_run,not_run,not_run,,,,,,
-BF4-OVS-T146,test-ovs-dpdk-vxlan-rewrite-ipv4.sh,not_run,fail,fail,BF4-OVS-20261111-VXLAN-REWRITE-FIRST,BF4-OVS-I018,unclassified,,,
+BF4-OVS-T146,test-ovs-dpdk-vxlan-rewrite-ipv4.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-VXLAN-REWRITE-AFTER-RETIRE,BF4-OVS-I017;BF4-OVS-I018,device,BF4-PATCH-010;BF4-PATCH-011,98fa7a704399c2531b0b2a2a2d40a2255e120c66;7587429d97eb5a1c468d3fd88aa97ffce65b5e4a,committed;committed
 BF4-OVS-T147,test-ovs-dpdk-vxlan-roce.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T148,test-ovs-dpdk-vxlan-set-ttl-tos.sh,not_run,pass,pass,BF4-OVS-20261111-VXLAN-TTL-TOS-FIRST,,,,,
 BF4-OVS-T149,test-ovs-dpdk-vxlan-vf-geneve-mirror.sh,not_run,not_run,not_run,,,,,,
@@ -155,4 +155,4 @@ BF4-OVS-T153,test-ovs-dpdk-vxlan-vf-rep-queue-amount-depth-bd.sh,not_run,not_run
 BF4-OVS-T154,test-ovs-dpdk-vxlan-vf-vxlan-mirror.sh,not_run,not_run,not_run,,,,,,
 BF4-OVS-T155,test-ovs-dpdk-vxlan-vni-0.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-VXLAN-VNI-ZERO-FIRST,,,,,
 BF4-OVS-T156,test-ovs-dpdk-vxlan-with-2-switches.sh,not_run,not_run,not_run,,,,,,
-BF4-OVS-T157,test-ovs-dpdk-vxlan.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-VXLAN-AFTER-TAGGED-FIX,BF4-OVS-I010,performance_or_harness,,,
+BF4-OVS-T157,test-ovs-dpdk-vxlan.sh,fail,fail,accepted_throughput_failure,BF4-OVS-20261111-VXLAN-AFTER-INNER-PROTO,BF4-OVS-I010,performance_or_harness,,,

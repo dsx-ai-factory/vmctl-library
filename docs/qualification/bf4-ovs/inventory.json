@@ -5162,6 +5162,635 @@
         }
       ],
       "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-INNER-PROTO",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:e5718cf52c7ed219b8f67ae5be561d05a68010947bafec0459b1c1a5d350a782",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inner-protocol-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T146",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vxlan-rewrite-after-inner-proto/observed-doca-flows.txt",
+            "runs/vxlan-rewrite-after-inner-proto/reset-suite-a-dpu.log",
+            "runs/vxlan-rewrite-after-inner-proto/reset-suite-a.log",
+            "runs/vxlan-rewrite-after-inner-proto/reset-suite-b-dpu.log",
+            "runs/vxlan-rewrite-after-inner-proto/reset-suite-b.log",
+            "runs/vxlan-rewrite-after-inner-proto/result.json",
+            "runs/vxlan-rewrite-after-inner-proto/source-audit-after.json",
+            "runs/vxlan-rewrite-after-inner-proto/source-audit-before.json",
+            "runs/vxlan-rewrite-after-inner-proto/suite-a-dpu-device.log",
+            "runs/vxlan-rewrite-after-inner-proto/suite-a-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-inner-proto/suite-b-dpu-device.log",
+            "runs/vxlan-rewrite-after-inner-proto/suite-b-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-inner-proto/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "fail",
+              "rejections": 1,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.12
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": true,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "throughput",
+            "action_retirement"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VXLAN-MASKED-AFTER-INNER-PROTO",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:e5718cf52c7ed219b8f67ae5be561d05a68010947bafec0459b1c1a5d350a782",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inner-protocol-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T144",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vxlan-masked-after-inner-proto/observed-doca-flows.txt",
+            "runs/vxlan-masked-after-inner-proto/reset-suite-a-dpu.log",
+            "runs/vxlan-masked-after-inner-proto/reset-suite-a.log",
+            "runs/vxlan-masked-after-inner-proto/reset-suite-b-dpu.log",
+            "runs/vxlan-masked-after-inner-proto/reset-suite-b.log",
+            "runs/vxlan-masked-after-inner-proto/result.json",
+            "runs/vxlan-masked-after-inner-proto/source-audit-after.json",
+            "runs/vxlan-masked-after-inner-proto/source-audit-before.json",
+            "runs/vxlan-masked-after-inner-proto/suite-a-dpu-device.log",
+            "runs/vxlan-masked-after-inner-proto/suite-a-dpu-ovs-live.log",
+            "runs/vxlan-masked-after-inner-proto/suite-b-dpu-device.log",
+            "runs/vxlan-masked-after-inner-proto/suite-b-dpu-ovs-live.log",
+            "runs/vxlan-masked-after-inner-proto/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "fail",
+              "rejections": 1,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.12,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": true,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "throughput",
+            "action_retirement"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VXLAN-AFTER-INNER-PROTO",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:e5718cf52c7ed219b8f67ae5be561d05a68010947bafec0459b1c1a5d350a782",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inner-protocol-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T157",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vxlan-after-inner-proto/observed-doca-flows.txt",
+            "runs/vxlan-after-inner-proto/reset-suite-a-dpu.log",
+            "runs/vxlan-after-inner-proto/reset-suite-a.log",
+            "runs/vxlan-after-inner-proto/reset-suite-b-dpu.log",
+            "runs/vxlan-after-inner-proto/reset-suite-b.log",
+            "runs/vxlan-after-inner-proto/result.json",
+            "runs/vxlan-after-inner-proto/source-audit-after.json",
+            "runs/vxlan-after-inner-proto/source-audit-before.json",
+            "runs/vxlan-after-inner-proto/suite-a-dpu-device.log",
+            "runs/vxlan-after-inner-proto/suite-a-dpu-ovs-live.log",
+            "runs/vxlan-after-inner-proto/suite-b-dpu-device.log",
+            "runs/vxlan-after-inner-proto/suite-b-dpu-ovs-live.log",
+            "runs/vxlan-after-inner-proto/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 3,
+              "offloaded_flows": 3
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.13,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-CT-UDP-AFTER-INNER-PROTO",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:e5718cf52c7ed219b8f67ae5be561d05a68010947bafec0459b1c1a5d350a782",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inner-protocol-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T033",
+          "verdict": "pass",
+          "exit_code": 0,
+          "evidence": [
+            "runs/ct-udp-after-inner-proto/observed-doca-flows.txt",
+            "runs/ct-udp-after-inner-proto/reset-suite-a-dpu.log",
+            "runs/ct-udp-after-inner-proto/reset-suite-a.log",
+            "runs/ct-udp-after-inner-proto/reset-suite-b-dpu.log",
+            "runs/ct-udp-after-inner-proto/reset-suite-b.log",
+            "runs/ct-udp-after-inner-proto/result.json",
+            "runs/ct-udp-after-inner-proto/source-audit-after.json",
+            "runs/ct-udp-after-inner-proto/source-audit-before.json",
+            "runs/ct-udp-after-inner-proto/suite-a-dpu-device.log",
+            "runs/ct-udp-after-inner-proto/suite-a-dpu-ovs-live.log",
+            "runs/ct-udp-after-inner-proto/suite-b-dpu-device.log",
+            "runs/ct-udp-after-inner-proto/suite-b-dpu-ovs-live.log",
+            "runs/ct-udp-after-inner-proto/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": []
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-RETIRE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T146",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vxlan-rewrite-after-retire/observed-doca-flows.txt",
+            "runs/vxlan-rewrite-after-retire/reset-suite-a-dpu.log",
+            "runs/vxlan-rewrite-after-retire/reset-suite-a.log",
+            "runs/vxlan-rewrite-after-retire/reset-suite-b-dpu.log",
+            "runs/vxlan-rewrite-after-retire/reset-suite-b.log",
+            "runs/vxlan-rewrite-after-retire/result.json",
+            "runs/vxlan-rewrite-after-retire/source-audit-after.json",
+            "runs/vxlan-rewrite-after-retire/source-audit-before.json",
+            "runs/vxlan-rewrite-after-retire/suite-a-dpu-device.log",
+            "runs/vxlan-rewrite-after-retire/suite-a-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-retire/suite-b-dpu-device.log",
+            "runs/vxlan-rewrite-after-retire/suite-b-dpu-ovs-live.log",
+            "runs/vxlan-rewrite-after-retire/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.25,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VXLAN-MASKED-AFTER-RETIRE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T144",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vxlan-masked-after-retire/observed-doca-flows.txt",
+            "runs/vxlan-masked-after-retire/reset-suite-a-dpu.log",
+            "runs/vxlan-masked-after-retire/reset-suite-a.log",
+            "runs/vxlan-masked-after-retire/reset-suite-b-dpu.log",
+            "runs/vxlan-masked-after-retire/reset-suite-b.log",
+            "runs/vxlan-masked-after-retire/result.json",
+            "runs/vxlan-masked-after-retire/source-audit-after.json",
+            "runs/vxlan-masked-after-retire/source-audit-before.json",
+            "runs/vxlan-masked-after-retire/suite-a-dpu-device.log",
+            "runs/vxlan-masked-after-retire/suite-a-dpu-ovs-live.log",
+            "runs/vxlan-masked-after-retire/suite-b-dpu-device.log",
+            "runs/vxlan-masked-after-retire/suite-b-dpu-ovs-live.log",
+            "runs/vxlan-masked-after-retire/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 5,
+              "offloaded_flows": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.0,
+                1.0
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-PRE-CT-REWRITE-AFTER-RETIRE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T103",
+          "verdict": "pass",
+          "exit_code": 0,
+          "evidence": [
+            "runs/pre-ct-rewrite-after-retire/observed-doca-flows.txt",
+            "runs/pre-ct-rewrite-after-retire/reset-suite-a-dpu.log",
+            "runs/pre-ct-rewrite-after-retire/reset-suite-a.log",
+            "runs/pre-ct-rewrite-after-retire/reset-suite-b-dpu.log",
+            "runs/pre-ct-rewrite-after-retire/reset-suite-b.log",
+            "runs/pre-ct-rewrite-after-retire/result.json",
+            "runs/pre-ct-rewrite-after-retire/source-audit-after.json",
+            "runs/pre-ct-rewrite-after-retire/source-audit-before.json",
+            "runs/pre-ct-rewrite-after-retire/suite-a-dpu-device.log",
+            "runs/pre-ct-rewrite-after-retire/suite-a-dpu-ovs-live.log",
+            "runs/pre-ct-rewrite-after-retire/suite-b-dpu-device.log",
+            "runs/pre-ct-rewrite-after-retire/suite-b-dpu-ovs-live.log",
+            "runs/pre-ct-rewrite-after-retire/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 2,
+              "offloaded_flows": 2
+            },
+            {
+              "id": "ct_connections_0",
+              "verdict": "pass",
+              "expected_connections": 5,
+              "offloaded_connections": 5
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "pass",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                91.2,
+                91.1
+              ]
+            }
+          ],
+          "throughput_exception": false,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": []
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
+    },
+    {
+      "id": "BF4-OVS-20261111-VLAN-AFTER-IPV4-RETIRE",
+      "date": "2026-11-11",
+      "device_package_digest": "sha256:f0034b48cb132452aaa65428fe9775f79d571e72b788399c31ab62a1f32ca557",
+      "device_source_commit": null,
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T124",
+          "verdict": "fail",
+          "exit_code": 1,
+          "evidence": [
+            "runs/vlan-after-ipv4-retire/observed-doca-flows.txt",
+            "runs/vlan-after-ipv4-retire/reset-suite-a-dpu.log",
+            "runs/vlan-after-ipv4-retire/reset-suite-a.log",
+            "runs/vlan-after-ipv4-retire/reset-suite-b-dpu.log",
+            "runs/vlan-after-ipv4-retire/reset-suite-b.log",
+            "runs/vlan-after-ipv4-retire/result.json",
+            "runs/vlan-after-ipv4-retire/source-audit-after.json",
+            "runs/vlan-after-ipv4-retire/source-audit-before.json",
+            "runs/vlan-after-ipv4-retire/suite-a-dpu-device.log",
+            "runs/vlan-after-ipv4-retire/suite-a-dpu-ovs-live.log",
+            "runs/vlan-after-ipv4-retire/suite-b-dpu-device.log",
+            "runs/vlan-after-ipv4-retire/suite-b-dpu-ovs-live.log",
+            "runs/vlan-after-ipv4-retire/test.log"
+          ],
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10,
+              "packet_loss_percent": 0.0
+            },
+            {
+              "id": "doca_offload_0",
+              "verdict": "pass",
+              "expected_flows": 2,
+              "offloaded_flows": 2
+            },
+            {
+              "id": "live_action_retirement",
+              "verdict": "pass",
+              "rejections": 0,
+              "scope": "Supplemental native model diagnostic; upstream assertions unchanged."
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "threshold_mbytes_per_second": 50,
+              "measured_mbytes_per_second": [
+                1.05,
+                1.05
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "supplemental_functional_failure": false,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ]
+        }
+      ],
+      "note": "Original pinned upstream assertions and 1053-file before/after audits preserved. Supplemental action-retirement rejection blocks throughput waiver independently. Package built from local source snapshots, not a clean committed tree."
     }
   ],
   "issues": [
@@ -5572,32 +6201,36 @@
     {
       "id": "BF4-OVS-I017",
       "title": "Live inline IPv4 rewrite action retirement rejected during cleanup",
-      "status": "investigating",
-      "category": "device_candidate",
+      "status": "fix_implemented",
+      "category": "device",
       "priority": "P2",
       "test_ids": [
-        "BF4-OVS-T103"
+        "BF4-OVS-T103",
+        "BF4-OVS-T146",
+        "BF4-OVS-T144"
       ],
       "observations": [
         "Pre-CT rewrite upstream script fullyPASS, including traffic and offloads. Native diagnostic independently rejects its cleanup transition.",
         "Captured active FDB SET OUT_SIPV4/DW6 becomes DROP/DW3 while old rules still reference the action.",
         "VLAN-removal retirement PATCH008 is intentionally limited to REMOVE_WORDS/DW5; it does not cover this different action.",
-        "Inventory retains upstreamPASS and records supplemental functional rejection; this is not a throughput exception."
+        "Inventory retains upstreamPASS and records supplemental functional rejection; this is not a throughput exception.",
+        "Both tunnel rewrite cases pass traffic/offload assertions after PATCH010 but reproduce the same inline IPv4 SET\u2192DROP retirement rejection. Queued source/destination SET regressions now fail at this exact status6 transition before PATCH011 and pass after.",
+        "Final combined packagef0034b48:plain/masked tunnel rewrite and preCT rewrite have no activeSTC rejection. PreCT original script fullyPASS at91.2/91.1MBytes/sec, including complete ping/offload assertions."
       ],
       "hypothesis": "Inline packet SET needs the same one-way retirement semantics proven for VLAN removal, with its own captured regression.",
-      "root_cause_confirmed": false,
+      "root_cause_confirmed": true,
       "candidate_device_paths": [
         "devices/mlx5/shared/model/hws_stc.go",
         "devices/mlx5/shared/model/hws_gta.go"
       ],
-      "next_step": "Capture and reproduce inline IPv4 SET retirement separately; do not broaden arbitrary live edits.",
+      "next_step": "Live qualification complete; preserve separate source/commit boundaries and map signed commits when explicitly authorized. Continue I016 residual TOS TCPRST offload-count mismatch.",
       "scope_note": "No claim of packet-forwarding failure in upstream script; this is a separate model cleanup failure."
     },
     {
       "id": "BF4-OVS-I018",
       "title": "VXLAN IPv4 rewrite fails initial ICMP reachability",
-      "status": "investigating",
-      "category": "unclassified",
+      "status": "fix_implemented",
+      "category": "device",
       "priority": "P1",
       "test_ids": [
         "BF4-OVS-T146",
@@ -5607,15 +6240,19 @@
         "Original script exits before traffic/offload assertions:183pingpackets sent/9received and95.082%loss.",
         "Positive DOCA counter sample absent; no claim of hardware qualification.",
         "Source audits preserve1053files on all4nodes. No throughput waiver applies.",
-        "Masked IPv4 tunnel rewrite also fails initial ping; sampled8DOCArules with5positive packet counters. Forwarding is therefore not wholly absent, but no functional acceptance applies."
+        "Masked IPv4 tunnel rewrite also fails initial ping; sampled8DOCArules with5positive packet counters. Forwarding is therefore not wholly absent, but no functional acceptance applies.",
+        "Both native logs have identical parser79 mask0xff/supported0x00 rejection and packet-drop warning at the same RTC/definer. Captured selector unit test reproduces rejection before and passes after bounded inner protocol extraction.",
+        "Packagee5718cf5:plain and masked scripts both pass initial10/10ping and offload assertions, with positive traffic. Parser79 rejection disappears. Whole acceptance remains blocked by independently inventoried inline IPv4 action retirement.",
+        "Final combined packagef0034b48:plain and masked original scripts each10/10ping,5/5offloads,positive completed transfer and no parser or cleanup rejection. RawFAIL is accepted only for throughput."
       ],
-      "hypothesis": "Need isolate flow programming, packet recirculation and namespace/tunnel setup before assigning this to device execution.",
-      "root_cause_confirmed": false,
+      "hypothesis": "Captured definer selects inner IP protocol at parser79; shared selector rejects it, including on runtime lookup, so subsequent packets drop.",
+      "root_cause_confirmed": true,
       "candidate_device_paths": [
-        "devices/mlx5/shared/model/shared_hws.go",
-        "devices/mlx5/shared/hws/rewrite_plan.go"
+        "devices/mlx5/shared/hws/selector.go",
+        "devices/mlx5/shared/hws/tag_plan.go",
+        "devices/mlx5/shared/hws/inner_protocol_test.go"
       ],
-      "next_step": "Compare plain versus masked tunnel rewrite and capture ICMP path before changing packet actions.",
+      "next_step": "Live qualification complete; preserve separate source/commit boundaries and map signed commits when explicitly authorized. Continue I016 residual TOS TCPRST offload-count mismatch.",
       "scope_note": "New functional failure on existing51e2bdb0 package; no claim that the latest commits introduced it."
     }
   ],
@@ -5931,6 +6568,73 @@
         "BF4-OVS-20261111-CT-NAT-NOP-AFTER-DSCP"
       ],
       "commit_mapping_note": "Commit content matches preserved per-file hashes. Qualification package was built before these commits; this is source equivalence, not a clean-tree test claim."
+    },
+    {
+      "id": "BF4-PATCH-010",
+      "scope": "device",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I018"
+      ],
+      "title": "mlx5: extract inner IP protocol in HWS selectors",
+      "commit_sha": "98fa7a704399c2531b0b2a2a2d40a2255e120c66",
+      "repository": "vmctl-library-weave-devices",
+      "candidate_paths": [
+        "devices/mlx5/shared/hws/selector.go",
+        "devices/mlx5/shared/hws/tag_plan.go",
+        "devices/mlx5/shared/hws/inner_protocol_test.go"
+      ],
+      "source_snapshot": "patches/inner-protocol-source-snapshot.json",
+      "diff_file": "patches/BF4-PATCH-010.patch",
+      "verification_ids": [],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261111-VXLAN-REWRITE-FIRST",
+        "BF4-OVS-20261111-VXLAN-MASKED-REWRITE-FIRST"
+      ],
+      "acceptance": "Captured definer extraction must distinguish inner protocol from outerUDP in cached/legacy paths. Both original tunnel rewrite tests must complete functional assertions; retain cleanup failures independently. Shared race/CX9 model checks pass.",
+      "note": "Implemented and live qualified on retained guests/packagef0034b48. Plain/masked tunnel rewrites have10/10ping,5/5offloads,positive completed traffic and no parser/cleanup rejection; only throughputFAIL remains. PreCT fullyPASS. Shared race and explicitCX9 model checks PASS. Source-separated SSH-signed local commit created.",
+      "qualification_run_ids": [
+        "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-RETIRE",
+        "BF4-OVS-20261111-VXLAN-MASKED-AFTER-RETIRE"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261111-VLAN-AFTER-IPV4-RETIRE"
+      ],
+      "commit_mapping_note": "Commit files match preserved tested source hashes; package built before commit, without a clean-tree test claim."
+    },
+    {
+      "id": "BF4-PATCH-011",
+      "scope": "device",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I017"
+      ],
+      "title": "mlx5: retire live inline IPv4 address SET actions safely",
+      "commit_sha": "7587429d97eb5a1c468d3fd88aa97ffce65b5e4a",
+      "repository": "vmctl-library-weave-devices",
+      "candidate_paths": [
+        "devices/mlx5/shared/model/hws_stc.go",
+        "devices/mlx5/shared/model/hws_ipv4_retire_test.go"
+      ],
+      "source_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+      "diff_file": "patches/BF4-PATCH-011.patch",
+      "verification_ids": [],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261111-PRE-CT-REWRITE-FIRST",
+        "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-INNER-PROTO",
+        "BF4-OVS-20261111-VXLAN-MASKED-AFTER-INNER-PROTO"
+      ],
+      "acceptance": "Source/destination SET queued regressions fail before/pass after. Retired rules drop, shared terminal updates cannot revive them, old action stays pinned until deletion, safe reuse consumes fresh operand. Original plain/masked tunnel and preCT rewrite scripts have no cleanup rejection; previous VLAN retirement semantics retained.",
+      "note": "Implemented and live qualified on retained guests/packagef0034b48. Plain/masked tunnel rewrites have10/10ping,5/5offloads,positive completed traffic and no parser/cleanup rejection; only throughputFAIL remains. PreCT fullyPASS. Shared race and explicitCX9 model checks PASS. Source-separated SSH-signed local commit created.",
+      "qualification_run_ids": [
+        "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-RETIRE",
+        "BF4-OVS-20261111-VXLAN-MASKED-AFTER-RETIRE",
+        "BF4-OVS-20261111-PRE-CT-REWRITE-AFTER-RETIRE"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261111-VLAN-AFTER-IPV4-RETIRE"
+      ],
+      "commit_mapping_note": "Commit files match preserved tested source hashes; package built before commit, without a clean-tree test claim."
     }
   ],
   "verifications": [],

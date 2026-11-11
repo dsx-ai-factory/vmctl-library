@@ -1,0 +1,31 @@
+{
+  "device_package_digest": "sha256:e5718cf52c7ed219b8f67ae5be561d05a68010947bafec0459b1c1a5d350a782",
+  "device_source_commit": null,
+  "base_snapshot": "patches/dscp-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010"
+  ],
+  "files": {
+    "devices/mlx5/shared/hws/selector.go": "6e9c2c82ab3ef3a95a05477daa002867ce886126fa1b73aba2b31fd8f1d02f05",
+    "devices/mlx5/shared/hws/tag_plan.go": "fb89539234e0c1b343ba23dc13ca8ab606ef6d1dcc6b81cf2975844faee94012",
+    "devices/mlx5/shared/hws/inner_protocol_test.go": "103094170f89d1af8aaa467a5b602ba9fae5dac69dd0bd1b1d8d2db7821d6012"
+  },
+  "commit_mapping": {
+    "BF4-PATCH-007": "2582268160a011cb802fa33bc4b62f0125fcf3b9",
+    "BF4-PATCH-008": "3a78ade80cf0210e66624bcb42419da9218fad21",
+    "BF4-PATCH-009": "8c85dfd5f0ecc595b4183a0d65a06b6b68969b60",
+    "BF4-PATCH-010": "98fa7a704399c2531b0b2a2a2d40a2255e120c66"
+  },
+  "note": "Executable delta hashes preserved. Shared HWS/model/docaflow race and explicit CX9 model checks PASS. Final combined packagef0034b48 qualifies both original tunnel rewrite scripts under throughput-only exception and preCT fullPASS, without parser/cleanup rejection. Separate patches remain uncommitted; no clean committed-tree build claim.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-RETIRE",
+    "BF4-OVS-20261111-VXLAN-MASKED-AFTER-RETIRE"
+  ]
+}
