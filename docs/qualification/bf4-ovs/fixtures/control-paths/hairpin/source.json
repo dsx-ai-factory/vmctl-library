@@ -1,0 +1,16 @@
+{
+  "files": {
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/source/control-fixture.sh": "2083797ccf20eea51298fe4c29ad92a9e1b88d70571b2842d8d70ef447a3ee3f",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/source/hairpin-owner.sh": "a9dfe062bf4091952a9389eac170a9038b4715959fbcd70944f26186758654cc",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/source/multiport-owner.sh": "244ce8c5126155ccd2259885b6acdbc819c49738eaab80ed81c9aeac3e99e60e",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/source/test-hairpin-owner.sh": "2d257cfde957fde1b6dc4c3c8f190d733c1fe2e34b38b300211cd9811f0c8ade",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/source/test-multiport-owner.sh": "07f16cefcb78930282df14feaedef6bf4551ad1902a567231a2bd592e5a1c0a8"
+  },
+  "device_source_snapshot": "patches/t100-source-snapshot.json",
+  "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+  "commit_sha": null,
+  "fix_commits": {
+    "BF4-PATCH-031": "7face106744f1ddfff195a7a2d9b92da6e2f8259",
+    "BF4-PATCH-032": "4db24472fed08f2b11a477ec0e245e956554f24b"
+  }
+}

@@ -114,6 +114,22 @@
       "qualification_record": "qualifications/t100-full-functional.json",
       "commit_sha": "40bc87f5fdbe70bddf6ed7bb22939931362f0f3e",
       "git_authorization": "Current user instruction: lets commit! Local signed commit only; no remote update."
+    },
+    {
+      "patch_id": "BF4-PATCH-031",
+      "test_id": "BF4-OVS-T071",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "hairpin/wire-link/qualification.json",
+      "commit_sha": "7face106744f1ddfff195a7a2d9b92da6e2f8259",
+      "git_authorization": "Current user instruction: lets commit, and then do the next one? Local signed commit only; no remote update."
+    },
+    {
+      "patch_id": "BF4-PATCH-032",
+      "test_id": "BF4-OVS-T071",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "hairpin/wire-link/qualification.json",
+      "commit_sha": "4db24472fed08f2b11a477ec0e245e956554f24b",
+      "git_authorization": "Current user instruction: lets commit, and then do the next one? Local signed commit only; no remote update."
     }
   ]
 }

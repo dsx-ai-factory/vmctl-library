@@ -1,0 +1,204 @@
+{
+  "attachments": [
+    {
+      "node": "suite-a-dpu",
+      "tap": "vmt12d6d1fcd832",
+      "pid": 497511,
+      "network_id": "6ebdfcdd-643b-407b-8866-22b11a7d05ab"
+    },
+    {
+      "node": "suite-b-dpu",
+      "tap": "vmt12da928fe83e",
+      "pid": 497511,
+      "network_id": "6ebdfcdd-643b-407b-8866-22b11a7d05ab"
+    }
+  ],
+  "ports": [
+    {
+      "ifindex": 3,
+      "ifname": "vmt12d6d1fcd832",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 9216,
+      "master": "vmb6ebdfcdd643b",
+      "state": "forwarding",
+      "priority": 32,
+      "cost": 2,
+      "hairpin": false,
+      "guard": false,
+      "root_block": false,
+      "fastleave": false,
+      "learning": false,
+      "flood": true,
+      "mcast_flood": true,
+      "bcast_flood": true,
+      "mcast_router": 1,
+      "mcast_to_unicast": false,
+      "neigh_suppress": false,
+      "neigh_vlan_suppress": false,
+      "vlan_tunnel": false,
+      "isolated": false,
+      "locked": false,
+      "mab": false,
+      "mcast_n_groups": 1,
+      "mcast_max_groups": 0
+    },
+    {
+      "ifindex": 4,
+      "ifname": "vmt12da928fe83e",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 9216,
+      "master": "vmb6ebdfcdd643b",
+      "state": "forwarding",
+      "priority": 32,
+      "cost": 2,
+      "hairpin": false,
+      "guard": false,
+      "root_block": false,
+      "fastleave": false,
+      "learning": false,
+      "flood": true,
+      "mcast_flood": true,
+      "bcast_flood": true,
+      "mcast_router": 1,
+      "mcast_to_unicast": false,
+      "neigh_suppress": false,
+      "neigh_vlan_suppress": false,
+      "vlan_tunnel": false,
+      "isolated": false,
+      "locked": false,
+      "mab": false,
+      "mcast_n_groups": 1,
+      "mcast_max_groups": 0
+    }
+  ],
+  "fdb": [
+    {
+      "mac": "33:33:00:00:00:01",
+      "ifname": "vmb6ebdfcdd643b",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "01:00:5e:00:00:6a",
+      "ifname": "vmb6ebdfcdd643b",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "33:33:00:00:00:6a",
+      "ifname": "vmb6ebdfcdd643b",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "01:00:5e:00:00:01",
+      "ifname": "vmb6ebdfcdd643b",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "33:33:ff:cd:39:74",
+      "ifname": "vmb6ebdfcdd643b",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "d2:4e:bc:52:f9:9d",
+      "ifname": "vmt12d6d1fcd832",
+      "vlan": 1,
+      "flags": [],
+      "master": "vmb6ebdfcdd643b",
+      "state": "permanent"
+    },
+    {
+      "mac": "d2:4e:bc:52:f9:9d",
+      "ifname": "vmt12d6d1fcd832",
+      "flags": [],
+      "master": "vmb6ebdfcdd643b",
+      "state": "permanent"
+    },
+    {
+      "mac": "33:33:00:00:00:01",
+      "ifname": "vmt12d6d1fcd832",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "01:00:5e:00:00:01",
+      "ifname": "vmt12d6d1fcd832",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "33:33:ff:52:f9:9d",
+      "ifname": "vmt12d6d1fcd832",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "ee:e2:c7:cc:79:09",
+      "ifname": "vmt12da928fe83e",
+      "vlan": 1,
+      "flags": [],
+      "master": "vmb6ebdfcdd643b",
+      "state": "permanent"
+    },
+    {
+      "mac": "ee:e2:c7:cc:79:09",
+      "ifname": "vmt12da928fe83e",
+      "flags": [],
+      "master": "vmb6ebdfcdd643b",
+      "state": "permanent"
+    },
+    {
+      "mac": "33:33:00:00:00:01",
+      "ifname": "vmt12da928fe83e",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "01:00:5e:00:00:01",
+      "ifname": "vmt12da928fe83e",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    },
+    {
+      "mac": "33:33:ff:cc:79:09",
+      "ifname": "vmt12da928fe83e",
+      "flags": [
+        "self"
+      ],
+      "state": "permanent"
+    }
+  ]
+}

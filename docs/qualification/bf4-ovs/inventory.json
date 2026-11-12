@@ -36381,6 +36381,1180 @@
         "BF4-PATCH-030"
       ],
       "note": "Exact uncommitted candidate9 source and unchanged upstream assertions. T100 functional PASS with allowed throughput-only raw FAIL; T028/T079 regressions raw PASS. No Git operation."
+    },
+    {
+      "id": "BF4-OVS-20261112-T071-AFTER-T100-CANDIDATE9",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T071",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 40.3,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 182,
+              "received": 0
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "fail",
+              "filtered": [
+                0
+              ],
+              "offloaded": [
+                0
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "fail"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "functional"
+          ],
+          "evidence": [
+            "runs/t071-after-t100-candidate9/fixture-postcondition.json",
+            "runs/t071-after-t100-candidate9/fixture-preflight.json",
+            "runs/t071-after-t100-candidate9/reset-suite-a-dpu.log",
+            "runs/t071-after-t100-candidate9/reset-suite-a.log",
+            "runs/t071-after-t100-candidate9/reset-suite-b-dpu.log",
+            "runs/t071-after-t100-candidate9/reset-suite-b.log",
+            "runs/t071-after-t100-candidate9/result.json",
+            "runs/t071-after-t100-candidate9/source-audit-after.json",
+            "runs/t071-after-t100-candidate9/source-audit-before.json",
+            "runs/t071-after-t100-candidate9/suite-a-dpu-device.log",
+            "runs/t071-after-t100-candidate9/suite-a-dpu-ovs-live.log",
+            "runs/t071-after-t100-candidate9/suite-b-dpu-device.log",
+            "runs/t071-after-t100-candidate9/suite-b-dpu-ovs-live.log",
+            "runs/t071-after-t100-candidate9/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030"
+      ],
+      "note": "Unchanged original case on retained candidate9 device. Raw verdict preserved. Hairpin fixture031 is partial: connectivity is not declared fixed."
+    },
+    {
+      "id": "BF4-OVS-20261112-T072-AFTER-T100-CANDIDATE9",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T072",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 41.0,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "fail",
+              "filtered": [
+                0
+              ],
+              "offloaded": [
+                0
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "fail"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "functional"
+          ],
+          "evidence": [
+            "runs/t072-after-t100-candidate9/fixture-postcondition.json",
+            "runs/t072-after-t100-candidate9/fixture-preflight.json",
+            "runs/t072-after-t100-candidate9/reset-suite-a-dpu.log",
+            "runs/t072-after-t100-candidate9/reset-suite-a.log",
+            "runs/t072-after-t100-candidate9/reset-suite-b-dpu.log",
+            "runs/t072-after-t100-candidate9/reset-suite-b.log",
+            "runs/t072-after-t100-candidate9/result.json",
+            "runs/t072-after-t100-candidate9/source-audit-after.json",
+            "runs/t072-after-t100-candidate9/source-audit-before.json",
+            "runs/t072-after-t100-candidate9/suite-a-dpu-device.log",
+            "runs/t072-after-t100-candidate9/suite-a-dpu-ovs-live.log",
+            "runs/t072-after-t100-candidate9/suite-b-dpu-device.log",
+            "runs/t072-after-t100-candidate9/suite-b-dpu-ovs-live.log",
+            "runs/t072-after-t100-candidate9/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030"
+      ],
+      "note": "Unchanged original case on retained candidate9 device. Raw verdict preserved. Hairpin fixture031 is partial: connectivity is not declared fixed."
+    },
+    {
+      "id": "BF4-OVS-20261112-T071-HAIRPIN-OWNER1",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T071",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 39.3,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 182,
+              "received": 0
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                1
+              ],
+              "offloaded": [
+                1
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "functional"
+          ],
+          "evidence": [
+            "runs/t071-hairpin-owner1/fixture-postcondition.json",
+            "runs/t071-hairpin-owner1/fixture-preflight.json",
+            "runs/t071-hairpin-owner1/observed-doca-flows.txt",
+            "runs/t071-hairpin-owner1/reset-suite-a-dpu.log",
+            "runs/t071-hairpin-owner1/reset-suite-a.log",
+            "runs/t071-hairpin-owner1/reset-suite-b-dpu.log",
+            "runs/t071-hairpin-owner1/reset-suite-b.log",
+            "runs/t071-hairpin-owner1/result.json",
+            "runs/t071-hairpin-owner1/source-audit-after.json",
+            "runs/t071-hairpin-owner1/source-audit-before.json",
+            "runs/t071-hairpin-owner1/suite-a-dpu-device.log",
+            "runs/t071-hairpin-owner1/suite-a-dpu-ovs-live.log",
+            "runs/t071-hairpin-owner1/suite-b-dpu-device.log",
+            "runs/t071-hairpin-owner1/suite-b-dpu-ovs-live.log",
+            "runs/t071-hairpin-owner1/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031"
+      ],
+      "note": "Unchanged original case on retained candidate9 device. Raw verdict preserved. Hairpin fixture031 is partial: connectivity is not declared fixed."
+    },
+    {
+      "id": "BF4-OVS-20261112-T072-HAIRPIN-OWNER1",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T072",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 41.2,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "fail",
+              "filtered": [
+                0
+              ],
+              "offloaded": [
+                0
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "fail"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "functional"
+          ],
+          "evidence": [
+            "runs/t072-hairpin-owner1/fixture-postcondition.json",
+            "runs/t072-hairpin-owner1/fixture-preflight.json",
+            "runs/t072-hairpin-owner1/reset-suite-a-dpu.log",
+            "runs/t072-hairpin-owner1/reset-suite-a.log",
+            "runs/t072-hairpin-owner1/reset-suite-b-dpu.log",
+            "runs/t072-hairpin-owner1/reset-suite-b.log",
+            "runs/t072-hairpin-owner1/result.json",
+            "runs/t072-hairpin-owner1/source-audit-after.json",
+            "runs/t072-hairpin-owner1/source-audit-before.json",
+            "runs/t072-hairpin-owner1/suite-a-dpu-device.log",
+            "runs/t072-hairpin-owner1/suite-a-dpu-ovs-live.log",
+            "runs/t072-hairpin-owner1/suite-b-dpu-device.log",
+            "runs/t072-hairpin-owner1/suite-b-dpu-ovs-live.log",
+            "runs/t072-hairpin-owner1/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031"
+      ],
+      "note": "Unchanged original case on retained candidate9 device. Raw verdict preserved. Hairpin fixture031 is partial: connectivity is not declared fixed."
+    },
+    {
+      "id": "BF4-OVS-20261112-T100-AFTER-HAIRPIN-OWNER1",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T100",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 49.6,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "ping_1",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                2,
+                2
+              ],
+              "offloaded": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "measured_mbytes_per_second": [
+                0.85,
+                0.95,
+                0.85,
+                0.82,
+                0.9,
+                0.82
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ],
+          "evidence": [
+            "runs/t100-after-hairpin-owner1/fixture-postcondition.json",
+            "runs/t100-after-hairpin-owner1/fixture-preflight.json",
+            "runs/t100-after-hairpin-owner1/observed-doca-flows.txt",
+            "runs/t100-after-hairpin-owner1/reset-suite-a-dpu.log",
+            "runs/t100-after-hairpin-owner1/reset-suite-a.log",
+            "runs/t100-after-hairpin-owner1/reset-suite-b-dpu.log",
+            "runs/t100-after-hairpin-owner1/reset-suite-b.log",
+            "runs/t100-after-hairpin-owner1/result.json",
+            "runs/t100-after-hairpin-owner1/source-audit-after.json",
+            "runs/t100-after-hairpin-owner1/source-audit-before.json",
+            "runs/t100-after-hairpin-owner1/suite-a-dpu-device.log",
+            "runs/t100-after-hairpin-owner1/suite-a-dpu-ovs-live.log",
+            "runs/t100-after-hairpin-owner1/suite-b-dpu-device.log",
+            "runs/t100-after-hairpin-owner1/suite-b-dpu-ovs-live.log",
+            "runs/t100-after-hairpin-owner1/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031"
+      ],
+      "note": "Unchanged original case on retained candidate9 device. Raw verdict preserved. Hairpin fixture031 is partial: connectivity is not declared fixed."
+    },
+    {
+      "id": "BF4-OVS-20261112-T071-WIRE-TRACE1",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T071",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 44.0,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 182,
+              "received": 0
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                1
+              ],
+              "offloaded": [
+                1
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "functional"
+          ],
+          "evidence": [
+            "runs/t071-wire-trace1/collector-driver.log",
+            "runs/t071-wire-trace1/collector-stop.log",
+            "runs/t071-wire-trace1/diagnostic/STOP",
+            "runs/t071-wire-trace1/diagnostic/devlink.json",
+            "runs/t071-wire-trace1/diagnostic/kernel-after.log",
+            "runs/t071-wire-trace1/diagnostic/kernel-before.log",
+            "runs/t071-wire-trace1/diagnostic/links.json",
+            "runs/t071-wire-trace1/diagnostic/rdma.json",
+            "runs/t071-wire-trace1/diagnostic/samples.jsonl",
+            "runs/t071-wire-trace1/fixture-postcondition.json",
+            "runs/t071-wire-trace1/fixture-preflight.json",
+            "runs/t071-wire-trace1/observed-doca-flows.txt",
+            "runs/t071-wire-trace1/packet-collector-stop-suite-a-dpu.log",
+            "runs/t071-wire-trace1/packet-collector-stop-suite-a.log",
+            "runs/t071-wire-trace1/packet-collector-stop-suite-b-dpu.log",
+            "runs/t071-wire-trace1/packet-collector-stop-suite-b.log",
+            "runs/t071-wire-trace1/packet-collector-suite-a-dpu.log",
+            "runs/t071-wire-trace1/packet-collector-suite-a.log",
+            "runs/t071-wire-trace1/packet-collector-suite-b-dpu.log",
+            "runs/t071-wire-trace1/packet-collector-suite-b.log",
+            "runs/t071-wire-trace1/packet-summary.json",
+            "runs/t071-wire-trace1/packets-suite-a/STOP",
+            "runs/t071-wire-trace1/packets-suite-a/root-tcpdump.log",
+            "runs/t071-wire-trace1/packets-suite-a/root.pcap",
+            "runs/t071-wire-trace1/packets-suite-a/snapshots.jsonl",
+            "runs/t071-wire-trace1/packets-suite-a-dpu/STOP",
+            "runs/t071-wire-trace1/packets-suite-a-dpu/root-tcpdump.log",
+            "runs/t071-wire-trace1/packets-suite-a-dpu/root.pcap",
+            "runs/t071-wire-trace1/packets-suite-a-dpu/snapshots.jsonl",
+            "runs/t071-wire-trace1/packets-suite-b/STOP",
+            "runs/t071-wire-trace1/packets-suite-b/ns0-tcpdump.log",
+            "runs/t071-wire-trace1/packets-suite-b/ns0.pcap",
+            "runs/t071-wire-trace1/packets-suite-b/ns1-tcpdump.log",
+            "runs/t071-wire-trace1/packets-suite-b/ns1.pcap",
+            "runs/t071-wire-trace1/packets-suite-b/root-tcpdump.log",
+            "runs/t071-wire-trace1/packets-suite-b/root.pcap",
+            "runs/t071-wire-trace1/packets-suite-b/snapshots.jsonl",
+            "runs/t071-wire-trace1/packets-suite-b-dpu/STOP",
+            "runs/t071-wire-trace1/packets-suite-b-dpu/root-tcpdump.log",
+            "runs/t071-wire-trace1/packets-suite-b-dpu/root.pcap",
+            "runs/t071-wire-trace1/packets-suite-b-dpu/snapshots.jsonl",
+            "runs/t071-wire-trace1/reset-suite-a-dpu.log",
+            "runs/t071-wire-trace1/reset-suite-a.log",
+            "runs/t071-wire-trace1/reset-suite-b-dpu.log",
+            "runs/t071-wire-trace1/reset-suite-b.log",
+            "runs/t071-wire-trace1/restore-suite-a-dpu.log",
+            "runs/t071-wire-trace1/restore-suite-a.log",
+            "runs/t071-wire-trace1/restore-suite-b-dpu.log",
+            "runs/t071-wire-trace1/restore-suite-b.log",
+            "runs/t071-wire-trace1/restored-fixture.json",
+            "runs/t071-wire-trace1/result.json",
+            "runs/t071-wire-trace1/source-audit-after.json",
+            "runs/t071-wire-trace1/source-audit-before.json",
+            "runs/t071-wire-trace1/suite-a-dpu-device.log",
+            "runs/t071-wire-trace1/suite-a-dpu-ovs-live.log",
+            "runs/t071-wire-trace1/suite-a-dpu-wire-16.log",
+            "runs/t071-wire-trace1/suite-a-dpu-wire-16.pcap",
+            "runs/t071-wire-trace1/suite-a-dpu-wire-17.log",
+            "runs/t071-wire-trace1/suite-a-dpu-wire-17.pcap",
+            "runs/t071-wire-trace1/suite-b-dpu-device.log",
+            "runs/t071-wire-trace1/suite-b-dpu-ovs-live.log",
+            "runs/t071-wire-trace1/suite-b-dpu-wire-16.log",
+            "runs/t071-wire-trace1/suite-b-dpu-wire-16.pcap",
+            "runs/t071-wire-trace1/suite-b-dpu-wire-17.log",
+            "runs/t071-wire-trace1/suite-b-dpu-wire-17.pcap",
+            "runs/t071-wire-trace1/test.log",
+            "runs/t071-wire-trace1/wire-attachments.json"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031"
+      ],
+      "note": "Unchanged original assertions and candidate9 device. Controlled PF1 outer bridge learning on/off; device source/package unchanged. Raw FAIL preserved; throughput-only acceptance requires positive traffic and all functional checks."
+    },
+    {
+      "id": "BF4-OVS-20261112-T071-WIRE-OFF1",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T071",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 48.7,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                4,
+                1
+              ],
+              "offloaded": [
+                4,
+                1
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "measured_mbytes_per_second": [
+                0.5,
+                0.55,
+                0.5
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ],
+          "evidence": [
+            "runs/t071-wire-off1/collector-driver.log",
+            "runs/t071-wire-off1/collector-stop.log",
+            "runs/t071-wire-off1/diagnostic/STOP",
+            "runs/t071-wire-off1/diagnostic/devlink.json",
+            "runs/t071-wire-off1/diagnostic/kernel-after.log",
+            "runs/t071-wire-off1/diagnostic/kernel-before.log",
+            "runs/t071-wire-off1/diagnostic/links.json",
+            "runs/t071-wire-off1/diagnostic/rdma.json",
+            "runs/t071-wire-off1/diagnostic/samples.jsonl",
+            "runs/t071-wire-off1/fixture-postcondition.json",
+            "runs/t071-wire-off1/fixture-preflight.json",
+            "runs/t071-wire-off1/observed-doca-flows.txt",
+            "runs/t071-wire-off1/packet-collector-stop-suite-a-dpu.log",
+            "runs/t071-wire-off1/packet-collector-stop-suite-a.log",
+            "runs/t071-wire-off1/packet-collector-stop-suite-b-dpu.log",
+            "runs/t071-wire-off1/packet-collector-stop-suite-b.log",
+            "runs/t071-wire-off1/packet-collector-suite-a-dpu.log",
+            "runs/t071-wire-off1/packet-collector-suite-a.log",
+            "runs/t071-wire-off1/packet-collector-suite-b-dpu.log",
+            "runs/t071-wire-off1/packet-collector-suite-b.log",
+            "runs/t071-wire-off1/packet-summary.json",
+            "runs/t071-wire-off1/packets-suite-a/STOP",
+            "runs/t071-wire-off1/packets-suite-a/root-tcpdump.log",
+            "runs/t071-wire-off1/packets-suite-a/root.pcap",
+            "runs/t071-wire-off1/packets-suite-a/snapshots.jsonl",
+            "runs/t071-wire-off1/packets-suite-a-dpu/STOP",
+            "runs/t071-wire-off1/packets-suite-a-dpu/root-tcpdump.log",
+            "runs/t071-wire-off1/packets-suite-a-dpu/root.pcap",
+            "runs/t071-wire-off1/packets-suite-a-dpu/snapshots.jsonl",
+            "runs/t071-wire-off1/packets-suite-b/STOP",
+            "runs/t071-wire-off1/packets-suite-b/ns0-tcpdump.log",
+            "runs/t071-wire-off1/packets-suite-b/ns0.pcap",
+            "runs/t071-wire-off1/packets-suite-b/ns1-tcpdump.log",
+            "runs/t071-wire-off1/packets-suite-b/ns1.pcap",
+            "runs/t071-wire-off1/packets-suite-b/root-tcpdump.log",
+            "runs/t071-wire-off1/packets-suite-b/root.pcap",
+            "runs/t071-wire-off1/packets-suite-b/snapshots.jsonl",
+            "runs/t071-wire-off1/packets-suite-b-dpu/STOP",
+            "runs/t071-wire-off1/packets-suite-b-dpu/root-tcpdump.log",
+            "runs/t071-wire-off1/packets-suite-b-dpu/root.pcap",
+            "runs/t071-wire-off1/packets-suite-b-dpu/snapshots.jsonl",
+            "runs/t071-wire-off1/reset-suite-a-dpu.log",
+            "runs/t071-wire-off1/reset-suite-a.log",
+            "runs/t071-wire-off1/reset-suite-b-dpu.log",
+            "runs/t071-wire-off1/reset-suite-b.log",
+            "runs/t071-wire-off1/restore-suite-a-dpu.log",
+            "runs/t071-wire-off1/restore-suite-a.log",
+            "runs/t071-wire-off1/restore-suite-b-dpu.log",
+            "runs/t071-wire-off1/restore-suite-b.log",
+            "runs/t071-wire-off1/restored-fixture.json",
+            "runs/t071-wire-off1/result.json",
+            "runs/t071-wire-off1/source-audit-after.json",
+            "runs/t071-wire-off1/source-audit-before.json",
+            "runs/t071-wire-off1/suite-a-dpu-device.log",
+            "runs/t071-wire-off1/suite-a-dpu-ovs-live.log",
+            "runs/t071-wire-off1/suite-a-dpu-wire-16.log",
+            "runs/t071-wire-off1/suite-a-dpu-wire-16.pcap",
+            "runs/t071-wire-off1/suite-a-dpu-wire-17.log",
+            "runs/t071-wire-off1/suite-a-dpu-wire-17.pcap",
+            "runs/t071-wire-off1/suite-b-dpu-device.log",
+            "runs/t071-wire-off1/suite-b-dpu-ovs-live.log",
+            "runs/t071-wire-off1/suite-b-dpu-wire-16.log",
+            "runs/t071-wire-off1/suite-b-dpu-wire-16.pcap",
+            "runs/t071-wire-off1/suite-b-dpu-wire-17.log",
+            "runs/t071-wire-off1/suite-b-dpu-wire-17.pcap",
+            "runs/t071-wire-off1/test.log",
+            "runs/t071-wire-off1/wire-attachments.json"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032"
+      ],
+      "note": "Unchanged original assertions and candidate9 device. Controlled PF1 outer bridge learning on/off; device source/package unchanged. Raw FAIL preserved; throughput-only acceptance requires positive traffic and all functional checks."
+    },
+    {
+      "id": "BF4-OVS-20261112-T071-WIRE-ON-CONTROL",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T071",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 39.2,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 180,
+              "received": 0
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                1
+              ],
+              "offloaded": [
+                1
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "functional"
+          ],
+          "evidence": [
+            "runs/t071-wire-on-control/fixture-postcondition.json",
+            "runs/t071-wire-on-control/fixture-preflight.json",
+            "runs/t071-wire-on-control/observed-doca-flows.txt",
+            "runs/t071-wire-on-control/reset-suite-a-dpu.log",
+            "runs/t071-wire-on-control/reset-suite-a.log",
+            "runs/t071-wire-on-control/reset-suite-b-dpu.log",
+            "runs/t071-wire-on-control/reset-suite-b.log",
+            "runs/t071-wire-on-control/result.json",
+            "runs/t071-wire-on-control/source-audit-after.json",
+            "runs/t071-wire-on-control/source-audit-before.json",
+            "runs/t071-wire-on-control/suite-a-dpu-device.log",
+            "runs/t071-wire-on-control/suite-a-dpu-ovs-live.log",
+            "runs/t071-wire-on-control/suite-b-dpu-device.log",
+            "runs/t071-wire-on-control/suite-b-dpu-ovs-live.log",
+            "runs/t071-wire-on-control/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031"
+      ],
+      "note": "Unchanged original assertions and candidate9 device. Controlled PF1 outer bridge learning on/off; device source/package unchanged. Raw FAIL preserved; throughput-only acceptance requires positive traffic and all functional checks."
+    },
+    {
+      "id": "BF4-OVS-20261112-T071-WIRE-OFF2",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T071",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 46.8,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                4,
+                1
+              ],
+              "offloaded": [
+                4,
+                1
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "measured_mbytes_per_second": [
+                0.65,
+                0.72,
+                0.65
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ],
+          "evidence": [
+            "runs/t071-wire-off2/fixture-postcondition.json",
+            "runs/t071-wire-off2/fixture-preflight.json",
+            "runs/t071-wire-off2/observed-doca-flows.txt",
+            "runs/t071-wire-off2/reset-suite-a-dpu.log",
+            "runs/t071-wire-off2/reset-suite-a.log",
+            "runs/t071-wire-off2/reset-suite-b-dpu.log",
+            "runs/t071-wire-off2/reset-suite-b.log",
+            "runs/t071-wire-off2/result.json",
+            "runs/t071-wire-off2/source-audit-after.json",
+            "runs/t071-wire-off2/source-audit-before.json",
+            "runs/t071-wire-off2/suite-a-dpu-device.log",
+            "runs/t071-wire-off2/suite-a-dpu-ovs-live.log",
+            "runs/t071-wire-off2/suite-b-dpu-device.log",
+            "runs/t071-wire-off2/suite-b-dpu-ovs-live.log",
+            "runs/t071-wire-off2/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032"
+      ],
+      "note": "Unchanged original assertions and candidate9 device. Controlled PF1 outer bridge learning on/off; device source/package unchanged. Raw FAIL preserved; throughput-only acceptance requires positive traffic and all functional checks."
+    },
+    {
+      "id": "BF4-OVS-20261112-T100-AFTER-T071-WIRE",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T100",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "exit_code": 1,
+          "seconds": 49.5,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "ping_1",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                2,
+                2
+              ],
+              "offloaded": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "measured_mbytes_per_second": [
+                0.92,
+                1.05,
+                0.92,
+                0.85,
+                0.92,
+                0.85
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ],
+          "evidence": [
+            "runs/t100-after-t071-wire/fixture-postcondition.json",
+            "runs/t100-after-t071-wire/fixture-preflight.json",
+            "runs/t100-after-t071-wire/observed-doca-flows.txt",
+            "runs/t100-after-t071-wire/reset-suite-a-dpu.log",
+            "runs/t100-after-t071-wire/reset-suite-a.log",
+            "runs/t100-after-t071-wire/reset-suite-b-dpu.log",
+            "runs/t100-after-t071-wire/reset-suite-b.log",
+            "runs/t100-after-t071-wire/result.json",
+            "runs/t100-after-t071-wire/source-audit-after.json",
+            "runs/t100-after-t071-wire/source-audit-before.json",
+            "runs/t100-after-t071-wire/suite-a-dpu-device.log",
+            "runs/t100-after-t071-wire/suite-a-dpu-ovs-live.log",
+            "runs/t100-after-t071-wire/suite-b-dpu-device.log",
+            "runs/t100-after-t071-wire/suite-b-dpu-ovs-live.log",
+            "runs/t100-after-t071-wire/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032"
+      ],
+      "note": "Unchanged original assertions and candidate9 device. Controlled PF1 outer bridge learning on/off; device source/package unchanged. Raw FAIL preserved; throughput-only acceptance requires positive traffic and all functional checks."
     }
   ],
   "issues": [
@@ -37770,6 +38944,58 @@
       "residual_root_cause_confirmed": true,
       "residual_finding": "fixtures/control-paths/t100/finding.json",
       "implementation_progress": "fixtures/control-paths/t100/multiport-implementation/progress.json"
+    },
+    {
+      "id": "BF4-OVS-I041",
+      "title": "Multiport hairpin fixture ownership/argv defects; residual connectivity unresolved",
+      "status": "investigating",
+      "category": "fixture_and_packet_path",
+      "priority": "P1",
+      "test_ids": [
+        "BF4-OVS-T071",
+        "BF4-OVS-T072"
+      ],
+      "root_cause_confirmed": false,
+      "confirmed_fixture_defects": [
+        "T071 direct dpdk-devargs used host PCI BDF on DPU OVS.",
+        "common-bf ovs-ofctl flattens space-containing flow arguments before remote shell transport.",
+        "cleanup_mpesw resets DPU representor qdisc on host."
+      ],
+      "observations": [
+        "Fixture031 corrects these defects without changing upstream source/assertions or device package.",
+        "T071 corrected run: local DOCA required offload1/1 and positive packet counter, but ping0received. Still functional FAIL; packet-path root cause not established.",
+        "T072 corrected run installs expected OpenFlow and removes qdisc ownership error but ping0/10, no required offload; remote PF namespace/peer topology remains unresolved.",
+        "Original T100 regression retains both successful pings and2/2offloads in both directions; allowed throughput-only FAIL. All original source audits and final fixture health/identity checks pass.",
+        "T071 residual connectivity isolated to outer bridge MAC learning (I042), confirmed by restore-learning FAIL and learning-off functional PASS twice. Fixture031 plus032 qualify T071; T072 remains unresolved."
+      ],
+      "candidate_device_paths": [
+        "devices/mlx5/shared/model/multiport_forward.go",
+        "devices/mlx5/shared/model/flow_packet.go"
+      ],
+      "next_step": "Keep T071 fixture031/032 changes separate from device support; investigate T072 remote host-PF topology next.",
+      "qualification_record": "fixtures/control-paths/hairpin/checks.json"
+    },
+    {
+      "id": "BF4-OVS-I042",
+      "title": "T071 virtual cable bridge learns hairpinned VF MACs on wrong endpoint",
+      "status": "fixed_committed",
+      "category": "lab_fixture",
+      "priority": "P1",
+      "test_ids": [
+        "BF4-OVS-T071"
+      ],
+      "root_cause_confirmed": true,
+      "observations": [
+        "Baseline namespace capture:182 echo requests from ns0, only1 reaches ns1 and creates1 reply; ns0 receives0 replies. Local PF1 wire sees all182 requests entering and returning, remote wire sees only1 return.",
+        "Outer PF1 two-endpoint Linux bridge has learning enabled and learns both VF MACs on the local hairpin tap, causing returning frames to resolve to their ingress port.",
+        "Learning off plus dynamic FDB flush yields10/10echo requests/replies at both namespaces and matching bidirectional wire captures.",
+        "Restore-learning control reproduces original ping failure on unchanged package; reapply learning-off and rerun without tracing passes original functional checks with only accepted throughput failure.",
+        "Original T100 regression remains accepted throughput-only; source audits, final health and VM identity checks pass."
+      ],
+      "candidate_device_paths": [],
+      "device_bug_established": false,
+      "next_step": "Reapply transparent PF1 wire fixture after topology recreation; continue T072 remote host-PF topology diagnosis.",
+      "qualification_record": "fixtures/control-paths/hairpin/wire-link/qualification.json"
     }
   ],
   "patches": [
@@ -38805,6 +40031,65 @@
       ],
       "qualification_record": "fixtures/control-paths/qualifications/t100-full-functional.json",
       "acceptance": "Original T100: both pings zero loss and both required offload checks2/2, twice; completed positive traffic, clean cleanup. Only throughput fails and is accepted under existing policy. T028/T079 original regressions PASS; final health/identity checks PASS. Qualified precommit package source retained by hashes; fix committed locally with SSH signing. No postcommit device qualification or signature-verification claim."
+    },
+    {
+      "id": "BF4-PATCH-031",
+      "scope": "fixture",
+      "title": "Preserve multiport hairpin OpenFlow argv and DPU PCI/qdisc ownership",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I041"
+      ],
+      "commit_sha": "7face106744f1ddfff195a7a2d9b92da6e2f8259",
+      "repository": "vmctl-library-weave-devices",
+      "verification_ids": [],
+      "candidate_paths": [
+        "docs/qualification/bf4-ovs/fixtures/control-paths/control-fixture.sh",
+        "docs/qualification/bf4-ovs/fixtures/control-paths/multiport-owner.sh",
+        "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin-owner.sh",
+        "docs/qualification/bf4-ovs/fixtures/control-paths/test-hairpin-owner.sh",
+        "docs/qualification/bf4-ovs/fixtures/control-paths/test-multiport-owner.sh"
+      ],
+      "diff_file": "patches/BF4-PATCH-031.patch",
+      "source_snapshot": "fixtures/control-paths/hairpin/source.json",
+      "qualification_run_ids": [
+        "BF4-OVS-20261112-T071-HAIRPIN-OWNER1",
+        "BF4-OVS-20261112-T072-HAIRPIN-OWNER1",
+        "BF4-OVS-20261112-T100-AFTER-HAIRPIN-OWNER1",
+        "BF4-OVS-20261112-T071-WIRE-OFF1",
+        "BF4-OVS-20261112-T071-WIRE-OFF2"
+      ],
+      "acceptance": "T071 qualifies with fixture032;031 alone was partial. T072 remains functional FAIL. No commit or whole-issue fixed claim. Local SSH-signed fix commit recorded; original qualification predates commit, no postcommit rerun or separate signature-verification claim."
+    },
+    {
+      "id": "BF4-PATCH-032",
+      "scope": "fixture",
+      "title": "Treat retained PF1 two-endpoint lab bridge as a transparent wire",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I042"
+      ],
+      "commit_sha": "4db24472fed08f2b11a477ec0e245e956554f24b",
+      "repository": "vmctl-library-weave-devices",
+      "verification_ids": [],
+      "candidate_paths": [
+        "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/wire-link/configure-wire.py"
+      ],
+      "source_snapshot": "fixtures/control-paths/hairpin/wire-link/source.json",
+      "qualification_record": "fixtures/control-paths/hairpin/wire-link/qualification.json",
+      "qualification_run_ids": [
+        "BF4-OVS-20261112-T071-WIRE-OFF1",
+        "BF4-OVS-20261112-T071-WIRE-OFF2"
+      ],
+      "before_fix_run_ids": [
+        "BF4-OVS-20261112-T071-WIRE-TRACE1",
+        "BF4-OVS-20261112-T071-WIRE-ON-CONTROL"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261112-T100-AFTER-T071-WIRE"
+      ],
+      "acceptance": "T071 functional PASS twice with accepted throughput-only raw FAIL. Restore-learning original control reproduces ping failure. Device package unchanged; no commit or postcommit verification claim. Local SSH-signed fix commit recorded; original qualification predates commit, no postcommit rerun or separate signature-verification claim.",
+      "diff_file": "patches/BF4-PATCH-032.patch"
     }
   ],
   "verifications": [],

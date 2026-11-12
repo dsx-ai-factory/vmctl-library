@@ -69,8 +69,8 @@ BF4-OVS-T067,test-ovs-dpdk-gre-mod-udp-tp.sh,not_run,fail,fail,BF4-OVS-20261111-
 BF4-OVS-T068,test-ovs-dpdk-gre-no-key.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T068,,BF4-OVS-I021,device,BF4-PATCH-020,,implemented
 BF4-OVS-T069,test-ovs-dpdk-gre-roce.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T069-VALIDATED,,BF4-OVS-I030,inventory_triaged,,,
 BF4-OVS-T070,test-ovs-dpdk-gre.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T070,,,,,,
-BF4-OVS-T071,test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T071-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
-BF4-OVS-T072,test-ovs-dpdk-hairpin-multiport-esw-mode.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T072-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
+BF4-OVS-T071,test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T071-WIRE-OFF2,,BF4-OVS-I031;BF4-OVS-I041;BF4-OVS-I042,fixture_and_packet_path;inventory_triaged;lab_fixture,BF4-PATCH-031;BF4-PATCH-032,7face106744f1ddfff195a7a2d9b92da6e2f8259;4db24472fed08f2b11a477ec0e245e956554f24b,committed;committed
+BF4-OVS-T072,test-ovs-dpdk-hairpin-multiport-esw-mode.sh,not_run,fail,fail,BF4-OVS-20261112-T072-HAIRPIN-OWNER1,,BF4-OVS-I031;BF4-OVS-I041,fixture_and_packet_path;inventory_triaged,BF4-PATCH-031,7face106744f1ddfff195a7a2d9b92da6e2f8259,committed
 BF4-OVS-T073,test-ovs-dpdk-hairpin-pf-2-pf-basic.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T073-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
 BF4-OVS-T074,test-ovs-dpdk-hairpin-vlan-geneve-ct.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T074-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
 BF4-OVS-T075,test-ovs-dpdk-hairpin.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T075-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
@@ -98,7 +98,7 @@ BF4-OVS-T096,test-ovs-dpdk-mix-rep-pf0-with-pf1.sh,not_run,pass,pass,BF4-OVS-202
 BF4-OVS-T097,test-ovs-dpdk-modify-tos.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T097,,BF4-OVS-I016;BF4-OVS-I019;BF4-OVS-I027,device;harness;inventory_triaged,BF4-PATCH-009,8c85dfd5f0ecc595b4183a0d65a06b6b68969b60,committed
 BF4-OVS-T098,test-ovs-dpdk-mtu-change.sh,not_run,pass,pass,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T098,,,,,,
 BF4-OVS-T099,test-ovs-dpdk-multi-pmd.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T099-VALIDATED,,BF4-OVS-I027,inventory_triaged,,,
-BF4-OVS-T100,test-ovs-dpdk-multiport-esw-inverse.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T100-CANDIDATE9-REPEAT,,BF4-OVS-I034;BF4-OVS-I040,device_control;inventory_triaged,BF4-PATCH-027;BF4-PATCH-029;BF4-PATCH-030,1f31fc00a58a36253a4e869a85abc739fdf0c4f0;a53b1412a8c9774867e1a8463c1886bf9fb6274a;40bc87f5fdbe70bddf6ed7bb22939931362f0f3e,committed;committed;committed
+BF4-OVS-T100,test-ovs-dpdk-multiport-esw-inverse.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T100-AFTER-T071-WIRE,,BF4-OVS-I034;BF4-OVS-I040,device_control;inventory_triaged,BF4-PATCH-027;BF4-PATCH-029;BF4-PATCH-030,1f31fc00a58a36253a4e869a85abc739fdf0c4f0;a53b1412a8c9774867e1a8463c1886bf9fb6274a;40bc87f5fdbe70bddf6ed7bb22939931362f0f3e,committed;committed;committed
 BF4-OVS-T101,test-ovs-dpdk-multiport-esw-mode.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T101-VALIDATED,,BF4-OVS-I034,inventory_triaged,,,
 BF4-OVS-T102,test-ovs-dpdk-openflow-rules-insertion.sh,not_run,pass,pass,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T102,,,,,,
 BF4-OVS-T103,test-ovs-dpdk-pre-ct-rewrite-tcp.sh,not_run,pass,pass,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T103,,BF4-OVS-I017,device,BF4-PATCH-011,7587429d97eb5a1c468d3fd88aa97ffce65b5e4a,committed

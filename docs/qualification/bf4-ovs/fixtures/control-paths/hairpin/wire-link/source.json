@@ -1,0 +1,14 @@
+{
+  "files": {
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/wire-link/configure-wire.py": "1dc64a36738c8e1eb38d68f04a5c3252f40afe933832cbbb8ff657a97c1bce2d",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/wire-link/run-t071-wire.py": "f72d4b0ba492dbb74aa7cb997b7b70c06f1f96c48f3f88409349e84892b142e9",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/wire-link/qualify-t071-wire.py": "e5b754e2a81143a96a73f324f5a07f1dbcf5c04dd5e7587b745eb69a54c88179"
+  },
+  "device_source_snapshot": "patches/t100-source-snapshot.json",
+  "fixture_source_snapshot": "fixtures/control-paths/hairpin/source.json",
+  "commit_sha": null,
+  "fix_commits": {
+    "BF4-PATCH-031": "7face106744f1ddfff195a7a2d9b92da6e2f8259",
+    "BF4-PATCH-032": "4db24472fed08f2b11a477ec0e245e956554f24b"
+  }
+}
