@@ -152,12 +152,17 @@ func (m *Model) replaceActiveSTCTerminal(leaf *hwsLeaf, offset uint32, next [128
 	case 0x86:
 		target = 0xffff
 	}
+	bound := flowEntry{kind: kind, destination: target}
+	if (next[19] == 0x85 || next[19] == 0x86) && !m.bindSTCOwner(&bound, next) {
+		return fmt.Errorf("foreign STC target is unavailable")
+	}
 	for entry := range entries {
 		if entry.retired {
 			continue
 		}
 		entry.flow.action = action | entry.flow.action&8 // Preserve the rule's counter.
 		entry.flow.kind, entry.flow.destination = kind, target
+		entry.flow.destinationOwner, entry.flow.targetLease, entry.flow.foreignGeneration = bound.destinationOwner, bound.targetLease, bound.foreignGeneration
 	}
 	return nil
 }
@@ -180,7 +185,8 @@ func (m *Model) stcReferences(action byte, base, count uint32) bool {
 }
 
 // OFED hws/prm.h stc_ste_param_vport: owner VHCA (16), vport (16),
-// owner-valid (1), reserved (95). Only the local switch domain is represented.
+// owner-valid (1), reserved (95). A foreign owner requires an active sibling
+// session and a receiver-published target lease.
 // OFED action.c converts FDB ALLOW to the manager's exact vport identity;
 // it converts an uplink vport to action 0x86 with vport zero in BOTH FDB
 // directions. Do not reinterpret host PF zero as "self" or accept 0xffff
@@ -190,9 +196,20 @@ func (m *Model) validSTCDestination(action byte, param []byte) bool {
 	port := binary.BigEndian.Uint16(param[2:4])
 	local := uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id") & 0xffff)
 	if param[4]&0x7f != 0 || !allZero(param[5:]) ||
-		param[4]&0x80 != 0 && owner != local ||
 		param[4]&0x80 == 0 && owner != 0 && owner != local {
 		return false
+	}
+	if param[4]&0x80 != 0 && owner != local {
+		target := uint32(port)
+		if action == 0x86 {
+			if port != 0 && port != 0xffff {
+				return false
+			}
+			target = uplinkVport
+		} else if action != 0x85 || port == 0xffff {
+			return false
+		}
+		return m.siblingSwitchOwner(owner) && m.multiportForward.link.MultiportTarget(true, target) != 0
 	}
 	if action == 0x86 {
 		// Public DPDK clears the port; live nv_hws preserves WIRE_PORT.
@@ -207,7 +224,7 @@ func (m *Model) stcReferencesVport(port uint16) bool {
 			continue
 		}
 		for _, ctx := range leaf.actions {
-			if ctx[19] == 0x85 && binary.BigEndian.Uint16(ctx[34:36]) == port {
+			if ctx[19] == 0x85 && binary.BigEndian.Uint16(ctx[34:36]) == port && (ctx[36]&0x80 == 0 || uint64(binary.BigEndian.Uint16(ctx[32:34])) == get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
 				return true
 			}
 		}
@@ -255,4 +272,13 @@ func (m *Model) referencingSTCEntries(leaf *hwsLeaf, offset uint32, slots uint8)
 		}
 	}
 	return entries
+}
+
+func (m *Model) bindSTCOwner(entry *flowEntry, ctx [128]byte) bool {
+	owner := binary.BigEndian.Uint16(ctx[32:34])
+	if ctx[36]&0x80 != 0 && uint64(owner) != get(m.caps[:], "cmd_hca_cap", "vhca_id") {
+		return m.bindForeignDestination(entry, owner)
+	}
+	entry.destinationOwner, entry.targetLease, entry.foreignGeneration = 0, 0, 0
+	return true
 }

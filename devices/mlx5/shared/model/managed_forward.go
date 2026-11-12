@@ -131,6 +131,12 @@ func (m *Model) forwardManagedHops(source uint16, sqn uint32, frame []byte, meta
 	}
 
 	packet := flowPacket{frame: frame, registerB: registerB, flowTag: flowTag}
+	if m.multiportForward != nil && m.multiportForward.root != nil {
+		budget := 64
+		packet.budget = &budget
+		m.sendMultiport(m.multiportForward.root, match, &packet, hops)
+		return
+	}
 	if m.fdbRoot == 0 {
 		destination := uint32(uplinkVport)
 		if source == uplinkVport {
@@ -157,7 +163,7 @@ func (m *Model) forwardManagedTable(table uint32, match [512]byte, packet *flowP
 	if err != nil {
 		m.tracePacketDrop(err)
 	}
-	if err != nil || end != flowHit || hit == nil || len(hit.branches) == 0 && hit.kind != 0 && hit.kind != 2 {
+	if err != nil || end != flowHit || hit == nil || len(hit.branches) == 0 && hit.kind != 0 && hit.kind != 2 && hit.destinationOwner == 0 {
 		m.stats.Add(statistics.SwitchNoMatch, 1)
 		return
 	}
@@ -177,6 +183,32 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		}
 		return
 	}
+	if hit.destinationOwner != 0 {
+		if hit.kind == 0 && hit.destination == managerVport && !packet.tagSet && packet.flowTag == 0 {
+			packet.flowTag = hit.flowTag
+		}
+		m.sendMultiport(hit, match, packet, hops)
+		return
+	}
+	if hit.kind == 0 && !packet.egressHandled && m.egressRoots[uint16(hit.destination)] != 0 {
+		packet.egressHandled = true
+		if hit.destination == managerVport && !packet.tagSet && packet.flowTag == 0 {
+			packet.flowTag = hit.flowTag
+		}
+		terminal, nextMatch, end, err := m.walkPacketFlowResult(m.egressRoots[uint16(hit.destination)], match, nil, packet)
+		if err != nil {
+			m.tracePacketDrop(err)
+			return
+		}
+		if end == flowDrop || end == flowInvalid {
+			return
+		}
+		if end == flowHit && terminal.action&4 != 0 {
+			m.deliverManagedFlow(terminal, nextMatch, packet, hops)
+			return
+		}
+		match = nextMatch
+	}
 	frame := packet.frame
 	destination := hit.destination
 	if hit.kind == 2 {
@@ -193,6 +225,9 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		return
 	}
 	if destination == managerVport {
+		if m.aggregateMultiportNIC(match, packet, hops) {
+			return
+		}
 		if !packet.tagSet && packet.flowTag == 0 {
 			packet.flowTag = hit.flowTag
 		}
@@ -275,6 +310,15 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 	}
 }
 func (m *Model) validTableMask(kind byte, enabled uint64, mask []byte) bool {
+	if kind == 2 && m.multiportDriver {
+		if enabled & ^uint64(2) != 0 {
+			return false
+		}
+		copyMask := bytes.Clone(mask)
+		set(copyMask[64:], "fte_match_set_misc", "source_port", 0)
+		set(copyMask[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", 0)
+		return allZero(copyMask)
+	}
 	if kind == 0 || kind == 1 || kind == 4 {
 		allowed := uint64(9)
 		if m.embedded && kind != 1 {

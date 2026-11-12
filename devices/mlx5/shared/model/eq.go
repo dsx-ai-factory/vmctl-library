@@ -28,6 +28,11 @@ type eventQueue struct {
 }
 
 func (m *Model) resetResources() {
+	m.pendingCommand = nil
+	m.resetMultiportForwarding()
+	if m.multiport != nil {
+		m.multiport.Reset()
+	}
 	m.pccResponder = nil
 	clear(m.pccConfigs)
 	for _, r := range m.dpaOutboxes {
@@ -69,6 +74,7 @@ func (m *Model) resetResources() {
 	m.rootTable, m.txRoot = 0, 0
 	m.fdbRoot = 0
 	m.ingressRoots = make(map[uint16]uint32)
+	m.egressRoots = make(map[uint16]uint32)
 	m.modifyHeaders = make(map[uint32]*modifyHeader)
 	m.managerC0Pass = false
 	m.hostCVLAN = cvlanPolicy{}

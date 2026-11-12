@@ -12,7 +12,7 @@ func (m *Model) flowTableMaxLogSize(kind byte) uint64 {
 }
 
 func (m *Model) freeFlowTableID(kind byte) uint32 {
-	if kind != 0 && kind != 1 && kind != 3 && kind != 4 {
+	if kind != 0 && kind != 1 && kind != 3 && kind != 4 && !(kind == 2 && m.multiportDriver) {
 		return 0
 	}
 	limit := uint32(1) << m.flowTableCountLog(kind)

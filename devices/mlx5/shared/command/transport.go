@@ -6,6 +6,7 @@ package command
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"slices"
 
@@ -17,6 +18,10 @@ const (
 	Slots   = 32
 	MaxSize = 64 << 10
 )
+
+// ErrPending is internal: dispatch has retained a bounded asynchronous operation.
+// The owner must keep the command descriptor hardware-owned until completion.
+var ErrPending = errors.New("mlx5 command awaits peer acknowledgment")
 
 type Block struct {
 	Address uint64

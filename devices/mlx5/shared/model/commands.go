@@ -32,8 +32,11 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	opcode := binary.BigEndian.Uint16(input[:2])
 	modifier := binary.BigEndian.Uint16(input[6:8])
 	defer func() {
-		if output[0] == 0 {
+		if err == nil && output[0] == 0 {
 			m.recordResourceMutation(opcode, modifier, input, output)
+			if m.multiportDriver && (opcode == 0x930 || opcode == 0x934) && m.notifier != nil {
+				m.notifier.Notify()
+			}
 			if opcode >= 0x102 && opcode <= 0x105 || opcode == 0x109 || opcode == 0x751 || opcode == 0x755 || opcode == 0x805 && modifier == 0 {
 				m.notifyVportObservation()
 			}
@@ -64,6 +67,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		}
 		input = bytes.Clone(input)
 		clear(input[2:4])
+	}
+	if opcode >= 0x840 && opcode <= 0x845 {
+		return m.multiportCommand(opcode, input, output)
 	}
 	if opcode == 0xb31 {
 		uid := binary.BigEndian.Uint16(input[2:4])
@@ -414,6 +420,13 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		switch modifier >> 1 {
+		case 0x25:
+			if !m.multiportDriver {
+				m.resourceFailure(output, 2)
+				return nil
+			}
+			// MPESW uses native FDB selection, not a hash-selection table.
+			set(output[16:], "port_selection_cap", "port_select_flow_table", 1)
 		case 0:
 			caps := m.caps
 			if modifier&1 == 0 {

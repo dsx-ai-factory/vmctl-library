@@ -329,6 +329,9 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			if ctx[19] == 0x86 {
 				entry.flow.destination = 0xffff
 			}
+			if !m.bindSTCOwner(&entry.flow, ctx) {
+				return nil, gtaValidationError(sq.owner, w, "foreign destination lease is unavailable")
+			}
 		default:
 			return nil, gtaValidationError(sq.owner, w, "unsupported terminal action")
 		}
