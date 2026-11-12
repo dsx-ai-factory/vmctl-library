@@ -19,3 +19,6 @@ fi
 if [[ -f /root/bf4-control-fixture/multiport-owner.sh ]]; then
     . /root/bf4-control-fixture/multiport-owner.sh
 fi
+if [[ -f /root/bf4-control-fixture/hairpin-owner.sh ]]; then
+    . /root/bf4-control-fixture/hairpin-owner.sh
+fi

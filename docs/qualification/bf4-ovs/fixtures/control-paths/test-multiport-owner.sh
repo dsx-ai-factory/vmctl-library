@@ -43,6 +43,12 @@ reset_tc p0 p1 eth0 eth2 host-vf
 for command in "${dpu_calls[@]}"; do
     [[ $command == 'TEST_FAILED=0; '* ]]
 done
+for TESTNAME in test-ovs-dpdk-hairpin-multiport-esw-mode.sh test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh; do
+    before=${#dpu_calls[@]}
+    reset_tc p0 eth0
+    [[ ${#dpu_calls[@]} == $((before+2)) ]]
+done
+TESTNAME=test-ovs-dpdk-multiport-esw-inverse.sh
 # Execute the transmitted command with an inherited failure and then with an
 # actual cleanup failure. Neither result may erase the initiating failure.
 __vmctl_upstream_reset_tc() { :; }

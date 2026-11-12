@@ -26,8 +26,14 @@ __vmctl_install_multiport_owner() {
 }
 # Cleanup addresses the same DPU uplinks/representors used by local OVS.
 # Keep unrelated host-device cleanup on the original host executor.
+__vmctl_tc_dpu_owner_test() {
+    case ${TESTNAME:-} in
+        test-ovs-dpdk-multiport-esw-inverse.sh|test-ovs-dpdk-hairpin-multiport-esw-mode.sh|test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 __vmctl_reset_tc() {
-    if [[ ${TESTNAME:-} != test-ovs-dpdk-multiport-esw-inverse.sh ]] || ! __vmctl_host_role; then
+    if ! __vmctl_tc_dpu_owner_test || ! __vmctl_host_role; then
         __vmctl_upstream_reset_tc "$@"; return
     fi
     local nic target quoted
