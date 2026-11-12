@@ -1,0 +1,17 @@
+{
+  "runs/t074-owner1/fixture-postcondition.json": "0cc0217f503c30ed620038f66ce966307251c6357ba68b3b13aabae4f1517d22",
+  "runs/t074-owner1/fixture-preflight.json": "6e86c9e0c3104e92342eceb6bc00f9ec459e7cda1111c1ad48272b9bf36dfc37",
+  "runs/t074-owner1/observed-doca-flows.txt": "d100bafa01d895422e4e50f1f1d3b34cb6adf56f812bc73b8c2c83a48df8a652",
+  "runs/t074-owner1/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t074-owner1/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t074-owner1/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t074-owner1/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t074-owner1/result.json": "e0ffb3b764f5a9262de9fa1311a1d1c97cf2982fa28ab312e11a458d1cf0dfb0",
+  "runs/t074-owner1/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t074-owner1/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t074-owner1/suite-a-dpu-device.log": "bcb74714a6f421b5ebb92157a5787829f4f3ce369c66b036e284ac61523ec87f",
+  "runs/t074-owner1/suite-a-dpu-ovs-live.log": "4b2d9ed2045c16291752005409de690c256387d31a38d5987ed2a485ce60857f",
+  "runs/t074-owner1/suite-b-dpu-device.log": "2a37cdd2e7ef8c591ba3348324ea9f970dfe587b5bdcc25aa4a23d66987f4198",
+  "runs/t074-owner1/suite-b-dpu-ovs-live.log": "c3d5f40bb2428ccacf953c4b930c484145843a3344080c14c6629d36e517b037",
+  "runs/t074-owner1/test.log": "737c7ffe221c909d2190ec64b851d55d7acca32565b9c5686bd68ee46039626d"
+}

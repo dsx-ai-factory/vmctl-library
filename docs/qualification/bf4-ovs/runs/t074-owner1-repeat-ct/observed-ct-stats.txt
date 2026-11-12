@@ -1,0 +1,41 @@
+HW Offload stats:
+     Total                 Enqueued offloads:       0
+     Total                 Inserted offloads:      75
+     Total             CT bi-dir Connections:       6
+     Total            CT uni-dir Connections:       0
+     Total   Cumulative Average latency (us):   12847
+     Total    Cumulative Latency stddev (us):   18820
+     Total       Cumulative Latency max (us):   96477
+     Total       Cumulative Latency min (us):     378
+     Total  Exponential Average latency (us):   14975
+     Total   Exponential Latency stddev (us):   21208
+     [  0]                 Enqueued offloads:       0
+     [  0]                 Inserted offloads:      48
+     [  0]             CT bi-dir Connections:       0
+     [  0]            CT uni-dir Connections:       0
+     [  0]   Cumulative Average latency (us):       0
+     [  0]    Cumulative Latency stddev (us):       0
+     [  0]       Cumulative Latency max (us):       0
+     [  0]       Cumulative Latency min (us):       0
+     [  0]  Exponential Average latency (us):       0
+     [  0]   Exponential Latency stddev (us):       0
+     [  1]                 Enqueued offloads:       0
+     [  1]                 Inserted offloads:      15
+     [  1]             CT bi-dir Connections:       0
+     [  1]            CT uni-dir Connections:       0
+     [  1]   Cumulative Average latency (us):   38543
+     [  1]    Cumulative Latency stddev (us):   56461
+     [  1]       Cumulative Latency max (us):  289433
+     [  1]       Cumulative Latency min (us):    1135
+     [  1]  Exponential Average latency (us):   44925
+     [  1]   Exponential Latency stddev (us):   63624
+     [  2]                 Enqueued offloads:       0
+     [  2]                 Inserted offloads:      12
+     [  2]             CT bi-dir Connections:       6
+     [  2]            CT uni-dir Connections:       0
+     [  2]   Cumulative Average latency (us):       0
+     [  2]    Cumulative Latency stddev (us):       0
+     [  2]       Cumulative Latency max (us):       0
+     [  2]       Cumulative Latency min (us):       0
+     [  2]  Exponential Average latency (us):       0
+     [  2]   Exponential Latency stddev (us):       0

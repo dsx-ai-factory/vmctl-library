@@ -1,0 +1,6 @@
+PASS: hairpin OpenFlow argv, failure propagation, host-to-DPU PCI mapping and role/test guards
+PASS: T073 remote ping/traffic failures and command status reach initiator; success, inherited failure and role/test guards preserved
+PASS: PF namespace return, inherited failure isolation, cleanup failure propagation, actual cleanup ports and test/role guards
+PASS: peer setup is scoped to T079/T072, VFs stay local, PF1 uses its own DPU port, remote failure stops namespace setup
+PASS: original setup retained, peer setup scoped to T100, both PF paths requested, remote/upstream failures propagate
+PASS: qdisc owner routing, test/role guards, inherited failure isolation and real cleanup failure propagation

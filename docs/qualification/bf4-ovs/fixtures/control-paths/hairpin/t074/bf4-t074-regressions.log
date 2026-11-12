@@ -1,0 +1,49 @@
+{"fixturePreflightPassed": true, "fixtureBaselineRevision": "representors-mkey-headroom-1", "fixturePostHealthy": true, "fixtureProfileRevision": "source-ct-1", "ctProfileSize": 1024, "name": "test-ovs-dpdk-ct-tcp-no-ethdev.sh", "status": "pass", "acceptance": "pass", "exitCode": 0, "seconds": 40.4, "resetExitCodes": [0, 0, 0, 0], "observedOffload": {"docaFlows": 0, "positiveCounterFlows": 0}, "errors": [], "positiveRateSamples": [189.0, 196.0, 191.0, 191.0, 206.0, 179.0, 194.0, 198.0, 196.0, 192.0, 189.0, 206.0, 196.0, 194.0], "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so", "dpuCpus": 4, "originalAssertionsPreserved": true}
+REGRESSION_QUALIFIED t028-after-t074 pass
+{"fixturePreflightPassed": true, "fixtureBaselineRevision": "representors-mkey-headroom-1", "fixturePostHealthy": true, "fixtureProfileRevision": "source-ct-1", "ctProfileSize": 0, "name": "test-ovs-dpdk-hairpin-pf-2-pf-basic.sh", "status": "fail", "acceptance": "accepted_throughput_failure", "exitCode": 1, "seconds": 93.1, "resetExitCodes": [0, 0, 0, 0], "observedOffload": {"docaFlows": 1, "positiveCounterFlows": 1}, "errors": ["ERROR: Server traffic is 1, lower than limit 50", "ERROR: Client traffic is 1, lower than limit 50"], "positiveRateSamples": [0.12, 0.88, 0.75, 1.0, 0.87, 0.72, 0.62, 0.63, 1.0, 0.75, 1.0, 0.8, 0.72], "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so", "dpuCpus": 4, "originalAssertionsPreserved": true}
+REGRESSION_QUALIFIED t073-after-t074 accepted_throughput_failure
+{
+  "healthy": true,
+  "nodes": {
+    "suite-a-dpu": {
+      "vf_representors": {
+        "(0, 0)": "eth0",
+        "(0, 1)": "eth1",
+        "(1, 0)": "eth2",
+        "(1, 1)": "eth3"
+      },
+      "expected_representors": {
+        "(0, 0)": "eth0",
+        "(0, 1)": "eth1",
+        "(1, 0)": "eth2",
+        "(1, 1)": "eth3"
+      },
+      "last_reported_mkeys": 6,
+      "recent_mkey_exhaustion": false,
+      "mkey_exhaustion_samples": [],
+      "healthy": true,
+      "runtime_boot_id": "dmtftmd614az"
+    },
+    "suite-b-dpu": {
+      "vf_representors": {
+        "(0, 0)": "eth0",
+        "(0, 1)": "eth1",
+        "(1, 0)": "eth2",
+        "(1, 1)": "eth3"
+      },
+      "expected_representors": {
+        "(0, 0)": "eth0",
+        "(0, 1)": "eth1",
+        "(1, 0)": "eth2",
+        "(1, 1)": "eth3"
+      },
+      "last_reported_mkeys": 6,
+      "recent_mkey_exhaustion": false,
+      "mkey_exhaustion_samples": [],
+      "healthy": true,
+      "runtime_boot_id": "dmtfu13mztlm"
+    }
+  },
+  "scope": "Representor set/names and non-invasive native MKey headroom/exhaustion diagnostics. No MR registration or test workload is added."
+}
+T074_QUALIFICATION_COMPLETE

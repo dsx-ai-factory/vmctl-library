@@ -1,0 +1,9 @@
+{
+  "files": {
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/t073/argv-source/hairpin-owner.sh": "3b441d4d43a2c045bc57acb9ff020c008cdbdf2b0895acb3b2adff26f13fc0a2",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/t073/argv-source/test-hairpin-owner.sh": "b1485cc624e54e312c87e722ff05db7eeb6c0040eaad9cb22891a82b52d20838"
+  },
+  "device_source_snapshot": "patches/t100-source-snapshot.json",
+  "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+  "commit_sha": null
+}

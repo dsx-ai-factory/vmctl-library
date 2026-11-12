@@ -138,6 +138,30 @@
       "qualification_record": "hairpin/t072/qualification.json",
       "commit_sha": "87eb26170b64c4a100db56964ce0df75cf981473",
       "git_authorization": "Current user instruction: ok lets commit and start the next one. Local signed commit only; no remote update."
+    },
+    {
+      "patch_id": "BF4-PATCH-034",
+      "test_id": "BF4-OVS-T073",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "hairpin/t073/qualification.json",
+      "commit_sha": "7819cd734af8b38084706b6668dcc5c514f32ef9",
+      "git_authorization": "Current user instruction: ok lets commit and tackle the next one. Local SSH-signed commits only; no push."
+    },
+    {
+      "patch_id": "BF4-PATCH-035",
+      "test_id": "BF4-OVS-T073",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "hairpin/t073/qualification.json",
+      "commit_sha": "036e449d5b3c70ec887d18917c6a1dfb6a989cbd",
+      "git_authorization": "Current user instruction: ok lets commit and tackle the next one. Local SSH-signed commits only; no push."
+    },
+    {
+      "patch_id": "BF4-PATCH-036",
+      "test_id": "BF4-OVS-T074",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "hairpin/t074/qualification.json",
+      "commit_sha": "11dc3291b99d274aa093f3ea8c0fda1d54a9990a",
+      "git_authorization": "Current user instruction: ok lets commit and tackle the next one. Local SSH-signed commits only; no push."
     }
   ]
 }

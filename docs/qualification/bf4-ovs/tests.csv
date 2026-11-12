@@ -26,7 +26,7 @@ BF4-OVS-T024,test-ovs-dpdk-ct-nat-frag.sh,not_run,fail,fail,BF4-OVS-20261111-FUL
 BF4-OVS-T025,test-ovs-dpdk-ct-nat-nop.sh,not_run,pass,pass,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T025,,,,,,
 BF4-OVS-T026,test-ovs-dpdk-ct-size-low.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T026,,,,,,
 BF4-OVS-T027,test-ovs-dpdk-ct-tcp-ipv6.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T027-VALIDATED,,BF4-OVS-I025,inventory_triaged,,,
-BF4-OVS-T028,test-ovs-dpdk-ct-tcp-no-ethdev.sh,not_run,pass,pass,BF4-OVS-20261112-T028-AFTER-T100-CANDIDATE9,,BF4-OVS-I025;BF4-OVS-I037,fixture_control;inventory_triaged,BF4-PATCH-024,fb8acd93125a032fb50c52443afd66edc3f87824,committed
+BF4-OVS-T028,test-ovs-dpdk-ct-tcp-no-ethdev.sh,not_run,pass,pass,BF4-OVS-20261112-T028-AFTER-T074,,BF4-OVS-I025;BF4-OVS-I037,fixture_control;inventory_triaged,BF4-PATCH-024,fb8acd93125a032fb50c52443afd66edc3f87824,committed
 BF4-OVS-T029,test-ovs-dpdk-ct-tcp-no-offload.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T029,,,,,,
 BF4-OVS-T030,test-ovs-dpdk-ct-tcp-with-2-switches-one-removed.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T030-VALIDATED,,BF4-OVS-I025,inventory_triaged,,,
 BF4-OVS-T031,test-ovs-dpdk-ct-tcp-with-2-switches.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T031-VALIDATED,,BF4-OVS-I025,inventory_triaged,,,
@@ -70,9 +70,9 @@ BF4-OVS-T068,test-ovs-dpdk-gre-no-key.sh,not_run,fail,accepted_throughput_failur
 BF4-OVS-T069,test-ovs-dpdk-gre-roce.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T069-VALIDATED,,BF4-OVS-I030,inventory_triaged,,,
 BF4-OVS-T070,test-ovs-dpdk-gre.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T070,,,,,,
 BF4-OVS-T071,test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T071-AFTER-T072-PEER2,,BF4-OVS-I031;BF4-OVS-I041;BF4-OVS-I042,fixture_and_packet_path;inventory_triaged;lab_fixture,BF4-PATCH-031;BF4-PATCH-032,7face106744f1ddfff195a7a2d9b92da6e2f8259;4db24472fed08f2b11a477ec0e245e956554f24b,committed;committed
-BF4-OVS-T072,test-ovs-dpdk-hairpin-multiport-esw-mode.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T072-PEER2-REPEAT,,BF4-OVS-I031;BF4-OVS-I041;BF4-OVS-I043,fixture_and_packet_path;inventory_triaged;lab_fixture,BF4-PATCH-031;BF4-PATCH-033,7face106744f1ddfff195a7a2d9b92da6e2f8259;87eb26170b64c4a100db56964ce0df75cf981473,committed;committed
-BF4-OVS-T073,test-ovs-dpdk-hairpin-pf-2-pf-basic.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T073-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
-BF4-OVS-T074,test-ovs-dpdk-hairpin-vlan-geneve-ct.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T074-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
+BF4-OVS-T072,test-ovs-dpdk-hairpin-multiport-esw-mode.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T072-AFTER-T073,,BF4-OVS-I031;BF4-OVS-I041;BF4-OVS-I043,fixture_and_packet_path;inventory_triaged;lab_fixture,BF4-PATCH-031;BF4-PATCH-033,7face106744f1ddfff195a7a2d9b92da6e2f8259;87eb26170b64c4a100db56964ce0df75cf981473,committed;committed
+BF4-OVS-T073,test-ovs-dpdk-hairpin-pf-2-pf-basic.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T073-AFTER-T074,,BF4-OVS-I031;BF4-OVS-I044,inventory_triaged;lab_fixture,BF4-PATCH-034;BF4-PATCH-035,7819cd734af8b38084706b6668dcc5c514f32ef9;036e449d5b3c70ec887d18917c6a1dfb6a989cbd,committed;committed
+BF4-OVS-T074,test-ovs-dpdk-hairpin-vlan-geneve-ct.sh,not_run,fail,accepted_throughput_failure,BF4-OVS-20261112-T074-OWNER1-REPEAT-CT,,BF4-OVS-I031;BF4-OVS-I045,inventory_triaged;lab_fixture,BF4-PATCH-036,11dc3291b99d274aa093f3ea8c0fda1d54a9990a,committed
 BF4-OVS-T075,test-ovs-dpdk-hairpin.sh,not_run,fail,fail,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T075-VALIDATED,,BF4-OVS-I031,inventory_triaged,,,
 BF4-OVS-T076,test-ovs-dpdk-high-sf.sh,not_run,fail,prerequisite_failure,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T076,,BF4-OVS-I032,prerequisite,,,
 BF4-OVS-T077,test-ovs-dpdk-hot-upgrade.sh,not_run,pass,pass,BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T077,,,,,,

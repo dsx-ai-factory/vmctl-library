@@ -1,0 +1,13 @@
+{
+  "files": {
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/t074/source/hairpin-owner.sh": "e80253fc7b0fdbcb9b108d35ea4e66edc8eced4eb95c0bb52fd46809feb3837c",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/t074/source/test-t074-owner.sh": "6bbb5dd6bf1bd21ab76b9e249dd6a8add650e36b4b5f6eebee4a3d7050d14e39",
+    "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin/t074/source/veth-owner.sh": "74b79a5da4228cc2fb73c811cc0d5d93fb232fc725f5c11a80797a5c0f7092b1"
+  },
+  "device_source_snapshot": "patches/t100-source-snapshot.json",
+  "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+  "commit_sha": null,
+  "fix_commits": {
+    "BF4-PATCH-036": "11dc3291b99d274aa093f3ea8c0fda1d54a9990a"
+  }
+}
