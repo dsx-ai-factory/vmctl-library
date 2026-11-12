@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# BASH_ENV entry point, installed outside the audited upstream test tree.
+. /root/bf4-control-fixture/namespace-owner.sh
+if [[ -f /root/bf4-control-fixture/role-reload.sh ]]; then
+    . /root/bf4-control-fixture/role-reload.sh
+fi
+if [[ -f /root/bf4-control-fixture/representor-owner.sh ]]; then
+    . /root/bf4-control-fixture/representor-owner.sh
+fi
+if [[ -f /root/bf4-control-fixture/veth-owner.sh ]]; then
+    . /root/bf4-control-fixture/veth-owner.sh
+fi

@@ -1,0 +1,99 @@
+{
+  "test_id": "BF4-OVS-T028",
+  "fix_scope": "DPU-owned internal-port namespaces and traffic-helper process/output ownership",
+  "before_evidence": "runs/full-d9c5-bf4-ovs-t028-validated",
+  "after_evidence": "patches/control-paths/runs/control-t028-ns-owner-v4",
+  "raw_result": {
+    "fixturePreflightPassed": true,
+    "fixtureBaselineRevision": "representors-mkey-headroom-1",
+    "fixturePostHealthy": true,
+    "fixtureProfileRevision": "source-ct-1",
+    "ctProfileSize": 1024,
+    "name": "test-ovs-dpdk-ct-tcp-no-ethdev.sh",
+    "status": "pass",
+    "acceptance": "pass",
+    "exitCode": 0,
+    "seconds": 41.5,
+    "resetExitCodes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "observedOffload": {
+      "docaFlows": 1,
+      "positiveCounterFlows": 0
+    },
+    "errors": [],
+    "positiveRateSamples": [
+      182.0,
+      185.0,
+      188.0,
+      190.0,
+      203.0,
+      178.0,
+      190.0,
+      191.0,
+      186.0,
+      188.0,
+      190.0,
+      204.0,
+      192.0,
+      190.0
+    ],
+    "deviceLibrary": "/home/vm/suite-state/device-packages/d9c56fac330b399924675a0167a270fbe3ae11354e3e13af941ae06687119dfa/device.so",
+    "dpuCpus": 4,
+    "originalAssertionsPreserved": true
+  },
+  "source_files": {
+    "fixtures/control-paths/namespace-owner.sh": "6cf1702b486b27e2644e68addc59cc49e05fabf4e0b026730d407cdd9a933bb3",
+    "fixtures/control-paths/control-fixture.sh": "d09ab259e3ad4b6321c52a73057782e673b17803fc9367ad3576f59f21aa2a79"
+  },
+  "source_audits": {
+    "before": {
+      "suite-a": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      },
+      "suite-b": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      },
+      "suite-a-dpu": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      },
+      "suite-b-dpu": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      }
+    },
+    "after": {
+      "suite-a": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      },
+      "suite-b": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      },
+      "suite-a-dpu": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      },
+      "suite-b-dpu": {
+        "expectedFiles": 1053,
+        "mismatches": []
+      }
+    }
+  },
+  "device_package_changed": false,
+  "commit_sha": null,
+  "bundle_source_files": {
+    "fixtures/control-paths/control-fixture.sh": "d09ab259e3ad4b6321c52a73057782e673b17803fc9367ad3576f59f21aa2a79",
+    "fixtures/control-paths/role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+    "fixtures/control-paths/representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+    "fixtures/control-paths/namespace-owner.sh": "6cf1702b486b27e2644e68addc59cc49e05fabf4e0b026730d407cdd9a933bb3",
+    "fixtures/control-paths/veth-owner.sh": "582d6c343904401628c5eee52b3f5230a62a7a400fa0f8a31534c5177c9c55c4"
+  }
+}
