@@ -2,7 +2,7 @@
 # Preserve argv and DPU PCI ownership in the original multiport hairpin tests.
 __vmctl_hairpin_test() {
     case ${TESTNAME:-} in
-        test-ovs-dpdk-hairpin-multiport-esw-mode.sh|test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh|test-ovs-dpdk-hairpin-pf-2-pf-basic.sh) return 0 ;;
+        test-ovs-dpdk-hairpin-multiport-esw-mode.sh|test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh|test-ovs-dpdk-hairpin-pf-2-pf-basic.sh|test-ovs-dpdk-hairpin-vlan-geneve-ct.sh) return 0 ;;
         *) return 1 ;;
     esac
 }
