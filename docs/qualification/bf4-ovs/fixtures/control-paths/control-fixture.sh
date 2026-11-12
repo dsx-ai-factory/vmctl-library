@@ -16,3 +16,6 @@ fi
 if [[ -f /root/bf4-control-fixture/host-pf-peer.sh ]]; then
     . /root/bf4-control-fixture/host-pf-peer.sh
 fi
+if [[ -f /root/bf4-control-fixture/multiport-owner.sh ]]; then
+    . /root/bf4-control-fixture/multiport-owner.sh
+fi
