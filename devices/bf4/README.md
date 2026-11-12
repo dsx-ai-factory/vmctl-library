@@ -66,3 +66,37 @@ stale VF generation, and discard accounting. Send rejections/waits are distinct
 from packet drops because callers may retry them. Counters are cumulative and
 sampled independently; they are not per-packet traces or proof that every possible
 drop in the external fabric is covered.
+
+### Filtered steering diagnostics
+
+With `profiling: "true"` and `state_dump: "true"`, set
+`steering_trace: "10.137.0.212,10.137.0.214,42424"` to capture IPv4 ICMP echo
+requests matching source, destination and decimal ICMP ID (including VXLAN).
+The loopback `/debug/mlx5/state` endpoint includes `packet_traces`: ingress
+metadata, actual RTC keys/hashes and hits, action results and managed dispatch.
+Tracing is off by default, retains at most eight evaluations per model and 256
+events per evaluation, and includes up to 128 packet bytes per state event.
+Snapshots copy the trace on the device event loop. Restarting the device clears
+the capture budget; use a unique ping ID to avoid consuming it with other tests.
+
+For UDP, use `steering_trace: "10.137.0.212,10.137.0.214,udp:49000"`.
+This matches the destination port and retains the latest eight evaluations,
+allowing warm flows to be sampled without a restart. UDP records include the
+source and destination ports. Each state event exposes `register_a`,
+`register_b`, and `registers_c` (C0 through C7 in order).
+
+Set `rule_trace: "true"` with the same `profiling` and `state_dump` prerequisites
+to record submitted HWS STC commands and GTA WQEs alongside their parsed
+descriptors/actions in `rule_submissions`. This is independent of the packet
+trace filter: it captures programming, not the DOCA Flow C API. Each record
+contains a sequence number, owner UID, resource ID/offset, raw bytes and the
+actual parsed result. GTA records include the installed STC contexts, destination
+owner/vport, metadata edits, jump targets and reparse flags. Status distinguishes
+`rejected`, `prepared` (not yet installed), and `committed`. Pattern/ARG payload
+contents and legacy flow commands are outside this log's scope.
+
+Capture is off by default. Each model retains the latest 1,024 submissions;
+`total` and `evicted` expose history loss. Raw input is capped at 144 bytes (the
+complete valid STC command; GTA is 128 bytes), with oversized rejected inputs
+marked `raw_truncated`. Snapshot copies are collected on the device event loop
+and served through the existing loopback state endpoint.

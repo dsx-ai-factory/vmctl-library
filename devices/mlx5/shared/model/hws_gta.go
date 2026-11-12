@@ -34,7 +34,27 @@ func (m *Model) selectTag(def *hwsLeaf, match [512]byte) ([44]byte, error) {
 
 // Defer mutation until CQ ownership publication, so a failed CQ DMA cannot
 // install a rule without consuming its WQE. No guest DMA occurs in commit.
-func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
+func (m *Model) prepareGTA(sq *nicObject, w []byte) (commit func(), prepareErr error) {
+	var audit *RuleSubmission
+	if m.ruleTrace != nil {
+		var rtc, index uint32
+		if len(w) >= 20 {
+			rtc = binary.BigEndian.Uint32(w[12:16])
+			index = binary.BigEndian.Uint32(w[16:20]) & 0xfffffff
+		}
+		audit = m.beginRuleSubmission("gta", sq.owner, rtc, index, w)
+		defer func() {
+			if prepareErr != nil {
+				audit.Status = "rejected"
+				audit.Error = prepareErr.Error()
+				return
+			}
+			audit.Status = "prepared"
+			apply := commit
+			commit = func() { apply(); audit.Status = "committed" }
+		}()
+	}
+
 	if len(w) != 128 || !allZero(w[40:64]) || !allZero(w[68:80]) {
 		return nil, gtaValidationError(sq.owner, w, "invalid WQE length or reserved fields")
 	}
@@ -87,6 +107,9 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 	if op != 0 {
 		if !allZero(w[20:40]) || !allZero(w[64:68]) || !allZero(w[80:84]) || !jumbo && !allZero(w[84:96]) || old == nil {
 			return nil, gtaValidationError(sq.owner, w, "invalid delete descriptor or missing entry")
+		}
+		if audit != nil {
+			audit.parsed(map[string]any{"operation": "delete", "rtc": old.rtcID, "slot": old.slot, "tag_hex": fmt.Sprintf("%x", key)})
 		}
 		return func() {
 			m.untrackHWSRQT(old)
@@ -327,6 +350,7 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			entry.flow.destination = uint32(binary.BigEndian.Uint16(ctx[34:36]))
 			if ctx[19] == 0x86 {
 				entry.flow.destination = 0xffff
+				entry.flow.jumpUplink = ctx[36]&0x80 == 0
 			}
 			owner := binary.BigEndian.Uint16(ctx[32:34])
 			if ctx[36]&0x80 != 0 && owner != uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
@@ -369,6 +393,9 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 		if entry.slot == end {
 			return nil, gtaValidationError(sq.owner, w, "STE allocation has no free slot")
 		}
+	}
+	if audit != nil {
+		audit.parsed(m.parsedGTARule(entry, key))
 	}
 	return func() {
 		m.untrackHWSRQT(old)
@@ -434,6 +461,15 @@ func (m *Model) rtcMatchHashDirection(ft *flowTable, match [512]byte, forceRX bo
 	entry := rtc.entries[tag]
 	if rtc.context[16]&0xc0 == 0x40 {
 		entry = rtc.indexed[hash&((uint32(1)<<rtc.context[23])-1)]
+	}
+	if m.activeSteeringTrace != nil {
+		detail := fmt.Sprintf("rtc=%d definer=%d tag=%x hash=%08x miss_table=%d", id, did, tag, hash, binary.BigEndian.Uint32(rtc.context[44:48]))
+		if entry != nil {
+			detail += fmt.Sprintf(" hit_slot=%d stc_base=%d offsets=%v", entry.slot, binary.BigEndian.Uint32(rtc.context[32:36]), entry.offsets)
+		} else {
+			detail += " miss"
+		}
+		m.activeSteeringTrace.add(PacketSteeringEvent{Stage: "rtc_lookup", Detail: detail, Match: fmt.Sprintf("%x", match), Definer: fmt.Sprintf("%x", def.context)})
 	}
 	if entry != nil {
 		return &entry.flow, 0, hash, nil

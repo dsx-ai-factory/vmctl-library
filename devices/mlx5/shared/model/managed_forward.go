@@ -4,6 +4,8 @@ package model
 
 import (
 	"bytes"
+	"encoding/binary"
+	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"time"
@@ -169,6 +171,7 @@ func (m *Model) forwardManagedTable(table uint32, match [512]byte, packet *flowP
 }
 
 func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flowPacket, hops byte) {
+	packet.traceHit("dispatch", 0, match, hit)
 	if len(hit.branches) != 0 {
 		for _, table := range hit.branches {
 			if packet.budget != nil && *packet.budget == 0 {
@@ -284,9 +287,22 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		}
 		output = m.managedHostLink
 	case uplinkVport:
+		if m.connectX9 && hit.jumpUplink && m.planeUplink != nil {
+			// Experimental four-plane mapping observed in Weave captures:
+			// C1 bits 4..5 survive the rule chain and identify the output plane.
+			plane := uint8((binary.BigEndian.Uint32(match[232:236]) >> 4) & 3)
+			packet.traceState("uplink_plane", 0, match, fmt.Sprintf("C1 selects plane=%d", plane))
+			if plane != m.plane {
+				if m.planeUplink(plane, frame) != device.SendQueued {
+					m.stats.Add(statistics.SwitchUnavailable, 1)
+				}
+				return // Missing sibling must not fall back to the local wire.
+			}
+		}
 		if !m.uplinkAvailable() {
 			return
 		}
+		packet.traceState("local_wire", 0, match, "local uplink selected")
 		output = m.managedUplink
 	default:
 		if destination > 0 && destination <= uint32(m.remoteVFCount) {

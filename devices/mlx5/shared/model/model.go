@@ -140,6 +140,7 @@ type Model struct {
 	fdbRoot           uint32
 	managedHostLink   PacketLink
 	managedUplink     PacketLink
+	planeUplink       func(uint8, []byte) device.SendResult
 	notifier          device.Notifier
 	completionRetry   *time.Timer
 	dispatching       bool
@@ -174,8 +175,11 @@ type Model struct {
 	nextNICIDs        map[uint16]uint32
 	started           time.Time
 	// ResourceTrace observes opt-in resource lifecycle diagnostics; nil disables it.
-	ResourceTrace    func(format string, args ...any)
-	ResourceTraceAll bool // Include successful commands at debug level.
+	ruleTrace           *ruleTraceLog
+	steeringTrace       *steeringTraceConfig
+	activeSteeringTrace *PacketSteeringTrace
+	ResourceTrace       func(format string, args ...any)
+	ResourceTraceAll    bool // Include successful commands at debug level.
 
 	// CaptureAttachment identifies the owning native attachment in opt-in captures.
 	CaptureAttachment string

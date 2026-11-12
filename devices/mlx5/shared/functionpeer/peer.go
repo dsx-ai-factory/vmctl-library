@@ -45,6 +45,8 @@ type Endpoint struct {
 	packets                    [packetDepth][]byte
 	head, count                int
 	txWire                     []byte
+	planeWire                  []byte
+	planeReceiver              func([]byte)
 	receiveReady               func() bool
 	localVport                 functioncontrol.VportSnapshot
 	remoteVport                functioncontrol.VportSnapshot
@@ -189,6 +191,10 @@ func (e *Endpoint) Poll() error {
 		if !ok {
 			exhausted = false
 			break
+		}
+		if e.receivePlaneUplink(packet.From, packet.Data) {
+			device.ReleasePacketConsume(packet.Data)
+			continue
 		}
 		if e.receivePCC(string(packet.From), packet.Data) {
 			device.ReleasePacketConsume(packet.Data)

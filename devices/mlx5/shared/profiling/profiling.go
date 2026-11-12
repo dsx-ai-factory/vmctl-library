@@ -130,6 +130,7 @@ func (l *Lease) Close() error {
 		defer shared.Unlock()
 		l.server.statsMu.Lock()
 		delete(l.server.statistics, l)
+		delete(l.server.states, l)
 		l.server.statsMu.Unlock()
 		shared.owners--
 		if shared.owners == 0 {
@@ -148,6 +149,7 @@ type server struct {
 	capture         sync.Mutex
 	statsMu         sync.Mutex
 	statistics      map[*Lease]observation
+	states          map[*Lease]*StateReader
 	nextObservation uint64
 }
 
@@ -160,6 +162,7 @@ func start() (*server, error) {
 	s := &server{url: "http://" + listener.Addr().String(), cancel: cancel, done: make(chan struct{})}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /debug/mlx5/stats", s.serveStatistics)
+	mux.HandleFunc("GET /debug/mlx5/state", s.serveState)
 	mux.HandleFunc("GET /debug/mlx5/commands", s.serveCommands)
 	// Use an explicit mux. Do not expose cmdline, arbitrary handlers from the
 	// default mux, or a remotely accessible listener inside the hypervisor.

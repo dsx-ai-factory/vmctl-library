@@ -15,13 +15,38 @@ import (
 // modifySTC implements NEW_STC descriptor replacement, not packet execution.
 // OFED hws/{prm.h,cmd.c,action.c} define the selector, action offsets and
 // parameter layouts. RTC binding and WQE execution are separate interfaces.
-func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
+func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) (resultErr error) {
+	var audit *RuleSubmission
+	if m.ruleTrace != nil {
+		var id uint32
+		if len(in) >= 12 {
+			id = binary.BigEndian.Uint32(in[8:12])
+		}
+		audit = m.beginRuleSubmission("stc", leaf.owner, id, offset, in)
+		defer func() {
+			if resultErr != nil {
+				audit.Status = "rejected"
+				audit.Error = resultErr.Error()
+			} else if len(out) > 0 && out[0] != 0 {
+				audit.Status = "rejected"
+				if audit.Error == "" {
+					audit.Error = fmt.Sprintf("firmware status=%d", out[0])
+				}
+			} else {
+				audit.Status = "committed"
+			}
+		}()
+	}
+
 	if len(in) != 144 || offset >= leaf.count {
 		m.resourceFailure(out, 3)
 		return nil
 	}
 	descriptor, err := hws.DecodeSTC(leaf.context[17], in[16:])
 	if err != nil {
+		if audit != nil {
+			audit.Error = err.Error()
+		}
 		m.traceValidationError(err)
 		var rejected *hws.DescriptorError
 		if !errors.As(err, &rejected) {
@@ -29,6 +54,15 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 		}
 		m.resourceFailure(out, rejected.Status)
 		return nil
+	}
+	if audit != nil {
+		parsed := map[string]any{"action": descriptor.Action, "position": descriptor.Position, "direction": descriptor.Direction, "target": descriptor.Target, "parameter_hex": fmt.Sprintf("%x", descriptor.Parameter), "context_hex": fmt.Sprintf("%x", descriptor.Context)}
+		if descriptor.Action == 0x85 || descriptor.Action == 0x86 {
+			parsed["owner"] = binary.BigEndian.Uint16(descriptor.Parameter[:2])
+			parsed["vport"] = binary.BigEndian.Uint16(descriptor.Parameter[2:4])
+			parsed["owner_valid"] = descriptor.Parameter[4]&128 != 0
+		}
+		audit.parsed(parsed)
 	}
 	action, position, target := descriptor.Action, descriptor.Position, descriptor.Target
 	param := descriptor.Parameter[:]

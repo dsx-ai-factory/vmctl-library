@@ -272,7 +272,28 @@ func setup(s *native.Setup) error {
 	}
 	var faults *rdmafault.Injector
 	var network device.PacketNetwork
+	value, configured := s.Parameter("state_dump")
+	stateEnabled, err := profiling.StateEnabled(value, configured, counters != nil)
+	if err != nil {
+		return err
+	}
+	traceFilter, _ := s.Parameter("steering_trace")
+	if traceFilter != "" && !stateEnabled {
+		return fmt.Errorf("steering_trace requires state_dump and profiling")
+	}
+	if err := m.ConfigureSteeringTrace(traceFilter); err != nil {
+		return err
+	}
+	ruleTrace, _ := s.Parameter("rule_trace")
+	if err := m.ConfigureRuleTrace(ruleTrace, stateEnabled); err != nil {
+		return err
+	}
+	var stateReader *profiling.StateReader
+	if stateEnabled {
+		stateReader = profiling.NewStateReader(func(limit int) any { return m.SteeringSnapshot(limit) })
+	}
 	notifier, err := s.OnEvent(func() error {
+		stateReader.Poll()
 		if control != nil {
 			if manager {
 				control.SetAdaptiveRetry(m.AdaptiveRetransmission())
@@ -345,6 +366,7 @@ func setup(s *native.Setup) error {
 		control.SetNotifier(notifier)
 	}
 	m.SetNotifier(notifier)
+	stateReader.SetNotify(notifier.Notify)
 	if err := s.MSIXWords(model.MSIXVectors, m.MSIXPendingWord); err != nil {
 		return err
 	}
@@ -406,6 +428,7 @@ func setup(s *native.Setup) error {
 		}
 		if profileLease != nil {
 			profileLease.Observe(s.Port(), counters)
+			profileLease.ObserveState(stateReader)
 			log.Printf("bf4 pprof pid=%d port=%s url=%s", os.Getpid(), s.Port(), profileLease.URL())
 		}
 		if err := configureLinkRate(s, m); err != nil {

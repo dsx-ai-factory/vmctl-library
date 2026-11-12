@@ -33,3 +33,15 @@ func StatisticsFor(s *native.Setup) (*statistics.Collection, error) {
 	}
 	return &statistics.Collection{}, nil
 }
+
+// StateEnabled separately opts an attachment into steering snapshots.
+// Profiling alone never exposes model state.
+func StateEnabled(value string, configured bool, profiling bool) (bool, error) {
+	if !configured || value == "false" {
+		return false, nil
+	}
+	if value != "true" || !profiling {
+		return false, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 state_dump setting is invalid", Hint: "set parameters.state_dump to true or false; true also requires parameters.profiling=true"}
+	}
+	return true, nil
+}

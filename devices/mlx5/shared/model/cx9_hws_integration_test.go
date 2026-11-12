@@ -298,6 +298,13 @@ func TestDevXNonWireQueueNOPAndErrorRecovery(t *testing.T) {
 func gtaFixture(t *testing.T) (*Model, *memory, *testLink, uint32, uint32, uint32) {
 	t.Helper()
 	m, mem := cx9HWSManager(t)
+	return gtaFixtureModel(t, m, mem)
+}
+
+// gtaFixtureModel programs the same mailbox/GTA fixture on an already configured
+// manager, allowing topology tests to select its plane before driver startup.
+func gtaFixtureModel(t *testing.T, m *Model, mem *memory) (*Model, *memory, *testLink, uint32, uint32, uint32) {
+	t.Helper()
 	eq := createTestEQ(t, m)
 	rtc := rtcRequest(t, m, 0, 0xb)
 	def := hwsRequest(0, hwsDefiner, 0, 144)

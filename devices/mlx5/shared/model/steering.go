@@ -41,6 +41,7 @@ type flowGroup struct {
 func significantWords(mask []byte) []int { return steering.SignificantWords(mask) }
 
 type flowEntry struct {
+	jumpUplink   bool // Preserve STC 0x86 separately from ordinary vport destinations.
 	meter        *meterAction
 	actionSTE    *actionSTEJump
 	fdbRX        bool
@@ -539,7 +540,20 @@ const (
 	flowInvalid
 )
 
-func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flowWalkEffects, packet *flowPacket) (*flowEntry, [512]byte, flowEnd, error) {
+func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flowWalkEffects, packet *flowPacket) (result *flowEntry, finalMatch [512]byte, end flowEnd, walkErr error) {
+	m.beginSteeringTrace(packet)
+	previousTrace := m.activeSteeringTrace
+	if packet != nil {
+		m.activeSteeringTrace = packet.trace
+	}
+	defer func() {
+		if packet != nil && packet.trace != nil {
+			packet.traceState("walk_end", table, finalMatch, fmt.Sprintf("end=%d error=%v %s", end, walkErr, traceFlow(result)))
+		}
+		m.activeSteeringTrace = previousTrace
+	}()
+	packet.traceState("ingress", table, match, "")
+
 	invalid := func(condition string) error {
 		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 packet steering failed", Fields: []diagnostic.Field{{Label: "flow table ID", Value: fmt.Sprint(table)}, {Label: "rejected condition", Value: condition}}}
 	}
@@ -556,6 +570,9 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 		var hash uint32 // Local to this RTC lookup; never inherited across tables.
 		if nextAction != nil {
 			var err error
+			if packet != nil && packet.trace != nil {
+				packet.traceState("action_jump", table, match, fmt.Sprintf("base=%d index=%d pd=%d", nextAction.base, nextAction.index, nextAction.pd))
+			}
 			hit, err = m.lookupActionSTE(nextAction)
 			if err != nil {
 				return nil, match, flowInvalid, fmt.Errorf("action STE lookup: %w", err)
@@ -601,6 +618,9 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 				group := ft.groups[entry.group]
 				if matchesFlow(&match, group.words, group.mask, entry.value) {
 					hit = entry
+					if packet != nil && packet.trace != nil {
+						packet.traceState("classic_hit", table, match, fmt.Sprintf("index=%d group=%d", index, entry.group))
+					}
 					hashValid = false
 					break
 				}
@@ -614,6 +634,7 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			}
 
 		}
+		packet.traceHit("selected", table, match, hit)
 		if hit.vxlanDecap != nil {
 			if packet == nil {
 				return nil, match, flowInvalid, invalid("VXLAN decapsulation requires packet context")
@@ -750,6 +771,7 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			}
 			packet.fdbRX = true
 		}
+		packet.traceHit("after_actions", table, match, hit)
 		if hit.action&2 != 0 {
 			return nil, match, flowDrop, nil
 		}

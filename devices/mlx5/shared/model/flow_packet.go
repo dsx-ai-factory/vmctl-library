@@ -14,6 +14,7 @@ type etherTypeEdit struct {
 // Each packet evaluation owns its first edited copy. Caller buffers and
 // other packets sharing a programmed rule are never changed in place.
 type flowPacket struct {
+	trace       *PacketSteeringTrace
 	egressDone  bool // Manager ACL has already run for this terminal delivery.
 	tagSet      bool
 	fdbRX       bool // Current FDB lookup direction after explicit RX jump; copied by fanout.
