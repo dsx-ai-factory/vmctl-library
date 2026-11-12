@@ -1,0 +1,69 @@
+{
+  "test_id": "BF4-OVS-T083",
+  "patch_id": "BF4-PATCH-041",
+  "scope": "fixture",
+  "status": "pass_repeated",
+  "commit_sha": null,
+  "device_package_digest": "sha256:97e36a3bd1a531f15adc555deaccc8653d25f8444215f569eed17ac01d4e95bc",
+  "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+  "original_assertions_preserved": true,
+  "original_suite_modified": false,
+  "device_modified": false,
+  "provider_modified": false,
+  "source": "source.json",
+  "qualification_run_ids": [
+    "BF4-OVS-20261112-T083-UPLINK-SCAPY25-V3",
+    "BF4-OVS-20261112-T083-UPLINK-SCAPY25-REPEAT-V3"
+  ],
+  "negative_control_run_ids": [
+    "BF4-OVS-20261112-T083-UPLINK-NATIVE-V3",
+    "BF4-OVS-20261112-T083-UPLINK-SCAPY25-BLOCKED-V3"
+  ],
+  "checks": {
+    "t083-uplink-native-v3": {
+      "upstream_verdict": "fail",
+      "wire_tx": 10,
+      "wire_rx": 0,
+      "source_macs": [
+        "00:00:00:00:00:00"
+      ],
+      "source_audits_pass": true,
+      "fixture_frozen_during_run": true
+    },
+    "t083-uplink-scapy25-blocked-v3": {
+      "upstream_verdict": "fail",
+      "wire_tx": 10,
+      "wire_rx": 0,
+      "source_macs": [
+        "52:54:00:12:34:56"
+      ],
+      "source_audits_pass": true,
+      "fixture_frozen_during_run": true
+    },
+    "t083-uplink-scapy25-v3": {
+      "upstream_verdict": "pass",
+      "wire_tx": 10,
+      "wire_rx": 10,
+      "source_macs": [
+        "52:54:00:12:34:56"
+      ],
+      "source_audits_pass": true,
+      "fixture_frozen_during_run": true
+    },
+    "t083-uplink-scapy25-repeat-v3": {
+      "upstream_verdict": "pass",
+      "wire_tx": 10,
+      "wire_rx": 10,
+      "source_macs": [
+        "52:54:00:12:34:56"
+      ],
+      "source_audits_pass": true,
+      "fixture_frozen_during_run": true
+    }
+  },
+  "setup_attempts": "setup-attempts: eight initial missing-SR-IOV-sysfs failures; not qualified runs. First adapter lacked owner-local sysfs resolution. Helper revision during v2 was followed by complete frozen v3 control/pass reruns.",
+  "remaining_warnings": "Upstream cleanup references host VF name enp9s0f0v0 on DPU and logs Cannot find device. Upstream result remains PASS with no ERROR assertions; postconditions, representors and retained identities are healthy. No assertion suppression.",
+  "final_health": "final-health.json",
+  "runtime": "Retained VMs and same package. Dedicated PF0 virtual wire LLDP mask16384 retained; learningoff/floodon preserved. Reapply configure-lldp-wire.py after network recreation.",
+  "acceptance_exception": false
+}
