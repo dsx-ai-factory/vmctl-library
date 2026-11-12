@@ -49,3 +49,20 @@ The staging helper embeds the pinned public FlexIO 26.01.3154 CP application
 library through `devices/mlx5/shared/dpalibrary`. It verifies both the Debian
 package and extracted library hashes. `dpa_libraries: libflexio-al-cp.so` selects
 these embedded bytes; no per-device filesystem provisioning is required.
+
+### Optional packet telemetry
+
+Set `parameters.profiling: "true"` to enable the shared mlx5 profiler and packet
+counters (disabled by default). The device logs its loopback-only profiler URL
+on attachment. `GET /debug/mlx5/stats` returns per-attachment counter groups;
+`/debug/pprof/` supports the same bounded captures as mlx5, and
+`/debug/mlx5/commands?seconds=1` captures a bounded firmware-command window.
+The listener closes when its final attachment closes.
+
+Compare counter snapshots immediately before and after a probe. Model groups
+include receive queue/buffer failures and switch forwarding failures. `peer/pf`
+and BF4 `peer/vf/<number>` groups add queue occupancy, overflow, readiness,
+stale VF generation, and discard accounting. Send rejections/waits are distinct
+from packet drops because callers may retry them. Counters are cumulative and
+sampled independently; they are not per-packet traces or proof that every possible
+drop in the external fabric is covered.

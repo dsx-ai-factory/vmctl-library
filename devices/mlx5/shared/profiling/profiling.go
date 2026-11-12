@@ -21,7 +21,6 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
@@ -66,15 +65,20 @@ func (l *Lease) URL() string {
 	return l.server.url
 }
 
+// Statistics supplies independently sampled packet counters.
+type Statistics interface {
+	Snapshot() map[string]map[string]uint64
+}
+
 type observation struct {
 	ID         uint64
-	Attachment string                 `json:"attachment"`
-	Counters   *statistics.Collection `json:"-"`
+	Attachment string     `json:"attachment"`
+	Counters   Statistics `json:"-"`
 }
 
 // Observe binds counters to the attachment's profiling lease. Different device
 // instances may use the same port name; snapshots preserve separate entries.
-func (l *Lease) Observe(attachment string, counters *statistics.Collection) {
+func (l *Lease) Observe(attachment string, counters Statistics) {
 	if l == nil || counters == nil {
 		return
 	}

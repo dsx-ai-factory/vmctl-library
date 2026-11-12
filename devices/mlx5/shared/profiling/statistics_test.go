@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
 )
 
 func TestStatisticsHTTPAttachmentLifetime(t *testing.T) {

@@ -8,9 +8,8 @@ import (
 	"log"
 	"os"
 
-	"github.com/NVIDIA/vmctl/devices/mlx5/internal/profiling"
 	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
-	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/profiling"
 	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
@@ -55,17 +54,5 @@ func profilingStatistics(s *native.Setup) (*statistics.Collection, error) {
 
 // Profiling is configured only through the shared device parameter.
 func resolveProfiling(value string, configured bool) (bool, error) {
-	if !configured {
-		return false, nil
-	}
-	switch value {
-	case "true":
-		return true, nil
-	case "false":
-		return false, nil
-	default:
-		return false, &diagnostic.Error{Code: diagnostic.CodeInvalidInput,
-			Summary: "mlx5 profiling setting is invalid",
-			Hint:    "set parameters.profiling to true or false"}
-	}
+	return profiling.Enabled(value, configured)
 }

@@ -4,6 +4,7 @@ package functionpeer
 
 import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/peerpacket"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
 	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
@@ -30,6 +31,8 @@ func (e *Endpoint) packetReady() bool {
 }
 func (e *Endpoint) SetReceiveReady(f func() bool) { e.receiveReady = f }
 func (e *Endpoint) Discard() {
+	e.stats.Add(statistics.DiscardDrops, uint64(e.count))
+	e.stats.Queue(0)
 	for e.count > 0 {
 		device.ReleasePacketConsume(e.packets[e.head])
 		e.packets[e.head] = nil
@@ -49,12 +52,15 @@ func (e *Endpoint) TryReceive() ([]byte, bool) {
 	e.packets[e.head] = nil
 	e.head = (e.head + 1) % packetDepth
 	e.count--
+	e.stats.Add(statistics.QueueDelivered, 1)
+	e.stats.Queue(uint64(e.count))
 	return frame, true
 }
 func (e *Endpoint) TryTransmit(frame []byte) bool {
 	return e.TransmitResult(frame) == device.SendQueued
 }
-func (e *Endpoint) TransmitResult(frame []byte) device.SendResult {
+func (e *Endpoint) TransmitResult(frame []byte) (result device.SendResult) {
+	defer func() { observeSend(e.stats, result) }()
 	if !e.packetEnabled() {
 		return device.SendDisconnected
 	}

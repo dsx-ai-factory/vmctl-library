@@ -14,10 +14,13 @@ import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/multiport"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcccontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/peerpacket"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
 	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type Endpoint struct {
+	statistics                 *statistics.Collection
+	stats                      *statistics.Counters
 	multiport                  *multiport.Wire
 	connectX9                  bool
 	pcc                        [4]*pcccontrol.Endpoint
@@ -195,6 +198,13 @@ func (e *Endpoint) Poll() error {
 			device.ReleasePacketConsume(packet.Data)
 			continue
 		}
+		if !connected || packet.From != id {
+			if _, _, valid := peerpacket.Decode(packet.Data); valid {
+				e.stats.Add(statistics.RXWrongPeerDrops, 1)
+				device.ReleasePacketConsume(packet.Data)
+				continue
+			}
+		}
 		if connected && packet.From == id {
 			if !e.connectX9 && e.receiveVF(packet.Data) {
 				continue
@@ -204,7 +214,17 @@ func (e *Endpoint) Poll() error {
 					copy(packet.Data, frame)
 					e.packets[(e.head+e.count)%packetDepth] = packet.Data[:len(frame)]
 					e.count++
+					e.stats.Add(statistics.QueueAccepted, 1)
+					e.stats.Queue(uint64(e.count))
 				} else {
+					switch {
+					case fn != 0:
+						e.stats.Add(statistics.RXUnroutedDrops, 1)
+					case !e.packetReady():
+						e.stats.Add(statistics.RXLinkDownDrops, 1)
+					default:
+						e.stats.Add(statistics.QueueFullDrops, 1)
+					}
 					device.ReleasePacketConsume(packet.Data)
 				}
 				continue

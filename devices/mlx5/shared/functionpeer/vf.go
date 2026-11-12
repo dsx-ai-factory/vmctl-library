@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/peerpacket"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
 	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 // Function is one generation-bound VF channel within the authorized PF peer.
 // It owns packet buffers and observations, never the VF's guest DMA.
 type Function struct {
+	stats                       *statistics.Counters
 	endpoint                    *Endpoint
 	number                      uint16
 	generation                  uint64
@@ -61,6 +63,7 @@ func (e *Endpoint) Function(number uint16) *Function {
 	}
 	if e.functions[number] == nil {
 		e.functions[number] = &Function{endpoint: e, number: number, admin: 2}
+		e.functions[number].setStatistics()
 	}
 	return e.functions[number]
 }
@@ -82,6 +85,7 @@ func (e *Endpoint) OpenFunction(number uint16) (*Function, error) {
 		return nil, fmt.Errorf("BF4 VF channel %d already attached", number)
 	}
 	f := &Function{endpoint: e, number: number, generation: e.nextVFGeneration(), present: true, dirty: true, admin: 2}
+	f.setStatistics()
 	if old := e.functions[number]; old != nil {
 		f.permanentMAC, f.macRevision = old.permanentMAC, old.macRevision
 		f.guidPolicy = old.guidPolicy
@@ -174,6 +178,8 @@ func (f *Function) packetReady() bool {
 	return f.Enabled() && (f.receiveReady == nil || f.receiveReady())
 }
 func (f *Function) Discard() {
+	f.stats.Add(statistics.DiscardDrops, uint64(f.count))
+	f.stats.Queue(0)
 	for f.count > 0 {
 		device.ReleasePacketConsume(f.packets[f.head])
 		f.packets[f.head] = nil
@@ -193,12 +199,15 @@ func (f *Function) TryReceive() ([]byte, bool) {
 	f.packets[f.head] = nil
 	f.head = (f.head + 1) % packetDepth
 	f.count--
+	f.stats.Add(statistics.QueueDelivered, 1)
+	f.stats.Queue(uint64(f.count))
 	return b, true
 }
 func (f *Function) TryTransmit(frame []byte) bool {
 	return f.TransmitResult(frame) == device.SendQueued
 }
-func (f *Function) TransmitResult(frame []byte) device.SendResult {
+func (f *Function) TransmitResult(frame []byte) (result device.SendResult) {
+	defer func() { observeSend(f.stats, result) }()
 	if !f.Enabled() {
 		return device.SendDisconnected
 	}
@@ -247,12 +256,24 @@ func (e *Endpoint) receiveVF(data []byte) bool {
 	if fn, gen, frame, ok := peerpacket.DecodeEpoch(data); ok {
 		f := e.Function(fn)
 		if f == nil || f.generation != gen || !f.packetReady() || f.count == packetDepth {
+			switch {
+			case f == nil:
+				e.stats.Add(statistics.RXUnroutedDrops, 1)
+			case f.generation != gen:
+				f.stats.Add(statistics.RXStaleGenerationDrops, 1)
+			case !f.packetReady():
+				f.stats.Add(statistics.RXLinkDownDrops, 1)
+			default:
+				f.stats.Add(statistics.QueueFullDrops, 1)
+			}
 			device.ReleasePacketConsume(data)
 			return true
 		}
 		copy(data, frame)
 		f.packets[(f.head+f.count)%packetDepth] = data[:len(frame)]
 		f.count++
+		f.stats.Add(statistics.QueueAccepted, 1)
+		f.stats.Queue(uint64(f.count))
 		if f.notifier != nil {
 			f.notifier.Notify()
 		}

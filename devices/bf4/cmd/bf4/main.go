@@ -11,6 +11,7 @@ import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functionpeer"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/optionrom"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/profiling"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/rdmafault"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/vsc"
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
@@ -98,6 +99,13 @@ func setup(s *native.Setup) error {
 	if err != nil {
 		return err
 	}
+	counters, err := profiling.StatisticsFor(s)
+	if err != nil {
+		return err
+	}
+	m.SetStatistics(counters)
+	m.CaptureAttachment = s.Port()
+	var profileLease *profiling.Lease
 	if value, present := s.Parameter("firmware_inventory"); present {
 		if err := m.ConfigureFirmwareInventory(value); err != nil {
 			return fmt.Errorf("firmware_inventory: %w", err)
@@ -333,6 +341,7 @@ func setup(s *native.Setup) error {
 	}
 	wake = notifier
 	if control != nil {
+		control.SetStatistics(counters)
 		control.SetNotifier(notifier)
 	}
 	m.SetNotifier(notifier)
@@ -386,11 +395,19 @@ func setup(s *native.Setup) error {
 		if faults != nil {
 			log.Printf("RDMA_TEST_FAULTS %+v", faults.Stats)
 		}
-		return nil
+		return profileLease.Close()
 	}); err != nil {
 		return err
 	}
 	if err := s.OnAttach(func() error {
+		profileLease, err = profiling.Acquire(counters != nil)
+		if err != nil {
+			return err
+		}
+		if profileLease != nil {
+			profileLease.Observe(s.Port(), counters)
+			log.Printf("bf4 pprof pid=%d port=%s url=%s", os.Getpid(), s.Port(), profileLease.URL())
+		}
 		if err := configureLinkRate(s, m); err != nil {
 			return err
 		}
