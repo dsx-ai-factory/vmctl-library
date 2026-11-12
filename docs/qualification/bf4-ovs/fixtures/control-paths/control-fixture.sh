@@ -10,3 +10,9 @@ fi
 if [[ -f /root/bf4-control-fixture/veth-owner.sh ]]; then
     . /root/bf4-control-fixture/veth-owner.sh
 fi
+if [[ -f /root/bf4-control-fixture/dpdk-representor-selector.sh ]]; then
+    . /root/bf4-control-fixture/dpdk-representor-selector.sh
+fi
+if [[ -f /root/bf4-control-fixture/host-pf-peer.sh ]]; then
+    . /root/bf4-control-fixture/host-pf-peer.sh
+fi

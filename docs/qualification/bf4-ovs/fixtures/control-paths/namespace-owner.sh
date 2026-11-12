@@ -11,6 +11,9 @@ __vmctl_remote_command() {
 }
 __vmctl_config_ns() {
     local ns=$1 dev=$2
+    if declare -F __vmctl_prepare_host_pf >/dev/null; then
+        __vmctl_prepare_host_pf "$dev" || { err "Host PF peer setup failed"; return 1; }
+    fi
     if __vmctl_host_role && __vmctl_software_port "$dev"; then
         __vmctl_remote_command ip link show dev "$dev" || return
         __vmctl_dpu_ns[$ns]=1
