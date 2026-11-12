@@ -26,16 +26,45 @@ __vmctl_hairpin_vsctl() {
     done
     __vmctl_upstream_hairpin_vsctl "${args[@]}"
 }
+# T072 uses host PF namespaces after disabling remote SR-IOV. Return those PFs
+# before generic cleanup accesses root interfaces, then clean the actual ports.
+__vmctl_restore_hairpin_pfs() {
+    local ns nic
+    for ns in ns0 ns1; do
+        if [[ $ns == ns0 ]]; then nic=$NIC; else nic=$NIC2; fi
+        if command ip link show dev "$nic" >/dev/null 2>&1; then continue; fi
+        command ip -n "$ns" link set dev "$nic" netns 1 || {
+            err "Failed to restore T072 host PF $nic from $ns"; return 1;
+        }
+    done
+}
+__vmctl_hairpin_cleanup_mpesw() {
+    if [[ ${TESTNAME:-} == test-ovs-dpdk-hairpin-multiport-esw-mode.sh ]] && __vmctl_host_role; then
+        on_remote_exec 'TEST_FAILED=0; __vmctl_restore_hairpin_pfs && [[ ${TEST_FAILED:-0} == 0 ]]' || {
+            err "Remote T072 host PF namespace cleanup failed"; return 1;
+        }
+    fi
+    __vmctl_upstream_hairpin_cleanup_mpesw "$@"
+}
+__vmctl_hairpin_cleanup() {
+    if [[ ${TESTNAME:-} == test-ovs-dpdk-hairpin-multiport-esw-mode.sh ]] && __vmctl_host_role && [[ ! -e /sys/class/net/${VF:-} ]]; then
+        local VF=$NIC VF2=$NIC2
+        __vmctl_upstream_hairpin_cleanup "$@"
+    else
+        __vmctl_upstream_hairpin_cleanup "$@"
+    fi
+}
 __vmctl_install_hairpin_owner() {
     local name body upstream wrapper
-    for name in ovs-ofctl ovs-vsctl; do
+    for name in ovs-ofctl ovs-vsctl cleanup_mpesw __cleanup; do
         declare -F "$name" >/dev/null || continue
         body=$(declare -f "$name")
-        if [[ $name == ovs-ofctl ]]; then
-            upstream=__vmctl_upstream_hairpin_ofctl wrapper=__vmctl_hairpin_ofctl
-        else
-            upstream=__vmctl_upstream_hairpin_vsctl wrapper=__vmctl_hairpin_vsctl
-        fi
+        case $name in
+            ovs-ofctl) upstream=__vmctl_upstream_hairpin_ofctl wrapper=__vmctl_hairpin_ofctl ;;
+            ovs-vsctl) upstream=__vmctl_upstream_hairpin_vsctl wrapper=__vmctl_hairpin_vsctl ;;
+            cleanup_mpesw) upstream=__vmctl_upstream_hairpin_cleanup_mpesw wrapper=__vmctl_hairpin_cleanup_mpesw ;;
+            __cleanup) upstream=__vmctl_upstream_hairpin_cleanup wrapper=__vmctl_hairpin_cleanup ;;
+        esac
         [[ $body == *"$wrapper"* ]] && continue
         eval "${body/$name /$upstream }"
         eval "$name() { $wrapper \"\$@\"; }"

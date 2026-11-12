@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# T079 configures remote host PF namespaces directly, bypassing the suite's
+# T079 and T072 configure remote host PF namespaces directly, bypassing the suite's
 # config_remote_nic / config_remote_arm_bridge helpers. Expose each host PF to
 # its own physical uplink through the remote DPU, as those helpers normally do.
 __vmctl_peer_pf_bridge() {
@@ -15,14 +15,18 @@ __vmctl_peer_pf_bridge() {
     done
 }
 __vmctl_prepare_host_pf() {
-    local nic=$1 pf pci quoted
-    [[ ${TESTNAME:-} == test-ovs-dpdk-illegal-offload-flow.sh ]] || return 0
+    local nic=$1 pf pci quoted peer_tag
+    case ${TESTNAME:-} in
+        test-ovs-dpdk-illegal-offload-flow.sh) peer_tag=t079 ;;
+        test-ovs-dpdk-hairpin-multiport-esw-mode.sh) peer_tag=t072 ;;
+        *) return 0 ;;
+    esac
     __vmctl_host_role || return 0
     if [[ $nic == "$NIC" ]]; then pf=0; pci=$BF_PCI
     elif [[ $nic == "$NIC2" ]]; then pf=1; pci=$BF_PCI2
     else return 0
     fi
-    printf -v quoted '%q ' __vmctl_peer_pf_bridge "$nic" "t079-peer$pf" "$pci" "$pf"
+    printf -v quoted '%q ' __vmctl_peer_pf_bridge "$nic" "$peer_tag-peer$pf" "$pci" "$pf"
     on_bf_exec "$quoted; [[ \${TEST_FAILED:-0} == 0 ]]"
 }
 __vmctl_fixture_after_source() {
