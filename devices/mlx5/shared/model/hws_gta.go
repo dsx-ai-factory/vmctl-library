@@ -12,6 +12,15 @@ import (
 	"github.com/nvidia-dev/vmctl/internal/diagnostic"
 )
 
+// A valid GTA request may fail its table operation without invalidating the SQ.
+// HWS send.c consumes bit31 and syndrome bits0..1 in a request CQE byte count:
+// 1 = SET_FLOW_FAIL, 2 = DISABLE_FLOW_FAIL.
+type gtaOperationError uint32
+
+func (s gtaOperationError) Error() string {
+	return fmt.Sprintf("GTA operation failed: status=%#x", uint32(s))
+}
+
 // OFED hws/send.h: control(16), GTA control(48), STE data(64). Only single
 // hash-indexed SELECT tags, by-offset/hash-split slots, and default NOP slots
 // plus DROP/local HIT execute.
@@ -86,8 +95,11 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 		}
 	}
 	if op != 0 {
-		if !allZero(w[20:40]) || !allZero(w[64:68]) || !allZero(w[80:84]) || !jumbo && !allZero(w[84:96]) || old == nil {
-			return nil, gtaValidationError(sq.owner, w, "invalid delete descriptor or missing entry")
+		if !allZero(w[20:40]) || !allZero(w[64:68]) || !allZero(w[80:84]) || !jumbo && !allZero(w[84:96]) {
+			return nil, gtaValidationError(sq.owner, w, "invalid delete descriptor")
+		}
+		if old == nil {
+			return nil, gtaOperationError(0x80000002)
 		}
 		return func() {
 			m.untrackHWSRQT(old)
