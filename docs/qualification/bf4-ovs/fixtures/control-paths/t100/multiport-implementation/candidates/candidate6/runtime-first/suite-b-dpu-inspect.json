@@ -1,0 +1,368 @@
+{
+  "id": "278560a3-1038-4d24-a215-9b9c40d8a924",
+  "name": "suite-b-dpu",
+  "image": "library/ubuntu-26.04-amd64:latest",
+  "image_hash": "sha256:d2ffbb34ce695c8b9b06e8c6e8bafd4a86c15d10d0a239c0b72d06f996551b33",
+  "disk_path": "/home/vm/suite-state/machines/278560a3-1038-4d24-a215-9b9c40d8a924/disk.qcow2",
+  "config_drive_path": "/home/vm/suite-state/machines/278560a3-1038-4d24-a215-9b9c40d8a924/config-drive.img",
+  "arch": "x86_64",
+  "cpu_model": "host",
+  "cpus": 4,
+  "memory_mib": 6144,
+  "max_nic_slots": 8,
+  "nics": [
+    {
+      "attachment_id": "4e1d6993-aab4-465a-b511-711912ac3558",
+      "slot": 0,
+      "network_id": "4e1d6993-aab4-465a-b511-711912ac3558",
+      "network_name": "suite-management",
+      "mac": "fa:3b:39:fd:78:30",
+      "ip": "10.89.81.4/24"
+    },
+    {
+      "native_device": "dpu0",
+      "attachment_id": "42cb2a12-bb81-4b93-8042-77ec07c94eab",
+      "slot": 16,
+      "network_id": "42cb2a12-bb81-4b93-8042-77ec07c94eab",
+      "network_name": "suite-wire-a",
+      "mac": ""
+    },
+    {
+      "native_device": "dpu1",
+      "attachment_id": "6ebdfcdd-643b-407b-8866-22b11a7d05ab",
+      "slot": 17,
+      "network_id": "6ebdfcdd-643b-407b-8866-22b11a7d05ab",
+      "network_name": "suite-wire-b",
+      "mac": ""
+    }
+  ],
+  "devices": [
+    {
+      "parameters": {
+        "mac": "02:00:00:04:92:01",
+        "num_sfs": "32",
+        "num_vfs": "63"
+      },
+      "pci_address": "0000:08:00.0",
+      "name": "dpu0",
+      "device_id": "23eee933-fdb6-4a36-ad78-e73eba44ceee",
+      "source": "bf4-ovs-suite/card-b",
+      "port": "dpu",
+      "library": "/home/vm/suite-state/device-packages/129ff3f1f23c5618ba8f9f345ef0bcc124a57737a2d03bfd538517bae1371636/device.so",
+      "descriptor": {
+        "filesystem": true,
+        "abi": 2,
+        "name": "bf4",
+        "ports": {
+          "dpu": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576,
+              4096,
+              1073741824,
+              0
+            ],
+            "bar64_mask": 4,
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128
+          },
+          "dpu-b": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576,
+              4096,
+              1073741824,
+              0
+            ],
+            "bar64_mask": 4,
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128
+          },
+          "host": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576
+            ],
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "sriov": {
+              "dynamic": true,
+              "total_vfs": 63,
+              "device_id": 4126
+            },
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128,
+            "pci_rom_bytes": 262144
+          },
+          "host-b": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576
+            ],
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "sriov": {
+              "dynamic": true,
+              "total_vfs": 63,
+              "device_id": 4126
+            },
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128
+          }
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mac": "02:00:00:04:92:01",
+        "num_sfs": "32",
+        "num_vfs": "63"
+      },
+      "pci_address": "0000:08:00.1",
+      "name": "dpu1",
+      "device_id": "23eee933-fdb6-4a36-ad78-e73eba44ceee",
+      "source": "bf4-ovs-suite/card-b",
+      "port": "dpu-b",
+      "library": "/home/vm/suite-state/device-packages/129ff3f1f23c5618ba8f9f345ef0bcc124a57737a2d03bfd538517bae1371636/device.so",
+      "descriptor": {
+        "filesystem": true,
+        "abi": 2,
+        "name": "bf4",
+        "ports": {
+          "dpu": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576,
+              4096,
+              1073741824,
+              0
+            ],
+            "bar64_mask": 4,
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128
+          },
+          "dpu-b": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576,
+              4096,
+              1073741824,
+              0
+            ],
+            "bar64_mask": 4,
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128
+          },
+          "host": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576
+            ],
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "sriov": {
+              "dynamic": true,
+              "total_vfs": 63,
+              "device_id": 4126
+            },
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128,
+            "pci_rom_bytes": 262144
+          },
+          "host-b": {
+            "network": true,
+            "pci": {
+              "vendor_id": 5555,
+              "device_id": 41695,
+              "class_id": 512,
+              "revision": 0
+            },
+            "bars": [
+              1048576
+            ],
+            "dma": true,
+            "events": true,
+            "no_intx": true,
+            "msix_vectors": 228,
+            "deferred_ready": true,
+            "sriov": {
+              "dynamic": true,
+              "total_vfs": 63,
+              "device_id": 4126
+            },
+            "pci_vendor_bytes": 24,
+            "pci_vpd_bytes": 128
+          }
+        }
+      }
+    }
+  ],
+  "allow_egress": true,
+  "env": {
+    "VM_SSH_AUTHORIZED_KEY": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGR8E31lOzaL8+a7CE7fZc6diQv6UrCDLYUYmIVTICOV vm-managed"
+  },
+  "vsock_cid": 3532330139,
+  "ssh_user": "vm",
+  "image_probes": {
+    "version": 1,
+    "readiness": {
+      "provider": "ssh",
+      "timeout": "30s",
+      "interval": "1s",
+      "attempts": 1,
+      "user": "vm",
+      "command": [
+        "systemctl",
+        "is-active",
+        "--quiet",
+        "sshd-vsock.socket"
+      ]
+    }
+  },
+  "probes": {
+    "version": 1,
+    "readiness": {
+      "provider": "ssh",
+      "timeout": "30s",
+      "interval": "1s",
+      "attempts": 1,
+      "user": "vm",
+      "command": [
+        "systemctl",
+        "is-active",
+        "--quiet",
+        "sshd-vsock.socket"
+      ]
+    }
+  },
+  "readiness_observation": {
+    "kind": "readiness",
+    "status": "healthy",
+    "observed_at": "2026-11-12T18:04:56.499286053Z",
+    "boot_id": "dmtfj0ly7oko",
+    "detail": "command completed"
+  },
+  "state": "running",
+  "runtime": {
+    "generation": "i9N25IIJdjp46ofrhs8sKQ",
+    "phase": "running",
+    "accelerator": "kvm",
+    "pid_file": "/run/user/1000/vm/278560a3-1038-4d24-a215-9b9c40d8a924/i9N25IIJdjp46ofrhs8sKQ/qemu.pid",
+    "pid": 488775,
+    "process_start_time": 8541172,
+    "host_boot_id": "2c4df2e4-42ee-4bc7-932a-975e0c69f5fc",
+    "qmp_path": "/run/user/1000/vm/278560a3-1038-4d24-a215-9b9c40d8a924/i9N25IIJdjp46ofrhs8sKQ/qmp.sock",
+    "log_path": "/run/user/1000/vm/278560a3-1038-4d24-a215-9b9c40d8a924/i9N25IIJdjp46ofrhs8sKQ/qemu.log",
+    "nics": [
+      {
+        "attachment_id": "4e1d6993-aab4-465a-b511-711912ac3558",
+        "slot": 0,
+        "network_id": "4e1d6993-aab4-465a-b511-711912ac3558",
+        "tap": "vmt2603c13a0e1e",
+        "namespace_pid": 488139,
+        "device_id": "nic-device-0",
+        "netdev_id": "nic-netdev-0",
+        "phase": "attached"
+      },
+      {
+        "attachment_id": "42cb2a12-bb81-4b93-8042-77ec07c94eab",
+        "slot": 16,
+        "network_id": "42cb2a12-bb81-4b93-8042-77ec07c94eab",
+        "tap": "vmt423d977c7c44",
+        "namespace_pid": 488178,
+        "device_id": "",
+        "netdev_id": "",
+        "phase": "attached"
+      },
+      {
+        "attachment_id": "6ebdfcdd-643b-407b-8866-22b11a7d05ab",
+        "slot": 17,
+        "network_id": "6ebdfcdd-643b-407b-8866-22b11a7d05ab",
+        "tap": "vmt12da928fe83e",
+        "namespace_pid": 488201,
+        "device_id": "",
+        "netdev_id": "",
+        "phase": "attached"
+      }
+    ],
+    "boot_id": "dmtfj0ly7oko",
+    "serial_path": "/run/user/1000/vm/278560a3-1038-4d24-a215-9b9c40d8a924/i9N25IIJdjp46ofrhs8sKQ/serial.log",
+    "namespace_pid": 488139,
+    "network_topology_version": 1,
+    "max_nic_slots": 8,
+    "started_at": "2026-11-12T18:04:41.389664263Z"
+  },
+  "created_at": "2026-11-11T18:30:05.767304616Z",
+  "stack": "bf4-ovs-suite"
+}

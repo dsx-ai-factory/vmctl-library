@@ -1,0 +1,16 @@
+{
+  "runs/control-t095-veth-owner-v1/fixture-postcondition.json": "bf1c189f4f676654503ce8af033624f0e8950436b47799f11840537109e40a80",
+  "runs/control-t095-veth-owner-v1/fixture-preflight.json": "56a14cf8c049d1a52d66bd4328b65d8d12166a0bda731a1c293deb33afc49d27",
+  "runs/control-t095-veth-owner-v1/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/control-t095-veth-owner-v1/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/control-t095-veth-owner-v1/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/control-t095-veth-owner-v1/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/control-t095-veth-owner-v1/result.json": "1985474276ccb9320defe379e29d0042a9e60d5fc4b86f17af56f42ca6fe39c3",
+  "runs/control-t095-veth-owner-v1/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/control-t095-veth-owner-v1/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/control-t095-veth-owner-v1/suite-a-dpu-device.log": "ca690df44a221dc277538ec2f15879511eeef8b3712f58f678224a2fd57db7ed",
+  "runs/control-t095-veth-owner-v1/suite-a-dpu-ovs-live.log": "a9531e96336c2b2da4855fa6ac480f200f5d595f83a770ecede5a1595a112e2b",
+  "runs/control-t095-veth-owner-v1/suite-b-dpu-device.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/control-t095-veth-owner-v1/suite-b-dpu-ovs-live.log": "83b4342b51fdcf72482e24c0b5f1990a3bc720874befccce8fed2c162c047598",
+  "runs/control-t095-veth-owner-v1/test.log": "873f78b5bef6fd180653e824a0aa509081b21d5c7d283e4615d02cf3e06478b2"
+}

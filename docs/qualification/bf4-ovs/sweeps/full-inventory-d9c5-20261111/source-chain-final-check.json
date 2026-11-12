@@ -1,0 +1,25 @@
+{
+  "snapshot_chain": [
+    "patches/gre-ipv6-source-snapshot.json",
+    "patches/tagged-gre-source-snapshot.json",
+    "patches/geneve-rx-source-snapshot.json",
+    "patches/gre-no-key-source-snapshot.json",
+    "patches/gre-retire-source-snapshot.json",
+    "patches/gre-actions-source-snapshot.json",
+    "patches/gre-miss-source-snapshot.json",
+    "patches/gre-send-diagnostic-source-snapshot.json",
+    "patches/geneve-tlv-source-snapshot.json",
+    "patches/geneve-plain-source-snapshot.json",
+    "patches/inline-ipv4-retire-source-snapshot.json",
+    "patches/inner-protocol-source-snapshot.json",
+    "patches/dscp-source-snapshot.json",
+    "patches/vlan-retire-source-snapshot.json",
+    "patches/tagged-vxlan-source-snapshot.json",
+    "patches/nat-source-snapshot.json",
+    "patches/vlan-source-snapshot.json"
+  ],
+  "layers": 17,
+  "tracked_paths": 46,
+  "mismatches": {},
+  "all_match": true
+}

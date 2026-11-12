@@ -1,0 +1,13 @@
+{
+  "title": "MKey resource pressure and missing VF representors can invalidate following cases",
+  "observations": [
+    "Before recovery, suite-a-dpu lacked PF0 VF0/VF1 devlink representors while suite-a sriov_numvfs remained2.",
+    "Native rejection at nic_resources.go:139:status0xf,mkeys64,metadata_headers61; eSwitch re-enable returnedEAGAIN. Default package KeyBudget hasTotal64,Free64. Exact growth/retention trigger remains unconfirmed.",
+    "A same-image stack reconcile did not reboot guests; first explicit startup encountered readiness timing. Ordered full stop/start succeeded with VMidentities/disks/images/resources/packageunchanged.",
+    "Fresh boot logs also show transientMKeyallocationlimit probes, followed by currentcount1 and all4representors. Historical rejection alone is not a health failure.",
+    "Original CT-after-NAT failed0/10 in invalid baseline; same unchanged original/control after recoveryPASS withhealthy before/after and package d9c5."
+  ],
+  "root_cause_confirmed": false,
+  "baseline_policy": "Validate expected external VFrepresentor set and canonicalnames; current last-reported MKeys must leave8slots headroom. Recordhistorical pressure diagnostically. Recoverruntime only,same devicepackage; originaltests/assertions unchanged. Postcondition snapshots retained.",
+  "rerun_policy": "One systematic retry of previously unsuccessful outcomes lacking validatedbaseline, plus one large-representor resource diagnostic. Keep every earlier rawfailure. No retry-until-pass loop."
+}

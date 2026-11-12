@@ -1,0 +1,23 @@
+{
+  "collectors": [
+    {
+      "node": "suite-a",
+      "exit_code": 1
+    },
+    {
+      "node": "suite-b",
+      "exit_code": 1
+    }
+  ],
+  "readiness": [
+    {
+      "node": "suite-a",
+      "listening_seen_ns": 1794441791889158149
+    },
+    {
+      "node": "suite-b",
+      "listening_seen_ns": 1794441794095587746
+    }
+  ],
+  "note": "Original upstream source/assertions unchanged; namespace/VF watchers start after reset and before original script. Read-only non-promiscuous capture. Diagnostic run excluded from qualification score."
+}

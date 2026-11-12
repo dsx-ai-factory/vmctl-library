@@ -1,0 +1,16 @@
+{
+  "patches/control-paths/runs/control-t028-ns-owner-v1/fixture-postcondition.json": "bf1c189f4f676654503ce8af033624f0e8950436b47799f11840537109e40a80",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/fixture-preflight.json": "56a14cf8c049d1a52d66bd4328b65d8d12166a0bda731a1c293deb33afc49d27",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/result.json": "c097b3911dff7406c4c9951e4e563944e26390d14f4e7d2066c6fc098374b2d7",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/suite-a-dpu-device.log": "f32c3d34b44dbb89d4d97bf165f1bb9875370536c0de37d1a0f313109f95e33e",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/suite-a-dpu-ovs-live.log": "6df4b93a14968d7cecea6d7d09e81143353c91a32be2ce1b3f0944827b31b432",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/suite-b-dpu-device.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/suite-b-dpu-ovs-live.log": "0aed66fcf8b2b2342ac182b0b84f03d2f3c70ba9cc7bc26ae96f182d537af661",
+  "patches/control-paths/runs/control-t028-ns-owner-v1/test.log": "739900878f4abe93c35e375c9e655b3e75aa51505d72ac186790157a81c53bb1"
+}

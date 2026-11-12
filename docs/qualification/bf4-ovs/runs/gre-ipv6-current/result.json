@@ -1,0 +1,60 @@
+{
+  "name": "test-ovs-dpdk-gre-ipv6.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 107.9,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 3,
+    "positiveCounterFlows": 2
+  },
+  "errors": [
+    "ERROR: Number of filtered rules expected to be same as offloaded rules.",
+    "ERROR: Server traffic is 1, lower than limit 50",
+    "ERROR: Client traffic is 1, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.5,
+    1.0,
+    0.88,
+    0.75,
+    1.25,
+    0.88,
+    1.0,
+    0.75,
+    1.0,
+    1.0,
+    0.75,
+    0.88,
+    1.12,
+    0.75,
+    0.87,
+    0.89,
+    0.75,
+    1.12,
+    0.75,
+    1.0,
+    0.88,
+    1.0,
+    0.87,
+    1.0,
+    1.0,
+    1.0,
+    0.88,
+    0.75,
+    0.87,
+    0.87,
+    1.0,
+    0.92,
+    0.89
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/be34b9f24475e138130ae55c09ffbc9ba97de0d800997f9788c0664730a2846d/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

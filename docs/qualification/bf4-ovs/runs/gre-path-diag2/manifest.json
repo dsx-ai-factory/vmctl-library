@@ -1,0 +1,22 @@
+{
+  "runs/gre-path-diag2/packet-capture-status.json": "09d49bdcdce7cf47f12338672c261a2fe78b8dbc6074769fb1989aaf090faf25",
+  "runs/gre-path-diag2/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/gre-path-diag2/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/gre-path-diag2/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/gre-path-diag2/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/gre-path-diag2/result.json": "6cead17ff647180ebca4621e613cf28733bd88ab82b013ef601d78f578994758",
+  "runs/gre-path-diag2/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/gre-path-diag2/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/gre-path-diag2/suite-a-dpu-device.log": "b4360496a4267ff4a21c94905e948599ca2540e89911d66feaa0138502c78ac9",
+  "runs/gre-path-diag2/suite-a-dpu-flow-diagnostics.json": "c9b0152762b6600db2ffb5b35fd1afdd44fa8801a1035d9308d1695f7115e1fc",
+  "runs/gre-path-diag2/suite-a-dpu-ovs-live.log": "24fe34247349f46e916aed1006376ffd2015e379a0770374558c36bfbffb3100",
+  "runs/gre-path-diag2/suite-a-inner-startup.pcap": "de6d679e6b8a8cb4f4db0112cb27f51f8660b1bbbe579942708d68ba8d546f4f",
+  "runs/gre-path-diag2/suite-a-inner-tcpdump.log": "fb0861c536e1a460f4db6908d38d0ede91958803bdd3136649f9f5c762c23999",
+  "runs/gre-path-diag2/suite-b-dpu-device.log": "a847d43ddb335c93bc37c0541645b5575c89305aa2436ba1246c1f9eabcb1963",
+  "runs/gre-path-diag2/suite-b-dpu-ovs-live.log": "0a21376980052d2579c02be261abbf998510c24aae5429a0b70d971a5df190a2",
+  "runs/gre-path-diag2/suite-b-inner-startup.pcap": "704e5e5b3234433c01fcfd1b20a306e77e985038120492dc53965c3edd38a4ea",
+  "runs/gre-path-diag2/suite-b-inner-tcpdump.log": "20162b27433af7c9088ef3cc97adcaaedc4875de48bddaee40e21484828da6b7",
+  "runs/gre-path-diag2/suite-b-outer-startup.pcap": "94829d55af4dfa9ea983b286290ec36d83de8e8b1a07f083f7c5cdb9e3648e5c",
+  "runs/gre-path-diag2/suite-b-outer-tcpdump.log": "eca611e9e7d4f52ab7f7d43b221b1cb0d43ce195a0ecff4d8cb4b000a4d27b70",
+  "runs/gre-path-diag2/test.log": "3c7bced1a32cf16472ca7801f234d055aafb876cf5e9f2feb608e29c3c4dacd4"
+}

@@ -1,0 +1,128 @@
+Start test
+[0;33m##########################################[0;0m
+[0;33m## TEST test-ovs-dpdk-gre-mod-udp-tp.sh ##[0;0m
+[0;33m##########################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 04:28:37 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+Remote server 10.89.81.2
+[0;36m04:28:37 | [0;0mRun /root/ovs-tests/ovs-dpdk-tests/tcgre.sh 0000:08:00.0
+PF p0
+VF REP enp8s0f0nc1pf0
+RTNETLINK answers: Operation not supported
+We have an error talking to the kernel
+Done.
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m04:28:43 | [0;0mRebind VFs to clear gre entropy
+Unbind vfs of p0
+Bind vfs of p0
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m04:28:51 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m04:28:51 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m04:28:51 | [0;0mAdd ovs dpdk port pf0
+[0;36m04:28:51 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m04:28:52 | [0;0mConfiguring remote bridge tunnel gre key 42 remote_ip 7.7.7.8 with 1 reps with opts 
+[0;36m04:28:52 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-int -- set Bridge br-int datapath_type=netdev fail-mode=standalone -- br-set-external-id br-int bridge-id br-int
+[0;36m04:28:52 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m04:28:52 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-int pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m04:28:52 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[0;36m* Configuring simple bridge br-phy over remote arm side[0;0m
+[0;36m04:28:53 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m04:28:53 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m04:28:53 | [0;0mAdd ovs dpdk port pf0
+[0;36m04:28:53 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m04:28:54 | [0;0mAdd ovs dpdk port pf0hpf
+[0;36m04:28:54 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0hpf -- set Interface pf0hpf type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[65535]
+[0;36m04:28:54 | [0;0mAdding openflow rules for bridge br-int
+NXST_FLOW reply (xid=0x4):
+ cookie=0x0, duration=0.100s, table=0, n_packets=0, n_bytes=0, idle_age=0, arp actions=NORMAL
+ cookie=0x0, duration=0.076s, table=0, n_packets=0, n_bytes=0, idle_age=0, icmp actions=NORMAL
+ cookie=0x0, duration=0.051s, table=0, n_packets=0, n_bytes=0, idle_age=0, udp,in_port=2,tp_src=4051 actions=mod_tp_src:4050,output:1
+ cookie=0x0, duration=0.026s, table=0, n_packets=0, n_bytes=0, idle_age=0, udp,in_port=1,tp_dst=4050 actions=mod_tp_dst:4051,output:2
+[0;36m04:28:54 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 ping -q -c 10 -w 2 -i 0.01 1.1.1.8 -s 56
+PING 1.1.1.8 (1.1.1.8) 56(84) bytes of data.
+
+--- 1.1.1.8 ping statistics ---
+11 packets transmitted, 10 received, 9.09091% packet loss, time 103ms
+rtt min/avg/max/mdev = 1.501/7.361/16.523/4.913 ms, pipe 2
+/usr/lib/python3/dist-packages/scapy/sendrecv.py:485: SyntaxWarning: 'iface' has no effect on L3 I/O send(). For multicast/link-local see https://scapy.readthedocs.io/en/latest/usage.html#multicast
+  warnings.warn(
+/usr/lib/python3/dist-packages/scapy/sendrecv.py:485: SyntaxWarning: 'iface' has no effect on L3 I/O send(). For multicast/link-local see https://scapy.readthedocs.io/en/latest/usage.html#multicast
+  warnings.warn(
+[0;36m* Check offloaded rules with set\(udp\(.*[0;0m
+[0;31mERROR: expected 2 flows with set\(udp\(.* message but got 1[0;0m
+flows:
+flow-dump from the main thread:
+ufid:afe5521d-8e1e-4293-ac72-053ca0f9b4e0, recirc_id(0),dp_hash(0/0),skb_priority(0/0),in_port(br-phy),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=96:f9:74:b7:e2:4d,dst=33:33:00:00:00:02),eth_type(0x86dd),ipv6(src=fe80::94f9:74ff:feb7:e24d/::,dst=ff02::2/::,label=0/0,proto=58/0,tclass=0/0,hlimit=255/0,frag=no),icmpv6(type=133/0,code=0/0), packets:1, bytes:70, used:1.608s, dp:ovs, actions:pf0, dp-extra-info:miniflow_bits(4,2), dp-offload-info:'match unsupported: br-phy: unable to get eswitch mgr port id'
+ufid:a1d73a29-22ab-4721-b30b-306381d2c28d, recirc_id(0),dp_hash(0/0),skb_priority(0/0),in_port(br-phy),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=96:f9:74:b7:e2:4d,dst=33:33:ff:b7:e2:4d),eth_type(0x86dd),ipv6(src=::/::,dst=ff02::1:ffb7:e24d/::,label=0/0,proto=58/0,tclass=0/0,hlimit=255/0,frag=no),icmpv6(type=135/0,code=0/0),nd(target=fe80::94f9:74ff:feb7:e24d/::,sll=00:00:00:00:00:00/00:00:00:00:00:00,tll=00:00:00:00:00:00/00:00:00:00:00:00), packets:0, bytes:0, used:never, dp:ovs, actions:pf0, dp-extra-info:miniflow_bits(4,2), dp-offload-info:'match unsupported: br-phy: unable to get eswitch mgr port id'
+ufid:ca473443-2136-4595-a025-329bef01946f, recirc_id(0),dp_hash(0/0),skb_priority(0/0),in_port(br-phy),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=96:f9:74:b7:e2:4d,dst=33:33:00:00:00:16),eth_type(0x86dd),ipv6(src=::/::,dst=ff02::16/::,label=0/0,proto=58/0,tclass=0/0,hlimit=1/0,frag=no),icmpv6(type=143/0,code=0/0), packets:3, bytes:270, used:4.808s, dp:ovs, actions:pf0, dp-extra-info:miniflow_bits(4,2), dp-offload-info:'match unsupported: br-phy: unable to get eswitch mgr port id'
+flow-dump from pmd on cpu core: 3
+ufid:4585412c-b27d-4fbf-b36d-a829396c87d9, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),tunnel(tun_id=0x2a,src=7.7.7.8,dst=7.7.7.7,ttl=64/0,eth_src=02:00:00:04:92:01/00:00:00:00:00:00,eth_dst=96:f9:74:b7:e2:4d/00:00:00:00:00:00,type=gre/none,flags(-df+key)),in_port(gre_sys),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=be:40:c7:9d:09:cd,dst=02:00:00:04:11:01),eth_type(0x0806),arp(sip=1.1.1.8/0.0.0.0,tip=1.1.1.7/0.0.0.0,op=2/0,sha=be:40:c7:9d:09:cd/00:00:00:00:00:00,tha=02:00:00:04:11:01/00:00:00:00:00:00), packets:0, bytes:0, used:never, dp:ovs, actions:pf0vf0, dp-extra-info:miniflow_bits(8,1), dp-offload-info:'Could not create split flow'
+ufid:568b0f97-3c25-4fee-a916-dffcb35c6a3e, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),tunnel(tun_id=0x2a,src=7.7.7.8,dst=7.7.7.7,ttl=64/0,eth_src=02:00:00:04:92:01/00:00:00:00:00:00,eth_dst=96:f9:74:b7:e2:4d/00:00:00:00:00:00,type=gre/none,flags(-df+key)),in_port(gre_sys),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=be:40:c7:9d:09:cd/00:00:00:00:00:00,dst=02:00:00:04:11:01/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.8/0.0.0.0,dst=1.1.1.7/0.0.0.0,proto=17,tos=0/0,ttl=64/0,frag=no),udp(src=4051/0,dst=4050), packets:0, bytes:0, used:never, offloaded:yes, dp:doca, actions:set(udp(dst=4051)),pf0vf0, dp-extra-info:miniflow_bits(7,3)
+ufid:b642162d-f1e0-4bd3-b586-6015faefbd2c, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),tunnel(tun_id=0x2a,src=7.7.7.8,dst=7.7.7.7,ttl=64/0,eth_src=02:00:00:04:92:01/00:00:00:00:00:00,eth_dst=96:f9:74:b7:e2:4d/00:00:00:00:00:00,type=gre/none,flags(-df+key)),in_port(gre_sys),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=be:40:c7:9d:09:cd/00:00:00:00:00:00,dst=02:00:00:04:11:01/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.8/0.0.0.0,dst=1.1.1.7/0.0.0.0,proto=6,tos=0/0,ttl=64/0,frag=no),tcp(src=46964/0,dst=5201/0),tcp_flags(0/0), packets:2, bytes:2870, used:3.148s, flags:., offloaded:yes, dp:doca, actions:drop, dp-extra-info:miniflow_bits(7,2)
+ufid:d4f676a9-578f-4e5c-bb0d-01d6cef2a7c4, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),tunnel(tun_id=0x2a,src=7.7.7.8,dst=7.7.7.7,ttl=1/0,eth_src=02:00:00:04:92:01/00:00:00:00:00:00,eth_dst=96:f9:74:b7:e2:4d/00:00:00:00:00:00,type=gre/none,flags(-df+key)),in_port(gre_sys),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=be:40:c7:9d:09:cd/00:00:00:00:00:00,dst=33:33:00:00:00:16/00:00:00:00:00:00),eth_type(0x86dd),ipv6(src=::/::,dst=ff02::16/::,label=0/0,proto=58/0,tclass=0/0,hlimit=1/0,frag=no),icmpv6(type=143/0,code=0/0), packets:5, bytes:426, used:4.720s, offloaded:yes, dp:doca, actions:drop, dp-extra-info:miniflow_bits(7,2)
+ufid:40a2b426-4cff-4fdb-b612-4f29d78f3a8d, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),tunnel(tun_id=0x2a,src=7.7.7.8,dst=7.7.7.7,ttl=64/0,eth_src=02:00:00:04:92:01/00:00:00:00:00:00,eth_dst=96:f9:74:b7:e2:4d/00:00:00:00:00:00,type=gre/none,flags(-df+key)),in_port(gre_sys),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=be:40:c7:9d:09:cd,dst=ff:ff:ff:ff:ff:ff),eth_type(0x0806),arp(sip=1.1.1.8,tip=1.1.1.7,op=1,sha=be:40:c7:9d:09:cd/00:00:00:00:00:00,tha=00:00:00:00:00:00/00:00:00:00:00:00), packets:1, bytes:42, used:4.456s, dp:ovs, actions:br-int,pf0vf0, dp-extra-info:miniflow_bits(8,3), dp-offload-info:'match unsupported: unmatched fields are arp_spa=1.1.1.8,arp_tpa=1.1.1.7,arp_op=1'
+ufid:27f57d29-bc86-4a5a-a621-8c3a704b0451, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),tunnel(tun_id=0x2a,src=7.7.7.8,dst=7.7.7.7,ttl=64/0,eth_src=02:00:00:04:92:01/00:00:00:00:00:00,eth_dst=96:f9:74:b7:e2:4d/00:00:00:00:00:00,type=gre/none,flags(-df+key)),in_port(gre_sys),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=be:40:c7:9d:09:cd,dst=02:00:00:04:11:01),eth_type(0x0800),ipv4(src=1.1.1.8/0.0.0.0,dst=1.1.1.7/0.0.0.0,proto=1,tos=0/0,ttl=64/0,frag=no),icmp(type=0/0,code=0/0), packets:9, bytes:882, used:5.053s, offloaded:yes, dp:doca, actions:pf0vf0, dp-extra-info:miniflow_bits(8,2)
+ufid:a91a639d-46ba-4b78-9cc0-731e3c8c97c7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:92:01,dst=96:f9:74:b7:e2:4d),eth_type(0x0800),ipv4(src=7.7.7.8/0.0.0.0,dst=7.7.7.7,proto=47,tos=0/0,ttl=1/0,frag=no), packets:103, bytes:96516, used:0.144s, offloaded:yes, dp:doca, actions:tnl_pop(gre_sys), dp-extra-info:miniflow_bits(4,3)
+ufid:dede9bb3-f012-487f-9c65-e8bd42d8375b, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:92:01,dst=96:f9:74:b7:e2:4d),eth_type(0x0806),arp(sip=7.7.7.8,tip=7.7.7.7,op=2,sha=02:00:00:04:92:01,tha=96:f9:74:b7:e2:4d/00:00:00:00:00:00), packets:0, bytes:0, used:never, dp:ovs, actions:br-phy, dp-extra-info:miniflow_bits(4,4), dp-offload-info:'match unsupported: unmatched fields are arp_spa=7.7.7.8,arp_tpa=7.7.7.7,arp_op=2,arp_sha=02:00:00:04:92:01'
+ufid:4a7e6940-a72e-4733-b92a-5bce61f332f8, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=ff:ff:ff:ff:ff:ff),eth_type(0x0806),arp(sip=1.1.1.7,tip=1.1.1.8,op=1,sha=02:00:00:04:11:01/00:00:00:00:00:00,tha=00:00:00:00:00:00/00:00:00:00:00:00), packets:1, bytes:42, used:4.445s, dp:ovs, actions:br-int,tnl_push(tnl_port(gre_sys),header(size=42,type=3,eth(dst=02:00:00:04:92:01,src=96:f9:74:b7:e2:4d,dl_type=0x0800),ipv4(src=7.7.7.7,dst=7.7.7.8,proto=47,tos=0,ttl=64,frag=0x4000),gre((flags=0x2000,proto=0x6558),key=0x2a)),out_port(br-phy)),pf0, dp-extra-info:miniflow_bits(4,3), dp-offload-info:'match unsupported: unmatched fields are arp_spa=1.1.1.7,arp_tpa=1.1.1.8,arp_op=1'
+ufid:ee872f1a-30dd-41a7-8464-7b5e558c7f96, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=be:40:c7:9d:09:cd),eth_type(0x0806),arp(sip=1.1.1.7/0.0.0.0,tip=1.1.1.8/0.0.0.0,op=2/0,sha=02:00:00:04:11:01/00:00:00:00:00:00,tha=be:40:c7:9d:09:cd/00:00:00:00:00:00), packets:1, bytes:42, used:3.148s, offloaded:yes, dp:doca, actions:tnl_push(tnl_port(gre_sys),header(size=42,type=3,eth(dst=02:00:00:04:92:01,src=96:f9:74:b7:e2:4d,dl_type=0x0800),ipv4(src=7.7.7.7,dst=7.7.7.8,proto=47,tos=0,ttl=64,frag=0x4000),gre((flags=0x2000,proto=0x6558),key=0x2a)),out_port(br-phy)),pf0, dp-extra-info:miniflow_bits(4,1)
+ufid:20bfe597-66b8-480a-89bb-4f4efafd5512, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=be:40:c7:9d:09:cd),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=1,tos=0/0x3,ttl=64/0,frag=no),icmp(type=8/0,code=0/0), packets:10, bytes:980, used:5.055s, offloaded:yes, dp:doca, actions:tnl_push(tnl_port(gre_sys),header(size=42,type=3,eth(dst=02:00:00:04:92:01,src=96:f9:74:b7:e2:4d,dl_type=0x0800),ipv4(src=7.7.7.7,dst=7.7.7.8,proto=47,tos=0,ttl=64,frag=0x4000),gre((flags=0x2000,proto=0x6558),key=0x2a)),out_port(br-phy)),pf0, dp-extra-info:miniflow_bits(4,2)
+ufid:aa79bfbe-9c63-411b-9a87-8dd1c6446fd7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=be:40:c7:9d:09:cd/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=17,tos=0/0x3,ttl=64/0,frag=no),udp(src=4051,dst=4051/0), packets:0, bytes:0, used:never, dp:ovs, actions:set(udp(src=4050)),tnl_push(tnl_port(gre_sys),header(size=42,type=3,eth(dst=02:00:00:04:92:01,src=96:f9:74:b7:e2:4d,dl_type=0x0800),ipv4(src=7.7.7.7,dst=7.7.7.8,proto=47,tos=0,ttl=64,frag=0x4000),gre((flags=0x2000,proto=0x6558),key=0x2a)),out_port(br-phy)),pf0, dp-extra-info:miniflow_bits(3,3), dp-offload-info:'Input/Output Operation Failed'
+ufid:97e4c20b-2c0d-4701-a5ac-11cf3cb947ba, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:ff:04:11:01),eth_type(0x86dd),ipv6(src=::/::,dst=ff02::1:ff04:1101/::,label=0/0,proto=58/0,tclass=0/0x3,hlimit=255/0,frag=no),icmpv6(type=135/0,code=0/0),nd(target=fe80::ff:fe04:1101/::,sll=00:00:00:00:00:00/00:00:00:00:00:00,tll=00:00:00:00:00:00/00:00:00:00:00:00), packets:0, bytes:0, used:never, offloaded:yes, dp:doca, actions:drop, dp-extra-info:miniflow_bits(4,2)
+ufid:a04e07f1-c050-44e4-a232-1df4ec3c9438, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:ff:00:00:01),eth_type(0x86dd),ipv6(src=::/::,dst=ff02::1:ff00:1/::,label=0/0,proto=58/0,tclass=0/0x3,hlimit=255/0,frag=no),icmpv6(type=135/0,code=0/0),nd(target=2001:db8:0:f101::1/::,sll=00:00:00:00:00:00/00:00:00:00:00:00,tll=00:00:00:00:00:00/00:00:00:00:00:00), packets:0, bytes:0, used:never, offloaded:yes, dp:doca, actions:drop, dp-extra-info:miniflow_bits(4,2)
+ufid:2a005973-6f06-4c98-9684-d35accdda541, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:00:00:00:02),eth_type(0x86dd),ipv6(src=fe80::ff:fe04:1101/::,dst=ff02::2/::,label=0/0,proto=58/0,tclass=0/0x3,hlimit=255/0,frag=no),icmpv6(type=133/0,code=0/0), packets:1, bytes:70, used:1.145s, offloaded:yes, dp:doca, actions:drop, dp-extra-info:miniflow_bits(4,2)
+[0;36m* Check DOCA offloads[0;0m
+[0;36m04:28:59 | [0;0mNumber of filtered rules: 5
+[0;36m04:28:59 | [0;0mNumber of offloaded rules: 4
+[0;31mERROR: Number of filtered rules expected to be same as offloaded rules.[0;0m
+[0;36m04:28:59 | [0;0mUnexpected rules:
+ufid:aa79bfbe-9c63-411b-9a87-8dd1c6446fd7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=be:40:c7:9d:09:cd/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=17,tos=0/0x3,ttl=64/0,frag=no),udp(src=4051,dst=4051/0), packets:0, bytes:0, used:never, dp:ovs, actions:set(udp(src=4050)),tnl_push(tnl_port(gre_sys),header(size=42,type=3,eth(dst=02:00:00:04:92:01,src=96:f9:74:b7:e2:4d,dl_type=0x0800),ipv4(src=7.7.7.7,dst=7.7.7.8,proto=47,tos=0,ttl=64,frag=0x4000),gre((flags=0x2000,proto=0x6558),key=0x2a)),out_port(br-phy)),pf0, dp-extra-info:miniflow_bits(3,3), dp-offload-info:'Input/Output Operation Failed'
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+Wait for bgs 50107
+runtime: 46s
+[0;31mTEST FAILED[0;0m

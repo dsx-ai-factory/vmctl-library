@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T041",
+      "raw_verdict": "pass",
+      "acceptance": "fail",
+      "reason": "Strict functional checks include reported ping loss; upstream PASS preserved."
+    }
+  ],
+  "note": "First driver stopped at next-case boundary using explicit review-hold runner; T045 was not executed. Earlier results and raw logs preserved. Revision2 retains upstream PASS but independently rejects failed functional checks, and recognizes the pinned T052 initial one-packet intentional DROP probe."
+}

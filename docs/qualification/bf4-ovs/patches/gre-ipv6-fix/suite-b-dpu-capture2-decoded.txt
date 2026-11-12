@@ -1,0 +1,25 @@
+1794443534.044715 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.044738 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.044740 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.044744 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.299108 IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48
+1794443534.602637 IP6 2001:192:168:222::65 > 2001:192:168:222::64: ICMP6, neighbor advertisement, tgt is 2001:192:168:222::65, length 32
+1794443534.603001 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.603018 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.603023 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.603288 IP6 2001:192:168:222::65 > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.667155 IP6 :: > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.859196 IP6 :: > ff02::1:ff5d:5f48: ICMP6, neighbor solicitation, who has fe80::9cad:adff:fe5d:5f48, length 32
+1794443535.883224 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48
+1794443535.883236 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::2: ICMP6, router solicitation, length 16
+1794443536.587126 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48
+1794443538.198330 IP6 fe80::604e:e5ff:fe6b:6c4a > ff02::2: ICMP6, router solicitation, length 16
+1794443539.659103 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::2: ICMP6, router solicitation, length 16
+1794443539.734342 IP6 fe80::604e:e5ff:fe6b:6c4a > 2001:192:168:222::64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443539.734386 IP6 2001:192:168:222::64 > fe80::604e:e5ff:fe6b:6c4a: ICMP6, neighbor advertisement, tgt is 2001:192:168:222::64, length 24
+1794443545.163116 IP6 fe80::9cad:adff:fe5d:5f48 > fe80::604e:e5ff:fe6b:6c4a: ICMP6, neighbor solicitation, who has fe80::604e:e5ff:fe6b:6c4a, length 32
+1794443545.164191 IP6 fe80::604e:e5ff:fe6b:6c4a > fe80::9cad:adff:fe5d:5f48: ICMP6, neighbor advertisement, tgt is fe80::604e:e5ff:fe6b:6c4a, length 24
+1794443547.414285 IP6 fe80::604e:e5ff:fe6b:6c4a > ff02::2: ICMP6, router solicitation, length 16
+1794443547.723099 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::2: ICMP6, router solicitation, length 16
+1794443550.486320 IP6 fe80::604e:e5ff:fe6b:6c4a > fe80::9cad:adff:fe5d:5f48: ICMP6, neighbor solicitation, who has fe80::9cad:adff:fe5d:5f48, length 32
+1794443550.486355 IP6 fe80::9cad:adff:fe5d:5f48 > fe80::604e:e5ff:fe6b:6c4a: ICMP6, neighbor advertisement, tgt is fe80::9cad:adff:fe5d:5f48, length 24

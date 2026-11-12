@@ -1,0 +1,255 @@
+{
+  "test_id": "BF4-OVS-T100",
+  "patch_ids": [
+    "BF4-PATCH-029",
+    "BF4-PATCH-030"
+  ],
+  "status": "functional_pass_throughput_exception",
+  "functional_test_fixed": true,
+  "raw_upstream_verdict": "fail",
+  "throughput_exception": true,
+  "full_raw_test_pass": false,
+  "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+  "device_source_commit": null,
+  "source_snapshot": "patches/t100-source-snapshot.json",
+  "qualification_run_ids": [
+    "BF4-OVS-20261112-T100-CANDIDATE9",
+    "BF4-OVS-20261112-T100-CANDIDATE9-REPEAT"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261112-T028-AFTER-T100-CANDIDATE9",
+    "BF4-OVS-20261112-T079-AFTER-T100-CANDIDATE9"
+  ],
+  "upstream_assertions_changed": false,
+  "source_audits": "1053 files x4 nodes before/after each original case; zero mismatches",
+  "fixture_source_audit": "fixtures/control-paths/t100/candidate9-fixture-audit-final.json",
+  "final_health": "fixtures/control-paths/t100/candidate9-final-health/baseline.json",
+  "identity_check": "fixtures/control-paths/t100/candidate9-identity-check.json",
+  "qualification_results": {
+    "BF4-OVS-20261112-T100-CANDIDATE9": {
+      "test_id": "BF4-OVS-T100",
+      "verdict": "fail",
+      "raw_runner_status": "fail",
+      "exit_code": 1,
+      "seconds": 50.9,
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 11,
+          "received": 11
+        },
+        {
+          "id": "ping_1",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "counts": [
+            {
+              "filtered": 2,
+              "offloaded": 2
+            },
+            {
+              "filtered": 2,
+              "offloaded": 2
+            }
+          ]
+        },
+        {
+          "id": "representor_qdisc_cleanup",
+          "verdict": "pass"
+        },
+        {
+          "id": "throughput",
+          "verdict": "fail",
+          "measured_mbytes_per_second": [
+            0.87,
+            0.95,
+            0.87,
+            0.87,
+            0.97,
+            0.87
+          ]
+        }
+      ],
+      "throughput_exception": true,
+      "functional_checks_complete": true,
+      "supplemental_functional_failure": false,
+      "failure_categories": [
+        "throughput"
+      ],
+      "evidence": [
+        "runs/t100-candidate9-case/fixture-postcondition.json",
+        "runs/t100-candidate9-case/fixture-preflight.json",
+        "runs/t100-candidate9-case/observed-doca-flows.txt",
+        "runs/t100-candidate9-case/reset-suite-a-dpu.log",
+        "runs/t100-candidate9-case/reset-suite-a.log",
+        "runs/t100-candidate9-case/reset-suite-b-dpu.log",
+        "runs/t100-candidate9-case/reset-suite-b.log",
+        "runs/t100-candidate9-case/result.json",
+        "runs/t100-candidate9-case/source-audit-after.json",
+        "runs/t100-candidate9-case/source-audit-before.json",
+        "runs/t100-candidate9-case/suite-a-dpu-device.log",
+        "runs/t100-candidate9-case/suite-a-dpu-ovs-live.log",
+        "runs/t100-candidate9-case/suite-b-dpu-device.log",
+        "runs/t100-candidate9-case/suite-b-dpu-ovs-live.log",
+        "runs/t100-candidate9-case/test.log"
+      ]
+    },
+    "BF4-OVS-20261112-T100-CANDIDATE9-REPEAT": {
+      "test_id": "BF4-OVS-T100",
+      "verdict": "fail",
+      "raw_runner_status": "fail",
+      "exit_code": 1,
+      "seconds": 48.4,
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "ping_1",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "counts": [
+            {
+              "filtered": 2,
+              "offloaded": 2
+            },
+            {
+              "filtered": 2,
+              "offloaded": 2
+            }
+          ]
+        },
+        {
+          "id": "representor_qdisc_cleanup",
+          "verdict": "pass"
+        },
+        {
+          "id": "throughput",
+          "verdict": "fail",
+          "measured_mbytes_per_second": [
+            0.72,
+            0.82,
+            0.72,
+            0.77,
+            0.8,
+            0.77
+          ]
+        }
+      ],
+      "throughput_exception": true,
+      "functional_checks_complete": true,
+      "supplemental_functional_failure": false,
+      "failure_categories": [
+        "throughput"
+      ],
+      "evidence": [
+        "runs/t100-candidate9-repeat/fixture-postcondition.json",
+        "runs/t100-candidate9-repeat/fixture-preflight.json",
+        "runs/t100-candidate9-repeat/observed-doca-flows.txt",
+        "runs/t100-candidate9-repeat/reset-suite-a-dpu.log",
+        "runs/t100-candidate9-repeat/reset-suite-a.log",
+        "runs/t100-candidate9-repeat/reset-suite-b-dpu.log",
+        "runs/t100-candidate9-repeat/reset-suite-b.log",
+        "runs/t100-candidate9-repeat/result.json",
+        "runs/t100-candidate9-repeat/source-audit-after.json",
+        "runs/t100-candidate9-repeat/source-audit-before.json",
+        "runs/t100-candidate9-repeat/suite-a-dpu-device.log",
+        "runs/t100-candidate9-repeat/suite-a-dpu-ovs-live.log",
+        "runs/t100-candidate9-repeat/suite-b-dpu-device.log",
+        "runs/t100-candidate9-repeat/suite-b-dpu-ovs-live.log",
+        "runs/t100-candidate9-repeat/test.log"
+      ]
+    }
+  },
+  "regression_results": {
+    "BF4-OVS-20261112-T028-AFTER-T100-CANDIDATE9": {
+      "test_id": "BF4-OVS-T028",
+      "verdict": "pass",
+      "raw_runner_status": "pass",
+      "exit_code": 0,
+      "seconds": 40.6,
+      "checks": [
+        {
+          "id": "original_suite",
+          "verdict": "pass"
+        }
+      ],
+      "throughput_exception": false,
+      "functional_checks_complete": true,
+      "failure_categories": [],
+      "evidence": [
+        "runs/t028-after-t100-candidate9/fixture-postcondition.json",
+        "runs/t028-after-t100-candidate9/fixture-preflight.json",
+        "runs/t028-after-t100-candidate9/reset-suite-a-dpu.log",
+        "runs/t028-after-t100-candidate9/reset-suite-a.log",
+        "runs/t028-after-t100-candidate9/reset-suite-b-dpu.log",
+        "runs/t028-after-t100-candidate9/reset-suite-b.log",
+        "runs/t028-after-t100-candidate9/result.json",
+        "runs/t028-after-t100-candidate9/source-audit-after.json",
+        "runs/t028-after-t100-candidate9/source-audit-before.json",
+        "runs/t028-after-t100-candidate9/suite-a-dpu-device.log",
+        "runs/t028-after-t100-candidate9/suite-a-dpu-ovs-live.log",
+        "runs/t028-after-t100-candidate9/suite-b-dpu-device.log",
+        "runs/t028-after-t100-candidate9/suite-b-dpu-ovs-live.log",
+        "runs/t028-after-t100-candidate9/test.log"
+      ]
+    },
+    "BF4-OVS-20261112-T079-AFTER-T100-CANDIDATE9": {
+      "test_id": "BF4-OVS-T079",
+      "verdict": "pass",
+      "raw_runner_status": "pass",
+      "exit_code": 0,
+      "seconds": 79.8,
+      "checks": [
+        {
+          "id": "original_suite",
+          "verdict": "pass"
+        }
+      ],
+      "throughput_exception": false,
+      "functional_checks_complete": true,
+      "failure_categories": [],
+      "evidence": [
+        "runs/t079-after-t100-candidate9/fixture-postcondition.json",
+        "runs/t079-after-t100-candidate9/fixture-preflight.json",
+        "runs/t079-after-t100-candidate9/reset-suite-a-dpu.log",
+        "runs/t079-after-t100-candidate9/reset-suite-a.log",
+        "runs/t079-after-t100-candidate9/reset-suite-b-dpu.log",
+        "runs/t079-after-t100-candidate9/reset-suite-b.log",
+        "runs/t079-after-t100-candidate9/result.json",
+        "runs/t079-after-t100-candidate9/source-audit-after.json",
+        "runs/t079-after-t100-candidate9/source-audit-before.json",
+        "runs/t079-after-t100-candidate9/suite-a-dpu-device.log",
+        "runs/t079-after-t100-candidate9/suite-a-dpu-ovs-live.log",
+        "runs/t079-after-t100-candidate9/suite-b-dpu-device.log",
+        "runs/t079-after-t100-candidate9/suite-b-dpu-ovs-live.log",
+        "runs/t079-after-t100-candidate9/test.log"
+      ]
+    }
+  },
+  "commit_sha": null,
+  "commit_status": "Device and fixture fixes committed separately with configured SSH signing. Original candidate9 qualification predates commits; source snapshots retain the exact package inputs, including separately pending earlier fixes. No postcommit qualification or signature-verification claim.",
+  "scope": "Emulated BF4 retained-VM qualification; not physical hardware qualification or a full new157-test sweep.",
+  "review_patch_hashes": {
+    "patches/BF4-PATCH-029.patch": "f11d71d472b433effb94d31f253daad2b4538be2ba6b9a19dd1b96ef14129f52",
+    "patches/BF4-PATCH-030.patch": "2c216615b706255ea5135161af80588b8dc24a18664b1c8762d23bd5ea95b380"
+  },
+  "fix_commits": {
+    "BF4-PATCH-029": "a53b1412a8c9774867e1a8463c1886bf9fb6274a",
+    "BF4-PATCH-030": "40bc87f5fdbe70bddf6ed7bb22939931362f0f3e"
+  }
+}

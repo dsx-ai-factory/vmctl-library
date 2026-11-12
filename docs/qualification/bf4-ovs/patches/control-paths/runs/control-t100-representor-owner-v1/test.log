@@ -1,0 +1,77 @@
+Start test
+[0;33m#################################################[0;0m
+[0;33m## TEST test-ovs-dpdk-multiport-esw-inverse.sh ##[0;0m
+[0;33m#################################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 06:20:31 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: skip get_grace_period on bf[0;0m
+[0;36m* Config[0;0m
+[0;33mWARNING: skip set_grace_period on bf[0;0m
+[0;33mWARNING: skip enable_lag_resource_allocation_mode on bf[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+Enable multiport eswitch
+[0;36m06:20:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m06:20:32 | [0;0mAdd ovs dpdk port p0
+[0;36m06:20:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy p0 -- set Interface p0 type=dpdk
+[0;36m06:20:33 | [0;0mAdd ovs dpdk port p1
+[0;36m06:20:33 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy p1 -- set Interface p1 type=dpdk
+[0;36m06:20:33 | [0;0mAdd ovs dpdk port eth0
+[0;36m06:20:33 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy eth0 -- set Interface eth0 type=dpdk
+[0;36m06:20:33 | [0;0mAdd ovs dpdk port eth2
+[0;36m06:20:33 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy eth2 -- set Interface eth2 type=dpdk
+[0;36m06:20:34 | [0;0m[0;37mExecuting | [0;0m ping -q -c 10 -w 2 -i 0.01 1.1.1.8 -s 56
+PING 1.1.1.8 (1.1.1.8) 56(84) bytes of data.
+
+--- 1.1.1.8 ping statistics ---
+6 packets transmitted, 0 received, 100% packet loss, time 1996ms
+
+[0;31mERROR: ping failed[0;0m
+runtime: 7s
+[0;36m* Cleanup[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+Cannot find device "eth0"
+[0;31mERROR: Failed to add ingress qdisc to eth0[0;0m
+Disable multiport eswitch
+Unload modules
+Load modules
+nic p0
+num_vfs 0
+Set 0 vfs on p0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+Reload modules done
+Config 2 VFs for p0
+Config 2 VFs for p1
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[0;33mWARNING: skip set_grace_period on bf[0;0m

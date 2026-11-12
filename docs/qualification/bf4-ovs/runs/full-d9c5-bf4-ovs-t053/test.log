@@ -1,0 +1,203 @@
+Start test
+[0;33m###########################################[0;0m
+[0;33m## TEST test-ovs-dpdk-flow-split-ipv6.sh ##[0;0m
+[0;33m###########################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 01:35:07 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m01:35:19 | [0;0mConfiguring bridge br-phy with 2 reps
+[0;36m01:35:19 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m01:35:19 | [0;0mAdd ovs dpdk port pf0
+[0;36m01:35:19 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m01:35:20 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m01:35:20 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m01:35:20 | [0;0mAdd ovs dpdk port pf0vf1
+[0;36m01:35:20 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf1 -- set Interface pf0vf1 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]
+[0;36m01:35:20 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[0;36m01:35:20 | [0;0mAttach enp9s0f0v1 to namespace ns1
+[0;36m* Sending ping[0;0m
+[0;36m01:35:24 | [0;0m[0;37mExecuting | [0;0mip netns exec ns1 ping -q -c 10 -w 2 -i 0.01 2001:db8:0:f101::1 -s 56 -6
+PING 2001:db8:0:f101::1 (2001:db8:0:f101::1) 56 data bytes
+
+--- 2001:db8:0:f101::1 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 92ms
+rtt min/avg/max/mdev = 0.792/3.291/9.180/3.398 ms
+[0;36m* Sending traffic[0;0m
+[0;36m01:35:24 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 timeout 10 iperf3 -f Mbits -s -D --logfile /tmp/perf_server
+[0;36m* Look for local iperf pid[0;0m
+30008
+[0;36m01:35:28 | [0;0mWait for traffic pid 30011
+[0;36m* Check DOCA offloads[0;0m
+[0;36m01:35:31 | [0;0mNumber of filtered rules: 3
+[0;36m01:35:31 | [0;0mNumber of offloaded rules: 3
+[0;36m01:35:31 | [0;0mskip sw vs total: in sw 5026, total 386678, expected 100000
+[0;36m01:35:31 | [0;0mServer traffic:
+-----------------------------------------------------------
+Server listening on 5201 (test #1)
+-----------------------------------------------------------
+Accepted connection from 2001:db8:0:f101::2, port 48594
+[  6] local 2001:db8:0:f101::1 port 5201 connected to 2001:db8:0:f101::2 port 48598
+[  9] local 2001:db8:0:f101::1 port 5201 connected to 2001:db8:0:f101::2 port 48600
+[ 11] local 2001:db8:0:f101::1 port 5201 connected to 2001:db8:0:f101::2 port 48604
+[ 13] local 2001:db8:0:f101::1 port 5201 connected to 2001:db8:0:f101::2 port 48620
+[ 15] local 2001:db8:0:f101::1 port 5201 connected to 2001:db8:0:f101::2 port 48634
+[ ID] Interval           Transfer     Bitrate
+[  6]   0.00-1.01   sec  16.2 MBytes  16.1 MBytes/sec                  
+[  9]   0.00-1.01   sec  25.6 MBytes  25.4 MBytes/sec                  
+[ 11]   0.00-1.03   sec  11.9 MBytes  11.5 MBytes/sec                  
+[ 13]   0.00-1.03   sec  31.0 MBytes  30.0 MBytes/sec                  
+[ 15]   0.00-1.04   sec  17.0 MBytes  16.3 MBytes/sec                  
+[SUM]   0.00-1.01   sec   102 MBytes   101 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   1.01-2.00   sec  27.4 MBytes  27.6 MBytes/sec                  
+[  9]   1.01-2.01   sec  33.5 MBytes  33.6 MBytes/sec                  
+[ 11]   1.03-2.03   sec  13.6 MBytes  13.7 MBytes/sec                  
+[ 13]   1.03-2.15   sec  28.1 MBytes  25.2 MBytes/sec                  
+[ 15]   1.04-2.17   sec  14.1 MBytes  12.6 MBytes/sec                  
+[SUM]   1.01-2.00   sec   117 MBytes   118 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   2.00-3.00   sec  29.4 MBytes  29.3 MBytes/sec                  
+[  9]   2.01-3.00   sec  35.9 MBytes  36.0 MBytes/sec                  
+[ 11]   2.03-3.00   sec  13.0 MBytes  13.3 MBytes/sec                  
+[ 13]   2.15-3.02   sec  9.62 MBytes  11.0 MBytes/sec                  
+[ 15]   2.17-3.07   sec  11.2 MBytes  12.5 MBytes/sec                  
+[SUM]   2.00-3.00   sec  99.1 MBytes  98.9 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   3.00-4.00   sec  47.5 MBytes  47.6 MBytes/sec                  
+[  9]   3.00-4.00   sec  44.4 MBytes  44.4 MBytes/sec                  
+[ 11]   3.00-4.01   sec  13.9 MBytes  13.8 MBytes/sec                  
+[ 13]   3.02-4.07   sec  13.2 MBytes  12.6 MBytes/sec                  
+[ 15]   3.07-4.08   sec  11.0 MBytes  10.9 MBytes/sec                  
+[SUM]   3.00-4.00   sec   130 MBytes   130 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   4.00-5.00   sec  33.2 MBytes  33.2 MBytes/sec                  
+[  9]   4.00-5.01   sec  35.0 MBytes  34.8 MBytes/sec                  
+[ 11]   4.01-5.01   sec  10.9 MBytes  10.9 MBytes/sec                  
+[ 13]   4.07-5.01   sec  19.5 MBytes  20.9 MBytes/sec                  
+[ 15]   4.08-5.01   sec  20.6 MBytes  22.2 MBytes/sec                  
+[SUM]   4.00-5.00   sec   119 MBytes   119 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   5.00-5.02   sec   384 KBytes  23.6 MBytes/sec                  
+[  9]   5.01-5.02   sec   896 KBytes  71.4 MBytes/sec                  
+[ 11]   5.01-5.02   sec  0.00 Bytes  0.00 MBytes/sec                  
+[ 13]   5.01-5.02   sec  0.00 Bytes  0.00 MBytes/sec                  
+[ 15]   5.01-5.02   sec  0.00 Bytes  0.00 MBytes/sec                  
+[SUM]   5.00-5.02   sec  1.25 MBytes  78.7 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  6]   0.00-5.02   sec   154 MBytes  30.7 MBytes/sec                  receiver
+[  9]   0.00-5.02   sec   177 MBytes  35.3 MBytes/sec                  receiver
+[ 11]   0.00-5.02   sec  67.1 MBytes  13.4 MBytes/sec                  receiver
+[ 13]   0.00-5.02   sec   103 MBytes  20.4 MBytes/sec                  receiver
+[ 15]   0.00-5.02   sec  78.1 MBytes  15.6 MBytes/sec                  receiver
+[SUM]   0.00-5.02   sec   579 MBytes   115 MBytes/sec                  receiver
+[0;36m01:35:31 | [0;0mClient traffic:
+Connecting to host 2001:db8:0:f101::1, port 5201
+[  5] local 2001:db8:0:f101::2 port 48598 connected to 2001:db8:0:f101::1 port 5201
+[  7] local 2001:db8:0:f101::2 port 48600 connected to 2001:db8:0:f101::1 port 5201
+[  9] local 2001:db8:0:f101::2 port 48604 connected to 2001:db8:0:f101::1 port 5201
+[ 11] local 2001:db8:0:f101::2 port 48620 connected to 2001:db8:0:f101::1 port 5201
+[ 13] local 2001:db8:0:f101::2 port 48634 connected to 2001:db8:0:f101::1 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.01   sec  16.8 MBytes  16.6 MBytes/sec  198    491 KBytes       
+[  7]   0.00-1.08   sec  32.8 MBytes  30.4 MBytes/sec  243    512 KBytes       
+[  9]   0.00-1.08   sec  15.9 MBytes  14.7 MBytes/sec  257    683 KBytes       
+[ 11]   0.00-1.08   sec  34.0 MBytes  31.6 MBytes/sec   36    298 KBytes       
+[ 13]   0.00-1.16   sec  21.4 MBytes  18.4 MBytes/sec  237    289 KBytes       
+[SUM]   0.00-1.01   sec   121 MBytes   120 MBytes/sec  971             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   1.01-2.01   sec  30.2 MBytes  30.4 MBytes/sec   74    272 KBytes       
+[  7]   1.08-2.01   sec  31.4 MBytes  33.8 MBytes/sec  127    385 KBytes       
+[  9]   1.08-2.01   sec  13.0 MBytes  14.0 MBytes/sec  125    254 KBytes       
+[ 11]   1.08-2.01   sec  24.5 MBytes  26.4 MBytes/sec  121    128 KBytes       
+[ 13]   1.16-2.01   sec  9.50 MBytes  11.2 MBytes/sec   20    220 KBytes       
+[SUM]   1.01-2.01   sec   109 MBytes   109 MBytes/sec  467             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   2.01-3.00   sec  34.8 MBytes  34.9 MBytes/sec    0    357 KBytes       
+[  7]   2.01-3.00   sec  43.6 MBytes  43.8 MBytes/sec    0    463 KBytes       
+[  9]   2.01-3.00   sec  14.8 MBytes  14.8 MBytes/sec    0    296 KBytes       
+[ 11]   2.01-3.35   sec  17.5 MBytes  13.1 MBytes/sec    0    205 KBytes       
+[ 13]   2.01-3.35   sec  19.4 MBytes  14.5 MBytes/sec    0    275 KBytes       
+[SUM]   2.01-3.00   sec   130 MBytes   131 MBytes/sec    0             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   3.00-4.00   sec  41.5 MBytes  41.5 MBytes/sec   45    307 KBytes       
+[  7]   3.00-4.00   sec  39.6 MBytes  39.6 MBytes/sec   76    358 KBytes       
+[  9]   3.00-4.00   sec  14.8 MBytes  14.7 MBytes/sec    0    328 KBytes       
+[ 11]   3.35-4.00   sec  8.88 MBytes  13.6 MBytes/sec   23    165 KBytes       
+[ 13]   3.35-4.00   sec  5.12 MBytes  7.83 MBytes/sec    0    283 KBytes       
+[SUM]   3.00-4.00   sec   110 MBytes   110 MBytes/sec  144             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   4.00-5.01   sec  33.4 MBytes  33.2 MBytes/sec   10    266 KBytes       
+[  7]   4.00-5.01   sec  33.0 MBytes  32.8 MBytes/sec    0    420 KBytes       
+[  9]   4.00-5.01   sec  9.25 MBytes  9.20 MBytes/sec    0    343 KBytes       
+[ 11]   4.00-5.01   sec  19.5 MBytes  19.4 MBytes/sec    0    236 KBytes       
+[ 13]   4.00-5.01   sec  24.5 MBytes  24.4 MBytes/sec   45    237 KBytes       
+[SUM]   4.00-5.01   sec   120 MBytes   119 MBytes/sec   55             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.01   sec   157 MBytes  31.3 MBytes/sec  327            sender
+[  5]   0.00-5.02   sec   154 MBytes  30.7 MBytes/sec                  receiver
+[  7]   0.00-5.01   sec   180 MBytes  36.0 MBytes/sec  446            sender
+[  7]   0.00-5.02   sec   177 MBytes  35.3 MBytes/sec                  receiver
+[  9]   0.00-5.01   sec  67.6 MBytes  13.5 MBytes/sec  382            sender
+[  9]   0.00-5.02   sec  67.1 MBytes  13.4 MBytes/sec                  receiver
+[ 11]   0.00-5.01   sec   104 MBytes  20.8 MBytes/sec  180            sender
+[ 11]   0.00-5.02   sec   103 MBytes  20.4 MBytes/sec                  receiver
+[ 13]   0.00-5.01   sec  80.0 MBytes  16.0 MBytes/sec  302            sender
+[ 13]   0.00-5.02   sec  78.1 MBytes  15.6 MBytes/sec                  receiver
+[SUM]   0.00-5.01   sec   589 MBytes   118 MBytes/sec  1637             sender
+[SUM]   0.00-5.02   sec   579 MBytes   115 MBytes/sec                  receiver
+
+iperf Done.
+[0;36m01:35:31 | [0;0mValidate traffic server: 115 , client: 115
+[0;36m01:35:31 | [0;0m[0;37mExecuting | [0;0mkillall -9 -q iperf3 &>/dev/null
+[0;36m01:35:31 | [0;0m[0;37mExecuting on remote | [0;0mkillall -9 -q iperf3 &>/dev/null
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+runtime: 41s
+[0;32mTEST PASSED[0;0m

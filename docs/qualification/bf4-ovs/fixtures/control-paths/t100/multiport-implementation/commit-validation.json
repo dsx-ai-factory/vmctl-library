@@ -1,0 +1,11 @@
+{
+  "fix_commits": {
+    "BF4-PATCH-029": "a53b1412a8c9774867e1a8463c1886bf9fb6274a",
+    "BF4-PATCH-030": "40bc87f5fdbe70bddf6ed7bb22939931362f0f3e"
+  },
+  "device_checks": "PASS: race mpesw/command/functionpeer/model; ConnectX-9 functionpeer/model; BF4 frontend; vet all four shared packages",
+  "fixture_checks": "PASS: test-multiport-owner.sh",
+  "isolation": "Exported staged index before device commit; excludes older uncommitted BF4 fixes and unrelated RDMA/NVSwitch changes. Generated existing UEFI ROM copied as build prerequisite after initial missing-ROM frontend failure.",
+  "runtime_qualification": "Precommit candidate9 retained-VM runs; no postcommit device package build or qualification.",
+  "signing": "Both git commit -S operations succeeded with existing gpg.format=ssh; no separate signature verification performed."
+}

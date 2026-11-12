@@ -1,0 +1,5 @@
+--- FAIL: TestGREMissEncapsulation (0.00s)
+    gre_miss_encapsulation_test.go:60: IPv6=false entropy=0x0 valid=false, want0x313e
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.002s
+FAIL

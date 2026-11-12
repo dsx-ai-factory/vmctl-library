@@ -1,0 +1,23 @@
+1794441795.920502 ARP, Request who-has 1.1.1.8 tell 1.1.1.7, length 28
+1794441795.923277 ARP, Reply 1.1.1.8 is-at 02:00:00:04:12:01, length 28
+1794441795.923289 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 1, length 64
+1794441795.924967 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 1, length 64
+1794441795.930502 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 2, length 64
+1794441795.932084 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 2, length 64
+1794441795.940495 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 3, length 64
+1794441795.942100 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 3, length 64
+1794441795.950502 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 4, length 64
+1794441795.960947 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 5, length 64
+1794441795.963494 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 4, length 64
+1794441795.966073 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 5, length 64
+1794441795.970945 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 6, length 64
+1794441795.979230 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 6, length 64
+1794441795.980946 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 7, length 64
+1794441795.987476 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 7, length 64
+1794441795.990951 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 8, length 64
+1794441795.992602 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 8, length 64
+1794441796.000949 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 9, length 64
+1794441796.011313 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 9, length 64
+1794441796.011407 IP 1.1.1.7 > 1.1.1.8: ICMP echo request, id 6314, seq 10, length 64
+1794441796.014610 IP 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 6314, seq 10, length 64
+reading from file /home/awrenn/tmp/bf4-ovs-next-20261111/geneve-tlv-startup-capture/suite-a-startup.pcap, link-type EN10MB (Ethernet), snapshot length 262144

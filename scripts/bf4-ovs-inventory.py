@@ -33,6 +33,16 @@ def sha(value):
 
 def acceptance_verdict(data, run, result):
     """Apply a declared lab exception without changing the upstream verdict."""
+    exception = next((e for e in data.get("accepted_failures", [])
+                      if e["test_id"] == result["test_id"] and e["run_id"] == run["id"]), None)
+    if exception:
+        require(result["verdict"] == "fail" and run["original_assertions_preserved"],
+                "Accepted failure requires an unchanged upstream FAIL")
+        require(not result.get("throughput_exception"), "Conflicting acceptance exceptions")
+        require(exception["device_package_digest"] == run["device_package_digest"]
+                and exception["suite_revision"] == run["suite_revision"],
+                "Accepted failure scope mismatch")
+        return "accepted_failure"
     if result.get("supplemental_functional_failure"):
         require(not result.get("throughput_exception"), "Functional failure cannot be waived")
         require(any(c["verdict"] == "fail" and c["id"] != "throughput"
@@ -67,6 +77,22 @@ def validate(data, base):
     runs = index(data["runs"])
     verifications = index(data["verifications"])
     require(data["schema_version"] == 1, "Unsupported schema version")
+    exceptions = data.get("accepted_failures", [])
+    index(exceptions)
+    scopes = set()
+    for exception in exceptions:
+        scope = (exception["test_id"], exception["run_id"])
+        require(scope not in scopes, "Duplicate accepted failure scope")
+        scopes.add(scope)
+        require(scope[0] in tests and scope[1] in runs, "Unknown accepted failure scope")
+        require(any(r["test_id"] == scope[0] for r in runs[scope[1]]["results"]),
+                "Accepted failure result missing")
+        require(exception.get("reason") and exception.get("authorized_by")
+                and exception.get("evidence"), "Accepted failure needs reason, authority and evidence")
+        for name in exception["evidence"]:
+            path = (base / name).resolve()
+            require(path.is_relative_to(base.resolve()) and path.is_file(),
+                    f"Missing/unsafe accepted failure evidence: {name}")
     for test in tests.values():
         run_id = test["baseline_run_id"]
         if test["baseline_verdict"] == "not_run":
@@ -143,9 +169,11 @@ def export(data, base):
         test_rows.append({
             "test_id": test["id"], "test": test["name"],
             "baseline_verdict": test["baseline_verdict"],
-            "latest_raw_verdict": result["verdict"] if result else "not_run",
+            "latest_raw_verdict": result.get("raw_runner_status", result["verdict"]) if result else "not_run",
             "latest_acceptance": acceptance_verdict(data, run, result) if result else "not_run",
             "latest_run_id": run["id"] if run else "",
+            "accepted_failure_id": ";".join(e["id"] for e in data.get("accepted_failures", [])
+                                             if run and e["test_id"] == test["id"] and e["run_id"] == run["id"]),
             "issue_ids": ";".join(i["id"] for i in linked),
             "categories": ";".join(sorted({i["category"] for i in linked})),
             "patch_ids": ";".join(p["id"] for p in patch_rows),
@@ -192,10 +220,11 @@ def main():
         acceptance_verdict(data, *latest[test["id"]]) if test["id"] in latest else "not_run"
         for test in data["tests"])
     attempted = len(data["tests"]) - current["not_run"]
-    accepted = current["pass"] + current["accepted_throughput_failure"]
+    accepted = current["pass"] + current["accepted_throughput_failure"] + current["accepted_failure"]
     print(f"Latest acceptance: {dict(current)}")
     print(f"Coverage: {attempted}/{len(data['tests'])} attempted; {accepted} accepted "
-          f"({current['pass']} full PASS + {current['accepted_throughput_failure']} throughput-only exceptions).")
+          f"({current['pass']} full PASS + {current['accepted_throughput_failure']} throughput-only exceptions + "
+          f"{current['accepted_failure']} explicitly accepted failures).")
 
 
 if __name__ == "__main__":

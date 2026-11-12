@@ -1,0 +1,5 @@
+--- FAIL: TestMultiportAdmissionNotifiesOnlyOnChange (0.00s)
+    bf4_multiport_test.go:146: unchanged admission rescheduled owner 100 times
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer	0.002s
+FAIL

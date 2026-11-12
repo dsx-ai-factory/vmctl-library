@@ -1,0 +1,5 @@
+{
+  "url": "https://raw.githubusercontent.com/DPDK/dpdk/main/drivers/net/mlx5/mlx5_flow_hw.c",
+  "download_sha256": "80790fb878bc4135b54f7f8b522c757623ad0c13b0119d8c4e9e6be81b26289b",
+  "observation": "GRE sets protocol47 and leaves transport ports zero. Bounded model slice supports GREv0 Ethernet with optional key for wrapping an opaque packet; no GRE hardware parsing/decap/encap advertised."
+}

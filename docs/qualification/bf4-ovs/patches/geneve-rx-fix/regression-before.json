@@ -1,0 +1,9 @@
+{
+  "base_source_snapshot": "patches/gre-no-key-source-snapshot.json",
+  "exit_code": 1,
+  "regression_sha256": {
+    "devices/mlx5/shared/model/geneve_parser_test.go": "50e3ba1dde2c5fcf4553b1438be85ba4dea38ed7fdc16ecfe6666729ecf84473",
+    "devices/mlx5/shared/hws/geneve_receive_test.go": "23cbd927498b66f44e474a06b97ad490eb3cc53434e673c7d183b6fb686ff1b8"
+  },
+  "note": "Exact final test bytes run against isolated previousab1f7e11 source. Filtered before-final-focused log covers receive/owned lifecycle/actual queued matching/header+data cases; each fails at missing parser or inner tuple. Full before-final log also retains expected capability lookup panic against old schema; excludes this panic from focused comparison."
+}

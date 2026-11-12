@@ -1,0 +1,40 @@
+{
+  "name": "test-ovs-dpdk-vlan-gre.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 50.6,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 3,
+    "positiveCounterFlows": 2
+  },
+  "errors": [
+    "ERROR: Number of filtered rules expected to be same as offloaded rules.",
+    "ERROR: Server traffic is 1, lower than limit 50",
+    "ERROR: Client traffic is 1, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.62,
+    1.13,
+    1.0,
+    1.12,
+    1.13,
+    1.0,
+    0.87,
+    1.13,
+    1.25,
+    1.0,
+    1.12,
+    1.07,
+    1.0
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/0a56ba31e6deafcb140e4059a6549deca98682060258ec6614ee8688ccac7f6b/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

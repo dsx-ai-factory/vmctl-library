@@ -1,0 +1,22 @@
+1794443532.590037 IP6 :: > ff02::1:ff6b:6c4a: ICMP6, neighbor solicitation, who has fe80::604e:e5ff:fe6b:6c4a, length 32
+1794443532.717997 IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48
+1794443533.014046 IP6 :: > ff02::1:ff00:65: ICMP6, neighbor solicitation, who has 2001:192:168:222::65, length 32
+1794443533.654100 IP6 fe80::604e:e5ff:fe6b:6c4a > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48
+1794443533.654113 IP6 fe80::604e:e5ff:fe6b:6c4a > ff02::2: ICMP6, router solicitation, length 16
+1794443534.230001 IP6 fe80::604e:e5ff:fe6b:6c4a > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48
+1794443534.602168 IP6 2001:192:168:222::64 > ff02::1:ff00:65: ICMP6, neighbor solicitation, who has 2001:192:168:222::65, length 32
+1794443534.602211 IP6 2001:192:168:222::65 > 2001:192:168:222::64: ICMP6, neighbor advertisement, tgt is 2001:192:168:222::65, length 32
+1794443534.668096 IP6 :: > ff02::1:ff00:64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443534.860090 IP6 :: > ff02::1:ff5d:5f48: ICMP6, neighbor solicitation, who has fe80::9cad:adff:fe5d:5f48, length 32
+1794443535.884041 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::2: ICMP6, router solicitation, length 16
+1794443536.815767 IP6 fe80::ff:fe04:9281 > ff02::2: ICMP6, router solicitation, length 16
+1794443538.198009 IP6 fe80::604e:e5ff:fe6b:6c4a > ff02::2: ICMP6, router solicitation, length 16
+1794443539.659628 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::2: ICMP6, router solicitation, length 16
+1794443539.733983 IP6 fe80::604e:e5ff:fe6b:6c4a > 2001:192:168:222::64: ICMP6, neighbor solicitation, who has 2001:192:168:222::64, length 32
+1794443539.734896 IP6 2001:192:168:222::64 > fe80::604e:e5ff:fe6b:6c4a: ICMP6, neighbor advertisement, tgt is 2001:192:168:222::64, length 24
+1794443545.163672 IP6 fe80::9cad:adff:fe5d:5f48 > fe80::604e:e5ff:fe6b:6c4a: ICMP6, neighbor solicitation, who has fe80::604e:e5ff:fe6b:6c4a, length 32
+1794443545.163713 IP6 fe80::604e:e5ff:fe6b:6c4a > fe80::9cad:adff:fe5d:5f48: ICMP6, neighbor advertisement, tgt is fe80::604e:e5ff:fe6b:6c4a, length 24
+1794443547.413993 IP6 fe80::604e:e5ff:fe6b:6c4a > ff02::2: ICMP6, router solicitation, length 16
+1794443547.723550 IP6 fe80::9cad:adff:fe5d:5f48 > ff02::2: ICMP6, router solicitation, length 16
+1794443550.485996 IP6 fe80::604e:e5ff:fe6b:6c4a > fe80::9cad:adff:fe5d:5f48: ICMP6, neighbor solicitation, who has fe80::9cad:adff:fe5d:5f48, length 32
+1794443550.486843 IP6 fe80::9cad:adff:fe5d:5f48 > fe80::604e:e5ff:fe6b:6c4a: ICMP6, neighbor advertisement, tgt is fe80::9cad:adff:fe5d:5f48, length 24

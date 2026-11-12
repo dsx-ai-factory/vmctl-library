@@ -1,0 +1,41 @@
+{
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-tun-encap-decap.sh",
+  "status": "fail",
+  "acceptance": "accepted_throughput_failure",
+  "exitCode": 1,
+  "seconds": 46.7,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 7,
+    "positiveCounterFlows": 4
+  },
+  "errors": [
+    "ERROR: Server traffic is 1, lower than limit 50",
+    "ERROR: Client traffic is 0, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.5,
+    0.88,
+    0.63,
+    0.87,
+    1.0,
+    0.77,
+    0.75,
+    0.87,
+    0.88,
+    0.87,
+    0.87,
+    0.85,
+    0.77
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/d9c56fac330b399924675a0167a270fbe3ae11354e3e13af941ae06687119dfa/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

@@ -1,0 +1,23 @@
+{
+  "patches/gre-ipv6-fix/build/build.log": "48687390c099e126dea8315bfc8a53658d35ce5da811abd85b9f615e1a692a64",
+  "patches/gre-ipv6-fix/build/cx9.log": "a65d041defb8af3e02ff25dc8cd6448d0af53d197cd3fc61a7cab1fbc26872dc",
+  "patches/gre-ipv6-fix/build/focused.log": "67ee9b71064a8ba841fa0cba69d127241b1c8dbf2a45d64a1c273c21bbb7581d",
+  "patches/gre-ipv6-fix/build/race.log": "05d03128929fe8a485dbb6d784d1f935c670c723d8fd27bc696adff8db319411",
+  "patches/gre-ipv6-fix/build-gre-ipv6-fix1.sh": "b56072473b82e17173670566263cef25705751404987d47ee0700d0e36a67233",
+  "patches/gre-ipv6-fix/gre-ipv6-after-unit.log": "66a64a0bbe8332d2e33fbde95a3a62a809bd555016b3a1785bbf436ae0dc0211",
+  "patches/gre-ipv6-fix/gre-ipv6-before-decap.log": "c4bf768251c90d293e24e4c62d67b8f496db5bfdabc02f442e9bdfcba3fb3efe",
+  "patches/gre-ipv6-fix/gre-ipv6-before-unit.log": "71f232f32ea9f5c84894e7955e016b015d1d6be3f3da13de59d15d7dbfd48513",
+  "patches/gre-ipv6-fix/regression-before.json": "b3524e9eeef4f5d05b6fd3b7388e52575f72dc80bac2476b9a8025a3f6348cbc",
+  "patches/gre-ipv6-fix/retained-identities.json": "75cf798cd945074b23661cffd2e766360c8d3d197a350b8740f3eb323e45727a",
+  "patches/gre-ipv6-fix/source-chain-check.json": "3f915f0fc9447fe732aa7d248beef6fa3ee884323eb770f202fff3b9d1b6cb6a",
+  "patches/gre-ipv6-fix/startup-diagnosis.json": "a16de8a904e93bada477c05b67c203c0aa854dae92a785204b20f8b2f8bef7c7",
+  "patches/gre-ipv6-fix/suite-a-dpu-capture2-decoded.txt": "a32c8b72710b09242c3e2c4d40ba80c38d8de9ef59339bca1cac66d9add4117b",
+  "patches/gre-ipv6-fix/suite-b-dpu-capture2-decoded.txt": "9c1608c5189076fc8f275262656d2a77efb375ae1276237a93517ce132338faa",
+  "patches/gre-ipv6-fix/update/after.json": "c6476a14a03933e89d384481bba8493ba3d652e7bfcf51c7258c87305be1ca48",
+  "patches/gre-ipv6-fix/update/before.json": "868eb91474129b0f39fe6894245cfae6ffbbc3e939c07ca4e8cdf061d88e9e1e",
+  "patches/gre-ipv6-fix/update/result.json": "6a818c18cda8fd1cc039adb3e34c5210f0d56d1349bf3e5be934d59f3458f5e0",
+  "patches/gre-ipv6-fix/update/stack-update.log": "ea106664cd457277a3ec914c24d2b4b0bdd166796b6ed4d2fb0c752f3a66f6c3",
+  "patches/gre-ipv6-fix/update/suite-a-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-ipv6-fix/update/suite-b-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-ipv6-fix/update/suite.yaml": "53a870b53a43e349326a544c491dad834a58407cac24bf653f71381e96e31a10"
+}

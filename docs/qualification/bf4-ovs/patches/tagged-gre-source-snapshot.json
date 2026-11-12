@@ -1,0 +1,42 @@
+{
+  "device_package_digest": "sha256:be34b9f24475e138130ae55c09ffbc9ba97de0d800997f9788c0664730a2846d",
+  "device_source_commit": null,
+  "base_snapshot": "patches/geneve-rx-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013",
+    "BF4-PATCH-017",
+    "BF4-PATCH-018",
+    "BF4-PATCH-019",
+    "BF4-PATCH-020",
+    "BF4-PATCH-021",
+    "BF4-PATCH-022"
+  ],
+  "files": {
+    "devices/mlx5/shared/hws/api.go": "22104dcac66c5c7a4104e732db78abba024f646ea6b4076f39a5545070c99e0f",
+    "devices/mlx5/shared/hws/encapsulation.go": "10e817b7271560ecb5b9ebf011ad4435642e5b74d82359b58b372a491df90c82",
+    "devices/mlx5/shared/hws/gre_tagged_test.go": "03ebbe06943d932d7bfc2f30761bc242bb5b525e69627237a13beb933b9c2d11",
+    "devices/mlx5/shared/model/hws_stc.go": "0cb899d2526694eb6ff808a6ef59c5ca6ca8dd9bc536abbc3da51febb0f0ad36",
+    "devices/mlx5/shared/model/hws_gre_retire_test.go": "af7c51e758eb2e6d5c906c8f1c671b271df7d0b28a9c9dd07e2da29344bdde43"
+  },
+  "note": "46-byte single-VLAN keyedGRE insertion and bounded retirement/lifetime regression. Shared focused/race/CX9 model checks pass; original taggedGRE and untaggedCTGRE acceptedthroughput-only with all functional assertions and no native rejection. Additional nonCTTLVsingle accepted; originalnonCTTLVtwo remainsFAIL on11/10startupsummary understrict policy (I020). Local source with unrelatedRDMA delta; uncommitted, no physical or liveCX9 claim.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-TAGGED-GRE-FIX1"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261111-KEYED-GRE-AFTER-TAGGED-FIX1"
+  ],
+  "additional_coverage_run_ids": [
+    "BF4-OVS-20261111-GENEVE-TLV-PLAIN-FIRST",
+    "BF4-OVS-20261111-GENEVE-TLV-PLAIN-TWO-FIRST"
+  ]
+}

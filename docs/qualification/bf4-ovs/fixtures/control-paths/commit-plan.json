@@ -1,0 +1,119 @@
+{
+  "branch": "codex/weave-devices",
+  "remote_updates": false,
+  "git_inspection_and_staging_authorization": "Authorized by current direct user response",
+  "commits": [
+    {
+      "title": "bf4 qualification: route internal-port namespaces and traffic to DPU",
+      "files": [
+        "namespace-owner.sh",
+        "control-fixture.sh",
+        "test-namespace-owner.sh",
+        "install.py",
+        "qualifications/internal-ports.json"
+      ],
+      "commit_sha": "fb8acd93125a032fb50c52443afd66edc3f87824"
+    },
+    {
+      "title": "bf4 qualification: keep veth setup on its DPU owner",
+      "files": [
+        "veth-owner.sh",
+        "qualifications/veth-ports.json"
+      ],
+      "commit_sha": "e18d1ba00b8a46590e273aa251f4ba2cb6b125c2"
+    },
+    {
+      "title": "bf4 qualification: preserve control roles across helper reload",
+      "files": [
+        "role-reload.sh",
+        "qualifications/role-reload.json"
+      ],
+      "commit_sha": "edb06cf6a532d7902496e5d89230b2bed8b42441"
+    },
+    {
+      "title": "bf4 qualification: discover external VF representors on owning DPU",
+      "files": [
+        "representor-owner.sh",
+        "qualifications/representor-discovery.json"
+      ],
+      "commit_sha": "1f31fc00a58a36253a4e869a85abc739fdf0c4f0"
+    }
+  ],
+  "qualification": {
+    "BF4-OVS-T028": {
+      "patch_id": "BF4-PATCH-024",
+      "issue_id": "BF4-OVS-I037",
+      "run_id": "BF4-OVS-20261111-CONTROL-T028-NS-OWNER-V4",
+      "raw_status": "pass",
+      "commit_sha": "fb8acd93125a032fb50c52443afd66edc3f87824",
+      "residual_errors": []
+    },
+    "BF4-OVS-T095": {
+      "patch_id": "BF4-PATCH-025",
+      "issue_id": "BF4-OVS-I038",
+      "run_id": "BF4-OVS-20261111-CONTROL-T095-VETH-OWNER-V1",
+      "raw_status": "fail",
+      "commit_sha": "e18d1ba00b8a46590e273aa251f4ba2cb6b125c2",
+      "residual_errors": [
+        "ERROR: Expected to have 1 flow (vf->veth), have 0"
+      ]
+    },
+    "BF4-OVS-T079": {
+      "patch_id": "BF4-PATCH-026",
+      "issue_id": "BF4-OVS-I039",
+      "run_id": "BF4-OVS-20261111-CONTROL-T079-ROLE-RELOAD-V1",
+      "raw_status": "fail",
+      "commit_sha": "edb06cf6a532d7902496e5d89230b2bed8b42441",
+      "residual_errors": [
+        "ERROR: ping failed"
+      ]
+    },
+    "BF4-OVS-T100": {
+      "patch_id": "BF4-PATCH-027",
+      "issue_id": "BF4-OVS-I040",
+      "run_id": "BF4-OVS-20261111-CONTROL-T100-REPRESENTOR-OWNER-V1",
+      "raw_status": "fail",
+      "commit_sha": "1f31fc00a58a36253a4e869a85abc739fdf0c4f0",
+      "residual_errors": [
+        "ERROR: ping failed",
+        "ERROR: Failed to add ingress qdisc to eth0"
+      ]
+    }
+  },
+  "unfixed_T101": "Unknown management parameter and VM-gated firmware-reset tool; no fabricated fix/commit.",
+  "status": "four_signed_commits_created",
+  "signing": "git commit -S with existing gpg.format=ssh; all four commands succeeded; no separate signature-verification operation requested",
+  "followup_fixes": [
+    {
+      "patch_id": "BF4-PATCH-028",
+      "test_id": "BF4-OVS-T079",
+      "status": "full_original_pass_committed",
+      "qualification_record": "qualifications/t079-full-test.json",
+      "source_files": [
+        "control-fixture.sh",
+        "namespace-owner.sh",
+        "dpdk-representor-selector.sh",
+        "host-pf-peer.sh",
+        "test-host-pf-peer.sh"
+      ],
+      "commit_sha": "664672c639838b294ea52436a23986ded2f160b1",
+      "git_authorization": "Current user instruction: commit and find the next one. Local signed commit only; no remote update."
+    },
+    {
+      "patch_id": "BF4-PATCH-029",
+      "test_id": "BF4-OVS-T100",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "qualifications/t100-full-functional.json",
+      "commit_sha": "a53b1412a8c9774867e1a8463c1886bf9fb6274a",
+      "git_authorization": "Current user instruction: lets commit! Local signed commit only; no remote update."
+    },
+    {
+      "patch_id": "BF4-PATCH-030",
+      "test_id": "BF4-OVS-T100",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "qualifications/t100-full-functional.json",
+      "commit_sha": "40bc87f5fdbe70bddf6ed7bb22939931362f0f3e",
+      "git_authorization": "Current user instruction: lets commit! Local signed commit only; no remote update."
+    }
+  ]
+}

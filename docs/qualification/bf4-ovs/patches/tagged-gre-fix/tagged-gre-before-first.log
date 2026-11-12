@@ -1,0 +1,10 @@
+--- FAIL: TestTaggedGREPacketActions (0.00s)
+    gre_tagged_test.go:25: mlx5 STC descriptor rejected: encapsulation format or position
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.002s
+--- FAIL: TestHWSLiveGREInsertionRetirement (0.00s)
+    --- FAIL: TestHWSLiveGREInsertionRetirement/46 (0.00s)
+        hws_gre_retire_test.go:47: opcode a01: status 3
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	0.007s
+FAIL

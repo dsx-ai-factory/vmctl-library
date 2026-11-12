@@ -1,0 +1,42 @@
+{
+  "sweep_id": "full-inventory-d9c5-20261111",
+  "device_package_digest": "sha256:d9c56fac330b399924675a0167a270fbe3ae11354e3e13af941ae06687119dfa",
+  "total_planned": 157,
+  "completed": 157,
+  "counts": {
+    "fail": 58,
+    "accepted_throughput_failure": 47,
+    "pass": 47,
+    "prerequisite_failure": 4,
+    "skip": 1
+  },
+  "changes": {
+    "newly_covered": 106,
+    "same_acceptance_group": 45,
+    "previously_accepted_now_unsuccessful": 5,
+    "now_accepted": 1
+  },
+  "open_issue_ids": [
+    "BF4-OVS-I002",
+    "BF4-OVS-I006",
+    "BF4-OVS-I007",
+    "BF4-OVS-I008",
+    "BF4-OVS-I009",
+    "BF4-OVS-I011",
+    "BF4-OVS-I016",
+    "BF4-OVS-I019",
+    "BF4-OVS-I022",
+    "BF4-OVS-I025",
+    "BF4-OVS-I027",
+    "BF4-OVS-I028",
+    "BF4-OVS-I029",
+    "BF4-OVS-I030",
+    "BF4-OVS-I031",
+    "BF4-OVS-I032",
+    "BF4-OVS-I033",
+    "BF4-OVS-I034",
+    "BF4-OVS-I035"
+  ],
+  "scope": "One157-case pinned OVS-DPDK suite on native emulated BF4, no physical-hardware or liveCX9 claim. Earlier results from other packages are comparison history. No-op codecoverage wrapper skipped for missing instrumented build.",
+  "interpretation": "Failures are observed outcomes awaiting device/provider/fixture triage. Previously accepted now unsuccessful is a regression candidate, not a confirmed root cause. Throughput-only acceptance retains raw upstream FAIL and requires complete functional checks and positive completed traffic."
+}

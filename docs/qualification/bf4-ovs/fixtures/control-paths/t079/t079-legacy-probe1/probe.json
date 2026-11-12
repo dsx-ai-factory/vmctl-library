@@ -1,0 +1,109 @@
+[
+  {
+    "cmd": [
+      "bash",
+      "/root/reset-guest.sh",
+      "0"
+    ],
+    "rc": 0,
+    "stdout": "vm.nr_hugepages = 512\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "devlink",
+      "dev",
+      "eswitch",
+      "show",
+      "pci/0000:08:00.0"
+    ],
+    "rc": 0,
+    "stdout": "pci/0000:08:00.0: mode switchdev inline-mode link encap-mode none\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "devlink",
+      "dev",
+      "eswitch",
+      "set",
+      "pci/0000:08:00.0",
+      "mode",
+      "legacy"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "devlink",
+      "dev",
+      "eswitch",
+      "show",
+      "pci/0000:08:00.0"
+    ],
+    "rc": 0,
+    "stdout": "pci/0000:08:00.0: mode legacy inline-mode link encap-mode none\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "devlink",
+      "dev",
+      "eswitch",
+      "show",
+      "pci/0000:08:00.1"
+    ],
+    "rc": 0,
+    "stdout": "pci/0000:08:00.1: mode switchdev inline-mode link encap-mode none\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "devlink",
+      "dev",
+      "eswitch",
+      "set",
+      "pci/0000:08:00.1",
+      "mode",
+      "legacy"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "devlink",
+      "dev",
+      "eswitch",
+      "show",
+      "pci/0000:08:00.1"
+    ],
+    "rc": 0,
+    "stdout": "pci/0000:08:00.1: mode legacy inline-mode link encap-mode none\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "devlink",
+      "-j",
+      "port",
+      "show"
+    ],
+    "rc": 0,
+    "stdout": "{\"port\":{\"auxiliary/mlx5_core.eth.0/196607\":{\"type\":\"eth\",\"netdev\":\"p0\",\"flavour\":\"physical\",\"port\":0,\"splittable\":false},\"auxiliary/mlx5_core.eth.1/327679\":{\"type\":\"eth\",\"netdev\":\"p1\",\"flavour\":\"physical\",\"port\":1,\"splittable\":false}}}\n",
+    "stderr": ""
+  },
+  {
+    "cmd": [
+      "bash",
+      "/root/reset-guest.sh",
+      "0"
+    ],
+    "rc": 0,
+    "stdout": "vm.nr_hugepages = 512\n",
+    "stderr": ""
+  }
+]

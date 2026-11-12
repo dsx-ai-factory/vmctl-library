@@ -1,0 +1,207 @@
+Start test
+[0;33m######################################[0;0m
+[0;33m## TEST test-ovs-dpdk-modify-tos.sh ##[0;0m
+[0;33m######################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 03:45:24 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+Remote server 10.89.81.2
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Configuring remote nic[0;0m
+[0;36m* Configuring simple bridge br-phy over remote arm side[0;0m
+[0;36m03:45:38 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m03:45:38 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m03:45:38 | [0;0mAdd ovs dpdk port pf0
+[0;36m03:45:38 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m03:45:39 | [0;0mAdd ovs dpdk port pf0hpf
+[0;36m03:45:39 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0hpf -- set Interface pf0hpf type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[65535]
+[0;36m03:45:39 | [0;0mConfiguring bridge br-phy with 1 reps
+[0;36m03:45:39 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m03:45:39 | [0;0mAdd ovs dpdk port pf0
+[0;36m03:45:39 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m03:45:40 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m03:45:40 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m03:45:40 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[0;36m03:45:40 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 ping -q -c 10 -w 2 -i 0.01 1.1.1.8 -s 56
+PING 1.1.1.8 (1.1.1.8) 56(84) bytes of data.
+
+--- 1.1.1.8 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 90ms
+rtt min/avg/max/mdev = 1.048/3.566/7.654/2.578 ms
+[0;36m03:45:41 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 timeout 10 iperf3 -f Mbits -s -D --logfile /tmp/perf_server
+[0;36m* Look for local iperf pid[0;0m
+18680
+[0;36m03:45:43 | [0;0m[0;37mExecuting on remote | [0;0m timeout 10 iperf3 -f Mbits -c 1.1.1.7 -t 5 -P 5   &> /tmp/perf_client
+[0;36m03:45:45 | [0;0mWait for traffic pid 18683
+[0;36m* Check DOCA offloads[0;0m
+[0;36m03:45:48 | [0;0mNumber of filtered rules: 5
+[0;36m03:45:48 | [0;0mNumber of offloaded rules: 4
+[0;31mERROR: Number of filtered rules expected to be same as offloaded rules.[0;0m
+[0;36m03:45:48 | [0;0mUnexpected rules:
+ufid:626f6509-479c-4005-8e5a-c1f4b49da99e, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=47572/0),tcp_flags(0/0), packets:4, bytes:216, used:0.051s, flags:R, dp:ovs, actions:pf0, dp-extra-info:miniflow_bits(4,2)
+copy remote client log
+[0;36m03:45:48 | [0;0mServer traffic:
+-----------------------------------------------------------
+Server listening on 5201 (test #1)
+-----------------------------------------------------------
+Accepted connection from 1.1.1.8, port 47550
+[  6] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 47560
+[  9] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 47564
+[ 11] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 47572
+[ 13] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 47586
+[ 15] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 47592
+[ ID] Interval           Transfer     Bitrate
+[  6]   0.00-1.00   sec   128 KBytes  0.12 MBytes/sec                  
+[  9]   0.00-1.00   sec   128 KBytes  0.12 MBytes/sec                  
+[ 11]   0.00-1.00   sec   128 KBytes  0.12 MBytes/sec                  
+[ 13]   0.00-1.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 15]   0.00-1.00   sec   256 KBytes  0.25 MBytes/sec                  
+[SUM]   0.00-1.00   sec   896 KBytes  0.87 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   1.00-2.00   sec   128 KBytes  0.13 MBytes/sec                  
+[  9]   1.00-2.00   sec   128 KBytes  0.13 MBytes/sec                  
+[ 11]   1.00-2.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 13]   1.00-2.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 15]   1.00-2.00   sec   128 KBytes  0.13 MBytes/sec                  
+[SUM]   1.00-2.00   sec   896 KBytes  0.88 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   2.00-3.00   sec   256 KBytes  0.25 MBytes/sec                  
+[  9]   2.00-3.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 11]   2.00-3.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 13]   2.00-3.00   sec  0.00 Bytes  0.00 MBytes/sec                  
+[ 15]   2.00-3.00   sec   256 KBytes  0.25 MBytes/sec                  
+[SUM]   2.00-3.00   sec  1.00 MBytes  1.00 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   3.00-4.00   sec   384 KBytes  0.37 MBytes/sec                  
+[  9]   3.00-4.00   sec   128 KBytes  0.12 MBytes/sec                  
+[ 11]   3.00-4.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 13]   3.00-4.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 15]   3.00-4.00   sec   256 KBytes  0.25 MBytes/sec                  
+[SUM]   3.00-4.00   sec  1.25 MBytes  1.25 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   4.00-5.00   sec   128 KBytes  0.13 MBytes/sec                  
+[  9]   4.00-5.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 11]   4.00-5.00   sec   256 KBytes  0.25 MBytes/sec                  
+[ 13]   4.00-5.00   sec   128 KBytes  0.13 MBytes/sec                  
+[ 15]   4.00-5.00   sec   128 KBytes  0.13 MBytes/sec                  
+[SUM]   4.00-5.00   sec   896 KBytes  0.88 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  6]   0.00-5.00   sec  1.00 MBytes  0.20 MBytes/sec                  receiver
+[  9]   0.00-5.00   sec   896 KBytes  0.17 MBytes/sec                  receiver
+[ 11]   0.00-5.00   sec  1.12 MBytes  0.22 MBytes/sec                  receiver
+[ 13]   0.00-5.00   sec   896 KBytes  0.17 MBytes/sec                  receiver
+[ 15]   0.00-5.00   sec  1.00 MBytes  0.20 MBytes/sec                  receiver
+[SUM]   0.00-5.00   sec  4.88 MBytes  0.97 MBytes/sec                  receiver
+[0;36m03:45:48 | [0;0mClient traffic:
+Connecting to host 1.1.1.7, port 5201
+[  5] local 1.1.1.8 port 47560 connected to 1.1.1.7 port 5201
+[  7] local 1.1.1.8 port 47564 connected to 1.1.1.7 port 5201
+[  9] local 1.1.1.8 port 47572 connected to 1.1.1.7 port 5201
+[ 11] local 1.1.1.8 port 47586 connected to 1.1.1.7 port 5201
+[ 13] local 1.1.1.8 port 47592 connected to 1.1.1.7 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec   128 KBytes  0.12 MBytes/sec   43   2.83 KBytes       
+[  7]   0.00-1.00   sec   128 KBytes  0.12 MBytes/sec   40   2.83 KBytes       
+[  9]   0.00-1.00   sec   128 KBytes  0.12 MBytes/sec   40   1.41 KBytes       
+[ 11]   0.00-1.00   sec   256 KBytes  0.25 MBytes/sec   72   2.83 KBytes       
+[ 13]   0.00-1.00   sec   256 KBytes  0.25 MBytes/sec   67   2.83 KBytes       
+[SUM]   0.00-1.00   sec   896 KBytes  0.87 MBytes/sec  262             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   1.00-2.00   sec   256 KBytes  0.25 MBytes/sec   37   1.41 KBytes       
+[  7]   1.00-2.00   sec   256 KBytes  0.25 MBytes/sec   46   2.83 KBytes       
+[  9]   1.00-2.00   sec   256 KBytes  0.25 MBytes/sec   49   2.83 KBytes       
+[ 11]   1.00-2.00   sec   256 KBytes  0.25 MBytes/sec   43   2.83 KBytes       
+[ 13]   1.00-2.00   sec   256 KBytes  0.25 MBytes/sec   45   2.83 KBytes       
+[SUM]   1.00-2.00   sec  1.25 MBytes  1.25 MBytes/sec  220             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   2.00-3.00   sec   128 KBytes  0.13 MBytes/sec   29   2.83 KBytes       
+[  7]   2.00-3.00   sec   128 KBytes  0.13 MBytes/sec   42   2.83 KBytes       
+[  9]   2.00-3.00   sec   384 KBytes  0.38 MBytes/sec   63   1.41 KBytes       
+[ 11]   2.00-3.00   sec   128 KBytes  0.13 MBytes/sec   27   1.41 KBytes       
+[ 13]   2.00-3.00   sec   256 KBytes  0.25 MBytes/sec   38   2.83 KBytes       
+[SUM]   2.00-3.00   sec  1.00 MBytes  1.00 MBytes/sec  199             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   3.00-4.00   sec   384 KBytes  0.37 MBytes/sec   69   2.83 KBytes       
+[  7]   3.00-4.00   sec   256 KBytes  0.25 MBytes/sec   30   1.41 KBytes       
+[  9]   3.00-4.00   sec   256 KBytes  0.25 MBytes/sec   40   1.41 KBytes       
+[ 11]   3.00-4.00   sec   256 KBytes  0.25 MBytes/sec   44   1.41 KBytes       
+[ 13]   3.00-4.00   sec   128 KBytes  0.12 MBytes/sec   38   1.41 KBytes       
+[SUM]   3.00-4.00   sec  1.25 MBytes  1.25 MBytes/sec  221             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   4.00-5.00   sec   256 KBytes  0.25 MBytes/sec   37   2.83 KBytes       
+[  7]   4.00-5.00   sec   256 KBytes  0.25 MBytes/sec   46   2.83 KBytes       
+[  9]   4.00-5.00   sec   128 KBytes  0.12 MBytes/sec   39   2.83 KBytes       
+[ 11]   4.00-5.00   sec  0.00 Bytes  0.00 MBytes/sec   24   1.41 KBytes       
+[ 13]   4.00-5.00   sec   128 KBytes  0.12 MBytes/sec   40   2.83 KBytes       
+[SUM]   4.00-5.00   sec   768 KBytes  0.75 MBytes/sec  186             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.00   sec  1.12 MBytes  0.22 MBytes/sec  215            sender
+[  5]   0.00-5.00   sec  1.00 MBytes  0.20 MBytes/sec                  receiver
+[  7]   0.00-5.00   sec  1.00 MBytes  0.20 MBytes/sec  204            sender
+[  7]   0.00-5.00   sec   896 KBytes  0.17 MBytes/sec                  receiver
+[  9]   0.00-5.00   sec  1.12 MBytes  0.22 MBytes/sec  231            sender
+[  9]   0.00-5.00   sec  1.12 MBytes  0.22 MBytes/sec                  receiver
+[ 11]   0.00-5.00   sec   896 KBytes  0.17 MBytes/sec  210            sender
+[ 11]   0.00-5.00   sec   896 KBytes  0.17 MBytes/sec                  receiver
+[ 13]   0.00-5.00   sec  1.00 MBytes  0.20 MBytes/sec  228            sender
+[ 13]   0.00-5.00   sec  1.00 MBytes  0.20 MBytes/sec                  receiver
+[SUM]   0.00-5.00   sec  5.12 MBytes  1.02 MBytes/sec  1088             sender
+[SUM]   0.00-5.00   sec  4.88 MBytes  0.97 MBytes/sec                  receiver
+
+iperf Done.
+[0;36m03:45:48 | [0;0mValidate traffic server: 1.25 , client: 1.02
+[0;31mERROR: Server traffic is 1, lower than limit 50[0;0m
+[0;31mERROR: Client traffic is 1, lower than limit 50[0;0m
+[0;36m03:45:48 | [0;0m[0;37mExecuting | [0;0mkillall -9 -q iperf3 &>/dev/null
+[0;36m03:45:48 | [0;0m[0;37mExecuting on remote | [0;0mkillall -9 -q iperf3 &>/dev/null
+[0;36m* Check offloaded rules with set.*ipv4.*tos=0x8/0xfc[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+runtime: 42s
+[0;31mTEST FAILED[0;0m

@@ -1,0 +1,51 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+// SPDX-License-Identifier: Apache-2.0
+
+package hws
+
+import (
+	"bytes"
+	"encoding/binary"
+	"testing"
+)
+
+func TestGREUnkeyedInsertion(t *testing.T) {
+	keyed := greMissFrame(false)
+	outer := append(bytes.Clone(keyed[:38]), keyed[42:]...)
+	binary.BigEndian.PutUint16(outer[34:], 0)
+	binary.BigEndian.PutUint16(outer[16:], uint16(len(outer)-14))
+	clear(outer[24:26])
+	binary.BigEndian.PutUint16(outer[24:], checksum(outer[14:34], 0))
+	inner := bytes.Clone(keyed[42:])
+	t.Run("descriptor", func(t *testing.T) {
+		var ctx [128]byte
+		ctx[7], ctx[18], ctx[19], ctx[32], ctx[35] = 1, 6, 0xb, 0x48, 19
+		if _, err := DecodeSTC(0xc, ctx[:]); err != nil {
+			t.Fatal(err)
+		}
+	})
+	for _, owned := range []bool{false, true} {
+		input := make([]byte, len(inner), 200)
+		copy(input, inner)
+		args := bytes.Clone(outer[:38])
+		before := bytes.Clone(args)
+		p := Packet{Frame: input, Owned: owned, MaxFrame: 200}
+		if !p.InsertHeader(&HeaderInsert{Arguments: args, Size: 38}) || !bytes.Equal(p.Frame, outer) || !bytes.Equal(args, before) {
+			t.Fatalf("unkeyed insertion owned=%t differs or rejected", owned)
+		}
+		var match [512]byte
+		if !p.DecapVXLAN(true, &match) || !bytes.Equal(p.Frame, inner) {
+			t.Fatal("unkeyed round trip differs")
+		}
+	}
+	// The descriptor's size must agree with the key-present flag. Neither
+	// trailing bytes nor an omitted key may silently become payload.
+	for _, c := range []struct{ size, flags int }{{38, 0x2000}, {42, 0}, {38, 1}, {38, 0x8000}, {38, 0x1000}} {
+		args := bytes.Clone(keyed[:42])
+		binary.BigEndian.PutUint16(args[34:], uint16(c.flags))
+		p := Packet{Frame: bytes.Clone(inner), MaxFrame: 200}
+		if p.InsertHeader(&HeaderInsert{Arguments: args, Size: uint32(c.size)}) || p.Owned || !bytes.Equal(p.Frame, inner) {
+			t.Fatalf("size=%d flags=%#x accepted or mutated input", c.size, c.flags)
+		}
+	}
+}

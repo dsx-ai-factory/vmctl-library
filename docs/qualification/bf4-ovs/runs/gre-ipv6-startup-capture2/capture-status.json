@@ -1,0 +1,31 @@
+{
+  "collectors": [
+    {
+      "node": "suite-a",
+      "exit_code": 1
+    },
+    {
+      "node": "suite-b",
+      "exit_code": 1
+    },
+    {
+      "node": "suite-a-dpu",
+      "exit_code": 1
+    },
+    {
+      "node": "suite-b-dpu",
+      "exit_code": 1
+    }
+  ],
+  "readiness": [
+    {
+      "node": "suite-a-dpu",
+      "listening_seen_ns": 1794443532240936077
+    },
+    {
+      "node": "suite-b-dpu",
+      "listening_seen_ns": 1794443533904079429
+    }
+  ],
+  "note": "Original upstream source/assertions unchanged; VF and DPU br-phy watchers start after reset before original script. Read-only non-promiscuous capture. Diagnostic run excluded from qualification score."
+}

@@ -1,0 +1,1828 @@
+{
+  "id": "full-inventory-d9c5-20261111",
+  "status": "complete",
+  "completed": [
+    {
+      "test_id": "BF4-OVS-T024",
+      "name": "test-ovs-dpdk-ct-nat-frag.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T024-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 40.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T026",
+      "name": "test-ovs-dpdk-ct-size-low.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T026",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 36.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T027",
+      "name": "test-ovs-dpdk-ct-tcp-ipv6.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T027-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 139.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T028",
+      "name": "test-ovs-dpdk-ct-tcp-no-ethdev.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T028-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 30.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T029",
+      "name": "test-ovs-dpdk-ct-tcp-no-offload.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T029",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 58.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T030",
+      "name": "test-ovs-dpdk-ct-tcp-with-2-switches-one-removed.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T030-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 51.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T031",
+      "name": "test-ovs-dpdk-ct-tcp-with-2-switches.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T031-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 51.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T034",
+      "name": "test-ovs-dpdk-ct-vgt-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T034",
+      "acceptance": "pass",
+      "seconds": 34.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T037",
+      "name": "test-ovs-dpdk-dp-hash-align.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T037",
+      "acceptance": "pass",
+      "seconds": 53.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T038",
+      "name": "test-ovs-dpdk-dp-hash-ipv6.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T038",
+      "acceptance": "pass",
+      "seconds": 44.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T039",
+      "name": "test-ovs-dpdk-dp-hash-vxlan-busy-port.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T039",
+      "acceptance": "pass",
+      "seconds": 43.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T040",
+      "name": "test-ovs-dpdk-dp-hash-vxlan.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T040",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 46.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T041",
+      "name": "test-ovs-dpdk-dp-hash.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T041-VALIDATED",
+      "acceptance": "pass",
+      "seconds": 41.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T042",
+      "name": "test-ovs-dpdk-e2e-ct-aging.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T042",
+      "acceptance": "pass",
+      "seconds": 44.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T043",
+      "name": "test-ovs-dpdk-e2e-ct-ct-dnat-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T043",
+      "acceptance": "pass",
+      "seconds": 45.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T044",
+      "name": "test-ovs-dpdk-e2e-ct-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T044",
+      "acceptance": "pass",
+      "seconds": 58.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T045",
+      "name": "test-ovs-dpdk-e2e-del-flows.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T045-CT-PROFILE",
+      "acceptance": "pass",
+      "seconds": 43.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T046",
+      "name": "test-ovs-dpdk-e2e-mt-aging.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T046-CT-PROFILE",
+      "acceptance": "pass",
+      "seconds": 57.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T047",
+      "name": "test-ovs-dpdk-e2e-mt-ct-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T047",
+      "acceptance": "pass",
+      "seconds": 98.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T048",
+      "name": "test-ovs-dpdk-e2e-vxlan-ct-ct-snat.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T048",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 48.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T049",
+      "name": "test-ovs-dpdk-e2e-vxlan-ct-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T049",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 63.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T050",
+      "name": "test-ovs-dpdk-esw-mgr-removal-with-offloads.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T050",
+      "acceptance": "pass",
+      "seconds": 45.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T051",
+      "name": "test-ovs-dpdk-esw-mgr-removal.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T051-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 40.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T052",
+      "name": "test-ovs-dpdk-flow-split-ipv6-suffix-match.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T052",
+      "acceptance": "pass",
+      "seconds": 35.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T053",
+      "name": "test-ovs-dpdk-flow-split-ipv6.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T053",
+      "acceptance": "pass",
+      "seconds": 42.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T054",
+      "name": "test-ovs-dpdk-flow-split-vxlan-ipv6.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T054-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 145.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T055",
+      "name": "test-ovs-dpdk-flow-split-vxlan.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T055-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 48.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T056",
+      "name": "test-ovs-dpdk-frag.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T056-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 35.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T057",
+      "name": "test-ovs-dpdk-geneve-2.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T057",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 57.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T058",
+      "name": "test-ovs-dpdk-geneve-ipv6.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T058-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 86.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T059",
+      "name": "test-ovs-dpdk-geneve-roce.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T059-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 77.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T060",
+      "name": "test-ovs-dpdk-geneve-set-ttl-tos.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T060",
+      "acceptance": "pass",
+      "seconds": 45.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T063",
+      "name": "test-ovs-dpdk-geneve.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T063",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 43.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T064",
+      "name": "test-ovs-dpdk-gre-2.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T064",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 59.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T065",
+      "name": "test-ovs-dpdk-gre-dec-ttl.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T065-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 48.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "action_retirement",
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T067",
+      "name": "test-ovs-dpdk-gre-mod-udp-tp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T067-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 48.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "action_retirement",
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T069",
+      "name": "test-ovs-dpdk-gre-roce.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T069-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 77.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T070",
+      "name": "test-ovs-dpdk-gre.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T070",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 44.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T071",
+      "name": "test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T071-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 37.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T072",
+      "name": "test-ovs-dpdk-hairpin-multiport-esw-mode.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T072-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 40.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T073",
+      "name": "test-ovs-dpdk-hairpin-pf-2-pf-basic.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T073-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 84.3,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T074",
+      "name": "test-ovs-dpdk-hairpin-vlan-geneve-ct.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T074-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 48.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T075",
+      "name": "test-ovs-dpdk-hairpin.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T075-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 37.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T076",
+      "name": "test-ovs-dpdk-high-sf.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T076",
+      "acceptance": "prerequisite_failure",
+      "seconds": 29.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "prerequisite_failure"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T077",
+      "name": "test-ovs-dpdk-hot-upgrade.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T077",
+      "acceptance": "pass",
+      "seconds": 53.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T079",
+      "name": "test-ovs-dpdk-illegal-offload-flow.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T079-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 4.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T080",
+      "name": "test-ovs-dpdk-init-order.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T080-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 39.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T081",
+      "name": "test-ovs-dpdk-ipv6-frags-modify-hdr.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T081-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 51.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "action_retirement",
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T082",
+      "name": "test-ovs-dpdk-legacy.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T082",
+      "acceptance": "pass",
+      "seconds": 42.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T083",
+      "name": "test-ovs-dpdk-lldp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T083-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 41.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T085",
+      "name": "test-ovs-dpdk-memory.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T085-VALIDATED",
+      "acceptance": "pass",
+      "seconds": 276.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T086",
+      "name": "test-ovs-dpdk-meter-iperf.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T086-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 67.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T087",
+      "name": "test-ovs-dpdk-meter-modify.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T087-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 69.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T088",
+      "name": "test-ovs-dpdk-meter-multi.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T088-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 69.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T089",
+      "name": "test-ovs-dpdk-meter-no-ct.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T089",
+      "acceptance": "pass",
+      "seconds": 43.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T090",
+      "name": "test-ovs-dpdk-meter-resize-tcp-2-switches.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T090-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 43.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T091",
+      "name": "test-ovs-dpdk-meter-resize-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T091",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 48.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T092",
+      "name": "test-ovs-dpdk-meter-two-esw.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T092-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 69.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T094",
+      "name": "test-ovs-dpdk-misc.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T094-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 13.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T095",
+      "name": "test-ovs-dpdk-miss2action.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T095-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 33.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T096",
+      "name": "test-ovs-dpdk-mix-rep-pf0-with-pf1.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T096",
+      "acceptance": "pass",
+      "seconds": 37.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T098",
+      "name": "test-ovs-dpdk-mtu-change.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T098",
+      "acceptance": "pass",
+      "seconds": 38.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T099",
+      "name": "test-ovs-dpdk-multi-pmd.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T099-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 47.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T100",
+      "name": "test-ovs-dpdk-multiport-esw-inverse.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T100-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 28.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T101",
+      "name": "test-ovs-dpdk-multiport-esw-mode.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T101-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 24.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T102",
+      "name": "test-ovs-dpdk-openflow-rules-insertion.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T102",
+      "acceptance": "pass",
+      "seconds": 34.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T106",
+      "name": "test-ovs-dpdk-rule-stuck.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T106-VALIDATED",
+      "acceptance": "pass",
+      "seconds": 38.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T107",
+      "name": "test-ovs-dpdk-sflow.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T107",
+      "acceptance": "prerequisite_failure",
+      "seconds": 3.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T108",
+      "name": "test-ovs-dpdk-sfs.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T108",
+      "acceptance": "prerequisite_failure",
+      "seconds": 29.3,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "prerequisite_failure"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T109",
+      "name": "test-ovs-dpdk-stats-jump.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T109",
+      "acceptance": "pass",
+      "seconds": 42.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T110",
+      "name": "test-ovs-dpdk-sw-meter.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T110",
+      "acceptance": "pass",
+      "seconds": 36.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T111",
+      "name": "test-ovs-dpdk-toggle-legacy.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T111-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 30.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T112",
+      "name": "test-ovs-dpdk-tun-decap-hash.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T112-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 43.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "action_retirement"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T113",
+      "name": "test-ovs-dpdk-tun-encap-decap.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T113",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 46.7,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T114",
+      "name": "test-ovs-dpdk-vf-mac.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T114",
+      "acceptance": "pass",
+      "seconds": 36.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T115",
+      "name": "test-ovs-dpdk-vf-many-vf-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T115",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 42.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T116",
+      "name": "test-ovs-dpdk-vf-vf-geneve-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T116-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 43.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T117",
+      "name": "test-ovs-dpdk-vf-vf-gre-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T117-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 54.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T119",
+      "name": "test-ovs-dpdk-vf-vf-resize.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T119",
+      "acceptance": "pass",
+      "seconds": 46.3,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T120",
+      "name": "test-ovs-dpdk-vf-vf-vxlan-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T120-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 43.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T122",
+      "name": "test-ovs-dpdk-vfs-add-del-offload-false.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T122-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 47.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "action_retirement"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T128",
+      "name": "test-ovs-dpdk-vxlan-ct-ct-snat.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T128",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 48.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T129",
+      "name": "test-ovs-dpdk-vxlan-ct-multi-zone.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T129",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 46.9,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T130",
+      "name": "test-ovs-dpdk-vxlan-ct-tcp-label.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T130",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 46.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T131",
+      "name": "test-ovs-dpdk-vxlan-ct-tcp-with-2-switches.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T131-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 69.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T132",
+      "name": "test-ovs-dpdk-vxlan-ct-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T132",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 46.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T133",
+      "name": "test-ovs-dpdk-vxlan-ct-udp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T133",
+      "acceptance": "pass",
+      "seconds": 47.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T134",
+      "name": "test-ovs-dpdk-vxlan-ct-vf-geneve-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T134",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 45.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T135",
+      "name": "test-ovs-dpdk-vxlan-ct-vf-gre-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T135",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 51.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T136",
+      "name": "test-ovs-dpdk-vxlan-ct-vf-mirror-ngn.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T136-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 46.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T137",
+      "name": "test-ovs-dpdk-vxlan-ct-vf-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T137",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 46.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T138",
+      "name": "test-ovs-dpdk-vxlan-ct-vf-vxlan-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T138",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 46.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T139",
+      "name": "test-ovs-dpdk-vxlan-ct-zoneid-value.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T139",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 45.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T140",
+      "name": "test-ovs-dpdk-vxlan-entropy-with-dp-hash-align.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T140",
+      "acceptance": "pass",
+      "seconds": 43.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T141",
+      "name": "test-ovs-dpdk-vxlan-entropy.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T141",
+      "acceptance": "pass",
+      "seconds": 60.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T142",
+      "name": "test-ovs-dpdk-vxlan-ipv6.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T142-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 106.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T143",
+      "name": "test-ovs-dpdk-vxlan-load-action.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T143",
+      "acceptance": "pass",
+      "seconds": 23.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T145",
+      "name": "test-ovs-dpdk-vxlan-meter.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T145-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 45.2,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "action_retirement"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T147",
+      "name": "test-ovs-dpdk-vxlan-roce.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T147-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 78.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T149",
+      "name": "test-ovs-dpdk-vxlan-vf-geneve-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T149-VALIDATED",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 42.8,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T150",
+      "name": "test-ovs-dpdk-vxlan-vf-gre-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T150",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 50.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T151",
+      "name": "test-ovs-dpdk-vxlan-vf-mirror-readd.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T151",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 61.4,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T152",
+      "name": "test-ovs-dpdk-vxlan-vf-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T152",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 43.1,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T153",
+      "name": "test-ovs-dpdk-vxlan-vf-rep-queue-amount-depth-bd.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T153",
+      "acceptance": "prerequisite_failure",
+      "seconds": 3.6,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T154",
+      "name": "test-ovs-dpdk-vxlan-vf-vxlan-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T154",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 44.0,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T156",
+      "name": "test-ovs-dpdk-vxlan-with-2-switches.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T156-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 40.5,
+      "previous_acceptance": null,
+      "previous_run_id": null,
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T001",
+      "name": "test-dpdk-vf-lag-flow-control-mix.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T001-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 39.5,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T002",
+      "name": "test-ovs-add-del-br.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T002",
+      "acceptance": "pass",
+      "seconds": 22.0,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T003",
+      "name": "test-ovs-code-coverage-testsuite.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T003",
+      "acceptance": "skip",
+      "seconds": null,
+      "previous_acceptance": "skip",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T004",
+      "name": "test-ovs-dpdk-16-vfs.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T004",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 62.5,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T005",
+      "name": "test-ovs-dpdk-add-del-eswitch.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T005",
+      "acceptance": "pass",
+      "seconds": 33.5,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T006",
+      "name": "test-ovs-dpdk-bond-port-init-order.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T006-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 39.8,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T007",
+      "name": "test-ovs-dpdk-bond-port-ping.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T007-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 42.3,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-LAG-PING-TRACE",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T008",
+      "name": "test-ovs-dpdk-bond-port.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T008-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 39.2,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T009",
+      "name": "test-ovs-dpdk-bridge-del.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T009",
+      "acceptance": "pass",
+      "seconds": 69.4,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T010",
+      "name": "test-ovs-dpdk-cross-eswitch-pf-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T010-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 37.5,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-CROSS-MIRROR-CURRENT",
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T011",
+      "name": "test-ovs-dpdk-ct-after-nat.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T011-VALIDATED",
+      "acceptance": "pass",
+      "seconds": 27.8,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CT-AFTER-NAT-FIXED-QUALIFY",
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T012",
+      "name": "test-ovs-dpdk-ct-ct-dnat-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T012-VALIDATED",
+      "acceptance": "pass",
+      "seconds": 38.8,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CT-CT-NAT-FIXED-QUALIFY",
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T013",
+      "name": "test-ovs-dpdk-ct-dnat-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T013-VALIDATED",
+      "acceptance": "pass",
+      "seconds": 36.7,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-NAT-AFTER-TAGGED-FIX",
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T014",
+      "name": "test-ovs-dpdk-ct-geneve-2.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T014-VALIDATED",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 41.1,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GENEVE-TWO-STARTUP-CAPTURE",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T015",
+      "name": "test-ovs-dpdk-ct-geneve-tlv-2.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T015-VALIDATED",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 22.6,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GENEVE-TWO-AFTER-RX-FIX2",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T016",
+      "name": "test-ovs-dpdk-ct-geneve-tlv.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T016-VALIDATED",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 3.8,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-TLV-AFTER-IPV6-FIX1",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T017",
+      "name": "test-ovs-dpdk-ct-geneve.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T017-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 37.5,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GENEVE-PLAIN-AFTER-RX-FIX2",
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T018",
+      "name": "test-ovs-dpdk-ct-gre-2.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T018-VALIDATED",
+      "acceptance": "fail",
+      "seconds": 22.9,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GRE-TWO-AFTER-RETIRE-FIX1",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T019",
+      "name": "test-ovs-dpdk-ct-gre-dec-ttl.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T019",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 47.3,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GRE-TTL-AFTER-RETIRE-FIX1",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T020",
+      "name": "test-ovs-dpdk-ct-gre.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T020",
+      "acceptance": "fail",
+      "seconds": 46.8,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-KEYED-GRE-AFTER-TAGGED-FIX1",
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T021",
+      "name": "test-ovs-dpdk-ct-icmp-no-offload-mark.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T021",
+      "acceptance": "pass",
+      "seconds": 36.2,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T022",
+      "name": "test-ovs-dpdk-ct-multi-pmd-simple.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T022",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 62.3,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-READD-FIX2-PMD",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T023",
+      "name": "test-ovs-dpdk-ct-multi-pmd.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T023",
+      "acceptance": "fail",
+      "seconds": 85.3,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-CT-MULTI-PMD-DISTRIBUTION",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T025",
+      "name": "test-ovs-dpdk-ct-nat-nop.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T025",
+      "acceptance": "pass",
+      "seconds": 41.5,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CT-NAT-NOP-AFTER-DSCP",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T032",
+      "name": "test-ovs-dpdk-ct-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T032",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 55.4,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-CT-TCP-AFTER-RETIRE",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T033",
+      "name": "test-ovs-dpdk-ct-udp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T033",
+      "acceptance": "pass",
+      "seconds": 48.7,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CT-UDP-AFTER-INNER-PROTO",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T035",
+      "name": "test-ovs-dpdk-ct-vlan.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T035",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 45.4,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-CT-VLAN",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T036",
+      "name": "test-ovs-dpdk-dec-ttl.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T036",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 43.6,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T061",
+      "name": "test-ovs-dpdk-geneve-tlv-2.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T061",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 57.7,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-GENEVE-TLV-PLAIN-TWO-FIRST",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T062",
+      "name": "test-ovs-dpdk-geneve-tlv.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T062",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 44.5,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GENEVE-TLV-PLAIN-FIRST",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T066",
+      "name": "test-ovs-dpdk-gre-ipv6.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T066",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 107.4,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GRE-IPV6-FIX1-REPEAT",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T068",
+      "name": "test-ovs-dpdk-gre-no-key.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T068",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 44.1,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-GRE-NO-KEY-FIX1",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T078",
+      "name": "test-ovs-dpdk-icmp-type-code.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T078",
+      "acceptance": "pass",
+      "seconds": 40.5,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-ICMP-TYPE-CODE-FIRST",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T084",
+      "name": "test-ovs-dpdk-match-on-vlan.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T084",
+      "acceptance": "pass",
+      "seconds": 64.1,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-VLAN-MATCH-UNMANAGED-REPEAT",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T093",
+      "name": "test-ovs-dpdk-meter.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T093",
+      "acceptance": "pass",
+      "seconds": 45.8,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T097",
+      "name": "test-ovs-dpdk-modify-tos.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T097",
+      "acceptance": "fail",
+      "seconds": 43.3,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-TOS-POSTASSERT-CURRENT",
+      "failure_categories": [
+        "offload_count_mismatch"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T103",
+      "name": "test-ovs-dpdk-pre-ct-rewrite-tcp.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T103",
+      "acceptance": "pass",
+      "seconds": 42.7,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-PRE-CT-REWRITE-AFTER-RETIRE",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T104",
+      "name": "test-ovs-dpdk-prios.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T104",
+      "acceptance": "fail",
+      "seconds": 35.5,
+      "previous_acceptance": "fail",
+      "previous_run_id": "BF4-OVS-20261111-PRIOS-CURRENT",
+      "failure_categories": [
+        "functional_unclassified"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T105",
+      "name": "test-ovs-dpdk-rewrite-macs.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T105",
+      "acceptance": "pass",
+      "seconds": 40.7,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T118",
+      "name": "test-ovs-dpdk-vf-vf-mirror.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T118",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 43.9,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VF-VF-MIRROR-FIRST",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T121",
+      "name": "test-ovs-dpdk-vf-vf.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T121",
+      "acceptance": "pass",
+      "seconds": 40.6,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-CORRECTED",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T123",
+      "name": "test-ovs-dpdk-vlan-gre.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T123",
+      "acceptance": "fail",
+      "seconds": 50.8,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-TAGGED-GRE-AFTER-IPV6-FIX1",
+      "failure_categories": [
+        "packet_loss"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T124",
+      "name": "test-ovs-dpdk-vlan-pop-push.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T124",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 50.5,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VLAN-AFTER-IPV4-RETIRE",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T125",
+      "name": "test-ovs-dpdk-vlan-push-rx-pop-tx.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T125",
+      "acceptance": "fail",
+      "seconds": 43.6,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VLAN-VXLAN-REWRITE",
+      "failure_categories": [
+        "action_retirement"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T126",
+      "name": "test-ovs-dpdk-vlan-vxlan.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T126",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 44.7,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-TAGGED-VXLAN-AFTER-GRE-FIXES",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T127",
+      "name": "test-ovs-dpdk-vlan.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T127",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 54.0,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VLAN-BASIC",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T144",
+      "name": "test-ovs-dpdk-vxlan-masked-rewrite-ipv4.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T144",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 47.7,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VXLAN-MASKED-AFTER-RETIRE",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T146",
+      "name": "test-ovs-dpdk-vxlan-rewrite-ipv4.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T146",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 47.7,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-GENEVE-REPEAT",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T148",
+      "name": "test-ovs-dpdk-vxlan-set-ttl-tos.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T148",
+      "acceptance": "pass",
+      "seconds": 47.4,
+      "previous_acceptance": "pass",
+      "previous_run_id": "BF4-OVS-20261111-VXLAN-TTL-TOS-FIRST",
+      "failure_categories": []
+    },
+    {
+      "test_id": "BF4-OVS-T155",
+      "name": "test-ovs-dpdk-vxlan-vni-0.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T155",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 44.0,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VXLAN-VNI-ZERO-FIRST",
+      "failure_categories": [
+        "throughput"
+      ]
+    },
+    {
+      "test_id": "BF4-OVS-T157",
+      "name": "test-ovs-dpdk-vxlan.sh",
+      "run_id": "BF4-OVS-20261111-FULL-D9C5-BF4-OVS-T157",
+      "acceptance": "accepted_throughput_failure",
+      "seconds": 43.8,
+      "previous_acceptance": "accepted_throughput_failure",
+      "previous_run_id": "BF4-OVS-20261111-VXLAN-AFTER-INNER-PROTO",
+      "failure_categories": [
+        "throughput"
+      ]
+    }
+  ],
+  "started_unix": 1794445894.5826735,
+  "current_test": null,
+  "current_name": null,
+  "latest_counts": {
+    "fail": 58,
+    "accepted_throughput_failure": 47,
+    "pass": 47,
+    "prerequisite_failure": 4,
+    "skip": 1
+  },
+  "last_completed_unix": 1794455938.158064,
+  "classification_revision": 3,
+  "finished_unix": 1794455938.158886,
+  "finalized": true,
+  "required_post_sweep_reruns_complete": true
+}

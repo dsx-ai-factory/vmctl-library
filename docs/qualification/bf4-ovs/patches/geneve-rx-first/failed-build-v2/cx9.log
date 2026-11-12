@@ -1,0 +1,7 @@
+# github.com/nvidia-dev/vmctl/devices/mlx5/shared/model [github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.test]
+deps/mlx5/model/geneve_parser_test.go:17:10: undefined: bf4HWSManager
+deps/mlx5/model/geneve_parser_test.go:55:11: undefined: bf4HWSManager
+deps/mlx5/model/geneve_parser_test.go:60:10: undefined: bf4HWSManager
+deps/mlx5/model/geneve_parser_test.go:72:10: undefined: bf4HWSManager
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model [build failed]
+FAIL

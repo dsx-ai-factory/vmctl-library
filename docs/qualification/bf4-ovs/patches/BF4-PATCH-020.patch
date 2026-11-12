@@ -1,0 +1,196 @@
+--- a/devices/mlx5/shared/hws/api.go
++++ b/devices/mlx5/shared/hws/api.go
+@@ -42,6 +42,7 @@
+ 	Size      uint32 // Zero infers the bounded Ethernet or VLAN/Ethernet template.
+ }
+ 
++const GREUnkeyedHeaderInsertSize = 38
+ const GREHeaderInsertSize = 42
+ const HeaderInsertSize = 50
+ const headerInsertSize = HeaderInsertSize
+@@ -50,7 +51,7 @@
+ const MaxHeaderInsertSize = GeneveTLVHeaderInsertSize
+ 
+ func ValidHeaderInsertSize(size uint32) bool {
+-	return size == GREHeaderInsertSize || size == HeaderInsertSize || size == TaggedHeaderInsertSize || size == GeneveTLVHeaderInsertSize
++	return size == GREUnkeyedHeaderInsertSize || size == GREHeaderInsertSize || size == HeaderInsertSize || size == TaggedHeaderInsertSize || size == GeneveTLVHeaderInsertSize
+ }
+ 
+ func (p *Packet) acquire(n int) []byte {
+--- a/devices/mlx5/shared/hws/encapsulation.go
++++ b/devices/mlx5/shared/hws/encapsulation.go
+@@ -121,7 +121,7 @@
+ 		return false
+ 	}
+ 	// Bound execution to Ethernet[/one VLAN]/IPv4/UDP with VXLAN or
+-	// Ethernet Geneve, or untagged IPv4/keyed GRE. The STC
++	// Ethernet Geneve, or untagged IPv4 GRE with optional key. The STC
+ 	// carries the header size; infer it only for existing direct API callers.
+ 	var scratch [MaxHeaderInsertSize]byte
+ 	header := scratch[:size]
+@@ -136,8 +136,12 @@
+ 	} else if binary.BigEndian.Uint16(header[12:14]) != 0x800 {
+ 		return false
+ 	}
+-	if size == GREHeaderInsertSize {
+-		if ip != 14 || header[ip] != 0x45 || header[ip+9] != 47 || binary.BigEndian.Uint16(header[ip+6:])&0xbfff != 0 || binary.BigEndian.Uint16(header[ip+20:]) != 0x2000 || binary.BigEndian.Uint16(header[ip+22:]) != 0x6558 || len(p.Frame)+size-ip > 65535 {
++	if size == GREHeaderInsertSize || size == GREUnkeyedHeaderInsertSize {
++		flags := uint16(0)
++		if size == GREHeaderInsertSize {
++			flags = 0x2000
++		}
++		if ip != 14 || header[ip] != 0x45 || header[ip+9] != 47 || binary.BigEndian.Uint16(header[ip+6:])&0xbfff != 0 || binary.BigEndian.Uint16(header[ip+20:]) != flags || binary.BigEndian.Uint16(header[ip+22:]) != 0x6558 || len(p.Frame)+size-ip > 65535 {
+ 			return false
+ 		}
+ 		header[ip+1] &= 0xfc
+--- /dev/null
++++ b/devices/mlx5/shared/hws/gre_no_key_test.go
+@@ -0,0 +1,51 @@
++// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
++// SPDX-License-Identifier: Apache-2.0
++
++package hws
++
++import (
++	"bytes"
++	"encoding/binary"
++	"testing"
++)
++
++func TestGREUnkeyedInsertion(t *testing.T) {
++	keyed := greMissFrame(false)
++	outer := append(bytes.Clone(keyed[:38]), keyed[42:]...)
++	binary.BigEndian.PutUint16(outer[34:], 0)
++	binary.BigEndian.PutUint16(outer[16:], uint16(len(outer)-14))
++	clear(outer[24:26])
++	binary.BigEndian.PutUint16(outer[24:], checksum(outer[14:34], 0))
++	inner := bytes.Clone(keyed[42:])
++	t.Run("descriptor", func(t *testing.T) {
++		var ctx [128]byte
++		ctx[7], ctx[18], ctx[19], ctx[32], ctx[35] = 1, 6, 0xb, 0x48, 19
++		if _, err := DecodeSTC(0xc, ctx[:]); err != nil {
++			t.Fatal(err)
++		}
++	})
++	for _, owned := range []bool{false, true} {
++		input := make([]byte, len(inner), 200)
++		copy(input, inner)
++		args := bytes.Clone(outer[:38])
++		before := bytes.Clone(args)
++		p := Packet{Frame: input, Owned: owned, MaxFrame: 200}
++		if !p.InsertHeader(&HeaderInsert{Arguments: args, Size: 38}) || !bytes.Equal(p.Frame, outer) || !bytes.Equal(args, before) {
++			t.Fatalf("unkeyed insertion owned=%t differs or rejected", owned)
++		}
++		var match [512]byte
++		if !p.DecapVXLAN(true, &match) || !bytes.Equal(p.Frame, inner) {
++			t.Fatal("unkeyed round trip differs")
++		}
++	}
++	// The descriptor's size must agree with the key-present flag. Neither
++	// trailing bytes nor an omitted key may silently become payload.
++	for _, c := range []struct{ size, flags int }{{38, 0x2000}, {42, 0}, {38, 1}, {38, 0x8000}, {38, 0x1000}} {
++		args := bytes.Clone(keyed[:42])
++		binary.BigEndian.PutUint16(args[34:], uint16(c.flags))
++		p := Packet{Frame: bytes.Clone(inner), MaxFrame: 200}
++		if p.InsertHeader(&HeaderInsert{Arguments: args, Size: uint32(c.size)}) || p.Owned || !bytes.Equal(p.Frame, inner) {
++			t.Fatalf("size=%d flags=%#x accepted or mutated input", c.size, c.flags)
++		}
++	}
++}
+--- a/devices/mlx5/shared/model/hws_stc.go
++++ b/devices/mlx5/shared/model/hws_stc.go
+@@ -101,8 +101,8 @@
+ 		var retireSlots uint8
+ 		if old[19] == 8 && old[18] == 5 {
+ 			retireSlots = 1 << 2
+-		} else if old[19] == 0x0b && old[18] == 6 && old[32] == 0x48 && old[33] == 0 && old[34] == 0 && old[35] == hws.GREHeaderInsertSize/2 {
+-			// Captured keyed GRE insertion retirement. Keep other header
++		} else if old[19] == 0x0b && old[18] == 6 && old[32] == 0x48 && old[33] == 0 && old[34] == 0 && (old[35] == hws.GREHeaderInsertSize/2 || old[35] == hws.GREUnkeyedHeaderInsertSize/2) {
++			// Bounded keyed or unkeyed GRE insertion retirement. Keep other header
+ 			// insertions and arbitrary live replacements pinned.
+ 			retireSlots = 1 << 3
+ 		} else if old[19] == 6 && old[18] == 6 {
+@@ -219,7 +219,7 @@
+ 	return false
+ }
+ 
+-// DOCA retires shared VLAN-removal, keyed GRE insertion and inline IPv4 SET actions before
++// DOCA retires shared VLAN-removal, GRE insertion and inline IPv4 SET actions before
+ // all referencing rules are removed. Replace these validated FDB packet edits by DROP
+ // and preserving counters. The slot remains pinned until those rules disappear.
+ func (m *Model) retireActivePacketEditSTC(leaf *hwsLeaf, offset uint32, slots uint8) error {
+--- a/devices/mlx5/shared/model/hws_gre_retire_test.go
++++ b/devices/mlx5/shared/model/hws_gre_retire_test.go
+@@ -5,10 +5,17 @@
+ import (
+ 	"bytes"
+ 	"encoding/binary"
++	"fmt"
+ 	"testing"
+ )
+ 
+ func TestHWSLiveGREInsertionRetirement(t *testing.T) {
++	for _, size := range []int{38, 42} {
++		t.Run(fmt.Sprint(size), func(t *testing.T) { testHWSLiveGREInsertionRetirement(t, size) })
++	}
++}
++
++func testHWSLiveGREInsertionRetirement(t *testing.T, size int) {
+ 	m, mem, link, sqn, rtc, table := gtaFixture(t)
+ 	post := func(w []byte) {
+ 		cq := get32(m.objects[resourceKey{0x904, sqn}].context, "sqc", "cqn")
+@@ -18,16 +25,20 @@
+ 	stc := binary.BigEndian.Uint32(m.hwsLeaves[resourceKey{hwsRTC, rtc}].context[32:36])
+ 	pd := get32(m.objects[resourceKey{0x904, sqn}].context[48:], "wq", "pd")
+ 	arg := mustCommand(t, m, 0xa00, argRequest(0, pd, 0))
+-	header := make([]byte, 42)
++	header := make([]byte, size)
+ 	binary.BigEndian.PutUint16(header[12:], 0x800)
+ 	header[14], header[22], header[23] = 0x45, 64, 47
+-	binary.BigEndian.PutUint16(header[34:], 0x2000)
++	if size == 42 {
++		binary.BigEndian.PutUint16(header[34:], 0x2000)
++	}
+ 	binary.BigEndian.PutUint16(header[36:], 0x6558)
+-	binary.BigEndian.PutUint32(header[38:], 42)
++	if size == 42 {
++		binary.BigEndian.PutUint32(header[38:], 42)
++	}
+ 	w := argWQE(sqn, arg, 0, 0)
+ 	copy(w[64:], header)
+ 	post(w)
+-	insert := stcModify(0, stc, 3, 0xb, 6, 0x48000015)
++	insert := stcModify(0, stc, 3, 0xb, 6, 0x48000000|uint32(size/2))
+ 	binary.BigEndian.PutUint32(insert[52:], arg)
+ 	mustCommand(t, m, 0xa01, insert)
+ 	counter := mustCommand(t, m, 0x939, make([]byte, 16))
+@@ -51,7 +62,7 @@
+ 		}
+ 	}
+ 	forward(1)
+-	if len(link.tx[0]) != 42+len(frame) || !bytes.Equal(link.tx[0][42:], frame) || binary.BigEndian.Uint32(link.tx[0][38:]) != 42 {
++	if len(link.tx[0]) != size+len(frame) || !bytes.Equal(link.tx[0][size:], frame) || !bytes.Equal(link.tx[0][34:size], header[34:]) {
+ 		t.Fatal("GRE insertion did not execute")
+ 	}
+ 	assertDestroyReference(t, m, 0xa03, hwsRequest(0, hwsARG, arg, 16))
+@@ -68,7 +79,10 @@
+ 	// DROP no longer reads ARG bytes, so the old binding can be released.
+ 	mustCommand(t, m, 0xa03, hwsRequest(0, hwsARG, arg, 16))
+ 	arg = mustCommand(t, m, 0xa00, argRequest(0, pd, 0))
+-	binary.BigEndian.PutUint32(header[38:], 43)
++	header[22] = 63
++	if size == 42 {
++		binary.BigEndian.PutUint32(header[38:], 43)
++	}
+ 	w = argWQE(sqn, arg, 4, 0)
+ 	copy(w[64:], header)
+ 	post(w)
+@@ -79,7 +93,7 @@
+ 	mustCommand(t, m, 0xa01, insert)
+ 	install(8)
+ 	forward(2)
+-	if !bytes.Equal(link.tx[1][42:], frame) || binary.BigEndian.Uint32(link.tx[1][38:]) != 43 {
++	if !bytes.Equal(link.tx[1][size:], frame) || !bytes.Equal(link.tx[1][34:size], header[34:]) || link.tx[1][22] != 63 {
+ 		t.Fatal("safe action reuse failed")
+ 	}
+ 	post(gtaWQE(sqn, rtc, 10, true, frame))

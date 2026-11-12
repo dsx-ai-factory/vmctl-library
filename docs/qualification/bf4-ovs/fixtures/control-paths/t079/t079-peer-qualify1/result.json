@@ -1,0 +1,27 @@
+{
+  "fixturePreflightPassed": true,
+  "fixtureBaselineRevision": "representors-mkey-headroom-1",
+  "fixturePostHealthy": true,
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-illegal-offload-flow.sh",
+  "status": "pass",
+  "acceptance": "pass",
+  "exitCode": 0,
+  "seconds": 84.5,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 0,
+    "positiveCounterFlows": 0
+  },
+  "errors": [],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/854579448ddd821d326630e7f80a9d29203f14045bff259321283fbfe62c1232/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

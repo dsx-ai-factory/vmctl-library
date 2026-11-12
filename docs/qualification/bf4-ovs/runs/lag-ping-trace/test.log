@@ -1,0 +1,2439 @@
+++ dirname /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh
++ my_dir=/root/ovs-tests/ovs-dpdk-tests
++ . /root/ovs-tests/ovs-dpdk-tests/common-dpdk.sh
+++ '[' -z '' ']'
+++ CLEAR_OVS_LOG=1
+++ '[' -z '' ']'
+++ ENABLE_OVS_DEBUG=1
+++++ dirname /root/ovs-tests/ovs-dpdk-tests/common-dpdk.sh
++++ cd /root/ovs-tests/ovs-dpdk-tests
++++ pwd
+++ DPDK_DIR=/root/ovs-tests/ovs-dpdk-tests
+++ . /root/ovs-tests/ovs-dpdk-tests/../common.sh
++++ __argv0=/root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh
++++ '[' /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh == -bash -o /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh == /bin/bash ']'
+++++ basename /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh
++++ TESTNAME=test-ovs-dpdk-bond-port-ping.sh
++++++ dirname /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh
+++++ cd /root/ovs-tests/ovs-dpdk-tests
+++++ pwd
++++ TESTDIR=/root/ovs-tests/ovs-dpdk-tests
++++++ dirname /root/ovs-tests/ovs-dpdk-tests/../common.sh
+++++ cd /root/ovs-tests/ovs-dpdk-tests/..
+++++ pwd
++++ DIR=/root/ovs-tests
++++ SET_MACS=/root/ovs-tests/set-macs.sh
++++ SOS_REPORT_COLLECTOR=/.autodirect/net_linux_verification/release/doca/scripts/collect_sos_report.sh
++++ COREDUMP_PATH=/.autodirect/net_linux_verification/release/doca/coredumps
++++ OVS_MEMORY=/root/ovs-tests/ovs-memory.sh
++++ : /workspace/ovs-memory.csv
++++ OVS_VSCTL_TIMEOUT=10
++++ CONNECT_TIMEOUT=3
++++ COLOR0='\033['
++++ NOCOLOR='\033[0;0m'
++++ RED='\033[0;31m'
++++ GREEN='\033[0;32m'
++++ YELLOW='\033[0;33m'
++++ CYAN='\033[0;36m'
++++ GRAY='\033[0;37m'
++++ BLUE='\033[0;34m'
++++ BLUE_BOLD='\033[0;94m'
++++ TEST_FAILED=0
++++ ERRMSG=
++++ VENDOR_MELLANOX=0x15b3
++++ declare -A PCI_MAP
++++ declare -A TRAFFIC_INFO
++++ devlink_compat=0
++++ __ignore_errors=0
++++ PF_IN_NS=
++++ ovs_log_path=/var/log/openvswitch/ovs-vswitchd.log
++++ kmemleak_sysfs=/sys/kernel/debug/kmemleak
++++ IS_BF_HOST=
++++ __foo_copied=()
++++ __FOO=/tmp/foo.sh
++++ __USING_REMOTE_SERVER=0
++++ __expected_error_msgs=
++++ OVS_CTL=/usr/share/openvswitch/scripts/ovs-ctl
++++ OVS_PID=
++++ __ovs_version_printed=0
++++ __ovs_log_levels=
++++ __ovs_used=0
++++ USE_OPENIBD=1
++++ __probe_fs=
++++ __autoprobe=0
++++ __run_sos_collector_once=1
++++ RM_STATUS_CLOSED=5
++++ RM_STATUS_REJECTED=6
++++ RM_STATUS_WONT_FIX=11
++++ RM_STATUS_RELEASE_NOTES=14
++++ RM_STATUS_FIXED=16
++++ RM_STATUS_CLOSED_REJECTED=38
++++ RM_STATUS_CLOSED_EXTERNAL=74
++++ RM_STATUS_LIST_CLOSED=$'5 6\n                       16 38 74'
++++ __lag_res_alloc_mode=0
++++ __lag_res_alloc_changed=0
++++ __lag_port_select_mode=hash
++++ __lag_port_select_mode_changed=0
++++ [[ test-ovs-dpdk-bond-port-ping.sh == common\.sh ]]
++++ '[' test-ovs-dpdk-bond-port-ping.sh == . ']'
++++ __common_main
++++ '[' '' == -h ']'
++++ '[' '' == --help ']'
++++ '[' '' == 1 ']'
++++ __COMMON_SH=1
++++ '[' X == X ']'
++++ title_test_name test-ovs-dpdk-bond-port-ping.sh
++++ title_box 'TEST test-ovs-dpdk-bond-port-ping.sh' '\033[0;33m'
++++ local 'title=TEST test-ovs-dpdk-bond-port-ping.sh'
++++ local 'color=\033[0;33m'
++++ local 'tmp=## TEST test-ovs-dpdk-bond-port-ping.sh ##'
++++ local count=42
+++++ printf '%*s' 42
+++++ tr ' ' '#'
++++ local sep=##########################################
++++ echo -e $'Start test\n\\033[0;33m##########################################\\033[0;0m\n\\033[0;33m## TEST test-ovs-dpdk-bond-port-ping.sh ##\\033[0;0m\n\\033[0;33m##########################################\\033[0;0m'
++++ kmsg $'Start test\n##########################################\n## TEST test-ovs-dpdk-bond-port-ping.sh ##\n##########################################'
++++ local $'m=Start test\n##########################################\n## TEST test-ovs-dpdk-bond-port-ping.sh ##\n##########################################'
++++ '[' -w /dev/kmsg ']'
++++ echo -e $':test: Start test\n##########################################\n## TEST test-ovs-dpdk-bond-port-ping.sh ##\n##########################################'
++++ start_test_timestamp
++++ sleep 1
+Start test
+[0;33m##########################################[0;0m
+[0;33m## TEST test-ovs-dpdk-bond-port-ping.sh ##[0;0m
+[0;33m##########################################[0;0m
+++++ date +%s
++++ _check_start_ts=1794440982
+++++ get_date_time
+++++ date '+%Y-%m-%d %H:%M:%S'
++++ _check_start_ts_full='2026-11-11 23:49:42'
++++ __load_config
++++ local conf
++++ '[' -n /root/ovs-tests/lab-config.sh ']'
++++ '[' -f /root/ovs-tests/lab-config.sh ']'
++++ conf=/root/ovs-tests/lab-config.sh
++++ '[' -n /root/ovs-tests/lab-config.sh ']'
++++ echo 'Loading config /root/ovs-tests/lab-config.sh'
++++ . /root/ovs-tests/lab-config.sh
+++++ NIC=p0
+++++ NIC2=p1
+++++ VF=enp9s0f0v0
+++++ VF1=enp9s0f0v0
+++++ VF2=enp9s0f0v1
+++++ BF_NIC=p0
+++++ BF_NIC2=p1
+++++ BF_IP=bf-local
+++++ REMOTE_SERVER=10.89.81.2
+++++ REMOTE_BF_IP=10.89.81.4
+++++ REMOTE_NIC=p0
+Loading config /root/ovs-tests/lab-config.sh
+++++ REMOTE_NIC2=p1
+++++ REMOTE_BF_NIC=p0
+++++ REMOTE_BF_NIC2=p1
+++++ REP=eth0
+++++ REP2=eth1
+++++ DOCA=1
+++++ DPDK=1
+++++ B2B=1
+++++ DEVLINK_COMPAT=0
+++++ ENABLE_OVS_DEBUG=0
+++++ ENABLE_SOS_COLLECTOR=0
+++++ SKIP_CORE_DUMP_COLLECT=1
+++++ ENABLE_OVS_LOG_DUMP=0
+++++ declare -F __foo_copy
+++++ declare -F __vmctl_upstream_foo_copy
++++++ declare -f __foo_copy
+++++ __VMCTL_FOO_BODY=$'__foo_copy () \n{ \n    if [[ "${__foo_copied[@]}" =~ $remote ]]; then\n        return;\n    fi;\n    local i;\n    for i in _longopt _parse_help _parse_usage;\n    do\n        unset -f $i;\n    done;\n    declare -p PCI_MAP > $__FOO;\n    declare -p TRAFFIC_INFO >> $__FOO;\n    set | grep -Ev "^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)" >> $__FOO;\n    echo ". /etc/os-release" >> $__FOO;\n    scp2 $__FOO $remote:/tmp/;\n    __foo_copied+=($remote)\n}'
+++++ eval $'__vmctl_upstream_foo_copy () \n{ \n    if [[ "${__foo_copied[@]}" =~ $remote ]]; then\n        return;\n    fi;\n    local i;\n    for i in _longopt _parse_help _parse_usage;\n    do\n        unset -f $i;\n    done;\n    declare -p PCI_MAP > $__FOO;\n    declare -p TRAFFIC_INFO >> $__FOO;\n    set | grep -Ev "^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)" >> $__FOO;\n    echo ". /etc/os-release" >> $__FOO;\n    scp2 $__FOO $remote:/tmp/;\n    __foo_copied+=($remote)\n}'
+++++ unset __VMCTL_FOO_BODY
+++++ declare -F __vmctl_upstream_foo_copy
++++ warn_if_redmine_bug_is_open
++++ local issues=
++++ local i
++++ local p=0
++++ '[' -z '' ']'
+++++ head -n50 /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh
+++++ grep '^#'
+++++ cut -d# -f2
+++++ grep -o 'Bug SW #[0-9]\+'
++++ issues=$'3851918\n3852227'
++++ for i in $issues
++++ redmine_info 3851918
++++ local id=3851918
++++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
++++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
++++ return
++++ redmine_bug_is_open
++++ local i
++++ '[' '' = '' ']'
++++ return 1
++++ for i in $issues
++++ redmine_info 3852227
++++ local id=3852227
++++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
++++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
++++ return
++++ redmine_bug_is_open
++++ local i
++++ '[' '' = '' ']'
++++ return 1
++++ '[' 0 -eq 1 ']'
++++ trap __trapped_int_cleanup INT
++++ __setup_common
++++ '[' -f /etc/os-release ']'
++++ . /etc/os-release
+++++ PRETTY_NAME='Ubuntu 26.04.1 LTS'
+++++ NAME=Ubuntu
+++++ VERSION_ID=26.04
+++++ VERSION='26.04.1 LTS (Resolute Raccoon)'
+++++ VERSION_CODENAME=resolute
+++++ ID=ubuntu
+++++ ID_LIKE=debian
+++++ HOME_URL=https://www.ubuntu.com/
+++++ SUPPORT_URL=https://help.ubuntu.com/
+++++ BUG_REPORT_URL=https://bugs.launchpad.net/ubuntu/
+++++ PRIVACY_POLICY_URL=https://www.ubuntu.com/legal/terms-and-policies/privacy-policy
+++++ UBUNTU_CODENAME=resolute
+++++ LOGO=ubuntu-logo
++++ ANSI_COLOR0='\033[m'
++++ '[' -n 'Ubuntu 26.04.1 LTS' ']'
++++ kmsg Ubuntu 26.04.1 LTS
++++ local 'm=Ubuntu 26.04.1 LTS'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: Ubuntu 26.04.1 LTS'
++++ echo -e '\033[mUbuntu 26.04.1 LTS\033[0;0m'
++++ date
+[mUbuntu 26.04.1 LTS[0;0m
+Wed Nov 11 23:49:42 UTC 2026
+++++ uname -nsrp
+Linux vm-library-root 7.0.0-43-generic unknown
++++ log Linux vm-library-root 7.0.0-43-generic unknown
++++ echo Linux vm-library-root 7.0.0-43-generic unknown
++++ kmsg Linux vm-library-root 7.0.0-43-generic unknown
++++ local 'm=Linux vm-library-root 7.0.0-43-generic unknown'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: Linux vm-library-root 7.0.0-43-generic unknown'
++++ require_interfaces NIC NIC2
++++ local i
++++ local net
++++ for i in $@
++++ net=p0
++++ '[' -z p0 ']'
++++ is_bf_host
++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++ [[ -n bf-local ]]
++++ on_bf_exec '[ -e /sys/class/net/p0 ]'
++++ __on_remote_exec bf-local '[ -e /sys/class/net/p0 ]'
++++ local remote=bf-local
++++ __foo_copy
++++ __foo_copied=()
++++ local -a __foo_copied
++++ __vmctl_upstream_foo_copy
++++ [[ '' =~ bf-local ]]
++++ local i
++++ for i in _longopt _parse_help _parse_usage
++++ unset -f _longopt
++++ for i in _longopt _parse_help _parse_usage
++++ unset -f _parse_help
++++ for i in _longopt _parse_help _parse_usage
++++ unset -f _parse_usage
++++ declare -p PCI_MAP
++++ declare -p TRAFFIC_INFO
++++ set
++++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++++ echo '. /etc/os-release'
++++ scp2 /tmp/foo.sh bf-local:/tmp/
++++ scp -q -o ConnectTimeout=3 /tmp/foo.sh bf-local:/tmp/
++++ __foo_copied+=($remote)
++++ ssh2 bf-local '. /tmp/foo.sh; [ -e /sys/class/net/p0 ]'
++++ __USING_REMOTE_SERVER=1
++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '. /tmp/foo.sh; [ -e /sys/class/net/p0 ]'
++++ local rc=0
++++ '[' 0 -eq 255 ']'
++++ return 0
++++ continue
++++ for i in $@
++++ net=p1
++++ '[' -z p1 ']'
++++ is_bf_host
++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++ [[ -n bf-local ]]
++++ on_bf_exec '[ -e /sys/class/net/p1 ]'
++++ __on_remote_exec bf-local '[ -e /sys/class/net/p1 ]'
++++ local remote=bf-local
++++ __foo_copy
++++ __foo_copied=()
++++ local -a __foo_copied
++++ __vmctl_upstream_foo_copy
++++ [[ '' =~ bf-local ]]
++++ local i
++++ for i in _longopt _parse_help _parse_usage
++++ unset -f _longopt
++++ for i in _longopt _parse_help _parse_usage
++++ unset -f _parse_help
++++ for i in _longopt _parse_help _parse_usage
++++ unset -f _parse_usage
++++ declare -p PCI_MAP
++++ declare -p TRAFFIC_INFO
++++ set
++++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++++ echo '. /etc/os-release'
++++ scp2 /tmp/foo.sh bf-local:/tmp/
++++ scp -q -o ConnectTimeout=3 /tmp/foo.sh bf-local:/tmp/
++++ __foo_copied+=($remote)
++++ ssh2 bf-local '. /tmp/foo.sh; [ -e /sys/class/net/p1 ]'
++++ __USING_REMOTE_SERVER=1
++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '. /tmp/foo.sh; [ -e /sys/class/net/p1 ]'
++++ local rc=0
++++ '[' 0 -eq 255 ']'
++++ return 0
++++ continue
++++ require_cmd lspci ethtool tc bc jq
++++ local i
++++ for i in $@
+++++ which lspci
++++ for i in $@
+++++ which ethtool
++++ for i in $@
+++++ which tc
++++ for i in $@
+++++ which bc
++++ for i in $@
+++++ which jq
++++ fail_if_err
++++ local 'm=TEST FAILED'
++++ '[' 0 '!=' 0 ']'
++++ bf_wrap 'ulimit -c unlimited ; sysctl -w fs.suid_dumpable=1'
++++ eval 'ulimit -c unlimited ; sysctl -w fs.suid_dumpable=1'
+++++ ulimit -c unlimited
+++++ sysctl -w fs.suid_dumpable=1
+fs.suid_dumpable = 1
+++++ readlink -f /sys/class/net/p0/../../
++++ sysfs_pci_device=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0
++++ SRIOV_NUMVFS_NIC=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs
+++++ readlink -f /sys/class/net/p1/../../
++++ sysfs_pci_device2=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.1
++++ SRIOV_NUMVFS_NIC2=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.1/sriov_numvfs
++++++ readlink /sys/class/net/p0/device
+++++ basename ../../../0000:09:00.0
++++ PCI=0000:09:00.0
++++++ readlink /sys/class/net/p1/device
+++++ basename ../../../0000:09:00.1
++++ PCI2=0000:09:00.1
++++ PCI_MAP=([$NIC]=$PCI [$NIC2]=$PCI2)
+++++ cat /sys/class/net/p0/device/device
++++ DEVICE=0xa2df
+++++ printf %d 0xa2df
++++ PCI_DEVICE_NUM=41695
+++++ get_nic_fw p0
+++++ grep firmware-version
+++++ ethtool -i p0
+++++ awk '{print $2}'
++++ FW=0.0.0000
++++ __get_device_name
++++ device_name=NA
++++ short_device_name=NA
+++++ lspci -s 0000:09:00.0
+++++ tr -d ']'
+++++ cut '-d[' -f2
++++ local 'tmp=BlueField-4 integrated network controller'
++++ [[ BlueField-4 integrated network controller == *BlueField\-2* ]]
++++ [[ BlueField-4 integrated network controller == *BlueField\-3* ]]
++++ '[' -n 'BlueField-4 integrated network controller' ']'
++++ device_name='BlueField-4 integrated network controller'
+++++ echo BlueField-4 integrated network controller
+++++ tr '[:upper:]' '[:lower:]'
+++++ sed -e s/connectx-/cx/ -e 's/ //g'
++++ short_device_name=bluefield-4integratednetworkcontroller
++++ '[' bluefield-4integratednetworkcontroller == cx5ex ']'
++++ __get_pci_device_name
++++ pci_device_name=NA
++++ '[' bluefield-4integratednetworkcontroller == cx5 ']'
++++ '[' bluefield-4integratednetworkcontroller == cx6 ']'
++++ '[' bluefield-4integratednetworkcontroller == cx6lx ']'
++++ '[' bluefield-4integratednetworkcontroller == cx6dx ']'
++++ '[' bluefield-4integratednetworkcontroller == cx7 ']'
++++ status='NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller'
++++ log NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
++++ echo NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
++++ kmsg NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
++++ local 'm=NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller'
++++ reset_is_bf_host
++++ IS_BF_HOST=
++++ is_bf_host
++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++ [[ -n bf-local ]]
++++ . /root/ovs-tests/common-bf.sh
+++++ __setup_common_bf
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
++++++ bf_wrap 'basename $(readlink /sys/class/net/p0/device)'
++++++ is_bf_host
++++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++++ [[ -n bf-local ]]
++++++ on_bf 'basename $(readlink /sys/class/net/p0/device)'
++++++ __on_remote bf-local 'basename $(readlink /sys/class/net/p0/device)'
++++++ local remote=bf-local
++++++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; basename $(readlink /sys/class/net/p0/device)'
++++++ __USING_REMOTE_SERVER=1
++++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; basename $(readlink /sys/class/net/p0/device)'
++++++ local rc=0
++++++ '[' 0 -eq 255 ']'
++++++ return 0
+++++ BF_PCI=0000:08:00.0
++++++ bf_wrap 'basename $(readlink /sys/class/net/p1/device)'
++++++ is_bf_host
++++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++++ [[ -n bf-local ]]
++++++ on_bf 'basename $(readlink /sys/class/net/p1/device)'
++++++ __on_remote bf-local 'basename $(readlink /sys/class/net/p1/device)'
++++++ local remote=bf-local
++++++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; basename $(readlink /sys/class/net/p1/device)'
++++++ __USING_REMOTE_SERVER=1
++++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; basename $(readlink /sys/class/net/p1/device)'
++++++ local rc=0
++++++ '[' 0 -eq 255 ']'
++++++ return 0
+++++ BF_PCI2=0000:08:00.1
+++++ bf_wrap $'\n        source /etc/os-release\n        echo -e "ARM \\033[m${PRETTY_NAME}\\033[0;0m"\n        uname -a\n    '
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
+++++ on_bf $'\n        source /etc/os-release\n        echo -e "ARM \\033[m${PRETTY_NAME}\\033[0;0m"\n        uname -a\n    '
+++++ __on_remote bf-local $'\n        source /etc/os-release\n        echo -e "ARM \\033[m${PRETTY_NAME}\\033[0;0m"\n        uname -a\n    '
+++++ local remote=bf-local
+++++ ssh2 bf-local $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; \n        source /etc/os-release\n        echo -e "ARM \\033[m${PRETTY_NAME}\\033[0;0m"\n        uname -a\n    '
+++++ __USING_REMOTE_SERVER=1
+++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; \n        source /etc/os-release\n        echo -e "ARM \\033[m${PRETTY_NAME}\\033[0;0m"\n        uname -a\n    '
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+++++ local rc=0
+++++ '[' 0 -eq 255 ']'
+++++ return 0
+++++ echo 'ARM NIC p0 PCI 0000:08:00.0'
+ARM NIC p0 PCI 0000:08:00.0
++++ is_bf
++++ [[ -e /sys/bus/pci/devices/0000:08:00.0 ]]
++++ print_mlnx_ofed_version
++++ is_ofed
++++ modprobe -q mlx_compat
++++ return 1
++++ is_bf_host
++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++ [[ -n bf-local ]]
+++++ bf_wrap modinfo --field version mlx5_core
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
+++++ on_bf modinfo --field version mlx5_core
+++++ __on_remote bf-local modinfo --field version mlx5_core
+++++ local remote=bf-local
+++++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; modinfo' --field version mlx5_core
+++++ __USING_REMOTE_SERVER=1
+++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; modinfo' --field version mlx5_core
+++++ local rc=0
+++++ '[' 0 -eq 255 ']'
+++++ return 0
++++ local ofed_version=
++++ '[' -z '' ']'
+++++ bf_wrap ofed_info -s
+++++ tr -d :
++++ ofed_version=
++++ log 'MLNX_OFED '
++++ echo MLNX_OFED
++++ kmsg MLNX_OFED
++++ local m=MLNX_OFED
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: MLNX_OFED'
+MLNX_OFED
+Using devlink compat 0
++++ __test_for_devlink_compat
++++ local pci=0000:09:00.0
++++ is_bf_host
++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++ [[ -n bf-local ]]
++++ pci=0000:08:00.0
++++ __devlink_compat_dir='/sys/class/net/$nic/compat/devlink'
++++ '[' -n 0 ']'
++++ devlink_compat=0
++++ log 'Using devlink compat 0'
++++ echo Using devlink compat 0
++++ kmsg Using devlink compat 0
++++ local 'm=Using devlink compat 0'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: Using devlink compat 0'
++++ setup_expected_steering_mode
++++ '[' -z '' ']'
++++ show_current_steering_mode
+++++ get_pf_pci
+++++ local pci=0000:09:00.0
+++++ is_bf
+++++ [[ -e /sys/bus/pci/devices/0000:08:00.0 ]]
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
+++++ pci=0000:08:00.0
+++++ echo 0000:08:00.0
++++ local pci=0000:08:00.0
+++++ get_pf_pci2
+++++ local pci=0000:09:00.1
+++++ is_bf
+++++ [[ -e /sys/bus/pci/devices/0000:08:00.0 ]]
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
+++++ pci=0000:08:00.1
+++++ echo 0000:08:00.1
++++ local pci2=0000:08:00.1
+++++ get_flow_steering_mode 0000:08:00.0
+++++ local pci=0000:08:00.0
+++++ '[' 0 -lt 1 ']'
+++++ __devlink dev param show pci/0000:08:00.0 name flow_steering_mode
+++++ grep 'runtime value'
++++++ get_exec_pf_in_ns
++++++ get_exec_ns
++++++ local ns=
++++++ local exec_ns
++++++ '[' -n '' ']'
++++++ echo
+++++ bf_wrap devlink dev param show pci/0000:08:00.0 name flow_steering_mode
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
+++++ on_bf devlink dev param show pci/0000:08:00.0 name flow_steering_mode
+++++ awk '{print $NF}'
+++++ __on_remote bf-local devlink dev param show pci/0000:08:00.0 name flow_steering_mode
+++++ local remote=bf-local
+++++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; devlink' dev param show pci/0000:08:00.0 name flow_steering_mode
+++++ __USING_REMOTE_SERVER=1
+++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; devlink' dev param show pci/0000:08:00.0 name flow_steering_mode
+++++ local rc=0
+++++ '[' 0 -eq 255 ']'
+++++ return 0
++++ local mode1=dmfs
+++++ get_flow_steering_mode 0000:08:00.1
+++++ local pci=0000:08:00.1
+++++ '[' 0 -lt 1 ']'
+++++ __devlink dev param show pci/0000:08:00.1 name flow_steering_mode
+++++ grep 'runtime value'
++++++ get_exec_pf_in_ns
++++++ get_exec_ns
++++++ local ns=
++++++ local exec_ns
++++++ '[' -n '' ']'
++++++ echo
+++++ bf_wrap devlink dev param show pci/0000:08:00.1 name flow_steering_mode
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
+++++ awk '{print $NF}'
+++++ on_bf devlink dev param show pci/0000:08:00.1 name flow_steering_mode
+++++ __on_remote bf-local devlink dev param show pci/0000:08:00.1 name flow_steering_mode
+++++ local remote=bf-local
+++++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; devlink' dev param show pci/0000:08:00.1 name flow_steering_mode
+++++ __USING_REMOTE_SERVER=1
+++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; devlink' dev param show pci/0000:08:00.1 name flow_steering_mode
+++++ local rc=0
+++++ '[' 0 -eq 255 ']'
+++++ return 0
+Flow steering mode for 0000:08:00.0 is dmfs
++++ local mode2=dmfs
++++ '[' -n dmfs ']'
++++ log 'Flow steering mode for 0000:08:00.0 is dmfs'
++++ echo Flow steering mode for 0000:08:00.0 is dmfs
++++ kmsg Flow steering mode for 0000:08:00.0 is dmfs
++++ local 'm=Flow steering mode for 0000:08:00.0 is dmfs'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: Flow steering mode for 0000:08:00.0 is dmfs'
++++ log 'Flow steering mode for 0000:08:00.1 is dmfs'
++++ echo Flow steering mode for 0000:08:00.1 is dmfs
++++ kmsg Flow steering mode for 0000:08:00.1 is dmfs
++++ local 'm=Flow steering mode for 0000:08:00.1 is dmfs'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: Flow steering mode for 0000:08:00.1 is dmfs'
++++ return
+Flow steering mode for 0000:08:00.1 is dmfs
++++ setup_iptables_legacy
++++ '[' -f /usr/sbin/iptables-legacy ']'
++++ update-alternatives --list
++++ grep -w iptables
++++ grep -q legacy
++++ update-alternatives --set iptables /usr/sbin/iptables-legacy
++++ clear_warn_once
++++ local fs=/sys/kernel/debug/clear_warn_once
++++ '[' -w /sys/kernel/debug/clear_warn_once ']'
++++ echo 1
++++ kmemleak_scan_per_test
++++ '[' '' == 1 ']'
++++ return 1
++++ __set_testpmd
++++ '[' -x /opt/mellanox/dpdk/bin/dpdk-testpmd ']'
++++ testpmd=/opt/mellanox/dpdk/bin/dpdk-testpmd
++++ set_ovs_debug_logs
++++ '[' 1 == 1 ']'
++++ bf_wrap 'test -f /var/log/openvswitch/ovs-vswitchd.log && echo > /var/log/openvswitch/ovs-vswitchd.log'
++++ is_bf_host
++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++ [[ -n bf-local ]]
++++ on_bf 'test -f /var/log/openvswitch/ovs-vswitchd.log && echo > /var/log/openvswitch/ovs-vswitchd.log'
++++ __on_remote bf-local 'test -f /var/log/openvswitch/ovs-vswitchd.log && echo > /var/log/openvswitch/ovs-vswitchd.log'
++++ local remote=bf-local
++++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; test -f /var/log/openvswitch/ovs-vswitchd.log && echo > /var/log/openvswitch/ovs-vswitchd.log'
++++ __USING_REMOTE_SERVER=1
++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; test -f /var/log/openvswitch/ovs-vswitchd.log && echo > /var/log/openvswitch/ovs-vswitchd.log'
++++ local rc=0
++++ '[' 0 -eq 255 ']'
++++ return 0
++++ local lvl
++++ '[' 1 '!=' 1 ']'
++++ '[' 0 == 1 ']'
++++ ovs_set_log_levels
++++ __ovs_log_levels=
++++ check_ovs_asan
+++++ bf_wrap 'nm /usr/sbin/ovs-vswitchd 2>/dev/null && nm -D /usr/sbin/ovs-vswitchd 2>/dev/null'
+++++ is_bf_host
+++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++++ [[ -n bf-local ]]
+++++ on_bf 'nm /usr/sbin/ovs-vswitchd 2>/dev/null && nm -D /usr/sbin/ovs-vswitchd 2>/dev/null'
+++++ __on_remote bf-local 'nm /usr/sbin/ovs-vswitchd 2>/dev/null && nm -D /usr/sbin/ovs-vswitchd 2>/dev/null'
+++++ local remote=bf-local
+++++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; nm /usr/sbin/ovs-vswitchd 2>/dev/null && nm -D /usr/sbin/ovs-vswitchd 2>/dev/null'
+++++ __USING_REMOTE_SERVER=1
+++++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; nm /usr/sbin/ovs-vswitchd 2>/dev/null && nm -D /usr/sbin/ovs-vswitchd 2>/dev/null'
+++++ grep -E '(__sanitizer_syscall_|__asan_init)'
+++++ wc -l
+++++ local rc=0
+++++ '[' 0 -eq 255 ']'
+++++ return 0
++++ local count=0
++++ '[' 0 -gt 0 ']'
++++ check_simx
++++ lspci -s 0000:09:00.0 -vvv
++++ grep -q SimX
++++ simx_append_log '# TEST test-ovs-dpdk-bond-port-ping.sh #'
++++ local simx_write_str=/workspace/simx/simx_tools/simx_write_str.py
++++ '[' '!' -f /workspace/simx/simx_tools/simx_write_str.py ']'
++++ return
++++ is_simx
++++ '[' '' == 1 ']'
++++ return 1
++++ is_lockdep_enabled
++++ '[' -f /proc/config.gz ']'
++++ return 1
++++ add_expected_error_for_issue 3944219 'mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*'
++++ local issue_id=3944219
++++ local 'message=mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*'
++++ redmine_info 3944219
++++ local id=3944219
++++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
++++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
++++ return
++++ redmine_bug_is_open_or_err
++++ '[' -z ']'
++++ return 0
++++ add_expected_error_msg 'mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*'
++++ local 'm=mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*'
++++ __expected_error_msgs+='|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*'
++++ add_expected_error_for_issue 4035785 'doca_offload_entry_process.*del aux'
++++ local issue_id=4035785
++++ local 'message=doca_offload_entry_process.*del aux'
++++ redmine_info 4035785
++++ local id=4035785
++++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
++++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
++++ return
++++ redmine_bug_is_open_or_err
++++ '[' -z ']'
++++ return 0
++++ add_expected_error_msg 'doca_offload_entry_process.*del aux'
++++ local 'm=doca_offload_entry_process.*del aux'
++++ __expected_error_msgs+='|doca_offload_entry_process.*del aux'
++++ add_expected_error_msg 'dump_create: failed to get ifindex for .*: No such device'
++++ local 'm=dump_create: failed to get ifindex for .*: No such device'
++++ __expected_error_msgs+='|dump_create: failed to get ifindex for .*: No such device'
++++ is_upstream
+++++ uname -r
++++ [[ 7.0.0-43-generic == *upstream* ]]
+++++ uname -r
++++ [[ 7.0.0-43-generic == *linust* ]]
+++++ ofed_info -s
++++ [[ '' == *upstream* ]]
++++ return 1
++++ add_expected_bf_error_for_issue 3883402 eal_memalloc_alloc_seg_bulk
++++ is_bf_host
++++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++++ [[ -n bf-local ]]
++++ add_expected_error_for_issue 3883402 eal_memalloc_alloc_seg_bulk
++++ local issue_id=3883402
++++ local message=eal_memalloc_alloc_seg_bulk
++++ redmine_info 3883402
++++ local id=3883402
++++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
++++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
++++ return
++++ redmine_bug_is_open_or_err
++++ '[' -z ']'
++++ return 0
++++ add_expected_error_msg eal_memalloc_alloc_seg_bulk
++++ local m=eal_memalloc_alloc_seg_bulk
++++ __expected_error_msgs+='|eal_memalloc_alloc_seg_bulk'
++++ check_for_local_ethaddr p0
++++ local nic=p0
+++++ cat /sys/class/net/p0/address
++++ local addr=02:00:00:04:91:01
+++++ cat /sys/class/net/p0/address
+++++ cut -d: -f1
++++ local ea0=0x02
++++ local is_local=2
++++ '[' 2 '!=' 0 ']'
++++ warn 'Mac address of p0 02:00:00:04:91:01 is a local address.'
++++ echo -e '\033[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.\033[0;0m'
++++ kmsg 'WARN: Mac address of p0 02:00:00:04:91:01 is a local address.'
++++ local 'm=WARN: Mac address of p0 02:00:00:04:91:01 is a local address.'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: WARN: Mac address of p0 02:00:00:04:91:01 is a local address.'
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
++++ check_for_local_ethaddr p1
++++ local nic=p1
+++++ cat /sys/class/net/p1/address
++++ local addr=02:00:00:04:91:41
+++++ cat /sys/class/net/p1/address
+++++ cut -d: -f1
++++ local ea0=0x02
++++ local is_local=2
++++ '[' 2 '!=' 0 ']'
++++ warn 'Mac address of p1 02:00:00:04:91:41 is a local address.'
++++ echo -e '\033[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.\033[0;0m'
++++ kmsg 'WARN: Mac address of p1 02:00:00:04:91:41 is a local address.'
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
++++ local 'm=WARN: Mac address of p1 02:00:00:04:91:41 is a local address.'
++++ '[' -w /dev/kmsg ']'
++++ echo -e ':test: WARN: Mac address of p1 02:00:00:04:91:41 is a local address.'
++++ __setup_clean
++++ local n
++++ for n in $NIC $NIC2 $VF $VF2 $REP $REP2
++++ '[' -e /sys/class/net/p0 ']'
++++ reset_tc p0
++++ local nic1
++++ for nic1 in $@
++++ ethtool_hw_tc_offload p0
++++ local nic=p0
++++ ethtool -K p0 hw-tc-offload on
++++ tc qdisc del dev p0 ingress
++++ tc qdisc add dev p0 ingress
++++ ip address flush dev p0
++++ ip -6 address flush dev p0
++++ for n in $NIC $NIC2 $VF $VF2 $REP $REP2
++++ '[' -e /sys/class/net/p1 ']'
++++ reset_tc p1
++++ local nic1
++++ for nic1 in $@
++++ ethtool_hw_tc_offload p1
++++ local nic=p1
++++ ethtool -K p1 hw-tc-offload on
++++ tc qdisc del dev p1 ingress
++++ tc qdisc add dev p1 ingress
++++ ip address flush dev p1
++++ ip -6 address flush dev p1
++++ for n in $NIC $NIC2 $VF $VF2 $REP $REP2
++++ '[' -e /sys/class/net/enp9s0f0v0 ']'
++++ reset_tc enp9s0f0v0
++++ local nic1
++++ for nic1 in $@
++++ ethtool_hw_tc_offload enp9s0f0v0
++++ local nic=enp9s0f0v0
++++ ethtool -K enp9s0f0v0 hw-tc-offload on
++++ tc qdisc del dev enp9s0f0v0 ingress
++++ true
++++ tc qdisc add dev enp9s0f0v0 ingress
++++ ip address flush dev enp9s0f0v0
++++ ip -6 address flush dev enp9s0f0v0
++++ for n in $NIC $NIC2 $VF $VF2 $REP $REP2
++++ '[' -e /sys/class/net/enp9s0f0v1 ']'
++++ reset_tc enp9s0f0v1
++++ local nic1
++++ for nic1 in $@
++++ ethtool_hw_tc_offload enp9s0f0v1
++++ local nic=enp9s0f0v1
++++ ethtool -K enp9s0f0v1 hw-tc-offload on
++++ tc qdisc del dev enp9s0f0v1 ingress
++++ true
++++ tc qdisc add dev enp9s0f0v1 ingress
++++ ip address flush dev enp9s0f0v1
++++ ip -6 address flush dev enp9s0f0v1
++++ for n in $NIC $NIC2 $VF $VF2 $REP $REP2
++++ '[' -e /sys/class/net/eth0 ']'
++++ for n in $NIC $NIC2 $VF $VF2 $REP $REP2
++++ '[' -e /sys/class/net/eth1 ']'
+++ . /root/ovs-tests/ovs-dpdk-tests/common-tunnel.sh
++++ LOCAL_TUN_IP=7.7.7.7
++++ REMOTE_TUNNEL_IP=7.7.7.8
++++ LOCAL_TUN_IP2=8.8.8.7
++++ REMOTE_TUNNEL_IP2=8.8.8.8
++++ IPV6_LOCAL_TUNNEL_IP=2001:192:168:222::64
++++ IPV6_REMOTE_TUNNEL_IP=2001:192:168:222::65
++++ TUNNEL_ID=42
++++ TUNNEL_DEV=tunnel1
++++ TUNNEL_ID2=43
++++ TUNNEL_DEV2=tunnel2
++++ TCGRE=/root/ovs-tests/ovs-dpdk-tests/tcgre.sh
++++ __entropy=0
++++ __entropy_remote=0
+++ . /root/ovs-tests/ovs-dpdk-tests/common-testing.sh
++++ LOCAL_IP=1.1.1.7
++++ REMOTE_IP=1.1.1.8
++++ LOCAL_IP2=2.2.2.7
++++ REMOTE_IP2=2.2.2.8
++++ LOCAL_IPV6=192:168:1:1::1
++++ REMOTE_IPV6=192:168:1:1::2
++++ REMOTE_IPV62=192:168:1:1::4
++++ p_server=/tmp/perf_server
++++ p_client=/tmp/perf_client
++++ p_scapy=/tmp/tcpdump
++++ num_connections=5
++++ iperf_cmd=iperf3
++++ roce_cmd=/usr/bin/ib_send_bw
+++ VDPA_DEV_NAME=eth2
+++ OFFLOAD_FILTER=offloaded:yes
+++ SLOW_PATH_TRAFFIC_PERCENTAGE=10
+++ is_doca
+++ '[' 1 == 1 ']'
+++ return 0
+++ DPDK_PORT_EXTRA_ARGS=dv_xmeta_en=4,dv_flow_en=2
+++ OFFLOAD_FILTER='offloaded:yes.*dp:doca'
+++ __setup_common_dpdk
+++ '[' 1 == 1 ']'
+++ DPDK=1
++++ get_port_from_pci 0000:09:00.0 0
++++ local pci=0000:09:00.0
++++ local rep=0
++++ local port=pf0
++++ '[' 0000:09:00.0 == 0000:09:00.1 ']'
++++ '[' 0000:09:00.0 == 0000:08:00.1 ']'
++++ port=pf0
++++ '[' -n 0 ']'
++++ port+=vf0
++++ echo pf0vf0
+++ IB_PF0_PORT0=pf0vf0
++++ get_port_from_pci 0000:09:00.0 1
++++ local pci=0000:09:00.0
++++ local rep=1
++++ local port=pf0
++++ '[' 0000:09:00.0 == 0000:09:00.1 ']'
++++ '[' 0000:09:00.0 == 0000:08:00.1 ']'
++++ port=pf0
++++ '[' -n 1 ']'
++++ port+=vf1
++++ echo pf0vf1
+++ IB_PF0_PORT1=pf0vf1
+++ add_expected_simx_error_for_issue 3792891 'ERR-CMD .*mlx5_cmdif_flow_table.c.*DEALLOC_FLOW_COUNTER: resource number .* is busy'
+++ is_simx
+++ '[' '' == 1 ']'
+++ return 1
+++ add_expected_simx_error_for_issue 3676766 'ERR-GENERAL .*mlx5_cmdif_rqt.c.*mlx5_opcode_MODIFY_RQT: assertion failed'
+++ is_simx
+++ '[' '' == 1 ']'
+++ return 1
+++ add_expected_simx_error_for_issue 3849379 'ERR-GENERAL .*mlx5_cmdif_rq.c.*mlx5_opcode_MODIFY_RQ: assertion failed'
+++ is_simx
+++ '[' '' == 1 ']'
+++ return 1
+++ add_expected_simx_error_for_issue 3849379 'ERR-GENERAL .*mlx5_cmdif_sq.c.*mlx5_opcode_MODIFY_SQ: assertion failed'
+++ is_simx
+++ '[' '' == 1 ']'
+++ return 1
+++ add_expected_simx_error_for_issue 3849479 'ERR-NIC .*mlx5_nic.c.*Failed to handle STC action offset'
+++ is_simx
+++ '[' '' == 1 ']'
+++ return 1
+++ add_expected_simx_error_for_issue 3867710 'QUERY_Q_COUNTER|failed reading stats on vport'
+++ is_simx
+++ '[' '' == 1 ']'
+++ return 1
+++ add_expected_simx_error_for_issue 3902234 'ERR-CMD.*mlx5_handle_insert_action.*Invalid headers after data insertion'
+++ is_simx
+++ '[' '' == 1 ']'
+++ return 1
+++ require_dpdk
+++ is_dpdk
+++ '[' 1 == 1 ']'
+++ return 0
+++ set_ovs_dpdk_debug_logs
+++ local log=/var/log/openvswitch/ovs-vswitchd.log
+++ '[' 0 '!=' 1 ']'
+++ return
+++ ignore_expected_dpdk_err_msg
+++ add_expected_error_msg '.*Failed to init debugfs files.*'
+++ local 'm=.*Failed to init debugfs files.*'
+++ __expected_error_msgs+='|.*Failed to init debugfs files.*'
+++ add_expected_error_msg 'mlx5_vdpa|netdev_dpdk_vdpa'
+++ local 'm=mlx5_vdpa|netdev_dpdk_vdpa'
+++ __expected_error_msgs+='|mlx5_vdpa|netdev_dpdk_vdpa'
+++ add_expected_error_for_issue 4040304 'sFlow id not found.'
+++ local issue_id=4040304
+++ local 'message=sFlow id not found.'
+++ redmine_info 4040304
+++ local id=4040304
+++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
+++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
+++ return
+++ redmine_bug_is_open_or_err
+++ '[' -z ']'
+++ return 0
+++ add_expected_error_msg 'sFlow id not found.'
+++ local 'm=sFlow id not found.'
+++ __expected_error_msgs+='|sFlow id not found.'
+++ add_expected_error_for_issue 4040316 'Invalid port_id=1024'
+++ local issue_id=4040316
+++ local 'message=Invalid port_id=1024'
+++ redmine_info 4040316
+++ local id=4040316
+++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
+++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
+++ return
+++ redmine_bug_is_open_or_err
+++ '[' -z ']'
+++ return 0
+++ add_expected_error_msg 'Invalid port_id=1024'
+++ local 'm=Invalid port_id=1024'
+++ __expected_error_msgs+='|Invalid port_id=1024'
+++ add_expected_error_for_issue 4040323 'Failed to get merged flow ufid'
+++ local issue_id=4040323
+++ local 'message=Failed to get merged flow ufid'
+++ redmine_info 4040323
+++ local id=4040323
+++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
+++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
+++ return
+++ redmine_bug_is_open_or_err
+++ '[' -z ']'
+++ return 0
+++ add_expected_error_msg 'Failed to get merged flow ufid'
+++ local 'm=Failed to get merged flow ufid'
+++ __expected_error_msgs+='|Failed to get merged flow ufid'
+++ add_expected_error_for_issue 4013548 'mlx5_net: Invalid SQ number.'
+++ local issue_id=4013548
+++ local 'message=mlx5_net: Invalid SQ number.'
+++ redmine_info 4013548
+++ local id=4013548
+++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
+++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
+++ return
+++ redmine_bug_is_open_or_err
+++ '[' -z ']'
+++ return 0
+++ add_expected_error_msg 'mlx5_net: Invalid SQ number.'
+++ local 'm=mlx5_net: Invalid SQ number.'
+++ __expected_error_msgs+='|mlx5_net: Invalid SQ number.'
+++ add_expected_error_for_issue 4013548 'Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0'
+++ local issue_id=4013548
+++ local 'message=Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0'
+++ redmine_info 4013548
+++ local id=4013548
+++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
+++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
+++ return
+++ redmine_bug_is_open_or_err
+++ '[' -z ']'
+++ return 0
+++ add_expected_error_msg 'Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0'
+++ local 'm=Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0'
+++ __expected_error_msgs+='|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0'
+++ add_expected_error_for_issue 4013548 'Failed to disables SQs on worker id 0'
+++ local issue_id=4013548
+++ local 'message=Failed to disables SQs on worker id 0'
+++ redmine_info 4013548
+++ local id=4013548
+++ local rm_key_path=/labhome/roid/scripts/redmine/redmine_key.txt
+++ '[' '!' -f /labhome/roid/scripts/redmine/redmine_key.txt ']'
+++ return
+++ redmine_bug_is_open_or_err
+++ '[' -z ']'
+++ return 0
+++ add_expected_error_msg 'Failed to disables SQs on worker id 0'
+++ local 'm=Failed to disables SQs on worker id 0'
+++ __expected_error_msgs+='|Failed to disables SQs on worker id 0'
+++ __ovs_e2e_cache_set=0
+++ __SKIP_CT_EST_RULE=0
+++ __found_ct_est_rule=0
+++ __ovs_ct_ct_nat_offload_set=0
+++ [[ test-ovs-dpdk-bond-port-ping.sh == common\-dpdk\.sh ]]
++ . /root/ovs-tests/ovs-dpdk-tests/../common-sf.sh
+++ devlink=devlink
+++ irq_reguest_debug_func=mlx5_irq_request
+++ __set_sf_cmd
+++ is_bf_host
+++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++ [[ -n bf-local ]]
+++ devlink=__mlxdevm
+++ __irq_reguest_debug_func
+++ local irq_req_cmd=mlx5_irqs_request_mask
+++ is_ofed
+++ modprobe -q mlx_compat
+++ return 1
+++ cat /sys/kernel/debug/dynamic_debug/control
+++ grep mlx5_irqs_request_mask
+++ [[ 1 -eq 0 ]]
+++ SF_DIRECTION_NETWORK=65536
+++ SF_DIRECTION_HOST=131072
+++ __common_sf_exec
+++ local __argv0=/root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh
+++ '[' /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh == -bash ']'
++++ basename /root/ovs-tests/ovs-dpdk-tests/test-ovs-dpdk-bond-port-ping.sh
+++ local COMMON_SF=test-ovs-dpdk-bond-port-ping.sh
+++ '[' test-ovs-dpdk-bond-port-ping.sh == common-sf.sh ']'
++ require_remote_server
++ '[' -z 10.89.81.2 ']'
++ '[' -z p0 ']'
++ log 'Remote server 10.89.81.2'
++ echo Remote server 10.89.81.2
++ kmsg Remote server 10.89.81.2
+Remote server 10.89.81.2
++ local 'm=Remote server 10.89.81.2'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: Remote server 10.89.81.2'
++ on_remote true
++ '[' -z 10.89.81.2 ']'
++ __on_remote 10.89.81.2 true
++ local remote=10.89.81.2
++ ssh2 10.89.81.2 '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; true'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; true'
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ print_remote_test_separator 10.89.81.2
++ local remote=10.89.81.2
++ local 'tmp=## TEST test-ovs-dpdk-bond-port-ping.sh REMOTE ##'
++ local count=49
+++ printf '%*s' 49
+++ tr ' ' '#'
++ local sep=#################################################
++ __on_remote 10.89.81.2 'echo -e "#################################################\n## TEST test-ovs-dpdk-bond-port-ping.sh REMOTE ##\n#################################################" >> /dev/kmsg'
++ local remote=10.89.81.2
++ ssh2 10.89.81.2 '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; echo -e "#################################################\n## TEST test-ovs-dpdk-bond-port-ping.sh REMOTE ##\n#################################################" >> /dev/kmsg'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; echo -e "#################################################\n## TEST test-ovs-dpdk-bond-port-ping.sh REMOTE ##\n#################################################" >> /dev/kmsg'
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ __USING_REMOTE_SERVER=1
++ enable_switchdev
++ local nic=p0
++ is_bf_host
++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++ [[ -n bf-local ]]
++ warn 'Changing eswitch mode to switchdev is not supported over bf host'
++ echo -e '\033[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host\033[0;0m'
++ kmsg 'WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ local 'm=WARN: Changing eswitch mode to switchdev is not supported over bf host'
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ return
++ trap cleanup EXIT
++ run
++ cleanup
++ clean_vf_lag
++ unbind_vfs p0
++ local nics=p0
++ local vfpci
++ local nic
++ local i
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.0
+++ ls -1d /sys/bus/pci/devices/0000:09:00.0/virtfn0 /sys/bus/pci/devices/0000:09:00.0/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn0
+++ basename ../0000:09:01.0
++ vfpci=0000:09:01.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.0 ']'
++ log_once __once_unbind_vfs 'Unbind vfs of p0'
++ local var=__once_unbind_vfs
++ shift
++ '[' '' '!=' '' ']'
++ eval __once_unbind_vfs=1
+++ __once_unbind_vfs=1
++ log Unbind vfs of p0
++ echo Unbind vfs of p0
++ kmsg Unbind vfs of p0
++ local 'm=Unbind vfs of p0'
++ '[' -w /dev/kmsg ']'
+Unbind vfs of p0
++ echo -e ':test: Unbind vfs of p0'
++ exec_pf_in_ns echo 0000:09:01.0
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.0
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn1
+++ basename ../0000:09:01.1
++ vfpci=0000:09:01.1
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.1 ']'
++ log_once __once_unbind_vfs 'Unbind vfs of p0'
++ local var=__once_unbind_vfs
++ shift
++ '[' 1 '!=' '' ']'
++ return
++ exec_pf_in_ns echo 0000:09:01.1
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.1
++ unset __once_unbind_vfs
++ unbind_vfs p1
++ local nics=p1
++ local vfpci
++ local nic
++ local i
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.1
+++ ls -1d /sys/bus/pci/devices/0000:09:00.1/virtfn0 /sys/bus/pci/devices/0000:09:00.1/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn0
+++ basename ../0000:09:08.7
++ vfpci=0000:09:08.7
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:08.7 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn1
+++ basename ../0000:09:09.0
++ vfpci=0000:09:09.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:09.0 ']'
++ unset __once_unbind_vfs
++ clear_bonding
++ local nic1=p0
++ local nic2=p1
++ log 'Clear bonding'
++ echo Clear bonding
+Clear bonding
++ kmsg Clear bonding
++ local 'm=Clear bonding'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: Clear bonding'
++ unbind_vfs p0 p1
++ local 'nics=p0 p1'
++ local vfpci
++ local nic
++ local i
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.0
+++ ls -1d /sys/bus/pci/devices/0000:09:00.0/virtfn0 /sys/bus/pci/devices/0000:09:00.0/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn0
+++ basename ../0000:09:01.0
++ vfpci=0000:09:01.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.0 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn1
+++ basename ../0000:09:01.1
++ vfpci=0000:09:01.1
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.1 ']'
++ unset __once_unbind_vfs
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.1
+++ ls -1d /sys/bus/pci/devices/0000:09:00.1/virtfn0 /sys/bus/pci/devices/0000:09:00.1/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn0
+++ basename ../0000:09:08.7
++ vfpci=0000:09:08.7
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:08.7 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn1
+++ basename ../0000:09:09.0
++ vfpci=0000:09:09.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:09.0 ']'
++ unset __once_unbind_vfs
++ ip link del bond0
++ ip link set dev p0 nomaster
++ ip link set dev p1 nomaster
++ clear_remote_bonding
++ on_remote $'ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ '[' -z 10.89.81.2 ']'
++ __on_remote 10.89.81.2 $'ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ local remote=10.89.81.2
++ ssh2 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ local rc=1
++ '[' 1 -eq 255 ']'
++ return 1
++ config_sriov 2
++ local num=2
++ local nic=p0
++ local numvfs_sysfs=
++ '[' p0 == p0 ']'
++ numvfs_sysfs=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs
++ '[' -z /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs ']'
++ '[' '!' -e /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs ']'
+++ cat /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs
++ local cur=2
++ '[' 2 -eq 2 ']'
++ return
++ enable_switchdev
++ local nic=p0
++ is_bf_host
++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++ [[ -n bf-local ]]
++ warn 'Changing eswitch mode to switchdev is not supported over bf host'
++ echo -e '\033[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host\033[0;0m'
++ kmsg 'WARN: Changing eswitch mode to switchdev is not supported over bf host'
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
++ local 'm=WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ return
++ bind_vfs
++ local nics=p0
++ local i vfpci
++ local nic
++ local err=0
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.0
++ local act=0
+++ ls -1d /sys/bus/pci/devices/0000:09:00.0/virtfn0 /sys/bus/pci/devices/0000:09:00.0/virtfn1
++ for i in `ls -1d $sysfs/virt*`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn0
+++ basename ../0000:09:01.0
++ vfpci=0000:09:01.0
++ '[' '!' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.0 ']'
++ log_once __once_bind_vfs 'Bind vfs of p0'
++ local var=__once_bind_vfs
++ shift
++ '[' '' '!=' '' ']'
++ eval __once_bind_vfs=1
+++ __once_bind_vfs=1
++ log Bind vfs of p0
++ echo Bind vfs of p0
++ kmsg Bind vfs of p0
++ local 'm=Bind vfs of p0'
++ '[' -w /dev/kmsg ']'
+Bind vfs of p0
++ echo -e ':test: Bind vfs of p0'
++ exec_pf_in_ns echo 0000:09:01.0
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.0
++ '[' 0 -ne 0 ']'
++ act=1
++ for i in `ls -1d $sysfs/virt*`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn1
+++ basename ../0000:09:01.1
++ vfpci=0000:09:01.1
++ '[' '!' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.1 ']'
++ log_once __once_bind_vfs 'Bind vfs of p0'
++ local var=__once_bind_vfs
++ shift
++ '[' 1 '!=' '' ']'
++ return
++ exec_pf_in_ns echo 0000:09:01.1
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.1
++ '[' 0 -ne 0 ']'
++ act=1
++ unset __once_bind_vfs
++ '[' 0 -eq 0 ']'
++ '[' 1 -eq 1 ']'
++ wait_for_vfs p0
++ local nic=p0
++ local vfs
+++ get_vfs_count p0
+++ local nic=p0
+++ exec_pf_in_ns ls -1d /sys/class/net/p0/device/virtfn0 /sys/class/net/p0/device/virtfn1
+++ wc -l
++ local count=2
++ local i
+++ seq 10
++ for i in `seq 10`
+++ get_bound_vfs_count p0
+++ local nic=p0
+++ exec_pf_in_ns ls -1d /sys/class/net/enp9s0f0v0/device/physfn/net/p0 /sys/class/net/enp9s0f0v1/device/physfn/net/p0
+++ wc -l
++ vfs=2
++ '[' 2 = 2 ']'
++ break
++ udevadm settle
++ return 0
++ is_bf
++ [[ -e /sys/bus/pci/devices/0000:08:00.0 ]]
++ set_macs
++ local count=
++ /root/ovs-tests/set-macs.sh p0
+nic p0
+num_vfs 2
+Set 2 vfs on p0
+Set mac on p0 vfs mac
+RTNETLINK answers: Operation not permitted
+RTNETLINK answers: Operation not permitted
+rebind vfs on p0
++ on_remote_exec $'config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
++ '[' -z 10.89.81.2 ']'
++ __on_remote_exec 10.89.81.2 $'config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
++ local remote=10.89.81.2
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ 10.89.81.2 ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh 10.89.81.2:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh 10.89.81.2:/tmp/
++ __foo_copied+=($remote)
++ ssh2 10.89.81.2 $'. /tmp/foo.sh; config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 $'. /tmp/foo.sh; config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ cleanup_test
++ local tunnel_device_name=
++ __cleanup
++ clear_ns_dev ns0 enp9s0f0v0
++ local ns=ns0
++ local ns_dev=enp9s0f0v0
++ local rep=eth0
++ ip netns ls
++ grep -q -w ns0
++ '[' -e /sys/class/net/eth0 ']'
++ clear_ns_dev ns1 enp9s0f0v1
++ local ns=ns1
++ local ns_dev=enp9s0f0v1
++ local rep=eth0
++ grep -q -w ns1
++ ip netns ls
++ '[' -e /sys/class/net/eth0 ']'
++ ip a flush dev enp9s0f0v0
++ ip a flush dev enp9s0f0v1
++ ip -all netns delete
++ ip a flush dev p0
++ ip a flush dev p1
++ ip link set enp9s0f0v0 mtu 1500
++ start_clean_openvswitch
++ '[' 0 -eq 1 ']'
++ is_bf_host
++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++ [[ -n bf-local ]]
++ on_bf_exec __start_clean_openvswitch
++ __on_remote_exec bf-local __start_clean_openvswitch
++ local remote=bf-local
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ bf-local ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh bf-local:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh bf-local:/tmp/
++ __foo_copied+=($remote)
++ ssh2 bf-local '. /tmp/foo.sh; __start_clean_openvswitch'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '. /tmp/foo.sh; __start_clean_openvswitch'
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ on_remote_bf_exec __start_clean_openvswitch
++ __on_remote_exec 10.89.81.4 __start_clean_openvswitch
++ local remote=10.89.81.4
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ 10.89.81.4 ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh 10.89.81.4:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh 10.89.81.4:/tmp/
++ __foo_copied+=($remote)
++ ssh2 10.89.81.4 '. /tmp/foo.sh; __start_clean_openvswitch'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.4 '. /tmp/foo.sh; __start_clean_openvswitch'
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ __ovs_used=1
++ cleanup_e2e_cache
++ '[' 0 == 1 ']'
++ return
++ cleanup_ct_ct_nat_offload
++ '[' '' == 1 ']'
++ return
++ cleanup_tunnel
++ '[' 0 -eq 1 ']'
++ '[' 1 -eq 1 ']'
++ '[' '' '!=' '' ']'
++ cleanup_remote_tunnel
++ local tunnel=tunnel1
++ local physdev=p0
++ '[' tunnel1 == tunnel2 ']'
++ on_remote $'ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
++ '[' -z 10.89.81.2 ']'
++ __on_remote 10.89.81.2 $'ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
++ local remote=10.89.81.2
++ ssh2 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
+[0;36m* Cleaning up remote[0;0m
++ local rc=1
++ '[' 1 -eq 255 ']'
++ return 1
++ '[' 0 -eq 1 ']'
++ remote_cleanup_test
++ title 'Cleaning up remote'
++ echo -e '\033[0;36m* Cleaning up remote\033[0;0m'
++ kmsg Cleaning up remote
++ local 'm=Cleaning up remote'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: Cleaning up remote'
++ on_remote_exec __cleanup
++ '[' -z 10.89.81.2 ']'
++ __on_remote_exec 10.89.81.2 __cleanup
++ local remote=10.89.81.2
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ 10.89.81.2 ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ set
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh 10.89.81.2:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh 10.89.81.2:/tmp/
++ __foo_copied+=($remote)
++ ssh2 10.89.81.2 '. /tmp/foo.sh; __cleanup'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 '. /tmp/foo.sh; __cleanup'
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ cleanup_vdpa
++ is_vdpa
++ '[' '' == 1 ']'
++ sleep 0.5
++ config
++ local mode=802.3ad
++ config_vf_lag
++ local mode=802.3ad
++ config_sriov 2 p0
++ local num=2
++ local nic=p0
++ local numvfs_sysfs=
++ '[' p0 == p0 ']'
++ numvfs_sysfs=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs
++ '[' -z /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs ']'
++ '[' '!' -e /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs ']'
+++ cat /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs
++ local cur=2
++ '[' 2 -eq 2 ']'
++ return
++ config_sriov 2 p1
++ local num=2
++ local nic=p1
++ local numvfs_sysfs=
++ '[' p1 == p0 ']'
++ '[' p1 == p1 ']'
++ numvfs_sysfs=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.1/sriov_numvfs
++ '[' -z /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.1/sriov_numvfs ']'
++ '[' '!' -e /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.1/sriov_numvfs ']'
+++ cat /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.1/sriov_numvfs
++ local cur=2
++ '[' 2 -eq 2 ']'
++ return
++ enable_switchdev p0
++ local nic=p0
++ is_bf_host
++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++ [[ -n bf-local ]]
++ warn 'Changing eswitch mode to switchdev is not supported over bf host'
++ echo -e '\033[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host\033[0;0m'
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
++ kmsg 'WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ local 'm=WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ return
++ enable_switchdev p1
++ local nic=p1
++ is_bf_host
++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++ [[ -n bf-local ]]
++ warn 'Changing eswitch mode to switchdev is not supported over bf host'
++ echo -e '\033[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host\033[0;0m'
++ kmsg 'WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ local 'm=WARN: Changing eswitch mode to switchdev is not supported over bf host'
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ return
++ config_bonding p0 p1 802.3ad
++ __config_bonding p0 p1 802.3ad
++ local nic1=p0
++ local nic2=p1
++ local mode=802.3ad
++ local xmit_hash_policy=
++ local cmd
++ log 'Config bonding p0 p1 mode 802.3ad'
++ echo Config bonding p0 p1 mode 802.3ad
+Config bonding p0 p1 mode 802.3ad
++ kmsg Config bonding p0 p1 mode 802.3ad
++ local 'm=Config bonding p0 p1 mode 802.3ad'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: Config bonding p0 p1 mode 802.3ad'
++ unbind_vfs p0 p1
++ local 'nics=p0 p1'
++ local vfpci
++ local nic
++ local i
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.0
+++ ls -1d /sys/bus/pci/devices/0000:09:00.0/virtfn0 /sys/bus/pci/devices/0000:09:00.0/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn0
+++ basename ../0000:09:01.0
++ vfpci=0000:09:01.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.0 ']'
++ log_once __once_unbind_vfs 'Unbind vfs of p0'
++ local var=__once_unbind_vfs
++ shift
++ '[' '' '!=' '' ']'
++ eval __once_unbind_vfs=1
+++ __once_unbind_vfs=1
++ log Unbind vfs of p0
++ echo Unbind vfs of p0
++ kmsg Unbind vfs of p0
++ local 'm=Unbind vfs of p0'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: Unbind vfs of p0'
+Unbind vfs of p0
++ exec_pf_in_ns echo 0000:09:01.0
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.0
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn1
+++ basename ../0000:09:01.1
++ vfpci=0000:09:01.1
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.1 ']'
++ log_once __once_unbind_vfs 'Unbind vfs of p0'
++ local var=__once_unbind_vfs
++ shift
++ '[' 1 '!=' '' ']'
++ return
++ exec_pf_in_ns echo 0000:09:01.1
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.1
++ unset __once_unbind_vfs
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.1
+++ ls -1d /sys/bus/pci/devices/0000:09:00.1/virtfn0 /sys/bus/pci/devices/0000:09:00.1/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn0
+++ basename ../0000:09:08.7
++ vfpci=0000:09:08.7
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:08.7 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn1
+++ basename ../0000:09:09.0
++ vfpci=0000:09:09.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:09.0 ']'
++ unset __once_unbind_vfs
++ is_rh72_kernel
+++ uname -r
++ local k=7.0.0-43-generic
++ '[' 7.0.0-43-generic == 3.10.0-327.el7.x86_64 ']'
++ return 1
++ cmd='ip link add name bond0 type bond mode 802.3ad miimon 100'
++ '[' -n '' ']'
++ eval ip link add name bond0 type bond mode 802.3ad miimon 100
+++ ip link add name bond0 type bond mode 802.3ad miimon 100
++ ip link set dev p0 down
++ ip link set dev p1 down
++ ip link set dev p0 master bond0
++ local rc1=0
++ ip link set dev p1 master bond0
++ local rc2=0
++ '[' 0 -ne 0 ']'
++ '[' 0 -ne 0 ']'
++ ip link set dev bond0 up
++ ip link set dev p0 up
++ ip link set dev p1 up
++ return 0
++ is_vf_lag_activated
++ local rc
+++ seq 10
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ grep -v 'modify lag map'
++ tail -n10
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ tail -n10
++ grep -v 'modify lag map'
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ tail -n10
++ grep -v 'modify lag map'
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ grep -v 'modify lag map'
++ tail -n10
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ grep -v 'modify lag map'
++ tail -n10
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ tail -n10
++ grep -v 'modify lag map'
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ tail -n10
++ grep -v 'modify lag map'
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ grep -v 'modify lag map'
++ tail -n10
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ tail -n10
++ grep -v 'modify lag map'
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ for _ in `seq 10`
++ sleep 1
++ dmesg
++ grep -v -E -i '(disagrees about version of symbol|Unknown symbol)'
++ grep -v 'modify lag map'
++ tail -n10
++ grep shared_fdb
++ rc=1
++ '[' 1 -eq 0 ']'
++ return 1
++ err 'VF LAG not activated in the driver?'
++ local 'm=VF LAG not activated in the driver?'
++ '[' 0 == 1 ']'
++ TEST_FAILED=1
++ m='ERROR: VF LAG not activated in the driver?'
++ echo -e '\033[0;31mERROR: VF LAG not activated in the driver?\033[0;0m'
++ kmsg 'ERROR: VF LAG not activated in the driver?'
++ local 'm=ERROR: VF LAG not activated in the driver?'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: ERROR: VF LAG not activated in the driver?'
+[0;31mERROR: VF LAG not activated in the driver?[0;0m
++ '[' '' == 1 ']'
++ return 1
++ fail
++ local m=Failed
++ '[' 0 == 1 ']'
++ TEST_FAILED=1
++ '[' Failed '!=' 'TEST FAILED' ']'
++ m='ERROR: Failed'
++ echo -e '\033[0;31mERROR: Failed\033[0;0m'
+[0;31mERROR: Failed[0;0m
++ kmsg 'ERROR: Failed'
++ local 'm=ERROR: Failed'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: ERROR: Failed'
++ '[' 'ERROR: Failed' '!=' 'TEST FAILED' ']'
++ __steps_end_of_test
++ kill_all_bgs
+++ jobs -p
++ local bgs=
++ '[' -n '' ']'
++ set +e
++ reload_driver_per_test
++ '[' '' == 1 ']'
++ return 1
++ kmemleak_scan_per_test
++ '[' '' == 1 ']'
++ return 1
++ check_for_errors_log
++ journalctl --sync
++ local since=
++ local rc=0
++ local 'look=DEADLOCK|possible circular locking|possible recursive locking|WARNING:| RIP:| BUG:|refcount > 1|refcount_t|segfault|in_atomic|hw csum failure|list_del corruption|which is not allocated|Objects remaining|assertion failed|Slab cache still has objects|Unknown object at|warning: consoletype is now deprecated|warning: use tty|kfree for unknown address|UBSAN|KASAN|systemd-coredump'
++ local 'memleak=new suspected memory leaks'
++ local 'memtrack=memtrack_report: Summary: .* leak\(s\) detected'
++ local 'mlx5_errs=mlx5_core .* err |mlx5_core .* failed |syndrome|health compromised|wait_func_handle_exec_timeout|Can'\''t enable single FDB mode'
++ local 'br_errs=Packet reformat .* is not supported'
++ local 'fw_errs=firmware internal error|assert_var|Command completion arrived after timeout|Error cqe|failed reclaiming pages'
++ local 'ovs_errs_redundant=Kernel flower acknowledgment does not match request'
++ local 'ovs_errs=Segmentation fault|core dumped|vswitchd.*killed|ovs-vswitchd.*\|ERR\||ovs-vswitchd.*\|EMER\|'
++ local 'look_ahead=Call Trace:|Allocated by task|Freed by task'
++ local look_ahead_count=12
++ local 'filter=networkd-dispatcher|nm-dispatcher|uses legacy ethtool link settings|EAL: WARNING: cpu flags constant_tsc=yes nonstop_tsc=no|mlnx_interface_mgr.sh|sssd.*segfault|Skipping post send: QP err|memtrack_report: Summary: 0 leak\(s\) detected|systemd.* Requested transaction contradicts existing jobs: Resource deadlock avoided|failed to kill vid 0081/0|Spectre V2 : WARNING: Unprivileged eBPF is enabled with eIBRS on, data leaks possible via Spectre v2 BHB attacks!|kvm|pluto.* Warning: kernel has no audit support|Deprecated Driver is detected: iptables will not be maintained in a future major release and may be disabled|mlx5_pci_slot_reset Device state = 2 pci_status: 1. Exit, err = 0, result = 5, recovered|engine_pipe_entry_query.*failed querying pipe entry - pipe is null|Unmaintained driver is detected: ip_tables'
++ look='DEADLOCK|possible circular locking|possible recursive locking|WARNING:| RIP:| BUG:|refcount > 1|refcount_t|segfault|in_atomic|hw csum failure|list_del corruption|which is not allocated|Objects remaining|assertion failed|Slab cache still has objects|Unknown object at|warning: consoletype is now deprecated|warning: use tty|kfree for unknown address|UBSAN|KASAN|systemd-coredump|memtrack_report: Summary: .* leak\(s\) detected|mlx5_core .* err |mlx5_core .* failed |syndrome|health compromised|wait_func_handle_exec_timeout|Can'\''t enable single FDB mode|Packet reformat .* is not supported|firmware internal error|assert_var|Command completion arrived after timeout|Error cqe|failed reclaiming pages|Segmentation fault|core dumped|vswitchd.*killed|ovs-vswitchd.*\|ERR\||ovs-vswitchd.*\|EMER\|'
+++ journalctl_for_test
+++ local 'since=2026-11-11 23:49:42'
+++ local filter
+++ '[' -n '|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0' ']'
+++ filter+='|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0'
+++ is_bf_host
+++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++ [[ -n bf-local ]]
+++ grep -E -i 'DEADLOCK|possible circular locking|possible recursive locking|WARNING:| RIP:| BUG:|refcount > 1|refcount_t|segfault|in_atomic|hw csum failure|list_del corruption|which is not allocated|Objects remaining|assertion failed|Slab cache still has objects|Unknown object at|warning: consoletype is now deprecated|warning: use tty|kfree for unknown address|UBSAN|KASAN|systemd-coredump|memtrack_report: Summary: .* leak\(s\) detected|mlx5_core .* err |mlx5_core .* failed |syndrome|health compromised|wait_func_handle_exec_timeout|Can'\''t enable single FDB mode|Packet reformat .* is not supported|firmware internal error|assert_var|Command completion arrived after timeout|Error cqe|failed reclaiming pages|Segmentation fault|core dumped|vswitchd.*killed|ovs-vswitchd.*\|ERR\||ovs-vswitchd.*\|EMER\|'
++++ get_test_time_elapsed
+++ grep -v -E -i 'networkd-dispatcher|nm-dispatcher|uses legacy ethtool link settings|EAL: WARNING: cpu flags constant_tsc=yes nonstop_tsc=no|mlnx_interface_mgr.sh|sssd.*segfault|Skipping post send: QP err|memtrack_report: Summary: 0 leak\(s\) detected|systemd.* Requested transaction contradicts existing jobs: Resource deadlock avoided|failed to kill vid 0081/0|Spectre V2 : WARNING: Unprivileged eBPF is enabled with eIBRS on, data leaks possible via Spectre v2 BHB attacks!|kvm|pluto.* Warning: kernel has no audit support|Deprecated Driver is detected: iptables will not be maintained in a future major release and may be disabled|mlx5_pci_slot_reset Device state = 2 pci_status: 1. Exit, err = 0, result = 5, recovered|engine_pipe_entry_query.*failed querying pipe entry - pipe is null|Unmaintained driver is detected: ip_tables'
+++++ date +%s
++++ local now=1794441008
+++++ echo 1794441008 - 1794440982 + 1
+++++ bc
++++ local sec=27
++++ echo 27
+++ since=27
+++ on_bf journalctl '--since="27' sec 'ago"'
+++ grep -v -E -i '|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0'
+++ __on_remote bf-local journalctl '--since="27' sec 'ago"'
+++ local remote=bf-local
+++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; journalctl' '--since="27' sec 'ago"'
+++ __USING_REMOTE_SERVER=1
+++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; journalctl' '--since="27' sec 'ago"'
+++ local rc=0
+++ '[' 0 -eq 255 ']'
+++ return 0
+++ true
++ local a=
+++ journalctl_for_test
+++ local 'since=2026-11-11 23:49:42'
+++ local filter
+++ '[' -n '|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0' ']'
+++ filter+='|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0'
+++ is_bf_host
+++ grep -E -A 12 -i 'Call Trace:|Allocated by task|Freed by task'
+++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++ [[ -n bf-local ]]
++++ get_test_time_elapsed
+++++ date +%s
++++ local now=1794441008
+++++ echo 1794441008 - 1794440982 + 1
+++++ bc
++++ local sec=27
++++ echo 27
+++ since=27
+++ on_bf journalctl '--since="27' sec 'ago"'
+++ __on_remote bf-local journalctl '--since="27' sec 'ago"'
+++ local remote=bf-local
+++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; journalctl' '--since="27' sec 'ago"'
+++ __USING_REMOTE_SERVER=1
+++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; journalctl' '--since="27' sec 'ago"'
+++ grep -v -E -i '|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0'
+++ local rc=0
+++ '[' 0 -eq 255 ']'
+++ return 0
+++ true
++ local b=
++ '[' '' '!=' '' ']'
++ '[' '' '!=' '' ']'
++ '[' '' '!=' '' ']'
++ '[' '' '!=' '' ']'
+++ journalctl_for_test
+++ local 'since=2026-11-11 23:49:42'
+++ local filter
+++ '[' -n '|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0' ']'
+++ filter+='|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0'
+++ is_bf_host
+++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++ grep -E -i 'new suspected memory leaks'
+++ [[ -n bf-local ]]
++++ get_test_time_elapsed
+++++ date +%s
++++ local now=1794441008
+++++ echo 1794441008 - 1794440982 + 1
+++++ bc
++++ local sec=27
++++ echo 27
+++ since=27
+++ on_bf journalctl '--since="27' sec 'ago"'
+++ __on_remote bf-local journalctl '--since="27' sec 'ago"'
+++ local remote=bf-local
+++ grep -v -E -i '|mlx5_hwmon_dev_register failed with error code -22|\ .*syndrome .*0x7d79ae.*|doca_offload_entry_process.*del aux|dump_create: failed to get ifindex for .*: No such device|eal_memalloc_alloc_seg_bulk|.*Failed to init debugfs files.*|mlx5_vdpa|netdev_dpdk_vdpa|sFlow id not found.|Invalid port_id=1024|Failed to get merged flow ufid|mlx5_net: Invalid SQ number.|Failed to disable SQ0 0x0 (ret=-22) in DPDK for worker ID 0|Failed to disables SQs on worker id 0'
+++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; journalctl' '--since="27' sec 'ago"'
+++ __USING_REMOTE_SERVER=1
+++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; journalctl' '--since="27' sec 'ago"'
+++ local rc=0
+++ '[' 0 -eq 255 ']'
+++ return 0
+++ true
++ a=
++ '[' -f /sys/kernel/debug/kmemleak ']'
++ check_simx_errors
+++ simx_log
++++ ip route get 1
++++ grep -o 'src [0-9.]*'
++++ awk '{print $2}'
+++ local ip=10.0.2.15
+++ echo /workspace/logs/10.0.2.15_simx.log
++ local log=/workspace/logs/10.0.2.15_simx.log
++ '[' '!' -f /workspace/logs/10.0.2.15_simx.log ']'
++ return
++ dump_fw_basic_debug
++ '[' -z '' ']'
++ return
++ collect_asan_logs
++ '[' '' == 1 ']'
+++ get_test_time_elapsed
++++ date +%s
+++ local now=1794441008
++++ echo 1794441008 - 1794440982 + 1
++++ bc
+++ local sec=27
+++ echo 27
++ local since=27
+++ bc
++ local min=1
+++ bf_wrap 'find /tmp/asan.* -mmin -1 -type f -print 2>/dev/null'
+++ is_bf_host
+++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
+++ [[ -n bf-local ]]
+++ on_bf 'find /tmp/asan.* -mmin -1 -type f -print 2>/dev/null'
+++ __on_remote bf-local 'find /tmp/asan.* -mmin -1 -type f -print 2>/dev/null'
+++ local remote=bf-local
+++ ssh2 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; find /tmp/asan.* -mmin -1 -type f -print 2>/dev/null'
+++ __USING_REMOTE_SERVER=1
+++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; find /tmp/asan.* -mmin -1 -type f -print 2>/dev/null'
+++ local rc=1
+++ '[' 1 -eq 255 ']'
+++ return 1
++ local asan_logs=
++ '[' '' == '' ']'
++ return
++ return 0
++ check_for_errors_log_remote
++ '[' 1 '!=' 1 ']'
++ on_remote_exec check_for_errors_log
++ '[' -z 10.89.81.2 ']'
++ __on_remote_exec 10.89.81.2 check_for_errors_log
++ local remote=10.89.81.2
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ 10.89.81.2 ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh 10.89.81.2:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh 10.89.81.2:/tmp/
++ __foo_copied+=($remote)
++ ssh2 10.89.81.2 '. /tmp/foo.sh; check_for_errors_log'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 '. /tmp/foo.sh; check_for_errors_log'
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ __run_post_script
++ '[' -z '' ']'
++ return
++ '[' 1 '!=' 0 ']'
++ dump_ovs_log
++ local 'errs=ERR|EMER|assertion|backtrace|SIGSEGV'
++ local 'look=WARN|DBG|^0x'
+++ IFS='\n'
+++ for e in "timeval
+ioctl
+coverage
+flow create.*void
+No free [0-9]+ kB hugepages reported
+TELEMETRY
+terminating with signal 15
+ufid 00000000-0000-0000-0000-000000000000"
+++ printf %s $'timeval\nioctl\ncoverage\nflow create.*void\nNo free [0-9]+ kB hugepages reported\nTELEMETRY\nterminating with signal 15\nufid 00000000-0000-0000-0000-000000000000'
+++ tr '\n' '|'
++ local 'filter=timeval|ioctl|coverage|flow create.*void|No free [0-9]+ kB hugepages reported|TELEMETRY|terminating with signal 15|ufid 00000000-0000-0000-0000-000000000000'
++ look='WARN|DBG|^0x|ERR|EMER|assertion|backtrace|SIGSEGV'
++ '[' 0 '!=' 1 ']'
++ return
++ collect_sos_reports
++ '[' 0 '!=' 1 ']'
++ return
++ coredump_info
++ '[' 1 == 1 ']'
++ return
+++ get_test_time_elapsed_human
++++ get_test_time_elapsed
+++++ date +%s
++++ local now=1794441008
+++++ echo 1794441008 - 1794440982 + 1
+++++ bc
++++ local sec=27
++++ echo 27
+++ convertsecs 27
+++ local t=27 h m s o=
+++ (( h=27/3600 ))
+++ (( m=(27%3600)/60 ))
+++ (( s=27%60 ))
+++ '[' 0 '!=' 0 ']'
+++ '[' 0 '!=' 0 ']'
+++ '[' 27 '!=' 0 ']'
+++ o+=27s
+++ echo 27s
++ log 'runtime: 27s'
++ echo runtime: 27s
++ kmsg runtime: 27s
+runtime: 27s
++ local 'm=runtime: 27s'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: runtime: 27s'
++ '[' '' == 1 ']'
++ exit 1
++ cleanup
++ clean_vf_lag
++ unbind_vfs p0
++ local nics=p0
++ local vfpci
++ local nic
++ local i
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.0
+++ ls -1d /sys/bus/pci/devices/0000:09:00.0/virtfn0 /sys/bus/pci/devices/0000:09:00.0/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn0
+++ basename ../0000:09:01.0
++ vfpci=0000:09:01.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.0 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn1
+++ basename ../0000:09:01.1
++ vfpci=0000:09:01.1
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.1 ']'
++ unset __once_unbind_vfs
++ unbind_vfs p1
++ local nics=p1
++ local vfpci
++ local nic
++ local i
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.1
+++ ls -1d /sys/bus/pci/devices/0000:09:00.1/virtfn0 /sys/bus/pci/devices/0000:09:00.1/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn0
+++ basename ../0000:09:08.7
++ vfpci=0000:09:08.7
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:08.7 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn1
+++ basename ../0000:09:09.0
++ vfpci=0000:09:09.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:09.0 ']'
++ unset __once_unbind_vfs
++ clear_bonding
++ local nic1=p0
++ local nic2=p1
++ log 'Clear bonding'
++ echo Clear bonding
++ kmsg Clear bonding
++ local 'm=Clear bonding'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: Clear bonding'
+Clear bonding
++ unbind_vfs p0 p1
++ local 'nics=p0 p1'
++ local vfpci
++ local nic
++ local i
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.0
+++ ls -1d /sys/bus/pci/devices/0000:09:00.0/virtfn0 /sys/bus/pci/devices/0000:09:00.0/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn0
+++ basename ../0000:09:01.0
++ vfpci=0000:09:01.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.0 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn1
+++ basename ../0000:09:01.1
++ vfpci=0000:09:01.1
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.1 ']'
++ unset __once_unbind_vfs
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.1
+++ ls -1d /sys/bus/pci/devices/0000:09:00.1/virtfn0 /sys/bus/pci/devices/0000:09:00.1/virtfn1
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn0
+++ basename ../0000:09:08.7
++ vfpci=0000:09:08.7
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:08.7 ']'
++ for i in `ls -1d $sysfs/virt* 2>/dev/null`
++++ readlink /sys/bus/pci/devices/0000:09:00.1/virtfn1
+++ basename ../0000:09:09.0
++ vfpci=0000:09:09.0
++ '[' -e /sys/bus/pci/drivers/mlx5_core/0000:09:09.0 ']'
++ unset __once_unbind_vfs
++ ip link del bond0
++ ip link set dev p0 nomaster
++ ip link set dev p1 nomaster
++ clear_remote_bonding
++ on_remote $'ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ '[' -z 10.89.81.2 ']'
++ __on_remote 10.89.81.2 $'ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ local remote=10.89.81.2
++ ssh2 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip link set dev p0 nomaster &>/dev/null\n               ip link set dev p1 nomaster &>/dev/null\n               ip link del bond0 &>/dev/null'
++ local rc=1
++ '[' 1 -eq 255 ']'
++ return 1
++ config_sriov 2
++ local num=2
++ local nic=p0
++ local numvfs_sysfs=
++ '[' p0 == p0 ']'
++ numvfs_sysfs=/sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs
++ '[' -z /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs ']'
++ '[' '!' -e /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs ']'
+++ cat /sys/devices/pci0000:00/0000:00:11.0/0000:09:00.0/sriov_numvfs
++ local cur=2
++ '[' 2 -eq 2 ']'
++ return
++ enable_switchdev
++ local nic=p0
++ is_bf_host
++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++ [[ -n bf-local ]]
++ warn 'Changing eswitch mode to switchdev is not supported over bf host'
++ echo -e '\033[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host\033[0;0m'
++ kmsg 'WARN: Changing eswitch mode to switchdev is not supported over bf host'
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
++ local 'm=WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: WARN: Changing eswitch mode to switchdev is not supported over bf host'
++ return
++ bind_vfs
++ local nics=p0
++ local i vfpci
++ local nic
++ local err=0
++ for nic in $nics
++ local sysfs=/sys/bus/pci/devices/0000:09:00.0
++ local act=0
+++ ls -1d /sys/bus/pci/devices/0000:09:00.0/virtfn0 /sys/bus/pci/devices/0000:09:00.0/virtfn1
++ for i in `ls -1d $sysfs/virt*`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn0
+++ basename ../0000:09:01.0
++ vfpci=0000:09:01.0
++ '[' '!' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.0 ']'
++ log_once __once_bind_vfs 'Bind vfs of p0'
++ local var=__once_bind_vfs
++ shift
++ '[' '' '!=' '' ']'
++ eval __once_bind_vfs=1
+++ __once_bind_vfs=1
++ log Bind vfs of p0
+Bind vfs of p0
++ echo Bind vfs of p0
++ kmsg Bind vfs of p0
++ local 'm=Bind vfs of p0'
++ '[' -w /dev/kmsg ']'
++ echo -e ':test: Bind vfs of p0'
++ exec_pf_in_ns echo 0000:09:01.0
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.0
++ '[' 0 -ne 0 ']'
++ act=1
++ for i in `ls -1d $sysfs/virt*`
++++ readlink /sys/bus/pci/devices/0000:09:00.0/virtfn1
+++ basename ../0000:09:01.1
++ vfpci=0000:09:01.1
++ '[' '!' -e /sys/bus/pci/drivers/mlx5_core/0000:09:01.1 ']'
++ log_once __once_bind_vfs 'Bind vfs of p0'
++ local var=__once_bind_vfs
++ shift
++ '[' 1 '!=' '' ']'
++ return
++ exec_pf_in_ns echo 0000:09:01.1
+++ get_exec_pf_in_ns
+++ get_exec_ns
+++ local ns=
+++ local exec_ns
+++ '[' -n '' ']'
+++ echo
++ local exec_ns=
++ echo 0000:09:01.1
++ '[' 0 -ne 0 ']'
++ act=1
++ unset __once_bind_vfs
++ '[' 0 -eq 0 ']'
++ '[' 1 -eq 1 ']'
++ wait_for_vfs p0
++ local nic=p0
++ local vfs
+++ get_vfs_count p0
+++ local nic=p0
+++ exec_pf_in_ns ls -1d /sys/class/net/p0/device/virtfn0 /sys/class/net/p0/device/virtfn1
+++ wc -l
++ local count=2
++ local i
+++ seq 10
++ for i in `seq 10`
+++ get_bound_vfs_count p0
+++ local nic=p0
+++ wc -l
+++ exec_pf_in_ns ls -1d /sys/class/net/enp9s0f0v0/device/physfn/net/p0 /sys/class/net/enp9s0f0v1/device/physfn/net/p0
++ vfs=2
++ '[' 2 = 2 ']'
++ break
++ udevadm settle
++ return 0
++ is_bf
++ [[ -e /sys/bus/pci/devices/0000:08:00.0 ]]
++ set_macs
++ local count=
++ /root/ovs-tests/set-macs.sh p0
+nic p0
+num_vfs 2
+Set 2 vfs on p0
+Set mac on p0 vfs mac
+RTNETLINK answers: Operation not permitted
+RTNETLINK answers: Operation not permitted
+rebind vfs on p0
++ on_remote_exec $'config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
++ '[' -z 10.89.81.2 ']'
++ __on_remote_exec 10.89.81.2 $'config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
++ local remote=10.89.81.2
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ 10.89.81.2 ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh 10.89.81.2:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh 10.89.81.2:/tmp/
++ __foo_copied+=($remote)
++ ssh2 10.89.81.2 $'. /tmp/foo.sh; config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 $'. /tmp/foo.sh; config_sriov 2\n                    enable_switchdev\n                    bind_vfs'
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ cleanup_test
++ local tunnel_device_name=
++ __cleanup
++ clear_ns_dev ns0 enp9s0f0v0
++ local ns=ns0
++ local ns_dev=enp9s0f0v0
++ local rep=eth0
++ ip netns ls
++ grep -q -w ns0
++ '[' -e /sys/class/net/eth0 ']'
++ clear_ns_dev ns1 enp9s0f0v1
++ local ns=ns1
++ local ns_dev=enp9s0f0v1
++ local rep=eth0
++ ip netns ls
++ grep -q -w ns1
++ '[' -e /sys/class/net/eth0 ']'
++ ip a flush dev enp9s0f0v0
++ ip a flush dev enp9s0f0v1
++ ip -all netns delete
++ ip a flush dev p0
++ ip a flush dev p1
++ ip link set enp9s0f0v0 mtu 1500
++ start_clean_openvswitch
++ '[' 1 -eq 1 ']'
++ '[' '' ']'
++ is_bf_host
++ [[ -e /sys/bus/pci/devices/0000:09:00.0 ]]
++ [[ -n bf-local ]]
++ on_bf_exec __start_clean_openvswitch
++ __on_remote_exec bf-local __start_clean_openvswitch
++ local remote=bf-local
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ bf-local ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh bf-local:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh bf-local:/tmp/
++ __foo_copied+=($remote)
++ ssh2 bf-local '. /tmp/foo.sh; __start_clean_openvswitch'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 bf-local '. /tmp/foo.sh; __start_clean_openvswitch'
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ on_remote_bf_exec __start_clean_openvswitch
++ __on_remote_exec 10.89.81.4 __start_clean_openvswitch
++ local remote=10.89.81.4
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ 10.89.81.4 ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh 10.89.81.4:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh 10.89.81.4:/tmp/
++ __foo_copied+=($remote)
++ ssh2 10.89.81.4 '. /tmp/foo.sh; __start_clean_openvswitch'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.4 '. /tmp/foo.sh; __start_clean_openvswitch'
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ __ovs_used=1
++ cleanup_e2e_cache
++ '[' 0 == 1 ']'
++ return
++ cleanup_ct_ct_nat_offload
++ '[' '' == 1 ']'
++ return
++ cleanup_tunnel
++ '[' 0 -eq 1 ']'
++ '[' 1 -eq 1 ']'
++ '[' '' '!=' '' ']'
++ cleanup_remote_tunnel
++ local tunnel=tunnel1
++ local physdev=p0
++ '[' tunnel1 == tunnel2 ']'
++ on_remote $'ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
++ '[' -z 10.89.81.2 ']'
++ __on_remote 10.89.81.2 $'ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
++ local remote=10.89.81.2
++ ssh2 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 $'[ -n /root/ovs-tests/lab-config.sh ] && . /root/ovs-tests/lab-config.sh ; ip a flush dev p0\n               ip l del dev tunnel1 &>/dev/null'
++ local rc=1
++ '[' 1 -eq 255 ']'
++ return 1
++ '[' 0 -eq 1 ']'
++ remote_cleanup_test
++ title 'Cleaning up remote'
++ echo -e '\033[0;36m* Cleaning up remote\033[0;0m'
++ kmsg Cleaning up remote
++ local 'm=Cleaning up remote'
++ '[' -w /dev/kmsg ']'
+[0;36m* Cleaning up remote[0;0m
++ echo -e ':test: Cleaning up remote'
++ on_remote_exec __cleanup
++ '[' -z 10.89.81.2 ']'
++ __on_remote_exec 10.89.81.2 __cleanup
++ local remote=10.89.81.2
++ __foo_copy
++ __foo_copied=()
++ local -a __foo_copied
++ __vmctl_upstream_foo_copy
++ [[ '' =~ 10.89.81.2 ]]
++ local i
++ for i in _longopt _parse_help _parse_usage
++ unset -f _longopt
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_help
++ for i in _longopt _parse_help _parse_usage
++ unset -f _parse_usage
++ declare -p PCI_MAP
++ declare -p TRAFFIC_INFO
++ set
++ grep -Ev '^(BASH|SHELLOPTS|UID|EUID|PPID|_OVS_VSCTL|IS_BF_HOST|COVFILE|COVERR)'
++ echo '. /etc/os-release'
++ scp2 /tmp/foo.sh 10.89.81.2:/tmp/
++ scp -q -o ConnectTimeout=3 /tmp/foo.sh 10.89.81.2:/tmp/
++ __foo_copied+=($remote)
++ ssh2 10.89.81.2 '. /tmp/foo.sh; __cleanup'
++ __USING_REMOTE_SERVER=1
++ ssh -q -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 10.89.81.2 '. /tmp/foo.sh; __cleanup'
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
++ local rc=0
++ '[' 0 -eq 255 ']'
++ return 0
++ cleanup_vdpa
++ is_vdpa
++ '[' '' == 1 ']'
++ sleep 0.5

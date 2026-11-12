@@ -1,0 +1,174 @@
+{
+  "scope": "Observed symptoms only; groups may overlap and do not establish shared root causes. Initial CT-profile mistakes are retained as historical evidence and require the planned correct-profile reruns.",
+  "unsuccessful_tests": 62,
+  "symptom_groups": {
+    "other_assertion_or_setup_failure": [
+      "BF4-OVS-T001",
+      "BF4-OVS-T006",
+      "BF4-OVS-T007",
+      "BF4-OVS-T008",
+      "BF4-OVS-T023",
+      "BF4-OVS-T104"
+    ],
+    "offload_count_assertion": [
+      "BF4-OVS-T010",
+      "BF4-OVS-T058",
+      "BF4-OVS-T065",
+      "BF4-OVS-T067",
+      "BF4-OVS-T075",
+      "BF4-OVS-T086",
+      "BF4-OVS-T087",
+      "BF4-OVS-T088",
+      "BF4-OVS-T097",
+      "BF4-OVS-T136"
+    ],
+    "reported_11_sent_10_received": [
+      "BF4-OVS-T017",
+      "BF4-OVS-T018",
+      "BF4-OVS-T020",
+      "BF4-OVS-T067"
+    ],
+    "reported_connectivity_loss": [
+      "BF4-OVS-T024",
+      "BF4-OVS-T027",
+      "BF4-OVS-T030",
+      "BF4-OVS-T031",
+      "BF4-OVS-T054",
+      "BF4-OVS-T056",
+      "BF4-OVS-T071",
+      "BF4-OVS-T072",
+      "BF4-OVS-T073",
+      "BF4-OVS-T081",
+      "BF4-OVS-T090",
+      "BF4-OVS-T095",
+      "BF4-OVS-T100",
+      "BF4-OVS-T101",
+      "BF4-OVS-T111",
+      "BF4-OVS-T123",
+      "BF4-OVS-T131",
+      "BF4-OVS-T142",
+      "BF4-OVS-T156"
+    ],
+    "namespace_attachment": [
+      "BF4-OVS-T028",
+      "BF4-OVS-T095"
+    ],
+    "expected_log_message_missing": [
+      "BF4-OVS-T051",
+      "BF4-OVS-T080"
+    ],
+    "zero_reported_traffic": [
+      "BF4-OVS-T055",
+      "BF4-OVS-T065",
+      "BF4-OVS-T074",
+      "BF4-OVS-T131"
+    ],
+    "rdma_queue_pair_creation": [
+      "BF4-OVS-T059",
+      "BF4-OVS-T069",
+      "BF4-OVS-T147"
+    ],
+    "live_action_retirement": [
+      "BF4-OVS-T065",
+      "BF4-OVS-T067",
+      "BF4-OVS-T081",
+      "BF4-OVS-T112",
+      "BF4-OVS-T122",
+      "BF4-OVS-T125",
+      "BF4-OVS-T145"
+    ],
+    "missing_hardware_flows": [
+      "BF4-OVS-T071",
+      "BF4-OVS-T072",
+      "BF4-OVS-T073",
+      "BF4-OVS-T074",
+      "BF4-OVS-T092",
+      "BF4-OVS-T116",
+      "BF4-OVS-T117",
+      "BF4-OVS-T120",
+      "BF4-OVS-T131"
+    ],
+    "missing_mlxdevm": [
+      "BF4-OVS-T076",
+      "BF4-OVS-T108"
+    ],
+    "missing_workload_tool_or_module": [
+      "BF4-OVS-T076",
+      "BF4-OVS-T108"
+    ],
+    "switchdev_setup": [
+      "BF4-OVS-T079"
+    ],
+    "lldp_uplink_delivery": [
+      "BF4-OVS-T083"
+    ],
+    "stack_command_unsupported": [
+      "BF4-OVS-T094"
+    ],
+    "queue_distribution": [
+      "BF4-OVS-T099"
+    ],
+    "missing_sflowtool": [
+      "BF4-OVS-T107"
+    ],
+    "queue_configuration_prerequisite": [
+      "BF4-OVS-T153"
+    ]
+  },
+  "live_stc_retirement_groups": {
+    "action=0x06 position=6 param=100a0008 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T065",
+        "evidence": "runs/full-d9c5-bf4-ovs-t065-validated/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x06 position=6 param=100c0010 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T067",
+        "evidence": "runs/full-d9c5-bf4-ovs-t067-validated/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x87 position=3 param=00000094 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T081",
+        "evidence": "runs/full-d9c5-bf4-ovs-t081-validated/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x0e position=6 param=00000009 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T112",
+        "evidence": "runs/full-d9c5-bf4-ovs-t112-validated/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x87 position=3 param=00000096 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T122",
+        "evidence": "runs/full-d9c5-bf4-ovs-t122-validated/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x0b position=6 param=44000602 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T125",
+        "evidence": "runs/full-d9c5-bf4-ovs-t125/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x80 position=3 param=00008800 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T145",
+        "evidence": "runs/full-d9c5-bf4-ovs-t145-validated/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x80 position=3 param=00009000 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T145",
+        "evidence": "runs/full-d9c5-bf4-ovs-t145-validated/suite-a-dpu-device.log"
+      }
+    ],
+    "action=0x80 position=3 param=00009800 direction=0x0c": [
+      {
+        "test_id": "BF4-OVS-T145",
+        "evidence": "runs/full-d9c5-bf4-ovs-t145-validated/suite-a-dpu-device.log"
+      }
+    ]
+  }
+}

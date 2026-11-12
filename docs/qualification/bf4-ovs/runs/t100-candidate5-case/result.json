@@ -1,0 +1,29 @@
+{
+  "fixturePreflightPassed": true,
+  "fixtureBaselineRevision": "representors-mkey-headroom-1",
+  "fixturePostHealthy": true,
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-multiport-esw-inverse.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 24.6,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 0,
+    "positiveCounterFlows": 0
+  },
+  "errors": [
+    "ERROR: Failed to enable multiport eswitch"
+  ],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/15fd905ad326b5d9b3ae98eca0c0680d4a4f9b74c87ab1e268457cf40b1a3b0a/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

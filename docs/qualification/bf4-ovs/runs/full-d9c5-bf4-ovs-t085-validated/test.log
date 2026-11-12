@@ -1,0 +1,622 @@
+Start test
+[0;33m##################################[0;0m
+[0;33m## TEST test-ovs-dpdk-memory.sh ##[0;0m
+[0;33m##################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 05:00:56 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+Config 63 VFs for p0
+Config 63 VFs for p1
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Test OVS memory usage[0;0m
+[33m####### OVS-DOCA-NO-CT memory: Baseline[0m
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mICM               pages: [0m    0.00B
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mhugepage          total: [0m  2.00MiB
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mprocess             RSS: [0m 34.24MiB
+[33m#######[0m TOTAL OVS memory: 36.24MiB
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mnf_conntrack      slabs: [0m    0.00B
+[33m#######[0m TOTAL memory: 36.24MiB
+[0;36m05:01:20 | [0;0mConfiguring bridge br0 with 63 reps
+[0;36m05:01:20 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br0 -- set Bridge br0 datapath_type=netdev fail-mode=standalone -- br-set-external-id br0 bridge-id br0
+[0;36m05:01:20 | [0;0mAdd ovs dpdk port pf0
+[0;36m05:01:20 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m05:01:21 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m05:01:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+ovs-vsctl: Error detected while setting up 'pf0vf0': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:21 | [0;0mAdd ovs dpdk port pf0vf1
+[0;36m05:01:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf1 -- set Interface pf0vf1 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]
+ovs-vsctl: Error detected while setting up 'pf0vf1': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:21 | [0;0mAdd ovs dpdk port pf0vf2
+[0;36m05:01:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf2 -- set Interface pf0vf2 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[2]
+ovs-vsctl: Error detected while setting up 'pf0vf2': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[2]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:21 | [0;0mAdd ovs dpdk port pf0vf3
+[0;36m05:01:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf3 -- set Interface pf0vf3 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[3]
+ovs-vsctl: Error detected while setting up 'pf0vf3': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[3]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:21 | [0;0mAdd ovs dpdk port pf0vf4
+[0;36m05:01:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf4 -- set Interface pf0vf4 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[4]
+ovs-vsctl: Error detected while setting up 'pf0vf4': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[4]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:21 | [0;0mAdd ovs dpdk port pf0vf5
+[0;36m05:01:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf5 -- set Interface pf0vf5 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[5]
+ovs-vsctl: Error detected while setting up 'pf0vf5': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[5]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:21 | [0;0mAdd ovs dpdk port pf0vf6
+[0;36m05:01:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf6 -- set Interface pf0vf6 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[6]
+ovs-vsctl: Error detected while setting up 'pf0vf6': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[6]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:22 | [0;0mAdd ovs dpdk port pf0vf7
+[0;36m05:01:22 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf7 -- set Interface pf0vf7 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[7]
+ovs-vsctl: Error detected while setting up 'pf0vf7': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[7]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:22 | [0;0mAdd ovs dpdk port pf0vf8
+[0;36m05:01:22 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf8 -- set Interface pf0vf8 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[8]
+ovs-vsctl: Error detected while setting up 'pf0vf8': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[8]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:22 | [0;0mAdd ovs dpdk port pf0vf9
+[0;36m05:01:22 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf9 -- set Interface pf0vf9 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[9]
+ovs-vsctl: Error detected while setting up 'pf0vf9': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[9]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:22 | [0;0mAdd ovs dpdk port pf0vf10
+[0;36m05:01:22 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf10 -- set Interface pf0vf10 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[10]
+ovs-vsctl: Error detected while setting up 'pf0vf10': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[10]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:23 | [0;0mAdd ovs dpdk port pf0vf11
+[0;36m05:01:23 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf11 -- set Interface pf0vf11 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[11]
+ovs-vsctl: Error detected while setting up 'pf0vf11': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[11]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:23 | [0;0mAdd ovs dpdk port pf0vf12
+[0;36m05:01:23 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf12 -- set Interface pf0vf12 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[12]
+ovs-vsctl: Error detected while setting up 'pf0vf12': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[12]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:23 | [0;0mAdd ovs dpdk port pf0vf13
+[0;36m05:01:23 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf13 -- set Interface pf0vf13 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[13]
+ovs-vsctl: Error detected while setting up 'pf0vf13': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[13]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:24 | [0;0mAdd ovs dpdk port pf0vf14
+[0;36m05:01:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf14 -- set Interface pf0vf14 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[14]
+ovs-vsctl: Error detected while setting up 'pf0vf14': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[14]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:24 | [0;0mAdd ovs dpdk port pf0vf15
+[0;36m05:01:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf15 -- set Interface pf0vf15 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[15]
+ovs-vsctl: Error detected while setting up 'pf0vf15': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[15]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:25 | [0;0mAdd ovs dpdk port pf0vf16
+[0;36m05:01:25 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf16 -- set Interface pf0vf16 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[16]
+ovs-vsctl: Error detected while setting up 'pf0vf16': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[16]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:25 | [0;0mAdd ovs dpdk port pf0vf17
+[0;36m05:01:25 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf17 -- set Interface pf0vf17 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[17]
+ovs-vsctl: Error detected while setting up 'pf0vf17': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[17]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:26 | [0;0mAdd ovs dpdk port pf0vf18
+[0;36m05:01:26 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf18 -- set Interface pf0vf18 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[18]
+ovs-vsctl: Error detected while setting up 'pf0vf18': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[18]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:26 | [0;0mAdd ovs dpdk port pf0vf19
+[0;36m05:01:26 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf19 -- set Interface pf0vf19 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[19]
+ovs-vsctl: Error detected while setting up 'pf0vf19': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[19]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:27 | [0;0mAdd ovs dpdk port pf0vf20
+[0;36m05:01:27 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf20 -- set Interface pf0vf20 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[20]
+ovs-vsctl: Error detected while setting up 'pf0vf20': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[20]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:27 | [0;0mAdd ovs dpdk port pf0vf21
+[0;36m05:01:27 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf21 -- set Interface pf0vf21 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[21]
+ovs-vsctl: Error detected while setting up 'pf0vf21': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[21]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:28 | [0;0mAdd ovs dpdk port pf0vf22
+[0;36m05:01:28 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf22 -- set Interface pf0vf22 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[22]
+ovs-vsctl: Error detected while setting up 'pf0vf22': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[22]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:28 | [0;0mAdd ovs dpdk port pf0vf23
+[0;36m05:01:28 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf23 -- set Interface pf0vf23 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[23]
+ovs-vsctl: Error detected while setting up 'pf0vf23': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[23]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:29 | [0;0mAdd ovs dpdk port pf0vf24
+[0;36m05:01:29 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf24 -- set Interface pf0vf24 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[24]
+ovs-vsctl: Error detected while setting up 'pf0vf24': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[24]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:29 | [0;0mAdd ovs dpdk port pf0vf25
+[0;36m05:01:29 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf25 -- set Interface pf0vf25 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[25]
+ovs-vsctl: Error detected while setting up 'pf0vf25': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[25]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:30 | [0;0mAdd ovs dpdk port pf0vf26
+[0;36m05:01:30 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf26 -- set Interface pf0vf26 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[26]
+ovs-vsctl: Error detected while setting up 'pf0vf26': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[26]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:31 | [0;0mAdd ovs dpdk port pf0vf27
+[0;36m05:01:31 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf27 -- set Interface pf0vf27 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[27]
+ovs-vsctl: Error detected while setting up 'pf0vf27': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[27]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:32 | [0;0mAdd ovs dpdk port pf0vf28
+[0;36m05:01:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf28 -- set Interface pf0vf28 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[28]
+ovs-vsctl: Error detected while setting up 'pf0vf28': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[28]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:32 | [0;0mAdd ovs dpdk port pf0vf29
+[0;36m05:01:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf29 -- set Interface pf0vf29 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[29]
+ovs-vsctl: Error detected while setting up 'pf0vf29': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[29]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:33 | [0;0mAdd ovs dpdk port pf0vf30
+[0;36m05:01:33 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf30 -- set Interface pf0vf30 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[30]
+ovs-vsctl: Error detected while setting up 'pf0vf30': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[30]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:34 | [0;0mAdd ovs dpdk port pf0vf31
+[0;36m05:01:34 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf31 -- set Interface pf0vf31 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[31]
+ovs-vsctl: Error detected while setting up 'pf0vf31': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[31]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:35 | [0;0mAdd ovs dpdk port pf0vf32
+[0;36m05:01:35 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf32 -- set Interface pf0vf32 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[32]
+ovs-vsctl: Error detected while setting up 'pf0vf32': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[32]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:35 | [0;0mAdd ovs dpdk port pf0vf33
+[0;36m05:01:35 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf33 -- set Interface pf0vf33 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[33]
+ovs-vsctl: Error detected while setting up 'pf0vf33': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[33]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:36 | [0;0mAdd ovs dpdk port pf0vf34
+[0;36m05:01:36 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf34 -- set Interface pf0vf34 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[34]
+ovs-vsctl: Error detected while setting up 'pf0vf34': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[34]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:37 | [0;0mAdd ovs dpdk port pf0vf35
+[0;36m05:01:37 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf35 -- set Interface pf0vf35 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[35]
+ovs-vsctl: Error detected while setting up 'pf0vf35': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[35]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:38 | [0;0mAdd ovs dpdk port pf0vf36
+[0;36m05:01:38 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf36 -- set Interface pf0vf36 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[36]
+ovs-vsctl: Error detected while setting up 'pf0vf36': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[36]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:39 | [0;0mAdd ovs dpdk port pf0vf37
+[0;36m05:01:39 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf37 -- set Interface pf0vf37 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[37]
+ovs-vsctl: Error detected while setting up 'pf0vf37': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[37]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:40 | [0;0mAdd ovs dpdk port pf0vf38
+[0;36m05:01:40 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf38 -- set Interface pf0vf38 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[38]
+ovs-vsctl: Error detected while setting up 'pf0vf38': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[38]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:41 | [0;0mAdd ovs dpdk port pf0vf39
+[0;36m05:01:41 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf39 -- set Interface pf0vf39 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[39]
+ovs-vsctl: Error detected while setting up 'pf0vf39': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[39]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:42 | [0;0mAdd ovs dpdk port pf0vf40
+[0;36m05:01:42 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf40 -- set Interface pf0vf40 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[40]
+ovs-vsctl: Error detected while setting up 'pf0vf40': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[40]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:43 | [0;0mAdd ovs dpdk port pf0vf41
+[0;36m05:01:43 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf41 -- set Interface pf0vf41 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[41]
+ovs-vsctl: Error detected while setting up 'pf0vf41': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[41]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:44 | [0;0mAdd ovs dpdk port pf0vf42
+[0;36m05:01:44 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf42 -- set Interface pf0vf42 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[42]
+ovs-vsctl: Error detected while setting up 'pf0vf42': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[42]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:45 | [0;0mAdd ovs dpdk port pf0vf43
+[0;36m05:01:45 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf43 -- set Interface pf0vf43 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[43]
+ovs-vsctl: Error detected while setting up 'pf0vf43': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[43]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:46 | [0;0mAdd ovs dpdk port pf0vf44
+[0;36m05:01:46 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf44 -- set Interface pf0vf44 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[44]
+ovs-vsctl: Error detected while setting up 'pf0vf44': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[44]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:47 | [0;0mAdd ovs dpdk port pf0vf45
+[0;36m05:01:47 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf45 -- set Interface pf0vf45 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[45]
+ovs-vsctl: Error detected while setting up 'pf0vf45': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[45]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:48 | [0;0mAdd ovs dpdk port pf0vf46
+[0;36m05:01:48 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf46 -- set Interface pf0vf46 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[46]
+ovs-vsctl: Error detected while setting up 'pf0vf46': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[46]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:49 | [0;0mAdd ovs dpdk port pf0vf47
+[0;36m05:01:49 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf47 -- set Interface pf0vf47 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[47]
+ovs-vsctl: Error detected while setting up 'pf0vf47': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[47]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:50 | [0;0mAdd ovs dpdk port pf0vf48
+[0;36m05:01:50 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf48 -- set Interface pf0vf48 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[48]
+ovs-vsctl: Error detected while setting up 'pf0vf48': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[48]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:52 | [0;0mAdd ovs dpdk port pf0vf49
+[0;36m05:01:52 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf49 -- set Interface pf0vf49 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[49]
+ovs-vsctl: Error detected while setting up 'pf0vf49': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[49]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:53 | [0;0mAdd ovs dpdk port pf0vf50
+[0;36m05:01:53 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf50 -- set Interface pf0vf50 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[50]
+ovs-vsctl: Error detected while setting up 'pf0vf50': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[50]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:54 | [0;0mAdd ovs dpdk port pf0vf51
+[0;36m05:01:54 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf51 -- set Interface pf0vf51 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[51]
+ovs-vsctl: Error detected while setting up 'pf0vf51': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[51]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:56 | [0;0mAdd ovs dpdk port pf0vf52
+[0;36m05:01:56 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf52 -- set Interface pf0vf52 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[52]
+ovs-vsctl: Error detected while setting up 'pf0vf52': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[52]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:57 | [0;0mAdd ovs dpdk port pf0vf53
+[0;36m05:01:57 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf53 -- set Interface pf0vf53 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[53]
+ovs-vsctl: Error detected while setting up 'pf0vf53': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[53]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:01:58 | [0;0mAdd ovs dpdk port pf0vf54
+[0;36m05:01:58 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf54 -- set Interface pf0vf54 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[54]
+ovs-vsctl: Error detected while setting up 'pf0vf54': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[54]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:00 | [0;0mAdd ovs dpdk port pf0vf55
+[0;36m05:02:00 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf55 -- set Interface pf0vf55 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[55]
+ovs-vsctl: Error detected while setting up 'pf0vf55': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[55]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:01 | [0;0mAdd ovs dpdk port pf0vf56
+[0;36m05:02:01 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf56 -- set Interface pf0vf56 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[56]
+ovs-vsctl: Error detected while setting up 'pf0vf56': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[56]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:02 | [0;0mAdd ovs dpdk port pf0vf57
+[0;36m05:02:02 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf57 -- set Interface pf0vf57 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[57]
+ovs-vsctl: Error detected while setting up 'pf0vf57': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[57]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:04 | [0;0mAdd ovs dpdk port pf0vf58
+[0;36m05:02:04 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf58 -- set Interface pf0vf58 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[58]
+ovs-vsctl: Error detected while setting up 'pf0vf58': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[58]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:05 | [0;0mAdd ovs dpdk port pf0vf59
+[0;36m05:02:05 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf59 -- set Interface pf0vf59 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[59]
+ovs-vsctl: Error detected while setting up 'pf0vf59': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[59]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:07 | [0;0mAdd ovs dpdk port pf0vf60
+[0;36m05:02:07 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf60 -- set Interface pf0vf60 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[60]
+ovs-vsctl: Error detected while setting up 'pf0vf60': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[60]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:08 | [0;0mAdd ovs dpdk port pf0vf61
+[0;36m05:02:08 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf61 -- set Interface pf0vf61 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[61]
+ovs-vsctl: Error detected while setting up 'pf0vf61': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[61]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:10 | [0;0mAdd ovs dpdk port pf0vf62
+[0;36m05:02:10 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br0 pf0vf62 -- set Interface pf0vf62 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[62]
+ovs-vsctl: Error detected while setting up 'pf0vf62': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[62]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[33m####### OVS-DOCA-NO-CT memory: 1-uplink-63-reps[0m
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mICM               pages: [0m    0.00B
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mhugepage          total: [0m 24.00MiB
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mprocess             RSS: [0m116.49MiB
+[33m#######[0m TOTAL OVS memory: 140.62MiB
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mnf_conntrack      slabs: [0m    0.00B
+[33m#######[0m TOTAL memory: 140.62MiB
+[0;36m05:02:11 | [0;0mConfiguring bridge br1 with 63 reps
+[0;36m05:02:11 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br1 -- set Bridge br1 datapath_type=netdev fail-mode=standalone -- br-set-external-id br1 bridge-id br1
+[0;36m05:02:13 | [0;0mAdd ovs dpdk port pf1
+[0;36m05:02:13 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1 -- set Interface pf1 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2
+[0;36m05:02:17 | [0;0mAdd ovs dpdk port pf1vf0
+[0;36m05:02:17 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf0 -- set Interface pf1vf0 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+ovs-vsctl: Error detected while setting up 'pf1vf0': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:21 | [0;0mAdd ovs dpdk port pf1vf1
+[0;36m05:02:21 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf1 -- set Interface pf1vf1 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[1]
+ovs-vsctl: Error detected while setting up 'pf1vf1': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[1]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:23 | [0;0mAdd ovs dpdk port pf1vf2
+[0;36m05:02:23 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf2 -- set Interface pf1vf2 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[2]
+ovs-vsctl: Error detected while setting up 'pf1vf2': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[2]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:25 | [0;0mAdd ovs dpdk port pf1vf3
+[0;36m05:02:25 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf3 -- set Interface pf1vf3 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[3]
+ovs-vsctl: Error detected while setting up 'pf1vf3': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[3]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:26 | [0;0mAdd ovs dpdk port pf1vf4
+[0;36m05:02:26 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf4 -- set Interface pf1vf4 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[4]
+ovs-vsctl: Error detected while setting up 'pf1vf4': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[4]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:28 | [0;0mAdd ovs dpdk port pf1vf5
+[0;36m05:02:28 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf5 -- set Interface pf1vf5 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[5]
+ovs-vsctl: Error detected while setting up 'pf1vf5': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[5]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:30 | [0;0mAdd ovs dpdk port pf1vf6
+[0;36m05:02:30 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf6 -- set Interface pf1vf6 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[6]
+ovs-vsctl: Error detected while setting up 'pf1vf6': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[6]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:32 | [0;0mAdd ovs dpdk port pf1vf7
+[0;36m05:02:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf7 -- set Interface pf1vf7 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[7]
+ovs-vsctl: Error detected while setting up 'pf1vf7': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[7]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:34 | [0;0mAdd ovs dpdk port pf1vf8
+[0;36m05:02:34 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf8 -- set Interface pf1vf8 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[8]
+ovs-vsctl: Error detected while setting up 'pf1vf8': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[8]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:35 | [0;0mAdd ovs dpdk port pf1vf9
+[0;36m05:02:35 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf9 -- set Interface pf1vf9 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[9]
+ovs-vsctl: Error detected while setting up 'pf1vf9': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[9]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:37 | [0;0mAdd ovs dpdk port pf1vf10
+[0;36m05:02:37 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf10 -- set Interface pf1vf10 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[10]
+ovs-vsctl: Error detected while setting up 'pf1vf10': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[10]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:39 | [0;0mAdd ovs dpdk port pf1vf11
+[0;36m05:02:39 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf11 -- set Interface pf1vf11 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[11]
+ovs-vsctl: Error detected while setting up 'pf1vf11': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[11]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:41 | [0;0mAdd ovs dpdk port pf1vf12
+[0;36m05:02:41 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf12 -- set Interface pf1vf12 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[12]
+ovs-vsctl: Error detected while setting up 'pf1vf12': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[12]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:43 | [0;0mAdd ovs dpdk port pf1vf13
+[0;36m05:02:43 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf13 -- set Interface pf1vf13 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[13]
+ovs-vsctl: Error detected while setting up 'pf1vf13': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[13]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:45 | [0;0mAdd ovs dpdk port pf1vf14
+[0;36m05:02:45 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf14 -- set Interface pf1vf14 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[14]
+ovs-vsctl: Error detected while setting up 'pf1vf14': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[14]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:47 | [0;0mAdd ovs dpdk port pf1vf15
+[0;36m05:02:47 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf15 -- set Interface pf1vf15 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[15]
+ovs-vsctl: Error detected while setting up 'pf1vf15': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[15]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:49 | [0;0mAdd ovs dpdk port pf1vf16
+[0;36m05:02:49 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf16 -- set Interface pf1vf16 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[16]
+ovs-vsctl: Error detected while setting up 'pf1vf16': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[16]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:51 | [0;0mAdd ovs dpdk port pf1vf17
+[0;36m05:02:51 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf17 -- set Interface pf1vf17 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[17]
+ovs-vsctl: Error detected while setting up 'pf1vf17': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[17]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:53 | [0;0mAdd ovs dpdk port pf1vf18
+[0;36m05:02:53 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf18 -- set Interface pf1vf18 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[18]
+ovs-vsctl: Error detected while setting up 'pf1vf18': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[18]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:55 | [0;0mAdd ovs dpdk port pf1vf19
+[0;36m05:02:55 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf19 -- set Interface pf1vf19 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[19]
+ovs-vsctl: Error detected while setting up 'pf1vf19': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[19]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:57 | [0;0mAdd ovs dpdk port pf1vf20
+[0;36m05:02:57 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf20 -- set Interface pf1vf20 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[20]
+ovs-vsctl: Error detected while setting up 'pf1vf20': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[20]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:02:59 | [0;0mAdd ovs dpdk port pf1vf21
+[0;36m05:02:59 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf21 -- set Interface pf1vf21 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[21]
+ovs-vsctl: Error detected while setting up 'pf1vf21': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[21]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:01 | [0;0mAdd ovs dpdk port pf1vf22
+[0;36m05:03:01 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf22 -- set Interface pf1vf22 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[22]
+ovs-vsctl: Error detected while setting up 'pf1vf22': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[22]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:03 | [0;0mAdd ovs dpdk port pf1vf23
+[0;36m05:03:03 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf23 -- set Interface pf1vf23 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[23]
+ovs-vsctl: Error detected while setting up 'pf1vf23': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[23]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:05 | [0;0mAdd ovs dpdk port pf1vf24
+[0;36m05:03:05 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf24 -- set Interface pf1vf24 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[24]
+ovs-vsctl: Error detected while setting up 'pf1vf24': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[24]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:08 | [0;0mAdd ovs dpdk port pf1vf25
+[0;36m05:03:08 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf25 -- set Interface pf1vf25 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[25]
+ovs-vsctl: Error detected while setting up 'pf1vf25': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[25]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:10 | [0;0mAdd ovs dpdk port pf1vf26
+[0;36m05:03:10 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf26 -- set Interface pf1vf26 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[26]
+ovs-vsctl: Error detected while setting up 'pf1vf26': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[26]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:12 | [0;0mAdd ovs dpdk port pf1vf27
+[0;36m05:03:12 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf27 -- set Interface pf1vf27 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[27]
+ovs-vsctl: Error detected while setting up 'pf1vf27': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[27]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:14 | [0;0mAdd ovs dpdk port pf1vf28
+[0;36m05:03:14 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf28 -- set Interface pf1vf28 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[28]
+ovs-vsctl: Error detected while setting up 'pf1vf28': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[28]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:17 | [0;0mAdd ovs dpdk port pf1vf29
+[0;36m05:03:17 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf29 -- set Interface pf1vf29 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[29]
+ovs-vsctl: Error detected while setting up 'pf1vf29': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[29]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:19 | [0;0mAdd ovs dpdk port pf1vf30
+[0;36m05:03:19 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf30 -- set Interface pf1vf30 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[30]
+ovs-vsctl: Error detected while setting up 'pf1vf30': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[30]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:22 | [0;0mAdd ovs dpdk port pf1vf31
+[0;36m05:03:22 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf31 -- set Interface pf1vf31 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[31]
+ovs-vsctl: Error detected while setting up 'pf1vf31': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[31]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:24 | [0;0mAdd ovs dpdk port pf1vf32
+[0;36m05:03:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf32 -- set Interface pf1vf32 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[32]
+ovs-vsctl: Error detected while setting up 'pf1vf32': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[32]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:27 | [0;0mAdd ovs dpdk port pf1vf33
+[0;36m05:03:27 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf33 -- set Interface pf1vf33 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[33]
+ovs-vsctl: Error detected while setting up 'pf1vf33': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[33]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:29 | [0;0mAdd ovs dpdk port pf1vf34
+[0;36m05:03:29 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf34 -- set Interface pf1vf34 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[34]
+ovs-vsctl: Error detected while setting up 'pf1vf34': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[34]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:32 | [0;0mAdd ovs dpdk port pf1vf35
+[0;36m05:03:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf35 -- set Interface pf1vf35 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[35]
+ovs-vsctl: Error detected while setting up 'pf1vf35': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[35]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:34 | [0;0mAdd ovs dpdk port pf1vf36
+[0;36m05:03:34 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf36 -- set Interface pf1vf36 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[36]
+ovs-vsctl: Error detected while setting up 'pf1vf36': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[36]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:36 | [0;0mAdd ovs dpdk port pf1vf37
+[0;36m05:03:36 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf37 -- set Interface pf1vf37 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[37]
+ovs-vsctl: Error detected while setting up 'pf1vf37': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[37]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:39 | [0;0mAdd ovs dpdk port pf1vf38
+[0;36m05:03:39 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf38 -- set Interface pf1vf38 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[38]
+ovs-vsctl: Error detected while setting up 'pf1vf38': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[38]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:41 | [0;0mAdd ovs dpdk port pf1vf39
+[0;36m05:03:41 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf39 -- set Interface pf1vf39 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[39]
+ovs-vsctl: Error detected while setting up 'pf1vf39': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[39]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:44 | [0;0mAdd ovs dpdk port pf1vf40
+[0;36m05:03:44 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf40 -- set Interface pf1vf40 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[40]
+ovs-vsctl: Error detected while setting up 'pf1vf40': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[40]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:46 | [0;0mAdd ovs dpdk port pf1vf41
+[0;36m05:03:46 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf41 -- set Interface pf1vf41 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[41]
+ovs-vsctl: Error detected while setting up 'pf1vf41': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[41]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:49 | [0;0mAdd ovs dpdk port pf1vf42
+[0;36m05:03:49 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf42 -- set Interface pf1vf42 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[42]
+ovs-vsctl: Error detected while setting up 'pf1vf42': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[42]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:52 | [0;0mAdd ovs dpdk port pf1vf43
+[0;36m05:03:52 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf43 -- set Interface pf1vf43 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[43]
+ovs-vsctl: Error detected while setting up 'pf1vf43': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[43]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:54 | [0;0mAdd ovs dpdk port pf1vf44
+[0;36m05:03:54 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf44 -- set Interface pf1vf44 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[44]
+ovs-vsctl: Error detected while setting up 'pf1vf44': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[44]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:03:57 | [0;0mAdd ovs dpdk port pf1vf45
+[0;36m05:03:57 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf45 -- set Interface pf1vf45 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[45]
+ovs-vsctl: Error detected while setting up 'pf1vf45': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[45]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:00 | [0;0mAdd ovs dpdk port pf1vf46
+[0;36m05:04:00 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf46 -- set Interface pf1vf46 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[46]
+ovs-vsctl: Error detected while setting up 'pf1vf46': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[46]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:02 | [0;0mAdd ovs dpdk port pf1vf47
+[0;36m05:04:02 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf47 -- set Interface pf1vf47 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[47]
+ovs-vsctl: Error detected while setting up 'pf1vf47': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[47]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:05 | [0;0mAdd ovs dpdk port pf1vf48
+[0;36m05:04:05 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf48 -- set Interface pf1vf48 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[48]
+ovs-vsctl: Error detected while setting up 'pf1vf48': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[48]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:08 | [0;0mAdd ovs dpdk port pf1vf49
+[0;36m05:04:08 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf49 -- set Interface pf1vf49 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[49]
+ovs-vsctl: Error detected while setting up 'pf1vf49': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[49]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:11 | [0;0mAdd ovs dpdk port pf1vf50
+[0;36m05:04:11 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf50 -- set Interface pf1vf50 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[50]
+ovs-vsctl: Error detected while setting up 'pf1vf50': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[50]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:14 | [0;0mAdd ovs dpdk port pf1vf51
+[0;36m05:04:14 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf51 -- set Interface pf1vf51 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[51]
+ovs-vsctl: Error detected while setting up 'pf1vf51': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[51]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:17 | [0;0mAdd ovs dpdk port pf1vf52
+[0;36m05:04:17 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf52 -- set Interface pf1vf52 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[52]
+ovs-vsctl: Error detected while setting up 'pf1vf52': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[52]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:20 | [0;0mAdd ovs dpdk port pf1vf53
+[0;36m05:04:20 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf53 -- set Interface pf1vf53 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[53]
+ovs-vsctl: Error detected while setting up 'pf1vf53': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[53]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:23 | [0;0mAdd ovs dpdk port pf1vf54
+[0;36m05:04:23 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf54 -- set Interface pf1vf54 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[54]
+ovs-vsctl: Error detected while setting up 'pf1vf54': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[54]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:26 | [0;0mAdd ovs dpdk port pf1vf55
+[0;36m05:04:26 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf55 -- set Interface pf1vf55 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[55]
+ovs-vsctl: Error detected while setting up 'pf1vf55': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[55]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:29 | [0;0mAdd ovs dpdk port pf1vf56
+[0;36m05:04:29 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf56 -- set Interface pf1vf56 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[56]
+ovs-vsctl: Error detected while setting up 'pf1vf56': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[56]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:32 | [0;0mAdd ovs dpdk port pf1vf57
+[0;36m05:04:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf57 -- set Interface pf1vf57 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[57]
+ovs-vsctl: Error detected while setting up 'pf1vf57': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[57]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:35 | [0;0mAdd ovs dpdk port pf1vf58
+[0;36m05:04:35 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf58 -- set Interface pf1vf58 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[58]
+ovs-vsctl: Error detected while setting up 'pf1vf58': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[58]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:38 | [0;0mAdd ovs dpdk port pf1vf59
+[0;36m05:04:38 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf59 -- set Interface pf1vf59 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[59]
+ovs-vsctl: Error detected while setting up 'pf1vf59': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[59]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:41 | [0;0mAdd ovs dpdk port pf1vf60
+[0;36m05:04:41 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf60 -- set Interface pf1vf60 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[60]
+ovs-vsctl: Error detected while setting up 'pf1vf60': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[60]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:44 | [0;0mAdd ovs dpdk port pf1vf61
+[0;36m05:04:44 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf61 -- set Interface pf1vf61 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[61]
+ovs-vsctl: Error detected while setting up 'pf1vf61': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[61]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m05:04:47 | [0;0mAdd ovs dpdk port pf1vf62
+[0;36m05:04:47 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br1 pf1vf62 -- set Interface pf1vf62 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[62]
+ovs-vsctl: Error detected while setting up 'pf1vf62': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[62]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[33m####### OVS-DOCA-NO-CT memory: 2-uplinks-126-reps[0m
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mICM               pages: [0m    0.00B
+[33m# [36mhugepage          total: [0m/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+ 42.00MiB
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mprocess             RSS: [0m173.06MiB
+[33m#######[0m TOTAL OVS memory: 215.19MiB
+/root/ovs-tests/ovs-memory.sh: line 207: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 208: /workspace/ovs-memory.csv: No such file or directory
+/root/ovs-tests/ovs-memory.sh: line 209: /workspace/ovs-memory.csv: No such file or directory
+[33m# [36mnf_conntrack      slabs: [0m    0.00B
+[33m#######[0m TOTAL memory: 215.19MiB
+Config 2 VFs for p0
+Config 2 VFs for p1
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+runtime: 4m39s
+[0;32mTEST PASSED[0;0m
