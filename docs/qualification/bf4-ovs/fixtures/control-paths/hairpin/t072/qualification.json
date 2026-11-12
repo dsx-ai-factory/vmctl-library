@@ -1,0 +1,483 @@
+{
+  "test_id": "BF4-OVS-T072",
+  "status": "functional_pass_throughput_exception",
+  "patch_ids": [
+    "BF4-PATCH-033"
+  ],
+  "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+  "device_changes": false,
+  "upstream_assertions_changed": false,
+  "records": [
+    {
+      "run_id": "BF4-OVS-20261112-T072-AFTER-T071-WIRE",
+      "test_id": "BF4-OVS-T072",
+      "stage": "baseline",
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode.sh",
+        "status": "fail",
+        "acceptance": "fail",
+        "exitCode": 1,
+        "seconds": 43.1,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 0,
+          "positiveCounterFlows": 0
+        },
+        "errors": [
+          "ERROR: ping failed",
+          "ERROR: No offloaded rules."
+        ],
+        "positiveRateSamples": [],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "fail",
+          "transmitted": 10,
+          "received": 0
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "fail",
+          "filtered": [
+            0
+          ],
+          "offloaded": [
+            0
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "fail"
+        }
+      ],
+      "accepted_throughput_exception": false
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T072-PEER1",
+      "test_id": "BF4-OVS-T072",
+      "stage": "peer1",
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode.sh",
+        "status": "fail",
+        "acceptance": "accepted_throughput_failure",
+        "exitCode": 1,
+        "seconds": 52.5,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 5,
+          "positiveCounterFlows": 4
+        },
+        "errors": [
+          "ERROR: Server traffic is 1, lower than limit 50",
+          "ERROR: Client traffic is 1, lower than limit 50"
+        ],
+        "positiveRateSamples": [
+          0.37,
+          0.75,
+          1.12,
+          0.87,
+          1.0,
+          0.82,
+          0.5,
+          0.88,
+          1.0,
+          1.12,
+          1.0,
+          0.9,
+          0.82
+        ],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "filtered": [
+            4,
+            2
+          ],
+          "offloaded": [
+            4,
+            2
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "fail"
+        }
+      ],
+      "accepted_throughput_exception": false
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T072-PEER2",
+      "test_id": "BF4-OVS-T072",
+      "stage": "peer2",
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode.sh",
+        "status": "fail",
+        "acceptance": "accepted_throughput_failure",
+        "exitCode": 1,
+        "seconds": 53.5,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 5,
+          "positiveCounterFlows": 4
+        },
+        "errors": [
+          "ERROR: Server traffic is 1, lower than limit 50",
+          "ERROR: Client traffic is 1, lower than limit 50"
+        ],
+        "positiveRateSamples": [
+          0.25,
+          1.13,
+          0.87,
+          1.0,
+          0.75,
+          0.8,
+          0.62,
+          1.0,
+          1.0,
+          0.88,
+          1.0,
+          0.9,
+          0.8
+        ],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "filtered": [
+            4,
+            2
+          ],
+          "offloaded": [
+            4,
+            2
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "pass"
+        },
+        {
+          "id": "throughput",
+          "verdict": "fail",
+          "measured_mbytes_per_second": [
+            0.8,
+            0.9,
+            0.8
+          ]
+        }
+      ],
+      "accepted_throughput_exception": true
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T072-PEER2-REPEAT",
+      "test_id": "BF4-OVS-T072",
+      "stage": "peer2",
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode.sh",
+        "status": "fail",
+        "acceptance": "accepted_throughput_failure",
+        "exitCode": 1,
+        "seconds": 51.7,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 5,
+          "positiveCounterFlows": 4
+        },
+        "errors": [
+          "ERROR: Server traffic is 1, lower than limit 50",
+          "ERROR: Client traffic is 1, lower than limit 50"
+        ],
+        "positiveRateSamples": [
+          0.5,
+          0.75,
+          1.12,
+          0.88,
+          1.0,
+          0.85,
+          0.87,
+          0.74,
+          0.76,
+          1.12,
+          1.0,
+          0.9,
+          0.85
+        ],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "filtered": [
+            4,
+            2
+          ],
+          "offloaded": [
+            4,
+            2
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "pass"
+        },
+        {
+          "id": "throughput",
+          "verdict": "fail",
+          "measured_mbytes_per_second": [
+            0.85,
+            0.9,
+            0.85
+          ]
+        }
+      ],
+      "accepted_throughput_exception": true
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T079-AFTER-T072-PEER2",
+      "test_id": "BF4-OVS-T079",
+      "stage": "peer2",
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-illegal-offload-flow.sh",
+        "status": "pass",
+        "acceptance": "pass",
+        "exitCode": 0,
+        "seconds": 80.3,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 0,
+          "positiveCounterFlows": 0
+        },
+        "errors": [],
+        "positiveRateSamples": [],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 50,
+          "received": 50
+        },
+        {
+          "id": "ping_1",
+          "verdict": "pass",
+          "transmitted": 50,
+          "received": 50
+        },
+        {
+          "id": "fixture_diagnostics_match_baseline",
+          "verdict": "pass",
+          "retained_baseline_diagnostics": [
+            "Device \"p0\" does not exist."
+          ],
+          "scope": "Unchanged existing T079 diagnostic, not a new cleanup regression."
+        },
+        {
+          "id": "original_suite",
+          "verdict": "pass"
+        }
+      ],
+      "accepted_throughput_exception": false
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T071-AFTER-T072-PEER2",
+      "test_id": "BF4-OVS-T071",
+      "stage": "peer2",
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh",
+        "status": "fail",
+        "acceptance": "accepted_throughput_failure",
+        "exitCode": 1,
+        "seconds": 46.5,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 2,
+          "positiveCounterFlows": 1
+        },
+        "errors": [
+          "ERROR: Server traffic is 0, lower than limit 50",
+          "ERROR: Client traffic is 0, lower than limit 50"
+        ],
+        "positiveRateSamples": [
+          0.37,
+          0.75,
+          0.62,
+          0.75,
+          0.62,
+          0.62,
+          0.5,
+          0.75,
+          0.75,
+          0.87,
+          0.5,
+          0.67,
+          0.62
+        ],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "filtered": [
+            4,
+            1
+          ],
+          "offloaded": [
+            4,
+            1
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "pass"
+        },
+        {
+          "id": "throughput",
+          "verdict": "fail",
+          "measured_mbytes_per_second": [
+            0.62,
+            0.67,
+            0.62
+          ]
+        }
+      ],
+      "accepted_throughput_exception": true
+    }
+  ],
+  "root_cause": {
+    "id": "BF4-OVS-I043",
+    "title": "T072 remote host PF namespaces bypass DPU peer bridges and VF-based cleanup",
+    "status": "fixed_pending_commit",
+    "category": "lab_fixture",
+    "priority": "P1",
+    "test_ids": [
+      "BF4-OVS-T072"
+    ],
+    "root_cause_confirmed": true,
+    "device_bug_established": false,
+    "candidate_device_paths": [],
+    "observations": [
+      "Original baseline on candidate9 plus transparent PF1 wire fails ping and has no required offloads.",
+      "T072 config_ns uses remote host PFs after remote SR-IOV removal; peer setup was T079-only, leaving no DPU host-PF-to-uplink bridges.",
+      "Peer1 scoped PF bridges restore10/10ping and required offloads but leave cleanup warnings because generic cleanup expects VF namespaces; preserved as incomplete functional qualification.",
+      "Peer2 returns actual PFs before generic cleanup and selects actual PF cleanup targets. Both original T072 runs pass10/10ping,4/4peer and2/2local offload checks with completed positive traffic/counters, clean cleanup; raw FAIL only for accepted throughput.",
+      "Original T079 raw PASS and T071 functional PASS with accepted throughput exception after shared helper changes; final lab health and identity/source audits PASS."
+    ],
+    "qualification_record": "fixtures/control-paths/hairpin/t072/qualification.json",
+    "next_step": "Review fixture033 for a separately authorized commit; continue remaining functional failures. No device change required for this cause."
+  },
+  "final_health": "fixtures/control-paths/hairpin/t072/final-health/baseline.json",
+  "identity_check": "fixtures/control-paths/hairpin/t072/identity-check.json",
+  "fixture_source_audit": "fixtures/control-paths/hairpin/t072/fixture-audit-final.json",
+  "commit_sha": null,
+  "commit_status": "Fixture033 committed locally with configured SSH signing. Original qualification predates commit; no postcommit rerun or separate signature verification claimed.",
+  "scope": "Retained emulated BF4 lab; not physical hardware qualification or a full new sweep.",
+  "regression_note": "T079 raw PASS retains the exact Device p0 does not exist diagnostic from the earlier qualified baseline. Supplemental guard initially stopped on it; the preserved comparison confirms it is unchanged. T071 and both final T072 runs have no setup/cleanup diagnostic.",
+  "local_checks": "PASS: host-PF peer routing, hairpin argv/PCI ownership, PF cleanup failure propagation and role/test guards, multiport cleanup regression.",
+  "fix_commit": "87eb26170b64c4a100db56964ce0df75cf981473"
+}

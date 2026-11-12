@@ -130,6 +130,14 @@
       "qualification_record": "hairpin/wire-link/qualification.json",
       "commit_sha": "4db24472fed08f2b11a477ec0e245e956554f24b",
       "git_authorization": "Current user instruction: lets commit, and then do the next one? Local signed commit only; no remote update."
+    },
+    {
+      "patch_id": "BF4-PATCH-033",
+      "test_id": "BF4-OVS-T072",
+      "status": "functional_pass_throughput_exception_committed",
+      "qualification_record": "hairpin/t072/qualification.json",
+      "commit_sha": "87eb26170b64c4a100db56964ce0df75cf981473",
+      "git_authorization": "Current user instruction: ok lets commit and start the next one. Local signed commit only; no remote update."
     }
   ]
 }

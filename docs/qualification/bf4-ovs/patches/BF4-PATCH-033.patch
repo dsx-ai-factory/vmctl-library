@@ -1,0 +1,152 @@
+--- a/docs/qualification/bf4-ovs/fixtures/control-paths/host-pf-peer.sh
++++ b/docs/qualification/bf4-ovs/fixtures/control-paths/host-pf-peer.sh
+@@ -1,5 +1,5 @@
+ # SPDX-License-Identifier: MIT
+-# T079 configures remote host PF namespaces directly, bypassing the suite's
++# T079 and T072 configure remote host PF namespaces directly, bypassing the suite's
+ # config_remote_nic / config_remote_arm_bridge helpers. Expose each host PF to
+ # its own physical uplink through the remote DPU, as those helpers normally do.
+ __vmctl_peer_pf_bridge() {
+@@ -15,14 +15,18 @@
+     done
+ }
+ __vmctl_prepare_host_pf() {
+-    local nic=$1 pf pci quoted
+-    [[ ${TESTNAME:-} == test-ovs-dpdk-illegal-offload-flow.sh ]] || return 0
++    local nic=$1 pf pci quoted peer_tag
++    case ${TESTNAME:-} in
++        test-ovs-dpdk-illegal-offload-flow.sh) peer_tag=t079 ;;
++        test-ovs-dpdk-hairpin-multiport-esw-mode.sh) peer_tag=t072 ;;
++        *) return 0 ;;
++    esac
+     __vmctl_host_role || return 0
+     if [[ $nic == "$NIC" ]]; then pf=0; pci=$BF_PCI
+     elif [[ $nic == "$NIC2" ]]; then pf=1; pci=$BF_PCI2
+     else return 0
+     fi
+-    printf -v quoted '%q ' __vmctl_peer_pf_bridge "$nic" "t079-peer$pf" "$pci" "$pf"
++    printf -v quoted '%q ' __vmctl_peer_pf_bridge "$nic" "$peer_tag-peer$pf" "$pci" "$pf"
+     on_bf_exec "$quoted; [[ \${TEST_FAILED:-0} == 0 ]]"
+ }
+ __vmctl_fixture_after_source() {
+--- a/docs/qualification/bf4-ovs/fixtures/control-paths/test-host-pf-peer.sh
++++ b/docs/qualification/bf4-ovs/fixtures/control-paths/test-host-pf-peer.sh
+@@ -17,6 +17,17 @@
+ [[ $calls == 0 ]]
+ __vmctl_prepare_host_pf p1
+ [[ $calls == 1 && $code == *'__vmctl_peer_pf_bridge p1 t079-peer1 0000:08:00.1 1 '* ]]
++TESTNAME=test-ovs-dpdk-hairpin-multiport-esw-mode.sh
++__vmctl_prepare_host_pf p0
++[[ $calls == 2 && $code == *'__vmctl_peer_pf_bridge p0 t072-peer0 0000:08:00.0 0 '* ]]
++__vmctl_prepare_host_pf p1
++[[ $calls == 3 && $code == *'__vmctl_peer_pf_bridge p1 t072-peer1 0000:08:00.1 1 '* ]]
++__vmctl_prepare_host_pf enp9s0f1v0
++[[ $calls == 3 ]]
++TESTNAME=test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh
++__vmctl_prepare_host_pf p1
++[[ $calls == 3 ]]
++TESTNAME=test-ovs-dpdk-hairpin-multiport-esw-mode.sh
+ # Failure must stop namespace placement and set the initiator's failure flag.
+ on_bf_exec() { return 1; }
+ err() { TEST_FAILED=1; }
+@@ -24,4 +35,4 @@
+ TEST_FAILED=0 upstream_called=0
+ if __vmctl_config_ns ns1 p1 1.1.1.4; then exit 1; fi
+ [[ $TEST_FAILED == 1 && $upstream_called == 0 ]]
+-echo 'PASS: peer setup is T079-only, VFs stay local, PF1 uses its own DPU port, remote failure stops namespace setup'
++echo 'PASS: peer setup is scoped to T079/T072, VFs stay local, PF1 uses its own DPU port, remote failure stops namespace setup'
+--- a/docs/qualification/bf4-ovs/fixtures/control-paths/hairpin-owner.sh
++++ b/docs/qualification/bf4-ovs/fixtures/control-paths/hairpin-owner.sh
+@@ -26,16 +26,45 @@
+     done
+     __vmctl_upstream_hairpin_vsctl "${args[@]}"
+ }
++# T072 uses host PF namespaces after disabling remote SR-IOV. Return those PFs
++# before generic cleanup accesses root interfaces, then clean the actual ports.
++__vmctl_restore_hairpin_pfs() {
++    local ns nic
++    for ns in ns0 ns1; do
++        if [[ $ns == ns0 ]]; then nic=$NIC; else nic=$NIC2; fi
++        if command ip link show dev "$nic" >/dev/null 2>&1; then continue; fi
++        command ip -n "$ns" link set dev "$nic" netns 1 || {
++            err "Failed to restore T072 host PF $nic from $ns"; return 1;
++        }
++    done
++}
++__vmctl_hairpin_cleanup_mpesw() {
++    if [[ ${TESTNAME:-} == test-ovs-dpdk-hairpin-multiport-esw-mode.sh ]] && __vmctl_host_role; then
++        on_remote_exec 'TEST_FAILED=0; __vmctl_restore_hairpin_pfs && [[ ${TEST_FAILED:-0} == 0 ]]' || {
++            err "Remote T072 host PF namespace cleanup failed"; return 1;
++        }
++    fi
++    __vmctl_upstream_hairpin_cleanup_mpesw "$@"
++}
++__vmctl_hairpin_cleanup() {
++    if [[ ${TESTNAME:-} == test-ovs-dpdk-hairpin-multiport-esw-mode.sh ]] && __vmctl_host_role && [[ ! -e /sys/class/net/${VF:-} ]]; then
++        local VF=$NIC VF2=$NIC2
++        __vmctl_upstream_hairpin_cleanup "$@"
++    else
++        __vmctl_upstream_hairpin_cleanup "$@"
++    fi
++}
+ __vmctl_install_hairpin_owner() {
+     local name body upstream wrapper
+-    for name in ovs-ofctl ovs-vsctl; do
++    for name in ovs-ofctl ovs-vsctl cleanup_mpesw __cleanup; do
+         declare -F "$name" >/dev/null || continue
+         body=$(declare -f "$name")
+-        if [[ $name == ovs-ofctl ]]; then
+-            upstream=__vmctl_upstream_hairpin_ofctl wrapper=__vmctl_hairpin_ofctl
+-        else
+-            upstream=__vmctl_upstream_hairpin_vsctl wrapper=__vmctl_hairpin_vsctl
+-        fi
++        case $name in
++            ovs-ofctl) upstream=__vmctl_upstream_hairpin_ofctl wrapper=__vmctl_hairpin_ofctl ;;
++            ovs-vsctl) upstream=__vmctl_upstream_hairpin_vsctl wrapper=__vmctl_hairpin_vsctl ;;
++            cleanup_mpesw) upstream=__vmctl_upstream_hairpin_cleanup_mpesw wrapper=__vmctl_hairpin_cleanup_mpesw ;;
++            __cleanup) upstream=__vmctl_upstream_hairpin_cleanup wrapper=__vmctl_hairpin_cleanup ;;
++        esac
+         [[ $body == *"$wrapper"* ]] && continue
+         eval "${body/$name /$upstream }"
+         eval "$name() { $wrapper \"\$@\"; }"
+--- /dev/null
++++ b/docs/qualification/bf4-ovs/fixtures/control-paths/test-t072-cleanup.sh
+@@ -0,0 +1,38 @@
++#!/usr/bin/env bash
++# SPDX-License-Identifier: MIT
++set -euo pipefail
++. "$(dirname "$0")/hairpin-owner.sh"
++log=$(mktemp)
++trap 'rm -f "$log"' EXIT
++role=host
++__vmctl_host_role() { [[ $role == host ]]; }
++TESTNAME=test-ovs-dpdk-hairpin-multiport-esw-mode.sh
++NIC=p0 NIC2=p1 VF=nonexistent-t072-vf VF2=nonexistent-t072-vf2
++TEST_FAILED=1 move_rc=0
++command() {
++    if [[ $* == ip\ link\ show\ dev* ]]; then return 1; fi
++    printf '%s\n' "$*" >> "$log"
++    return "$move_rc"
++}
++err() { TEST_FAILED=1; }
++on_remote_exec() { ( eval "$1" ); }
++cleanup_mpesw() { upstream_called=1; }
++__cleanup() { cleanup_ports="$VF $VF2"; }
++__vmctl_install_hairpin_owner
++__vmctl_install_hairpin_owner
++upstream_called=0
++cleanup_mpesw
++[[ $upstream_called == 1 && $TEST_FAILED == 1 ]]
++[[ $(cat "$log") == $'ip -n ns0 link set dev p0 netns 1\nip -n ns1 link set dev p1 netns 1' ]]
++__cleanup
++[[ $cleanup_ports == 'p0 p1' && $VF == nonexistent-t072-vf ]]
++move_rc=9 upstream_called=0 TEST_FAILED=0
++if cleanup_mpesw; then exit 1; fi
++[[ $TEST_FAILED == 1 && $upstream_called == 0 ]]
++TESTNAME=test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh
++__cleanup
++[[ $cleanup_ports == 'nonexistent-t072-vf nonexistent-t072-vf2' ]]
++role=dpu TESTNAME=test-ovs-dpdk-hairpin-multiport-esw-mode.sh
++__cleanup
++[[ $cleanup_ports == 'nonexistent-t072-vf nonexistent-t072-vf2' ]]
++echo 'PASS: PF namespace return, inherited failure isolation, cleanup failure propagation, actual cleanup ports and test/role guards'

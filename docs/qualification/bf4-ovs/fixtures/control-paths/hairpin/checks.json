@@ -342,7 +342,7 @@
       ]
     }
   ],
-  "status": "T071_functional_pass_throughput_exception_T072_unresolved",
+  "status": "T071_and_T072_functional_pass_throughput_exception",
   "next_step": "Trace T071 echo requests/replies across local hairpin PF1 and remote DPU/VF paths; separate remaining fixture topology from model forwarding before a device patch.",
   "final_health": "fixtures/control-paths/hairpin/final-health/baseline.json",
   "identities_retained": true,
@@ -350,11 +350,12 @@
   "fixture_audit": "All nine current production fixture source hashes match on four nodes. Retained eswitch-owner.sh matches archived legacy source.",
   "remaining_findings": {
     "BF4-OVS-T071": "Resolved by transparent lab wire fixture032; original functional assertions pass twice, raw FAIL retained for throughput only.",
-    "BF4-OVS-T072": "Ping0/10, required offloads0; remote host PFs moved to namespaces while DPU peer bridge setup remains T079/T100-scoped. Further fixture topology diagnosis required; not a confirmed hardware bug."
+    "BF4-OVS-T072": "Resolved by fixture033: remote host PF peer bridges plus actual PF namespace cleanup; two original functional passes with accepted throughput-only raw FAIL."
   },
   "T071_followup": "wire-link/qualification.json",
   "fix_commits": {
     "BF4-PATCH-031": "7face106744f1ddfff195a7a2d9b92da6e2f8259",
     "BF4-PATCH-032": "4db24472fed08f2b11a477ec0e245e956554f24b"
-  }
+  },
+  "T072_followup": "t072/qualification.json"
 }

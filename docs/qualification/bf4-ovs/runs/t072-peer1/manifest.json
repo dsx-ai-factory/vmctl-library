@@ -1,0 +1,17 @@
+{
+  "runs/t072-peer1/fixture-postcondition.json": "df2c258253ff69846c6321de59f9719c28b2b40f8525f7591db3cc10c4f9a43e",
+  "runs/t072-peer1/fixture-preflight.json": "402c9a376c858757624d7f3c74504a17c9807fa3511fbd134ed9a877db77b7ad",
+  "runs/t072-peer1/observed-doca-flows.txt": "50d09a9b0b12393d278fa5a46cb7827be13c188f90074ea84ea87554251f50b8",
+  "runs/t072-peer1/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t072-peer1/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t072-peer1/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t072-peer1/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t072-peer1/result.json": "89071cdfb18437f932fcf07b3b5e21053df32db5195dedb156be593886d7723f",
+  "runs/t072-peer1/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t072-peer1/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t072-peer1/suite-a-dpu-device.log": "f5986e5580e99f35b81674b16dc91b26ddc4d0dc5ce18034940b74b41d1eef35",
+  "runs/t072-peer1/suite-a-dpu-ovs-live.log": "c79ca0395fb4f6b8587348688ea70ec3cec145a30f97dcabe412d610f76141be",
+  "runs/t072-peer1/suite-b-dpu-device.log": "4bfa2de9a2f8a221d071466cf53c7bccf422b47d2f014c9273812b7fca3c1e4f",
+  "runs/t072-peer1/suite-b-dpu-ovs-live.log": "fa6a2ca17573b2258675a0f8e422f3d8f55eebf913ca294728ec0ca10c7a239a",
+  "runs/t072-peer1/test.log": "a0ef58ad4e75c794b20d33d38e8831d4dc2f80237492731d8ea56f0c4f86b55e"
+}

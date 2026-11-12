@@ -37555,6 +37555,672 @@
         "BF4-PATCH-032"
       ],
       "note": "Unchanged original assertions and candidate9 device. Controlled PF1 outer bridge learning on/off; device source/package unchanged. Raw FAIL preserved; throughput-only acceptance requires positive traffic and all functional checks."
+    },
+    {
+      "id": "BF4-OVS-20261112-T072-AFTER-T071-WIRE",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T072",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "raw_runner_acceptance": "fail",
+          "exit_code": 1,
+          "seconds": 43.1,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "fail",
+              "transmitted": 10,
+              "received": 0
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "fail",
+              "filtered": [
+                0
+              ],
+              "offloaded": [
+                0
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "fail"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "functional"
+          ],
+          "evidence": [
+            "runs/t072-after-t071-wire/fixture-postcondition.json",
+            "runs/t072-after-t071-wire/fixture-preflight.json",
+            "runs/t072-after-t071-wire/reset-suite-a-dpu.log",
+            "runs/t072-after-t071-wire/reset-suite-a.log",
+            "runs/t072-after-t071-wire/reset-suite-b-dpu.log",
+            "runs/t072-after-t071-wire/reset-suite-b.log",
+            "runs/t072-after-t071-wire/result.json",
+            "runs/t072-after-t071-wire/source-audit-after.json",
+            "runs/t072-after-t071-wire/source-audit-before.json",
+            "runs/t072-after-t071-wire/suite-a-dpu-device.log",
+            "runs/t072-after-t071-wire/suite-a-dpu-ovs-live.log",
+            "runs/t072-after-t071-wire/suite-b-dpu-device.log",
+            "runs/t072-after-t071-wire/suite-b-dpu-ovs-live.log",
+            "runs/t072-after-t071-wire/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032"
+      ],
+      "note": "Original upstream assertions and candidate9 device unchanged. Scoped T072 host-PF peer setup and namespace cleanup. Peer1 throughput-only runner verdict is rejected as qualification because cleanup diagnostics remain; peer2 requires clean setup/cleanup and full functional success.",
+      "fixture_source_snapshot": "fixtures/control-paths/hairpin/source.json"
+    },
+    {
+      "id": "BF4-OVS-20261112-T072-PEER1",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T072",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "raw_runner_acceptance": "accepted_throughput_failure",
+          "exit_code": 1,
+          "seconds": 52.5,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                4,
+                2
+              ],
+              "offloaded": [
+                4,
+                2
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "fail"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": false,
+          "failure_categories": [
+            "cleanup"
+          ],
+          "evidence": [
+            "runs/t072-peer1/fixture-postcondition.json",
+            "runs/t072-peer1/fixture-preflight.json",
+            "runs/t072-peer1/observed-doca-flows.txt",
+            "runs/t072-peer1/reset-suite-a-dpu.log",
+            "runs/t072-peer1/reset-suite-a.log",
+            "runs/t072-peer1/reset-suite-b-dpu.log",
+            "runs/t072-peer1/reset-suite-b.log",
+            "runs/t072-peer1/result.json",
+            "runs/t072-peer1/source-audit-after.json",
+            "runs/t072-peer1/source-audit-before.json",
+            "runs/t072-peer1/suite-a-dpu-device.log",
+            "runs/t072-peer1/suite-a-dpu-ovs-live.log",
+            "runs/t072-peer1/suite-b-dpu-device.log",
+            "runs/t072-peer1/suite-b-dpu-ovs-live.log",
+            "runs/t072-peer1/test.log"
+          ],
+          "supplemental_functional_failure": true
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032",
+        "BF4-PATCH-033"
+      ],
+      "note": "Original upstream assertions and candidate9 device unchanged. Scoped T072 host-PF peer setup and namespace cleanup. Peer1 throughput-only runner verdict is rejected as qualification because cleanup diagnostics remain; peer2 requires clean setup/cleanup and full functional success.",
+      "fixture_source_snapshot": "fixtures/control-paths/hairpin/t072/peer1-source.json"
+    },
+    {
+      "id": "BF4-OVS-20261112-T072-PEER2",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T072",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "raw_runner_acceptance": "accepted_throughput_failure",
+          "exit_code": 1,
+          "seconds": 53.5,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                4,
+                2
+              ],
+              "offloaded": [
+                4,
+                2
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "measured_mbytes_per_second": [
+                0.8,
+                0.9,
+                0.8
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ],
+          "evidence": [
+            "runs/t072-peer2/fixture-postcondition.json",
+            "runs/t072-peer2/fixture-preflight.json",
+            "runs/t072-peer2/observed-doca-flows.txt",
+            "runs/t072-peer2/reset-suite-a-dpu.log",
+            "runs/t072-peer2/reset-suite-a.log",
+            "runs/t072-peer2/reset-suite-b-dpu.log",
+            "runs/t072-peer2/reset-suite-b.log",
+            "runs/t072-peer2/result.json",
+            "runs/t072-peer2/source-audit-after.json",
+            "runs/t072-peer2/source-audit-before.json",
+            "runs/t072-peer2/suite-a-dpu-device.log",
+            "runs/t072-peer2/suite-a-dpu-ovs-live.log",
+            "runs/t072-peer2/suite-b-dpu-device.log",
+            "runs/t072-peer2/suite-b-dpu-ovs-live.log",
+            "runs/t072-peer2/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032",
+        "BF4-PATCH-033"
+      ],
+      "note": "Original upstream assertions and candidate9 device unchanged. Scoped T072 host-PF peer setup and namespace cleanup. Peer1 throughput-only runner verdict is rejected as qualification because cleanup diagnostics remain; peer2 requires clean setup/cleanup and full functional success.",
+      "fixture_source_snapshot": "fixtures/control-paths/hairpin/t072/source.json"
+    },
+    {
+      "id": "BF4-OVS-20261112-T072-PEER2-REPEAT",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T072",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "raw_runner_acceptance": "accepted_throughput_failure",
+          "exit_code": 1,
+          "seconds": 51.7,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                4,
+                2
+              ],
+              "offloaded": [
+                4,
+                2
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "measured_mbytes_per_second": [
+                0.85,
+                0.9,
+                0.85
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ],
+          "evidence": [
+            "runs/t072-peer2-repeat/fixture-postcondition.json",
+            "runs/t072-peer2-repeat/fixture-preflight.json",
+            "runs/t072-peer2-repeat/observed-doca-flows.txt",
+            "runs/t072-peer2-repeat/reset-suite-a-dpu.log",
+            "runs/t072-peer2-repeat/reset-suite-a.log",
+            "runs/t072-peer2-repeat/reset-suite-b-dpu.log",
+            "runs/t072-peer2-repeat/reset-suite-b.log",
+            "runs/t072-peer2-repeat/result.json",
+            "runs/t072-peer2-repeat/source-audit-after.json",
+            "runs/t072-peer2-repeat/source-audit-before.json",
+            "runs/t072-peer2-repeat/suite-a-dpu-device.log",
+            "runs/t072-peer2-repeat/suite-a-dpu-ovs-live.log",
+            "runs/t072-peer2-repeat/suite-b-dpu-device.log",
+            "runs/t072-peer2-repeat/suite-b-dpu-ovs-live.log",
+            "runs/t072-peer2-repeat/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032",
+        "BF4-PATCH-033"
+      ],
+      "note": "Original upstream assertions and candidate9 device unchanged. Scoped T072 host-PF peer setup and namespace cleanup. Peer1 throughput-only runner verdict is rejected as qualification because cleanup diagnostics remain; peer2 requires clean setup/cleanup and full functional success.",
+      "fixture_source_snapshot": "fixtures/control-paths/hairpin/t072/source.json"
+    },
+    {
+      "id": "BF4-OVS-20261112-T079-AFTER-T072-PEER2",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T079",
+          "verdict": "pass",
+          "raw_runner_status": "pass",
+          "raw_runner_acceptance": "pass",
+          "exit_code": 0,
+          "seconds": 80.3,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 50,
+              "received": 50
+            },
+            {
+              "id": "ping_1",
+              "verdict": "pass",
+              "transmitted": 50,
+              "received": 50
+            },
+            {
+              "id": "fixture_diagnostics_match_baseline",
+              "verdict": "pass",
+              "retained_baseline_diagnostics": [
+                "Device \"p0\" does not exist."
+              ],
+              "scope": "Unchanged existing T079 diagnostic, not a new cleanup regression."
+            },
+            {
+              "id": "original_suite",
+              "verdict": "pass"
+            }
+          ],
+          "throughput_exception": false,
+          "functional_checks_complete": true,
+          "failure_categories": [],
+          "evidence": [
+            "runs/t079-after-t072-peer2/baseline-diagnostic-comparison.json",
+            "runs/t079-after-t072-peer2/fixture-postcondition.json",
+            "runs/t079-after-t072-peer2/fixture-preflight.json",
+            "runs/t079-after-t072-peer2/reset-suite-a-dpu.log",
+            "runs/t079-after-t072-peer2/reset-suite-a.log",
+            "runs/t079-after-t072-peer2/reset-suite-b-dpu.log",
+            "runs/t079-after-t072-peer2/reset-suite-b.log",
+            "runs/t079-after-t072-peer2/result.json",
+            "runs/t079-after-t072-peer2/source-audit-after.json",
+            "runs/t079-after-t072-peer2/source-audit-before.json",
+            "runs/t079-after-t072-peer2/suite-a-dpu-device.log",
+            "runs/t079-after-t072-peer2/suite-a-dpu-ovs-live.log",
+            "runs/t079-after-t072-peer2/suite-b-dpu-device.log",
+            "runs/t079-after-t072-peer2/suite-b-dpu-ovs-live.log",
+            "runs/t079-after-t072-peer2/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032",
+        "BF4-PATCH-033"
+      ],
+      "note": "Original upstream assertions and candidate9 device unchanged. Scoped T072 host-PF peer setup and namespace cleanup. Peer1 throughput-only runner verdict is rejected as qualification because cleanup diagnostics remain; peer2 requires clean setup/cleanup and full functional success.",
+      "fixture_source_snapshot": "fixtures/control-paths/hairpin/t072/source.json"
+    },
+    {
+      "id": "BF4-OVS-20261112-T071-AFTER-T072-PEER2",
+      "date": "2026-11-12",
+      "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+      "device_source_commit": null,
+      "source_snapshot": "patches/t100-source-snapshot.json",
+      "applied_local_patches": [
+        "BF4-PATCH-002",
+        "BF4-PATCH-006",
+        "BF4-PATCH-003",
+        "BF4-PATCH-001",
+        "BF4-PATCH-007",
+        "BF4-PATCH-008",
+        "BF4-PATCH-009",
+        "BF4-PATCH-010",
+        "BF4-PATCH-011",
+        "BF4-PATCH-012",
+        "BF4-PATCH-013",
+        "BF4-PATCH-017",
+        "BF4-PATCH-018",
+        "BF4-PATCH-019",
+        "BF4-PATCH-020",
+        "BF4-PATCH-021",
+        "BF4-PATCH-022",
+        "BF4-PATCH-023",
+        "BF4-PATCH-029"
+      ],
+      "suite_revision": "39d46ece4e8ce18ad341d1b251597f4b698ed2b0",
+      "original_assertions_preserved": true,
+      "results": [
+        {
+          "test_id": "BF4-OVS-T071",
+          "verdict": "fail",
+          "raw_runner_status": "fail",
+          "raw_runner_acceptance": "accepted_throughput_failure",
+          "exit_code": 1,
+          "seconds": 46.5,
+          "checks": [
+            {
+              "id": "ping_0",
+              "verdict": "pass",
+              "transmitted": 10,
+              "received": 10
+            },
+            {
+              "id": "required_offloaded_flows",
+              "verdict": "pass",
+              "filtered": [
+                4,
+                1
+              ],
+              "offloaded": [
+                4,
+                1
+              ]
+            },
+            {
+              "id": "fixture_setup_and_cleanup",
+              "verdict": "pass"
+            },
+            {
+              "id": "throughput",
+              "verdict": "fail",
+              "measured_mbytes_per_second": [
+                0.62,
+                0.67,
+                0.62
+              ]
+            }
+          ],
+          "throughput_exception": true,
+          "functional_checks_complete": true,
+          "failure_categories": [
+            "throughput"
+          ],
+          "evidence": [
+            "runs/t071-after-t072-peer2/fixture-postcondition.json",
+            "runs/t071-after-t072-peer2/fixture-preflight.json",
+            "runs/t071-after-t072-peer2/observed-doca-flows.txt",
+            "runs/t071-after-t072-peer2/reset-suite-a-dpu.log",
+            "runs/t071-after-t072-peer2/reset-suite-a.log",
+            "runs/t071-after-t072-peer2/reset-suite-b-dpu.log",
+            "runs/t071-after-t072-peer2/reset-suite-b.log",
+            "runs/t071-after-t072-peer2/result.json",
+            "runs/t071-after-t072-peer2/source-audit-after.json",
+            "runs/t071-after-t072-peer2/source-audit-before.json",
+            "runs/t071-after-t072-peer2/suite-a-dpu-device.log",
+            "runs/t071-after-t072-peer2/suite-a-dpu-ovs-live.log",
+            "runs/t071-after-t072-peer2/suite-b-dpu-device.log",
+            "runs/t071-after-t072-peer2/suite-b-dpu-ovs-live.log",
+            "runs/t071-after-t072-peer2/test.log"
+          ]
+        }
+      ],
+      "sweep_id": "control-path-next-target",
+      "classification_revision": 3,
+      "fixture_baseline_validated": true,
+      "lab_fixture_snapshot": "fixtures/control-paths/t100/owner-both2-source/source.json",
+      "lab_network_snapshot": "patches/unmanaged-test-vfs/unmanaged-vf-fixture-evidence.json",
+      "applied_lab_patches": [
+        "BF4-PATCH-014",
+        "BF4-PATCH-015",
+        "BF4-PATCH-016",
+        "BF4-PATCH-024",
+        "BF4-PATCH-025",
+        "BF4-PATCH-026",
+        "BF4-PATCH-027",
+        "BF4-PATCH-028",
+        "BF4-PATCH-030",
+        "BF4-PATCH-031",
+        "BF4-PATCH-032",
+        "BF4-PATCH-033"
+      ],
+      "note": "Original upstream assertions and candidate9 device unchanged. Scoped T072 host-PF peer setup and namespace cleanup. Peer1 throughput-only runner verdict is rejected as qualification because cleanup diagnostics remain; peer2 requires clean setup/cleanup and full functional success.",
+      "fixture_source_snapshot": "fixtures/control-paths/hairpin/t072/source.json"
     }
   ],
   "issues": [
@@ -38948,7 +39614,7 @@
     {
       "id": "BF4-OVS-I041",
       "title": "Multiport hairpin fixture ownership/argv defects; residual connectivity unresolved",
-      "status": "investigating",
+      "status": "fixed_committed",
       "category": "fixture_and_packet_path",
       "priority": "P1",
       "test_ids": [
@@ -38966,13 +39632,14 @@
         "T071 corrected run: local DOCA required offload1/1 and positive packet counter, but ping0received. Still functional FAIL; packet-path root cause not established.",
         "T072 corrected run installs expected OpenFlow and removes qdisc ownership error but ping0/10, no required offload; remote PF namespace/peer topology remains unresolved.",
         "Original T100 regression retains both successful pings and2/2offloads in both directions; allowed throughput-only FAIL. All original source audits and final fixture health/identity checks pass.",
-        "T071 residual connectivity isolated to outer bridge MAC learning (I042), confirmed by restore-learning FAIL and learning-off functional PASS twice. Fixture031 plus032 qualify T071; T072 remains unresolved."
+        "T071 residual connectivity isolated to outer bridge MAC learning (I042), confirmed by restore-learning FAIL and learning-off functional PASS twice. Fixture031 plus032 qualify T071; T072 remains unresolved.",
+        "T072 now qualifies with scoped host-PF peer and cleanup fixture033 (I043), twice; T079 and T071 regressions pass their original functional assertions."
       ],
       "candidate_device_paths": [
         "devices/mlx5/shared/model/multiport_forward.go",
         "devices/mlx5/shared/model/flow_packet.go"
       ],
-      "next_step": "Keep T071 fixture031/032 changes separate from device support; investigate T072 remote host-PF topology next.",
+      "next_step": "Fixture033 committed; continue the next original functional failure.",
       "qualification_record": "fixtures/control-paths/hairpin/checks.json"
     },
     {
@@ -38996,6 +39663,28 @@
       "device_bug_established": false,
       "next_step": "Reapply transparent PF1 wire fixture after topology recreation; continue T072 remote host-PF topology diagnosis.",
       "qualification_record": "fixtures/control-paths/hairpin/wire-link/qualification.json"
+    },
+    {
+      "id": "BF4-OVS-I043",
+      "title": "T072 remote host PF namespaces bypass DPU peer bridges and VF-based cleanup",
+      "status": "fixed_committed",
+      "category": "lab_fixture",
+      "priority": "P1",
+      "test_ids": [
+        "BF4-OVS-T072"
+      ],
+      "root_cause_confirmed": true,
+      "device_bug_established": false,
+      "candidate_device_paths": [],
+      "observations": [
+        "Original baseline on candidate9 plus transparent PF1 wire fails ping and has no required offloads.",
+        "T072 config_ns uses remote host PFs after remote SR-IOV removal; peer setup was T079-only, leaving no DPU host-PF-to-uplink bridges.",
+        "Peer1 scoped PF bridges restore10/10ping and required offloads but leave cleanup warnings because generic cleanup expects VF namespaces; preserved as incomplete functional qualification.",
+        "Peer2 returns actual PFs before generic cleanup and selects actual PF cleanup targets. Both original T072 runs pass10/10ping,4/4peer and2/2local offload checks with completed positive traffic/counters, clean cleanup; raw FAIL only for accepted throughput.",
+        "Original T079 raw PASS and T071 functional PASS with accepted throughput exception after shared helper changes; final lab health and identity/source audits PASS."
+      ],
+      "qualification_record": "fixtures/control-paths/hairpin/t072/qualification.json",
+      "next_step": "Fixture033 committed; continue the next original functional failure."
     }
   ],
   "patches": [
@@ -40090,6 +40779,36 @@
       ],
       "acceptance": "T071 functional PASS twice with accepted throughput-only raw FAIL. Restore-learning original control reproduces ping failure. Device package unchanged; no commit or postcommit verification claim. Local SSH-signed fix commit recorded; original qualification predates commit, no postcommit rerun or separate signature-verification claim.",
       "diff_file": "patches/BF4-PATCH-032.patch"
+    },
+    {
+      "id": "BF4-PATCH-033",
+      "scope": "fixture",
+      "title": "Prepare T072 remote host PF peer bridges and clean actual PF namespaces",
+      "status": "committed",
+      "issue_ids": [
+        "BF4-OVS-I043"
+      ],
+      "commit_sha": "87eb26170b64c4a100db56964ce0df75cf981473",
+      "repository": "vmctl-library-weave-devices",
+      "verification_ids": [],
+      "candidate_paths": [
+        "docs/qualification/bf4-ovs/fixtures/control-paths/host-pf-peer.sh",
+        "docs/qualification/bf4-ovs/fixtures/control-paths/test-host-pf-peer.sh",
+        "docs/qualification/bf4-ovs/fixtures/control-paths/hairpin-owner.sh",
+        "docs/qualification/bf4-ovs/fixtures/control-paths/test-t072-cleanup.sh"
+      ],
+      "diff_file": "patches/BF4-PATCH-033.patch",
+      "source_snapshot": "fixtures/control-paths/hairpin/t072/source.json",
+      "qualification_record": "fixtures/control-paths/hairpin/t072/qualification.json",
+      "qualification_run_ids": [
+        "BF4-OVS-20261112-T072-PEER2",
+        "BF4-OVS-20261112-T072-PEER2-REPEAT"
+      ],
+      "regression_run_ids": [
+        "BF4-OVS-20261112-T079-AFTER-T072-PEER2",
+        "BF4-OVS-20261112-T071-AFTER-T072-PEER2"
+      ],
+      "acceptance": "Original T072 passes all functional assertions twice with allowed throughput-only raw FAIL; T079 raw PASS and T071 accepted throughput-only regression. Clean final health/identities/audits; uncommitted fixture changes, device unchanged. Fix committed locally with configured SSH signing; qualification predates commit, no postcommit rerun or separate signature-verification claim."
     }
   ],
   "verifications": [],
