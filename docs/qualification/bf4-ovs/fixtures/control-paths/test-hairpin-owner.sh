@@ -28,6 +28,9 @@ TESTNAME=test-ovs-dpdk-hairpin-multiport-esw-mode.sh
 remote_rc=0
 ovs-ofctl add-flow br-phy 'in_port=pf0,ip actions=pf1'
 [[ ${remote_args[2]} == 'in_port=pf0,ip actions=pf1' ]]
+TESTNAME=test-ovs-dpdk-hairpin-pf-2-pf-basic.sh
+ovs-ofctl add-flow br-phy 'ip,in_port=pf0vf0 actions=pf0'
+[[ ${#remote_args[@]} == 3 && ${remote_args[2]} == 'ip,in_port=pf0vf0 actions=pf0' ]]
 TESTNAME=other-test.sh
 ovs-ofctl add-flow br-phy "$rule"
 [[ ${old_args[2]} == "$rule" ]]
