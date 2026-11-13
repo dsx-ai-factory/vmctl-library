@@ -1,5 +1,0 @@
---- FAIL: TestHWSLiveIPv6GREDecapRetirement (0.00s)
-    hws_decap_retire_test.go:37: opcode a01: status 6
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	0.003s
-FAIL

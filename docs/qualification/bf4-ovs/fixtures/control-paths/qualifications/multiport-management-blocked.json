@@ -1,9 +1,0 @@
-{
-  "test_id": "BF4-OVS-T101",
-  "status": "unresolved_no_fix_claim",
-  "observed": "mlxconfig query succeeds on the owning DPU and lists Ethernet/link/PCI/LAG configuration, but does not list KEEP_ETH_LINK_UP_P1. The original request still reports Unknown Parameter; mlxfwreset refuses virtual machines.",
-  "dpu_query_evidence": "patches/control-paths/dpu-mlxconfig-query.log",
-  "query_sha256": "a0fde636c035056a64f583f7d28d051d6be993377e5215a55d117bc63ad6ba08",
-  "next_step": "Establish supported BF4 NV parameter/TLV semantics and reset lifecycle before implementing a device fix. No VM check bypass, command stub or fake success introduced.",
-  "commit_sha": null
-}

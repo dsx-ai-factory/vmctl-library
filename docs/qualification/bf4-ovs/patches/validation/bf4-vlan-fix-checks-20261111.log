@@ -1,9 +1,0 @@
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.018s
-ok  	github.com/nvidia-dev/vmctl/devices/docaflow	0.002s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	1.037s
-?   	github.com/nvidia-dev/vmctl/devices/bf4/model	[no test files]
-vm: native device interface cannot be generated
-  source directory: /tmp/vm-device-build-2288517053/device
-  go output:
-    no Go files in /tmp/vm-device-build-2288517053/device
-  hint: fix the reported error; main must call native.WriteDescriptor(os.Stdout)

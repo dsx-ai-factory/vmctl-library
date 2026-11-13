@@ -1,7 +1,0 @@
-CAPTURE_START_NS=1794443533887484292
-libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
-tcpdump: listening on br-phy, link-type EN10MB (Ethernet), snapshot length 262144 bytes
-tcpdump: pcap_loop: The interface disappeared
-25 packets captured
-25 packets received by filter
-0 packets dropped by kernel

@@ -1,6 +1,0 @@
-{
-  "image": "localhost/bf4-ovs-suite:vlan-retire-fix1",
-  "stackExitCode": 0,
-  "errors": [],
-  "identitiesPreserved": true
-}

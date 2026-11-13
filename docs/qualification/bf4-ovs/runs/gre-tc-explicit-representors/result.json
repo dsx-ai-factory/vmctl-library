@@ -1,5 +1,0 @@
-{
-  "exitCode": 0,
-  "qualification": false,
-  "purpose": "Compare original GRE priming action on host PF and explicit VF0 representors; skip_sw drop is control. No upstream source changed."
-}

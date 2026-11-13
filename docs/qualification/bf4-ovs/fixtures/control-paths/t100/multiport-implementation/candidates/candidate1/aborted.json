@@ -1,6 +1,0 @@
-{
-  "status": "aborted_after_startup_stall",
-  "device_package_digest": "sha256:c819854f266b9b01d2ab13436faa054f0638902c62e1a705079e9607962e2ace",
-  "original_suite_executed": false,
-  "reason": "Unchanged transport admission update repeatedly notified the owner, starving guest boot. Failing local notification regression reproduced it; candidate2 fixed startup. Exact failed updater and frozen suite-a-dpu were stopped; later final audit confirms all original VM identities/disks unchanged."
-}

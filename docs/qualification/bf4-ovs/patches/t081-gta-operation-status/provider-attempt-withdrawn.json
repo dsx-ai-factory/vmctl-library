@@ -1,9 +1,0 @@
-{
-  "status": "withdrawn_at_user_direction",
-  "reason": "User requires device changes; installed OVS-DOCA must remain unchanged.",
-  "provider_candidate_installed": false,
-  "provider_candidate_committed": false,
-  "both_dpu_provider_sha256": "d17d9f0034d3d7be781a765584f96a6ba61f23c585771d26dcee74c0131b0aa0",
-  "provider_build_jobs_running": false,
-  "outer_vm_changes": "Build dependencies installed and provider candidates built under /home/vm/t081-provider-fix. No provider candidate copied into either DPU. These temporary artifacts are excluded from the device fix."
-}

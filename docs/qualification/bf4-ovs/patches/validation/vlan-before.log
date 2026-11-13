@@ -1,7 +1,0 @@
---- FAIL: TestCapturedVLANRewrite (0.00s)
-    vlan_rewrite_test.go:16: captured descriptor rejected: mlx5 STC descriptor rejected: single SET/COPY operand or position
---- FAIL: TestVLANDefinerTCI (0.00s)
-    vlan_rewrite_test.go:46: inner=false format=4 TCI=0 got=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 legacy=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 errors=mlx5 selector validation failed: parser field or mask is unsupported,mlx5 selector validation failed: parser field or mask is unsupported
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.003s
-FAIL

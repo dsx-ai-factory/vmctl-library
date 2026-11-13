@@ -1,5 +1,0 @@
---- FAIL: TestHWSLiveVLANRemovalRetirement (0.00s)
-    hws_vlan_retire_test.go:38: opcode a01: status 6
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	0.003s
-FAIL

@@ -1,5 +1,0 @@
---- FAIL: TestControllerQueryDoesNotResurrectModeAfterPeerRecovery (0.00s)
-    mode_test.go:258: query revived old LAG: 0 00000000000000008000020100000000
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/mpesw	0.002s
-FAIL

@@ -1,3 +1,0 @@
-CAPTURE_START_NS=1794443400779045793
-libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
-tcpdump: br-phy: That device is not up

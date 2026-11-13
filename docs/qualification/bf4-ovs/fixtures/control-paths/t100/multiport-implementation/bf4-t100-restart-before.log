@@ -1,6 +1,0 @@
-=== RUN   TestSiblingRestartRecoversWithoutObservedOfflineMembership
-    peer_test.go:200: restarted sibling with lower epoch never re-established the session
---- FAIL: TestSiblingRestartRecoversWithoutObservedOfflineMembership (0.00s)
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/mpesw	0.002s
-FAIL

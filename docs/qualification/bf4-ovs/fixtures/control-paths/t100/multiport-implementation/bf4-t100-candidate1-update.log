@@ -1,5 +1,0 @@
-vm: native device interface cannot be generated
-  source directory: /tmp/vm-device-build-453605051/device
-  go output:
-    no Go files in /tmp/vm-device-build-453605051/device
-  hint: fix the reported error; main must call native.WriteDescriptor(os.Stdout)

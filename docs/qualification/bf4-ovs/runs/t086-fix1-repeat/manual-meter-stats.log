@@ -1,3 +1,0 @@
-OFPST_METER reply (OF1.3) (xid=0x2):
-meter:2 flow_count:1 packet_in_count:652784 byte_in_count:988236763 duration:21.790s bands:
-0: packet_count:14595 byte_count:22096830

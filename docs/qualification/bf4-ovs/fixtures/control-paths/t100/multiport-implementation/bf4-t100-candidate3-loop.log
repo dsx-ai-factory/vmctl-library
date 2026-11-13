@@ -1,5 +1,0 @@
-sha256:c4bd28ba69528c2c66e86b779ff3b0290bb2a80b078210915815f385c3049435
-suite-a-dpu controller restored
-suite-b-dpu controller restored
-{"image": "localhost/bf4-ovs-suite:t100-candidate3", "stackExitCode": 0, "errors": [], "identitiesPreserved": true}
-{"fixturePreflightPassed": true, "fixtureBaselineRevision": "representors-mkey-headroom-1", "fixturePostHealthy": true, "fixtureProfileRevision": "source-ct-1", "ctProfileSize": 0, "name": "test-ovs-dpdk-multiport-esw-inverse.sh", "status": "fail", "acceptance": "fail", "exitCode": 1, "seconds": 24.6, "resetExitCodes": [0, 0, 0, 0], "observedOffload": {"docaFlows": 0, "positiveCounterFlows": 0}, "errors": ["ERROR: Failed to enable multiport eswitch"], "positiveRateSamples": [], "deviceLibrary": "/home/vm/suite-state/device-packages/c4bd28ba69528c2c66e86b779ff3b0290bb2a80b078210915815f385c3049435/device.so", "dpuCpus": 4, "originalAssertionsPreserved": true}

@@ -1,6 +1,0 @@
-{
-  "image": "localhost/bf4-ovs-suite:gre-miss-fix1",
-  "stackExitCode": 0,
-  "errors": [],
-  "identitiesPreserved": true
-}

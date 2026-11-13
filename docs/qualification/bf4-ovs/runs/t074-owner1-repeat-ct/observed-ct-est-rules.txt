@@ -1,8 +1,0 @@
-NXST_FLOW reply (xid=0x4):
- cookie=0x0, duration=7.224s, table=0, n_packets=2182, n_bytes=3168301, idle_age=0, ct_state=-trk,tcp,in_port=1 actions=ct(table=1,zone=5)
- cookie=0x0, duration=7.159s, table=0, n_packets=1710, n_bytes=129692, idle_age=0, ct_state=-trk,tcp,in_port=2 actions=ct(table=1,zone=5)
- cookie=0x0, duration=9.283s, table=0, n_packets=187, n_bytes=8582, idle_age=3, priority=0 actions=NORMAL
- cookie=0x0, duration=7.201s, table=1, n_packets=6, n_bytes=444, idle_age=4, ct_state=+new+trk,tcp,in_port=1 actions=ct(commit,zone=5),output:2
- cookie=0x0, duration=7.137s, table=1, n_packets=0, n_bytes=0, idle_age=7, ct_state=+new+trk,tcp,in_port=2 actions=ct(commit,zone=5),output:1
- cookie=0x0, duration=7.180s, table=1, n_packets=2180, n_bytes=3171569, idle_age=0, ct_state=+est+trk,ct_zone=5,tcp,in_port=1 actions=output:2
- cookie=0x0, duration=7.116s, table=1, n_packets=1710, n_bytes=129692, idle_age=0, ct_state=+est+trk,ct_zone=5,tcp,in_port=2 actions=output:1

@@ -1,6 +1,0 @@
-{
-  "exitCode": 1,
-  "original_hws_stc_sha256": "36398e0195d334b4de77ba7de33e64c4ea9ef82c8b4a47882cad5fdda8d60409",
-  "regression_sha256": "6fe8e86882b99483a7cd2cf350e41e03b36964839fbd31f3b53ddd4f7561eacc",
-  "isolated_copy": "/home/vm/gre-retire-before-check"
-}

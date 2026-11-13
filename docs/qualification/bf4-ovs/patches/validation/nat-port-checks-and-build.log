@@ -1,4 +1,0 @@
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	1.161s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	5.555s
-ok  	github.com/nvidia-dev/vmctl/devices/docaflow	1.012s
-sha256:2adf41743c5877ab2249dcbf1c8d90986e4862958f842b7b59c8f23cbe4e81b3

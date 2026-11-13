@@ -1,3 +1,0 @@
-suite-a-dpu controller restored
-suite-b-dpu controller restored
-{"image": "localhost/bf4-ovs-suite:gre-ipv6-fix1", "stackExitCode": 0, "errors": [], "identitiesPreserved": true}

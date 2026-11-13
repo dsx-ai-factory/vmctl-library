@@ -1,8 +1,0 @@
-{
-  "deadline_ping_reported": "11sent10received9.09091%loss;exit0",
-  "deadline_capture": "Both endpoints capture all11requests and11replies",
-  "tail_reply_after_ping_exit_ns": 11929011,
-  "count_only_control": "10sent10received0%loss;bothcaptures10request/reply",
-  "conclusion": "The exact11/10 pattern can occur without any network drop; deadline mode exits after requested reply count while another probe is in flight.",
-  "scope_limit": "Does not alone prove the actual BF4 failed-run tail arrived. Original qualificationFAIL retained. No acceptance-policy change."
-}

@@ -1,7 +1,0 @@
-{
-  "test_id": "BF4-OVS-T052",
-  "before_acceptance": "fail",
-  "after_acceptance": "pass",
-  "reason": "Raw summary belongs to positive IPv6destination::2,10/10. Initial one-packet DROP probe to::4 produced no statistics block. Original separate forwarded/dropped offload assertions PASS. Do not infer summary identity from index.",
-  "scope": "Inventory parsing only. No test/device changes. Parent inventory writer briefly paused; guest test unaffected. Raw evidence unchanged."
-}

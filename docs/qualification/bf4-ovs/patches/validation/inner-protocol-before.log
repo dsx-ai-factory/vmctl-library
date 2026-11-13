@@ -1,5 +1,0 @@
---- FAIL: TestCapturedVXLANInnerProtocolSelector (0.00s)
-    inner_protocol_test.go:29: mlx5 selector validation failed: parser field or mask is unsupported
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.003s
-FAIL

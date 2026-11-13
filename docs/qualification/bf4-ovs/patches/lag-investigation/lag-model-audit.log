@@ -1,9 +1,0 @@
-=== RUN   TestLAGQualificationAudit
-    lag_qualification_audit_test.go:8: manager=1 lag_master=0 num_lag_ports=0 local_num_ports=1
-    lag_qualification_audit_test.go:9: LAG opcode=0x840 status=0x2
-    lag_qualification_audit_test.go:9: LAG opcode=0x841 status=0x2
-    lag_qualification_audit_test.go:9: LAG opcode=0x842 status=0x2
-    lag_qualification_audit_test.go:9: LAG opcode=0x843 status=0x2
---- PASS: TestLAGQualificationAudit (0.00s)
-PASS
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	0.003s

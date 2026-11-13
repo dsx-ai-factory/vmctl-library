@@ -1,7 +1,0 @@
-{
-  "before_read_exit": 1,
-  "after_read_exit": 0,
-  "capture_owner": 985,
-  "scope": "/tmp/tcpdump read only",
-  "profile_disabled": false
-}

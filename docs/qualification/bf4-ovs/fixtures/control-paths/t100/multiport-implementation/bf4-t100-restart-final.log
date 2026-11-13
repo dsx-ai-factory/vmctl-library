@@ -1,6 +1,0 @@
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/mpesw	1.011s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer	1.017s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	5.609s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer	0.003s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	1.164s
-ok  	github.com/nvidia-dev/vmctl/devices/bf4/cmd/bf4	0.079s

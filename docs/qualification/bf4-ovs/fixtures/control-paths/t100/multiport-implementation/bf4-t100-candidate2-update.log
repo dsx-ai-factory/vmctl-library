@@ -1,4 +1,0 @@
-sha256:1c3ec841b399b2b9a6973942cdde93c73a2646ab8e68954c4fcbafc062d56cc0
-suite-a-dpu controller restored
-suite-b-dpu controller restored
-{"image": "localhost/bf4-ovs-suite:t100-candidate2", "stackExitCode": 0, "errors": [], "identitiesPreserved": true}

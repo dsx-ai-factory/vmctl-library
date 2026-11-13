@@ -1,8 +1,0 @@
-Waiting for vm suite-a-dpu to be ready...
-vm: operation was canceled
-  command: vm stack up
-  system error: terminated signal received
-vm: saved state cannot be updated
-  operation: open transaction
-  reason: database is unavailable
-  system error: context canceled

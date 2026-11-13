@@ -1,9 +1,0 @@
-{
-  "patches/geneve-plain-update/after.json": "1404fb120908aee45c6be34579a17c4e116c65193da745356421270e973603a7",
-  "patches/geneve-plain-update/before.json": "8d6f758fb058b376075dba7f246c7682c8f51e71f5d16ef63067f2511df3ddb9",
-  "patches/geneve-plain-update/result.json": "3efaf07c1618dfbbe135619327f97f789bde99613593492740a201af3038430e",
-  "patches/geneve-plain-update/stack-update.log": "ea106664cd457277a3ec914c24d2b4b0bdd166796b6ed4d2fb0c752f3a66f6c3",
-  "patches/geneve-plain-update/suite-a-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
-  "patches/geneve-plain-update/suite-b-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
-  "patches/geneve-plain-update/suite.yaml": "026ff5d68e1a174c2df38df073b4772f9ab44fdfa814576a7c20bdd0af7968b4"
-}

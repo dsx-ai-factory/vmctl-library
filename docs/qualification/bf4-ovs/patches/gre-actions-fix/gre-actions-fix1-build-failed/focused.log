@@ -1,9 +1,0 @@
-panic: unknown mlx5 wire Lookup: fte_match_set_misc.gre_key_h
-
-goroutine 1 [running]:
-github.com/nvidia-dev/vmctl/devices/mlx5/shared/protocol.Lookup(...)
-	/home/vm/src/bf4/deps/mlx5/protocol/wire.go:11
-github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet.init()
-	/home/vm/src/bf4/deps/mlx5/ethernet/parser_fields.go:12 +0x1ae5
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.004s
-FAIL

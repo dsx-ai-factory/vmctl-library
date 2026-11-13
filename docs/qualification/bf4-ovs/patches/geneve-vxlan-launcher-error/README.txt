@@ -1,1 +1,0 @@
-Diagnostic launcher error, excluded from qualification counts: test-ovs-dpdk-ct-vxlan.sh is not an inventory script. Exit127 did not execute a test. Corrected regression: test-ovs-dpdk-vxlan-rewrite-ipv4.sh, label vxlan-rewrite-after-geneve-plain.

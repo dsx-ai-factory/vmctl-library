@@ -1,5 +1,0 @@
-{
-  "reason": "Requires Bullseye-instrumented OVS source/build and COVFILE; absent in retained lab. Original wrapper otherwise returns a no-op PASS. Existing explicit skip retained.",
-  "test_source_sha256": "1b563d805ecfee4325de28d5c781886bf89c07285fbbb40f2591d6b63d2d3024",
-  "source": "ovs-dpdk-tests/test-ovs-code-coverage-testsuite.sh"
-}

@@ -1,8 +1,0 @@
---- FAIL: TestHWSActiveTerminalSTCReuse (0.00s)
-    --- FAIL: TestHWSActiveTerminalSTCReuse/drop-and-reuse (0.00s)
-        hws_stc_reuse_test.go:39: opcode a01: status 6
-    --- FAIL: TestHWSActiveTerminalSTCReuse/identical-update (0.00s)
-        hws_stc_reuse_test.go:33: opcode a01: status 6
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	0.003s
-FAIL

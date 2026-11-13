@@ -1,6 +1,0 @@
-libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
-tcpdump: listening on enp9s0f0v0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
-tcpdump: pcap_loop: The interface disappeared
-2 packets captured
-3 packets received by filter
-0 packets dropped by kernel

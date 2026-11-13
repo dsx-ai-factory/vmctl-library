@@ -1,6 +1,0 @@
-{
-  "image": "localhost/bf4-ovs-suite:geneve-rx-fix2",
-  "stackExitCode": 0,
-  "errors": [],
-  "identitiesPreserved": true
-}

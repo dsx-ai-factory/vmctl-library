@@ -1,5 +1,0 @@
---- FAIL: TestModeResetInvalidatesUnconsumedSuccess (0.00s)
-    mode_test.go:226: result = true,0; want done,4
-FAIL
-FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/mpesw	0.002s
-FAIL

@@ -1,8 +1,0 @@
-{
-  "test_id": "BF4-OVS-T100",
-  "candidate": "peer setup only; qdisc fix intentionally not applied yet",
-  "files": {
-    "fixtures/control-paths/t100/peer-only-source/control-fixture.sh": "12f0a3bbcf9e2a1ec086abe884fbe0ca79eb69752bd1449609c406ab1d73eee8",
-    "fixtures/control-paths/t100/peer-only-source/multiport-owner.sh": "02b66e2056e4b9ab64303283012ffd6aedd93764ea295de12f5346f555537bbe"
-  }
-}

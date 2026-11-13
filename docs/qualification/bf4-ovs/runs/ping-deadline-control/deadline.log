@@ -1,5 +1,0 @@
-PING 198.18.255.2 (198.18.255.2) 56(84) bytes of data.
-
---- 198.18.255.2 ping statistics ---
-11 packets transmitted, 10 received, 9.09091% packet loss, time 121ms
-rtt min/avg/max/mdev = 14.017/14.028/14.056/0.009 ms, pipe 2

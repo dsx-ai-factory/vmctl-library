@@ -1,7 +1,0 @@
-{
-  "patches/lag-investigation/diagnosis.json": "74dd1f80f032f53391fe69d29c526ce374441e29adac155549b5a79833aa407c",
-  "patches/lag-investigation/lag-model-audit.log": "d44fa01bca1eba1472c4b3bb578df1edcaec6bc689452c9f41aca8d7f6d7dbf4",
-  "patches/lag-investigation/lag-v7.h.reference": "354aa8526fee5cd7ab4d8d246b40fe9776ca642df9a83d48e130e86c4bc8b43c",
-  "patches/lag-investigation/lag_qualification_audit_test.go": "d9868ce2cbfba50bbe7b2e0f24ea74e855f8e8cc837c0e84c73323e13404875e",
-  "patches/lag-investigation/run-case-xtrace.py": "82546a625615cfcff24fca6fa062fa765c64ad39963098f82da55b40c9492ef4"
-}

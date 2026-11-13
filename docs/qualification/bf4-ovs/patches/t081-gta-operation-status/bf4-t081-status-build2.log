@@ -1,5 +1,0 @@
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	5.762s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	1.170s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet	1.083s
-ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	1.099s
-sha256:97e36a3bd1a531f15adc555deaccc8653d25f8444215f569eed17ac01d4e95bc

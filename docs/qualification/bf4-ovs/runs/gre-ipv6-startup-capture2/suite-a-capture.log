@@ -1,3 +1,0 @@
-CAPTURE_START_NS=1794443532127256054
-libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
-tcpdump: enp9s0f0v0: That device is not up
