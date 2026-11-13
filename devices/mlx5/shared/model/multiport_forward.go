@@ -27,6 +27,7 @@ type multiportTargetKey struct {
 }
 type multiportTargetLease struct {
 	table         *flowTable
+	child         *Model
 	nonce, serial uint64
 }
 type multiportForwarding struct {
@@ -80,18 +81,35 @@ func (m *Model) SetMultiportForwarding(enabled bool) byte {
 	}
 	f.generation++
 	// Kernel pairing rules may precede the host frontend. Resolve their target
-	// once, on the explicitly authorized activation, using cached owner metadata.
-	for _, table := range m.tables {
-		if table.kind != 4 || table.owner != 0 {
-			continue
-		}
-		for _, entry := range table.entries {
-			if entry.kernelMultiportSetup && entry.foreignGeneration == f.generation {
-				entry.targetLease = 0
-				if entry.multiportSetupSession == [2]uint64{a, b} {
-					entry.targetLease = f.link.MultiportTarget(true, entry.destination)
+	// once on activation, without rebinding a replacement sibling session.
+	activate := func(entry *flowEntry) {
+		if entry.kernelMultiportSetup && entry.foreignGeneration == f.generation {
+			oldLease := entry.targetLease
+			entry.targetLease = 0
+			if entry.multiportSetupSession == [2]uint64{a, b} {
+				current := f.link.MultiportTarget(true, entry.destination)
+				if current == oldLease || oldLease == 0 && entry.destination == hostVport {
+					entry.targetLease = current
 				}
 			}
+		}
+	}
+	for _, table := range m.tables {
+		if table.kind == 4 && table.owner == 0 {
+			for _, entry := range table.entries {
+				activate(entry)
+			}
+		}
+	}
+	for key, rtc := range m.hwsLeaves {
+		if key.kind != hwsRTC || rtc.owner != 0 {
+			continue
+		}
+		for _, entry := range rtc.entries {
+			activate(&entry.flow)
+		}
+		for _, entry := range rtc.indexed {
+			activate(&entry.flow)
 		}
 	}
 	f.session, f.enabled = [2]uint64{a, b}, true
@@ -128,10 +146,11 @@ func (m *Model) localMultiportTarget(deliver bool, id uint32) uint64 {
 		return 0
 	}
 	var table *flowTable
+	var child *Model
 	nonce := uint64(1)
 	if !deliver {
 		table = m.tables[id]
-		if table == nil || table.kind != 4 || table.owner != 0 || table.rtc {
+		if table == nil || table.kind != 4 || table.owner != 0 || table.vport != 0 {
 			return 0
 		}
 	} else {
@@ -149,19 +168,26 @@ func (m *Model) localMultiportTarget(deliver bool, id uint32) uint64 {
 			}
 			nonce = v.snapshot.Nonce
 		default:
-			return 0
+			if id > 0xffff {
+				return 0
+			}
+			sf := m.sfFor(uint16(id))
+			if sf == nil || sf.model == nil || sf.Value == sfInvalid || sf.Value == sfTeardown {
+				return 0
+			}
+			child = sf.model
 		}
 	}
 	key := multiportTargetKey{deliver, id}
 	old, ok := f.targets[key]
-	if ok && old.table == table && old.nonce == nonce {
+	if ok && old.table == table && old.child == child && old.nonce == nonce {
 		return old.serial
 	}
 	if f.serial == ^uint64(0) {
 		return 0
 	}
 	f.serial++
-	f.targets[key] = multiportTargetLease{table, nonce, f.serial}
+	f.targets[key] = multiportTargetLease{table: table, child: child, nonce: nonce, serial: f.serial}
 	return f.serial
 }
 
@@ -182,6 +208,12 @@ func (m *Model) MultiportTargets() []MultiportTarget {
 		}
 	}
 	for port := uint32(1); port <= uint32(m.remoteVFCount); port++ {
+		if lease := m.localMultiportTarget(true, port); lease != 0 {
+			result = append(result, MultiportTarget{Deliver: true, ID: port, Lease: lease})
+		}
+	}
+	for i := range m.sfs {
+		port := uint32(SFBaseID + i)
 		if lease := m.localMultiportTarget(true, port); lease != 0 {
 			result = append(result, MultiportTarget{Deliver: true, ID: port, Lease: lease})
 		}
@@ -300,7 +332,7 @@ func (m *Model) multiportRootCommand(in, out []byte) error {
 // bindMultiportKernelSetup accepts the kernel's peer slow-path and representor
 // outputs during switch pairing, before CREATE_LAG. Each rule remains dormant
 // until the immediately following activation. Only kernel-owned FDB outputs to
-// an authenticated sibling's published vport qualify; HWS/userspace and foreign
+// an authenticated sibling's published vport qualify; userspace and foreign
 // table continuations still require active LAG authority.
 func (m *Model) bindMultiportKernelSetup(entry *flowEntry, owner uint16, table *flowTable) bool {
 	f := m.multiportForward

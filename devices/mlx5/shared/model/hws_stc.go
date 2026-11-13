@@ -115,7 +115,8 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) (resultE
 			return nil
 		}
 	case 0x85, 0x86:
-		if !m.validSTCDestination(action, param) {
+		var setup flowEntry
+		if !m.validSTCDestination(action, param) && !m.bindKernelSTCSetup(&setup, descriptor.Context, leaf.owner) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -187,7 +188,7 @@ func (m *Model) replaceActiveSTCTerminal(leaf *hwsLeaf, offset uint32, next [128
 		target = 0xffff
 	}
 	bound := flowEntry{kind: kind, destination: target}
-	if (next[19] == 0x85 || next[19] == 0x86) && !m.bindSTCOwner(&bound, next) {
+	if (next[19] == 0x85 || next[19] == 0x86) && !m.bindSTCOwner(&bound, next, leaf.owner) {
 		return fmt.Errorf("foreign STC target is unavailable")
 	}
 	for entry := range entries {
@@ -197,6 +198,7 @@ func (m *Model) replaceActiveSTCTerminal(leaf *hwsLeaf, offset uint32, next [128
 		entry.flow.action = action | entry.flow.action&8 // Preserve the rule's counter.
 		entry.flow.kind, entry.flow.destination = kind, target
 		entry.flow.destinationOwner, entry.flow.targetLease, entry.flow.foreignGeneration = bound.destinationOwner, bound.targetLease, bound.foreignGeneration
+		entry.flow.kernelMultiportSetup, entry.flow.multiportSetupSession = bound.kernelMultiportSetup, bound.multiportSetupSession
 	}
 	return nil
 }
@@ -311,11 +313,38 @@ func (m *Model) referencingSTCEntries(leaf *hwsLeaf, offset uint32, slots uint8)
 	return entries
 }
 
-func (m *Model) bindSTCOwner(entry *flowEntry, ctx [128]byte) bool {
+func (m *Model) bindSTCOwner(entry *flowEntry, ctx [128]byte, uid uint16) bool {
 	owner := binary.BigEndian.Uint16(ctx[32:34])
 	if ctx[36]&0x80 != 0 && uint64(owner) != get(m.caps[:], "cmd_hca_cap", "vhca_id") {
-		return m.bindForeignDestination(entry, owner)
+		return m.bindForeignDestination(entry, owner) || m.bindKernelSTCSetup(entry, ctx, uid)
 	}
 	entry.destinationOwner, entry.targetLease, entry.foreignGeneration = 0, 0, 0
+	return true
+}
+
+// Kernel peer discovery programs HWS destinations before it can create LAG.
+// Bind the same dormant, session-scoped authority as classic kernel FDB setup.
+// Userspace destinations and foreign table jumps still require an active LAG.
+func (m *Model) bindKernelSTCSetup(entry *flowEntry, ctx [128]byte, uid uint16) bool {
+	if uid != 0 || (ctx[19] != 0x85 && ctx[19] != 0x86) || ctx[18] != 3 ||
+		(ctx[17] != 0xa && ctx[17] != 0xb && ctx[17] != 0xc) ||
+		ctx[36] != 0x80 || !allZero(ctx[37:48]) {
+		return false
+	}
+	port := uint32(binary.BigEndian.Uint16(ctx[34:36]))
+	if ctx[19] == 0x86 {
+		if port != 0 && port != uplinkVport {
+			return false
+		}
+		port = uplinkVport
+	} else if port == uplinkVport {
+		return false
+	}
+	candidate := flowEntry{action: 4, destination: port}
+	if !m.bindMultiportKernelSetup(&candidate, binary.BigEndian.Uint16(ctx[32:34]), &flowTable{owner: uid}) {
+		return false
+	}
+	entry.destinationOwner, entry.targetLease, entry.foreignGeneration = candidate.destinationOwner, candidate.targetLease, candidate.foreignGeneration
+	entry.kernelMultiportSetup, entry.multiportSetupSession = candidate.kernelMultiportSetup, candidate.multiportSetupSession
 	return true
 }

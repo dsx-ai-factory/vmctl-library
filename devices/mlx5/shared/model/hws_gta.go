@@ -356,7 +356,8 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (commit func(), prepareErr e
 		case 0x83:
 			entry.flow.action = 2
 		case 0x85, 0x86:
-			if !m.validSTCDestination(ctx[19], ctx[32:48]) {
+			var setup flowEntry
+			if !m.validSTCDestination(ctx[19], ctx[32:48]) && !m.bindKernelSTCSetup(&setup, ctx, rtc.owner) {
 				return nil, gtaValidationError(sq.owner, w, "destination descriptor invalid")
 			}
 			entry.flow.action = 4
@@ -364,7 +365,7 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (commit func(), prepareErr e
 			if ctx[19] == 0x86 {
 				entry.flow.destination = 0xffff
 			}
-			if m.multiportForward != nil && !m.bindSTCOwner(&entry.flow, ctx) {
+			if m.multiportForward != nil && !m.bindSTCOwner(&entry.flow, ctx, rtc.owner) {
 				return nil, gtaValidationError(sq.owner, w, "foreign destination lease is unavailable")
 			}
 			owner := binary.BigEndian.Uint16(ctx[32:34])

@@ -9,6 +9,7 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Tracing is configured before event processing and read on the model event loop.
@@ -21,6 +22,8 @@ type steeringTraceConfig struct {
 	traces   []*PacketSteeringTrace
 }
 type PacketSteeringTrace struct {
+	Time            time.Time             `json:"time"`
+	RuleSequence    uint64                `json:"rule_sequence"`
 	ARPOpcode       uint16                `json:"arp_opcode,omitempty"`
 	Protocol        string                `json:"protocol,omitempty"`
 	SourcePort      uint16                `json:"source_port,omitempty"`
@@ -45,7 +48,7 @@ type PacketSteeringEvent struct {
 
 // ConfigureSteeringTrace accepts source,destination,ICMP ID, source,destination,udp:port,
 // or endpoint,endpoint,arp (both ARP directions).
-// UDP and ARP retain the latest eight traces so a warm flow can be sampled. Empty disables.
+// All protocols retain the latest eight traces so a warm flow can be sampled. Empty disables.
 func (m *Model) ConfigureSteeringTrace(filter string) error {
 	if filter == "" {
 		m.steeringTrace = nil
@@ -125,7 +128,7 @@ func traceICMP(frame []byte, c *steeringTraceConfig) (uint16, bool) {
 }
 func (m *Model) beginSteeringTrace(packet *flowPacket) {
 	c := m.steeringTrace
-	if c == nil || packet == nil || packet.trace != nil || (!c.udp && !c.arp && len(c.traces) >= 8) {
+	if c == nil || packet == nil || packet.trace != nil {
 		return
 	}
 	if seq, ok := traceICMP(packet.frame, c); ok {
@@ -136,11 +139,13 @@ func (m *Model) beginSteeringTrace(packet *flowPacket) {
 		if c.udp {
 			packet.trace = &PacketSteeringTrace{Protocol: "udp", SourcePort: seq, DestinationPort: c.id}
 		}
-		if c.udp || c.arp {
-			if len(c.traces) == 8 {
-				copy(c.traces, c.traces[1:])
-				c.traces = c.traces[:7]
-			}
+		packet.trace.Time = time.Now()
+		if m.ruleTrace != nil {
+			packet.trace.RuleSequence = m.ruleTrace.sequence
+		}
+		if len(c.traces) == 8 {
+			copy(c.traces, c.traces[1:])
+			c.traces = c.traces[:7]
 		}
 		c.traces = append(c.traces, packet.trace)
 	}

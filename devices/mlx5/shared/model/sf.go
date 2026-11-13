@@ -199,6 +199,16 @@ func (m *Model) setSFState(function uint16, state byte) error {
 		return nil
 	}
 	m.publishSFInitSegment(int(function - SFBaseID))
+	if f := m.multiportForward; f != nil {
+		// A detached SF driver invalidates packets and rules leased to its old
+		// incarnation even when no inventory poll observes the intermediate state.
+		if state == sfAllocated || state == sfInvalid {
+			delete(f.targets, multiportTargetKey{deliver: true, id: uint32(function)})
+		}
+		if m.notifier != nil {
+			m.notifier.Notify()
+		}
+	}
 	if state == sfAllocated || state == sfInvalid {
 		// A recycled function must never receive packets queued for its previous
 		// driver, while other functions retain their queued traffic.

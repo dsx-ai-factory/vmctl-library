@@ -47,7 +47,9 @@ func TestSteeringTraceFilterAndBounds(t *testing.T) {
 	if len(m.steeringTrace.traces) != 0 {
 		t.Fatal("matched wrong ID")
 	}
+	m.ruleTrace = &ruleTraceLog{sequence: 42}
 	for i := 0; i < 10; i++ {
+		binary.BigEndian.PutUint16(frame[40:42], uint16(i))
 		p := &flowPacket{frame: frame}
 		m.beginSteeringTrace(p)
 		for j := 0; j < 300; j++ {
@@ -56,6 +58,9 @@ func TestSteeringTraceFilterAndBounds(t *testing.T) {
 	}
 	if len(m.steeringTrace.traces) != 8 || len(m.steeringTrace.traces[0].Events) != 256 || !m.steeringTrace.traces[0].Truncated {
 		t.Fatal("unbounded trace")
+	}
+	if first, last := m.steeringTrace.traces[0], m.steeringTrace.traces[7]; first.Sequence != 2 || last.Sequence != 9 || last.Time.IsZero() || last.RuleSequence != 42 {
+		t.Fatal("missing rolling trace or correlation", first, last)
 	}
 	s := m.packetTraceSnapshot()
 	m.steeringTrace.traces[0].Events[0].Stage = "changed"

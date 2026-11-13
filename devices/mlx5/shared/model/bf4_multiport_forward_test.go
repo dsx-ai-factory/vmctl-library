@@ -7,6 +7,7 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
 	"testing"
@@ -671,5 +672,159 @@ func TestMultiportNativeNICDemuxNamespaceUsesMissAndRevokes(t *testing.T) {
 	m.SetMultiportVportLAG(false, 0)
 	if out := firmware(t, m, 0x930, in, 16); out[0] != 3 {
 		t.Fatal("demux namespace without active vport LAG")
+	}
+}
+
+// Released kernels build peer-miss rules through HWS before CREATE_LAG.
+// Programming this kernel-owned destination must not authorize early traffic.
+func TestMultiportKernelHWSPeerSetupBeforeLAG(t *testing.T) {
+	for _, destination := range []uint16{managerVport, uplinkVport} {
+		t.Run(fmt.Sprint(destination), func(t *testing.T) {
+			p := forwardingPair(t)
+			m, mem, wire, sq, rtc, root := gtaFixture(t)
+			m.enabled, m.initialized = false, false
+			if err := m.ConfigureMultiportForwarding(p.link[0]); err != nil {
+				t.Fatal(err)
+			}
+			m.multiportDriver = true
+			m.enabled, m.initialized = true, true
+			p.m[0], p.mem[0], p.wire[0] = m, mem, wire
+			p.refresh()
+			stc := binary.BigEndian.Uint32(m.hwsLeaves[resourceKey{hwsRTC, rtc}].context[32:36])
+			action := byte(0x85)
+			if destination == uplinkVport {
+				action = 0x86
+			}
+			in := stcModify(0, stc, 1, action, 3, 0)
+			binary.BigEndian.PutUint16(in[48:], 4)
+			binary.BigEndian.PutUint16(in[50:], destination)
+			in[52] = 0x80
+			var ctx [128]byte
+			copy(ctx[:], in[16:])
+			var candidate flowEntry
+			if m.bindKernelSTCSetup(&candidate, ctx, 7) {
+				t.Fatal("userspace acquired pre-LAG authority")
+			}
+			bad := ctx
+			binary.BigEndian.PutUint16(bad[32:], 6)
+			if m.bindKernelSTCSetup(&candidate, bad, 0) {
+				t.Fatal("unrelated switch acquired setup authority")
+			}
+			mustCommand(t, m, 0xa01, in)
+			frame := ethernetFrame()
+			postGTA(t, m, mem, sq, gtaWQE(sq, rtc, 0, false, frame))
+			if mem.data[0x4003f] != 0 {
+				t.Fatalf("GTA failed: %x", mem.data[0x40000:0x40040])
+			}
+			gtaRoot(t, m, root)
+			m.forwardManaged(hostVport, 0, frame)
+			if len(p.link[0].outgoing) != 0 {
+				t.Fatal("kernel HWS forwarded before activation")
+			}
+			if status := m.SetMultiportForwarding(true); status != 0 {
+				t.Fatal(status)
+			}
+			m.forwardManaged(hostVport, 0, frame)
+			if len(p.link[0].outgoing) != 1 || p.link[0].outgoing[0].Vport != destination {
+				t.Fatal("activated peer miss did not forward")
+			}
+			m.SetMultiportForwarding(false)
+			m.SetMultiportForwarding(true)
+			m.forwardManaged(hostVport, 0, frame)
+			if len(p.link[0].outgoing) != 1 {
+				t.Fatal("old setup revived after new activation")
+			}
+
+		})
+	}
+}
+
+func TestMultiportSharedRootCanTargetKernelHWS(t *testing.T) {
+	p := forwardingPair(t)
+	m, mem, wire, sq, rtc, root := gtaFixture(t)
+	m.enabled, m.initialized = false, false
+	if err := m.ConfigureMultiportForwarding(p.link[0]); err != nil {
+		t.Fatal(err)
+	}
+	m.enabled, m.initialized = true, true
+	if status := m.SetMultiportForwarding(true); status != 0 {
+		t.Fatal(status)
+	}
+	p.m[0], p.mem[0], p.wire[0] = m, mem, wire
+	frame := ethernetFrame()
+	postGTA(t, m, mem, sq, gtaWQE(sq, rtc, 0, false, frame))
+	gtaRoot(t, m, root)
+	p.refresh()
+	foreignRoot(t, p.m[1], root, 2)
+	p.m[1].forwardManaged(hostVport, 0, frame)
+	p.link[1].drain(m)
+	if len(wire.tx) != 1 || !bytes.Equal(wire.tx[0], frame) || len(p.wire[1].tx) != 0 {
+		t.Fatal("kernel HWS root did not execute on owner")
+	}
+	m.tables[root].owner = 7
+	if m.localMultiportTarget(false, root) != 0 {
+		t.Fatal("userspace HWS table exported")
+	}
+}
+
+func TestMultiportForeignSFLeaseAndReceiverDMA(t *testing.T) {
+	p := forwardingPair(t)
+	receiver := p.m[1]
+	receiver.enabled = false
+	if err := receiver.DeclareSFs(); err != nil {
+		t.Fatal(err)
+	}
+	receiver.enabled = true
+	const port = uint16(SFBaseID + 3)
+	mustCommand(t, receiver, opAllocSF, sfRequest(port, 16))
+	child := receiver.sfFor(port).model
+	child.enabled, child.initialized = true, true
+	receiver.setSFState(port, sfInUse)
+	packetFixtureModel(t, child, p.mem[1])
+	td := mustCommand(t, child, 0x816, make([]byte, 16))
+	in := make([]byte, 272)
+	set(in[32:], "tirc", "transport_domain", uint64(td))
+	set(in[32:], "tirc", "inline_rqn", 1)
+	tir := mustCommand(t, child, 0x900, in)
+	nic, group := managedTable(t, child, 0, false, false)
+	mustCommand(t, child, 0x936, managedRule(nic, group, 0, 0, 0, 0, 4, 2, tir))
+	wqe := p.mem[1].data[0x51000:0x51010]
+	binary.BigEndian.PutUint32(wqe, 16384)
+	binary.BigEndian.PutUint32(wqe[4:], 0x144)
+	binary.BigEndian.PutUint64(wqe[8:], 0x61000)
+	binary.BigEndian.PutUint32(p.mem[1].data[0x30018:], 1)
+	p.refresh()
+	entry := &flowEntry{action: 4, destination: uint32(port)}
+	if !p.m[0].bindForeignDestination(entry, 4) {
+		t.Fatal("SF destination was not exported")
+	}
+	packet := flowPacket{frame: ethernetFrame()}
+	before := bytes.Clone(p.mem[0].data)
+	p.m[0].sendMultiport(entry, packetMatch(packet.frame), &packet, 0)
+	if child.cqs[2].producer != 0 {
+		t.Fatal("sender executed SF receive DMA")
+	}
+	p.link[0].drain(receiver)
+	if child.cqs[2].producer != 1 || !bytes.Equal(p.mem[1].data[0x61000:0x61000+60], packet.frame) || !bytes.Equal(p.mem[0].data, before) {
+		t.Fatal("SF delivery or DMA ownership")
+	}
+	copy(p.mem[1].data[0x51010:0x51020], wqe)
+	binary.BigEndian.PutUint64(p.mem[1].data[0x51018:], 0x62000)
+	binary.BigEndian.PutUint32(p.mem[1].data[0x30018:], 2)
+	p.m[0].sendMultiport(entry, packetMatch(packet.frame), &packet, 0)
+	oldLease := entry.targetLease
+	receiver.setSFState(port, sfAllocated)
+	receiver.setSFState(port, sfInUse)
+	if receiver.localMultiportTarget(true, uint32(port)) == oldLease {
+		t.Fatal("SF teardown retained old lease")
+	}
+	p.link[0].drain(receiver)
+	if child.cqs[2].producer != 1 {
+		t.Fatal("queued packet reached recycled SF")
+	}
+	p.refresh()
+	p.m[0].sendMultiport(entry, packetMatch(packet.frame), &packet, 0)
+	if len(p.link[0].outgoing) != 0 {
+		t.Fatal("old rule acquired new SF authority")
 	}
 }

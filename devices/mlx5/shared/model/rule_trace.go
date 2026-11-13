@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"time"
 )
 
 const ruleTraceLimit = 1024
@@ -14,6 +15,7 @@ const ruleTraceLimit = 1024
 // RuleSubmission pairs bytes at the device boundary with the actual decoder's
 // result. This is HWS command logging, not a capture of the DOCA Flow C API.
 type RuleSubmission struct {
+	Time         time.Time       `json:"time"`
 	Sequence     uint64          `json:"sequence"`
 	Kind         string          `json:"kind"`
 	Owner        uint16          `json:"uid"`
@@ -57,7 +59,7 @@ func (m *Model) beginRuleSubmission(kind string, owner uint16, id, offset uint32
 	}
 	l := m.ruleTrace
 	l.sequence++
-	r := &RuleSubmission{Sequence: l.sequence, Kind: kind, Owner: owner, Resource: id, Offset: offset, Raw: hex.EncodeToString(raw[:min(len(raw), 144)]), RawTruncated: len(raw) > 144, Status: "submitted"}
+	r := &RuleSubmission{Time: time.Now(), Sequence: l.sequence, Kind: kind, Owner: owner, Resource: id, Offset: offset, Raw: hex.EncodeToString(raw[:min(len(raw), 144)]), RawTruncated: len(raw) > 144, Status: "submitted"}
 	l.records[(l.sequence-1)%ruleTraceLimit] = r
 	return r
 }

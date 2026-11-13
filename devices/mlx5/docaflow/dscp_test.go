@@ -5,7 +5,7 @@ package docaflow_test
 import (
 	"bytes"
 	"encoding/binary"
-	"github.com/nvidia-dev/vmctl/devices/docaflow"
+	"github.com/NVIDIA/vmctl/devices/docaflow"
 	"testing"
 )
 

@@ -45,6 +45,11 @@ func mustCommand(t *testing.T, m *Model, op uint16, in []byte) uint32 {
 func packetFixture(t *testing.T) (*Model, *memory, *testLink) {
 	t.Helper()
 	m, mem := newTestModel(t)
+	return packetFixtureModel(t, m, mem)
+}
+
+func packetFixtureModel(t *testing.T, m *Model, mem *memory) (*Model, *memory, *testLink) {
+	t.Helper()
 	eq := createTestEQ(t, m)
 	writeBE(t, m, 0x2040, uint32(eq)<<24)
 	pd := mustCommand(t, m, 0x800, make([]byte, 16))

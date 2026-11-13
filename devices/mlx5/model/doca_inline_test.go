@@ -112,15 +112,21 @@ func TestDOCAOwnedRewriteAtomicAndAllocationFree(t *testing.T) {
 	// input. Parsed state and the packet buffer must both remain unchanged.
 	bad := patternReviewEdit([][8]byte{{0x10, 1, 0, 0}, {0x10, 0xb, 0, 16}}, 0x02123456, 55)
 	copy(frame, original)
+	frame[23] = 1 // Port rewrites do not apply to ICMP.
+	invalidFrame := bytes.Clone(frame)
+	invalidMatch := packetMatch(frame)
 	p := flowPacket{frame: frame, owned: true}
-	match := initial
+	match := invalidMatch
 	if err := p.applyRewritePattern(bad, &match); err == nil {
-		t.Fatal("UDP edit on TCP succeeded")
+		t.Fatal("port edit on ICMP succeeded")
 	}
-	if !bytes.Equal(frame, original) || match != initial {
+	if !bytes.Equal(frame, invalidFrame) || match != invalidMatch {
 		t.Fatal("owned rewrite failure published partial state")
 	}
 	// Compiled operations must continue reading current ARG values.
+	copy(frame, original)
+	p = flowPacket{frame: frame, owned: true}
+	match = initial
 	binary.BigEndian.PutUint32(edit.argument.argData[12:], 254)
 	if err := p.applyRewritePattern(edit, &match); err != nil {
 		t.Fatal(err)
