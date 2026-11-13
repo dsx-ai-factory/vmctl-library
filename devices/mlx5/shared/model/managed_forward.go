@@ -25,6 +25,7 @@ func (m *Model) SetManagedLinks(host, uplink PacketLink) {
 	if !m.embedded {
 		return
 	}
+	m.discardManagedWireQueue()
 	m.managedHostLink, m.managedUplink = host, uplink
 	if host != nil && uplink != nil {
 		m.SetPacketLink(&managerLink{m})
@@ -43,12 +44,15 @@ func (l *managerLink) TryTransmit(frame []byte) bool {
 }
 
 // ForwardManaged drains owned packets with bounded work per callback. A full
-// destination drops Ethernet; the host RC implementation owns any retries.
+// destination drops Ethernet after bounded admission; uplink serialization
+// retains admitted frames without replaying steering or meter actions.
 // Rules execute only on the ECPF frontend, never by accessing host DMA.
 func (m *Model) ForwardManaged() {
 	if !m.embedded {
 		return
 	}
+	m.flushManagedWireQueue()
+	defer m.flushManagedWireQueue()
 	for _, input := range []struct {
 		port uint16
 		link PacketLink
@@ -270,7 +274,8 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		if !m.uplinkAvailable() {
 			return
 		}
-		output = m.managedUplink
+		m.transmitManagedWire(frame)
+		return
 	default:
 		if destination > 0 && destination <= uint32(m.remoteVFCount) {
 			view := m.vfVports[destination]

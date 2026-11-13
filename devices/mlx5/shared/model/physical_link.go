@@ -28,6 +28,9 @@ func (m *Model) syncPhysicalPort() {
 	up := m.wireAttached && m.port.admin == 1 && (!m.embedded || m.port.uplinkAdmin != 0)
 	if up != m.wireUp {
 		m.wireUp = up
+		if !up {
+			m.discardManagedWireQueue()
+		}
 		m.wireSchedule.Reset()
 		if m.wireRetry != nil {
 			m.wireRetry.Stop()

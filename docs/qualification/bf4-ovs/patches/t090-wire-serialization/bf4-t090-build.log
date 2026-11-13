@@ -1,0 +1,7 @@
+--- FAIL: TestManagedForwardBoundedDrainAndCongestion (0.00s)
+    managed_forward_test.go:234: dropped packets replayed
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	4.678s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/qos	1.012s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer	1.017s
+FAIL

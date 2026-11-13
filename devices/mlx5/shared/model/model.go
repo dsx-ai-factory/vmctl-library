@@ -45,6 +45,7 @@ type Model struct {
 	wireAttached, wireUp                     bool
 	wireSchedule                             portqos.WireSchedule
 	wireRetry                                *time.Timer
+	managedWireQueue                         *managedWireQueue
 	portQoS                                  portqos.Port
 	nvSRIOV                                  bool
 	hostVFMax, remoteVFCount, remoteVFNumber uint16
@@ -318,6 +319,7 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 
 func (m *Model) Reset() {
 	m.preboot = prebootState{}
+	m.discardManagedWireQueue()
 	m.wireUp = false
 	m.wireSchedule.Reset()
 	if m.wireRetry != nil {

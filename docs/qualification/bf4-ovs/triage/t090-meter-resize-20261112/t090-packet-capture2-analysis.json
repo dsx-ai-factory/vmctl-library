@@ -1,0 +1,1671 @@
+{
+  "captures": {
+    "suite-a-dpu-pf0": {
+      "tcp_packets": 14775,
+      "flows": {
+        "1.1.1.7:5201->1.1.1.8:46500": {
+          "packets": 18,
+          "payload_packets": 10,
+          "payload_bytes_including_retransmissions": 3027
+        },
+        "1.1.1.7:5201->1.1.1.8:46516": {
+          "packets": 112,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46524": {
+          "packets": 315,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46540": {
+          "packets": 375,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46544": {
+          "packets": 462,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46558": {
+          "packets": 373,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46574": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46580": {
+          "packets": 311,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46586": {
+          "packets": 489,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46598": {
+          "packets": 116,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46610": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46622": {
+          "packets": 364,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46630": {
+          "packets": 348,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46640": {
+          "packets": 429,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46652": {
+          "packets": 453,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46660": {
+          "packets": 187,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46664": {
+          "packets": 391,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46680": {
+          "packets": 410,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46686": {
+          "packets": 426,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46698": {
+          "packets": 347,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.8:46500->1.1.1.7:5201": {
+          "packets": 22,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 3202
+        },
+        "1.1.1.8:46516->1.1.1.7:5201": {
+          "packets": 128,
+          "payload_packets": 125,
+          "payload_bytes_including_retransmissions": 179589
+        },
+        "1.1.1.8:46524->1.1.1.7:5201": {
+          "packets": 387,
+          "payload_packets": 384,
+          "payload_bytes_including_retransmissions": 554621
+        },
+        "1.1.1.8:46540->1.1.1.7:5201": {
+          "packets": 441,
+          "payload_packets": 438,
+          "payload_bytes_including_retransmissions": 632813
+        },
+        "1.1.1.8:46544->1.1.1.7:5201": {
+          "packets": 558,
+          "payload_packets": 555,
+          "payload_bytes_including_retransmissions": 802229
+        },
+        "1.1.1.8:46558->1.1.1.7:5201": {
+          "packets": 432,
+          "payload_packets": 429,
+          "payload_bytes_including_retransmissions": 619781
+        },
+        "1.1.1.8:46574->1.1.1.7:5201": {
+          "packets": 504,
+          "payload_packets": 501,
+          "payload_bytes_including_retransmissions": 724037
+        },
+        "1.1.1.8:46580->1.1.1.7:5201": {
+          "packets": 362,
+          "payload_packets": 359,
+          "payload_bytes_including_retransmissions": 518421
+        },
+        "1.1.1.8:46586->1.1.1.7:5201": {
+          "packets": 600,
+          "payload_packets": 597,
+          "payload_bytes_including_retransmissions": 863045
+        },
+        "1.1.1.8:46598->1.1.1.7:5201": {
+          "packets": 133,
+          "payload_packets": 130,
+          "payload_bytes_including_retransmissions": 186829
+        },
+        "1.1.1.8:46610->1.1.1.7:5201": {
+          "packets": 491,
+          "payload_packets": 488,
+          "payload_bytes_including_retransmissions": 705213
+        },
+        "1.1.1.8:46622->1.1.1.7:5201": {
+          "packets": 424,
+          "payload_packets": 422,
+          "payload_bytes_including_retransmissions": 609645
+        },
+        "1.1.1.8:46630->1.1.1.7:5201": {
+          "packets": 394,
+          "payload_packets": 391,
+          "payload_bytes_including_retransmissions": 564757
+        },
+        "1.1.1.8:46640->1.1.1.7:5201": {
+          "packets": 509,
+          "payload_packets": 507,
+          "payload_bytes_including_retransmissions": 732725
+        },
+        "1.1.1.8:46652->1.1.1.7:5201": {
+          "packets": 535,
+          "payload_packets": 532,
+          "payload_bytes_including_retransmissions": 768925
+        },
+        "1.1.1.8:46660->1.1.1.7:5201": {
+          "packets": 215,
+          "payload_packets": 212,
+          "payload_bytes_including_retransmissions": 305565
+        },
+        "1.1.1.8:46664->1.1.1.7:5201": {
+          "packets": 460,
+          "payload_packets": 457,
+          "payload_bytes_including_retransmissions": 660325
+        },
+        "1.1.1.8:46680->1.1.1.7:5201": {
+          "packets": 474,
+          "payload_packets": 471,
+          "payload_bytes_including_retransmissions": 680597
+        },
+        "1.1.1.8:46686->1.1.1.7:5201": {
+          "packets": 516,
+          "payload_packets": 513,
+          "payload_bytes_including_retransmissions": 741413
+        },
+        "1.1.1.8:46698->1.1.1.7:5201": {
+          "packets": 404,
+          "payload_packets": 401,
+          "payload_bytes_including_retransmissions": 579237
+        }
+      }
+    },
+    "suite-a-dpu-pf1": {
+      "tcp_packets": 13781,
+      "flows": {
+        "2.2.2.7:5201->2.2.2.8:48768": {
+          "packets": 17,
+          "payload_packets": 10,
+          "payload_bytes_including_retransmissions": 3024
+        },
+        "2.2.2.7:5201->2.2.2.8:48784": {
+          "packets": 206,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48786": {
+          "packets": 399,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48796": {
+          "packets": 431,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48806": {
+          "packets": 293,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48820": {
+          "packets": 342,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48830": {
+          "packets": 280,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48834": {
+          "packets": 238,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48836": {
+          "packets": 327,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48850": {
+          "packets": 155,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48858": {
+          "packets": 351,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48864": {
+          "packets": 406,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48866": {
+          "packets": 334,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48878": {
+          "packets": 435,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48888": {
+          "packets": 437,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48900": {
+          "packets": 392,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48910": {
+          "packets": 466,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48922": {
+          "packets": 227,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48932": {
+          "packets": 349,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48944": {
+          "packets": 248,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.8:48768->2.2.2.7:5201": {
+          "packets": 22,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 3186
+        },
+        "2.2.2.8:48784->2.2.2.7:5201": {
+          "packets": 240,
+          "payload_packets": 237,
+          "payload_bytes_including_retransmissions": 341765
+        },
+        "2.2.2.8:48786->2.2.2.7:5201": {
+          "packets": 464,
+          "payload_packets": 462,
+          "payload_bytes_including_retransmissions": 667565
+        },
+        "2.2.2.8:48796->2.2.2.7:5201": {
+          "packets": 511,
+          "payload_packets": 508,
+          "payload_bytes_including_retransmissions": 734173
+        },
+        "2.2.2.8:48806->2.2.2.7:5201": {
+          "packets": 347,
+          "payload_packets": 344,
+          "payload_bytes_including_retransmissions": 496701
+        },
+        "2.2.2.8:48820->2.2.2.7:5201": {
+          "packets": 398,
+          "payload_packets": 395,
+          "payload_bytes_including_retransmissions": 570549
+        },
+        "2.2.2.8:48830->2.2.2.7:5201": {
+          "packets": 320,
+          "payload_packets": 317,
+          "payload_bytes_including_retransmissions": 457605
+        },
+        "2.2.2.8:48834->2.2.2.7:5201": {
+          "packets": 274,
+          "payload_packets": 271,
+          "payload_bytes_including_retransmissions": 390997
+        },
+        "2.2.2.8:48836->2.2.2.7:5201": {
+          "packets": 378,
+          "payload_packets": 375,
+          "payload_bytes_including_retransmissions": 541589
+        },
+        "2.2.2.8:48850->2.2.2.7:5201": {
+          "packets": 180,
+          "payload_packets": 177,
+          "payload_bytes_including_retransmissions": 254885
+        },
+        "2.2.2.8:48858->2.2.2.7:5201": {
+          "packets": 412,
+          "payload_packets": 409,
+          "payload_bytes_including_retransmissions": 590821
+        },
+        "2.2.2.8:48864->2.2.2.7:5201": {
+          "packets": 495,
+          "payload_packets": 492,
+          "payload_bytes_including_retransmissions": 711005
+        },
+        "2.2.2.8:48866->2.2.2.7:5201": {
+          "packets": 392,
+          "payload_packets": 390,
+          "payload_bytes_including_retransmissions": 563309
+        },
+        "2.2.2.8:48878->2.2.2.7:5201": {
+          "packets": 510,
+          "payload_packets": 507,
+          "payload_bytes_including_retransmissions": 732725
+        },
+        "2.2.2.8:48888->2.2.2.7:5201": {
+          "packets": 527,
+          "payload_packets": 524,
+          "payload_bytes_including_retransmissions": 757341
+        },
+        "2.2.2.8:48900->2.2.2.7:5201": {
+          "packets": 450,
+          "payload_packets": 447,
+          "payload_bytes_including_retransmissions": 645845
+        },
+        "2.2.2.8:48910->2.2.2.7:5201": {
+          "packets": 551,
+          "payload_packets": 549,
+          "payload_bytes_including_retransmissions": 793541
+        },
+        "2.2.2.8:48922->2.2.2.7:5201": {
+          "packets": 271,
+          "payload_packets": 268,
+          "payload_bytes_including_retransmissions": 386653
+        },
+        "2.2.2.8:48932->2.2.2.7:5201": {
+          "packets": 409,
+          "payload_packets": 406,
+          "payload_bytes_including_retransmissions": 586477
+        },
+        "2.2.2.8:48944->2.2.2.7:5201": {
+          "packets": 297,
+          "payload_packets": 294,
+          "payload_bytes_including_retransmissions": 424301
+        }
+      }
+    },
+    "suite-a-ns0": {
+      "tcp_packets": 14471,
+      "flows": {
+        "1.1.1.7:5201->1.1.1.8:46500": {
+          "packets": 18,
+          "payload_packets": 10,
+          "payload_bytes_including_retransmissions": 4596
+        },
+        "1.1.1.7:5201->1.1.1.8:46516": {
+          "packets": 112,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46524": {
+          "packets": 315,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46540": {
+          "packets": 375,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46544": {
+          "packets": 462,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46558": {
+          "packets": 373,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46574": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46580": {
+          "packets": 311,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46586": {
+          "packets": 489,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46598": {
+          "packets": 116,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46610": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46622": {
+          "packets": 364,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46630": {
+          "packets": 348,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46640": {
+          "packets": 429,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46652": {
+          "packets": 453,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46660": {
+          "packets": 187,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46664": {
+          "packets": 391,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46680": {
+          "packets": 410,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46686": {
+          "packets": 426,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46698": {
+          "packets": 347,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.8:46500->1.1.1.7:5201": {
+          "packets": 22,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 3202
+        },
+        "1.1.1.8:46516->1.1.1.7:5201": {
+          "packets": 118,
+          "payload_packets": 115,
+          "payload_bytes_including_retransmissions": 179589
+        },
+        "1.1.1.8:46524->1.1.1.7:5201": {
+          "packets": 365,
+          "payload_packets": 362,
+          "payload_bytes_including_retransmissions": 554621
+        },
+        "1.1.1.8:46540->1.1.1.7:5201": {
+          "packets": 424,
+          "payload_packets": 421,
+          "payload_bytes_including_retransmissions": 632813
+        },
+        "1.1.1.8:46544->1.1.1.7:5201": {
+          "packets": 534,
+          "payload_packets": 531,
+          "payload_bytes_including_retransmissions": 802229
+        },
+        "1.1.1.8:46558->1.1.1.7:5201": {
+          "packets": 420,
+          "payload_packets": 417,
+          "payload_bytes_including_retransmissions": 619781
+        },
+        "1.1.1.8:46574->1.1.1.7:5201": {
+          "packets": 485,
+          "payload_packets": 482,
+          "payload_bytes_including_retransmissions": 724037
+        },
+        "1.1.1.8:46580->1.1.1.7:5201": {
+          "packets": 349,
+          "payload_packets": 346,
+          "payload_bytes_including_retransmissions": 518421
+        },
+        "1.1.1.8:46586->1.1.1.7:5201": {
+          "packets": 584,
+          "payload_packets": 581,
+          "payload_bytes_including_retransmissions": 863045
+        },
+        "1.1.1.8:46598->1.1.1.7:5201": {
+          "packets": 130,
+          "payload_packets": 127,
+          "payload_bytes_including_retransmissions": 186829
+        },
+        "1.1.1.8:46610->1.1.1.7:5201": {
+          "packets": 477,
+          "payload_packets": 474,
+          "payload_bytes_including_retransmissions": 705213
+        },
+        "1.1.1.8:46622->1.1.1.7:5201": {
+          "packets": 406,
+          "payload_packets": 404,
+          "payload_bytes_including_retransmissions": 609645
+        },
+        "1.1.1.8:46630->1.1.1.7:5201": {
+          "packets": 381,
+          "payload_packets": 378,
+          "payload_bytes_including_retransmissions": 564757
+        },
+        "1.1.1.8:46640->1.1.1.7:5201": {
+          "packets": 488,
+          "payload_packets": 486,
+          "payload_bytes_including_retransmissions": 732725
+        },
+        "1.1.1.8:46652->1.1.1.7:5201": {
+          "packets": 513,
+          "payload_packets": 510,
+          "payload_bytes_including_retransmissions": 768925
+        },
+        "1.1.1.8:46660->1.1.1.7:5201": {
+          "packets": 203,
+          "payload_packets": 200,
+          "payload_bytes_including_retransmissions": 305565
+        },
+        "1.1.1.8:46664->1.1.1.7:5201": {
+          "packets": 442,
+          "payload_packets": 439,
+          "payload_bytes_including_retransmissions": 660325
+        },
+        "1.1.1.8:46680->1.1.1.7:5201": {
+          "packets": 457,
+          "payload_packets": 454,
+          "payload_bytes_including_retransmissions": 680597
+        },
+        "1.1.1.8:46686->1.1.1.7:5201": {
+          "packets": 495,
+          "payload_packets": 492,
+          "payload_bytes_including_retransmissions": 741413
+        },
+        "1.1.1.8:46698->1.1.1.7:5201": {
+          "packets": 392,
+          "payload_packets": 389,
+          "payload_bytes_including_retransmissions": 579237
+        }
+      }
+    },
+    "suite-a-ns1": {
+      "tcp_packets": 13490,
+      "flows": {
+        "2.2.2.7:5201->2.2.2.8:48768": {
+          "packets": 16,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 4472
+        },
+        "2.2.2.7:5201->2.2.2.8:48784": {
+          "packets": 206,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48786": {
+          "packets": 399,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48796": {
+          "packets": 431,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48806": {
+          "packets": 293,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48820": {
+          "packets": 342,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48830": {
+          "packets": 280,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48834": {
+          "packets": 238,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48836": {
+          "packets": 327,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48850": {
+          "packets": 155,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48858": {
+          "packets": 351,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48864": {
+          "packets": 406,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48866": {
+          "packets": 334,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48878": {
+          "packets": 435,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48888": {
+          "packets": 437,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48900": {
+          "packets": 392,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48910": {
+          "packets": 466,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48922": {
+          "packets": 227,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48932": {
+          "packets": 349,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48944": {
+          "packets": 248,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.8:48768->2.2.2.7:5201": {
+          "packets": 22,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 3186
+        },
+        "2.2.2.8:48784->2.2.2.7:5201": {
+          "packets": 227,
+          "payload_packets": 224,
+          "payload_bytes_including_retransmissions": 341765
+        },
+        "2.2.2.8:48786->2.2.2.7:5201": {
+          "packets": 442,
+          "payload_packets": 440,
+          "payload_bytes_including_retransmissions": 667565
+        },
+        "2.2.2.8:48796->2.2.2.7:5201": {
+          "packets": 501,
+          "payload_packets": 498,
+          "payload_bytes_including_retransmissions": 734173
+        },
+        "2.2.2.8:48806->2.2.2.7:5201": {
+          "packets": 335,
+          "payload_packets": 332,
+          "payload_bytes_including_retransmissions": 496701
+        },
+        "2.2.2.8:48820->2.2.2.7:5201": {
+          "packets": 389,
+          "payload_packets": 386,
+          "payload_bytes_including_retransmissions": 570549
+        },
+        "2.2.2.8:48830->2.2.2.7:5201": {
+          "packets": 313,
+          "payload_packets": 310,
+          "payload_bytes_including_retransmissions": 457605
+        },
+        "2.2.2.8:48834->2.2.2.7:5201": {
+          "packets": 264,
+          "payload_packets": 261,
+          "payload_bytes_including_retransmissions": 390997
+        },
+        "2.2.2.8:48836->2.2.2.7:5201": {
+          "packets": 365,
+          "payload_packets": 362,
+          "payload_bytes_including_retransmissions": 541589
+        },
+        "2.2.2.8:48850->2.2.2.7:5201": {
+          "packets": 169,
+          "payload_packets": 166,
+          "payload_bytes_including_retransmissions": 254885
+        },
+        "2.2.2.8:48858->2.2.2.7:5201": {
+          "packets": 395,
+          "payload_packets": 392,
+          "payload_bytes_including_retransmissions": 590821
+        },
+        "2.2.2.8:48864->2.2.2.7:5201": {
+          "packets": 472,
+          "payload_packets": 469,
+          "payload_bytes_including_retransmissions": 711005
+        },
+        "2.2.2.8:48866->2.2.2.7:5201": {
+          "packets": 376,
+          "payload_packets": 374,
+          "payload_bytes_including_retransmissions": 563309
+        },
+        "2.2.2.8:48878->2.2.2.7:5201": {
+          "packets": 488,
+          "payload_packets": 485,
+          "payload_bytes_including_retransmissions": 732725
+        },
+        "2.2.2.8:48888->2.2.2.7:5201": {
+          "packets": 498,
+          "payload_packets": 495,
+          "payload_bytes_including_retransmissions": 757341
+        },
+        "2.2.2.8:48900->2.2.2.7:5201": {
+          "packets": 435,
+          "payload_packets": 432,
+          "payload_bytes_including_retransmissions": 645845
+        },
+        "2.2.2.8:48910->2.2.2.7:5201": {
+          "packets": 527,
+          "payload_packets": 525,
+          "payload_bytes_including_retransmissions": 793541
+        },
+        "2.2.2.8:48922->2.2.2.7:5201": {
+          "packets": 259,
+          "payload_packets": 256,
+          "payload_bytes_including_retransmissions": 386653
+        },
+        "2.2.2.8:48932->2.2.2.7:5201": {
+          "packets": 397,
+          "payload_packets": 394,
+          "payload_bytes_including_retransmissions": 586477
+        },
+        "2.2.2.8:48944->2.2.2.7:5201": {
+          "packets": 284,
+          "payload_packets": 281,
+          "payload_bytes_including_retransmissions": 424301
+        }
+      }
+    },
+    "suite-b-dpu-pf0": {
+      "tcp_packets": 14775,
+      "flows": {
+        "1.1.1.7:5201->1.1.1.8:46500": {
+          "packets": 18,
+          "payload_packets": 10,
+          "payload_bytes_including_retransmissions": 3027
+        },
+        "1.1.1.7:5201->1.1.1.8:46516": {
+          "packets": 112,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46524": {
+          "packets": 315,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46540": {
+          "packets": 375,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46544": {
+          "packets": 462,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46558": {
+          "packets": 373,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46574": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46580": {
+          "packets": 311,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46586": {
+          "packets": 489,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46598": {
+          "packets": 116,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46610": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46622": {
+          "packets": 364,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46630": {
+          "packets": 348,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46640": {
+          "packets": 429,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46652": {
+          "packets": 453,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46660": {
+          "packets": 187,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46664": {
+          "packets": 391,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46680": {
+          "packets": 410,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46686": {
+          "packets": 426,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46698": {
+          "packets": 347,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.8:46500->1.1.1.7:5201": {
+          "packets": 22,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 3202
+        },
+        "1.1.1.8:46516->1.1.1.7:5201": {
+          "packets": 128,
+          "payload_packets": 125,
+          "payload_bytes_including_retransmissions": 179589
+        },
+        "1.1.1.8:46524->1.1.1.7:5201": {
+          "packets": 387,
+          "payload_packets": 384,
+          "payload_bytes_including_retransmissions": 554621
+        },
+        "1.1.1.8:46540->1.1.1.7:5201": {
+          "packets": 441,
+          "payload_packets": 438,
+          "payload_bytes_including_retransmissions": 632813
+        },
+        "1.1.1.8:46544->1.1.1.7:5201": {
+          "packets": 558,
+          "payload_packets": 555,
+          "payload_bytes_including_retransmissions": 802229
+        },
+        "1.1.1.8:46558->1.1.1.7:5201": {
+          "packets": 432,
+          "payload_packets": 429,
+          "payload_bytes_including_retransmissions": 619781
+        },
+        "1.1.1.8:46574->1.1.1.7:5201": {
+          "packets": 504,
+          "payload_packets": 501,
+          "payload_bytes_including_retransmissions": 724037
+        },
+        "1.1.1.8:46580->1.1.1.7:5201": {
+          "packets": 362,
+          "payload_packets": 359,
+          "payload_bytes_including_retransmissions": 518421
+        },
+        "1.1.1.8:46586->1.1.1.7:5201": {
+          "packets": 600,
+          "payload_packets": 597,
+          "payload_bytes_including_retransmissions": 863045
+        },
+        "1.1.1.8:46598->1.1.1.7:5201": {
+          "packets": 133,
+          "payload_packets": 130,
+          "payload_bytes_including_retransmissions": 186829
+        },
+        "1.1.1.8:46610->1.1.1.7:5201": {
+          "packets": 491,
+          "payload_packets": 488,
+          "payload_bytes_including_retransmissions": 705213
+        },
+        "1.1.1.8:46622->1.1.1.7:5201": {
+          "packets": 424,
+          "payload_packets": 422,
+          "payload_bytes_including_retransmissions": 609645
+        },
+        "1.1.1.8:46630->1.1.1.7:5201": {
+          "packets": 394,
+          "payload_packets": 391,
+          "payload_bytes_including_retransmissions": 564757
+        },
+        "1.1.1.8:46640->1.1.1.7:5201": {
+          "packets": 509,
+          "payload_packets": 507,
+          "payload_bytes_including_retransmissions": 732725
+        },
+        "1.1.1.8:46652->1.1.1.7:5201": {
+          "packets": 535,
+          "payload_packets": 532,
+          "payload_bytes_including_retransmissions": 768925
+        },
+        "1.1.1.8:46660->1.1.1.7:5201": {
+          "packets": 215,
+          "payload_packets": 212,
+          "payload_bytes_including_retransmissions": 305565
+        },
+        "1.1.1.8:46664->1.1.1.7:5201": {
+          "packets": 460,
+          "payload_packets": 457,
+          "payload_bytes_including_retransmissions": 660325
+        },
+        "1.1.1.8:46680->1.1.1.7:5201": {
+          "packets": 474,
+          "payload_packets": 471,
+          "payload_bytes_including_retransmissions": 680597
+        },
+        "1.1.1.8:46686->1.1.1.7:5201": {
+          "packets": 516,
+          "payload_packets": 513,
+          "payload_bytes_including_retransmissions": 741413
+        },
+        "1.1.1.8:46698->1.1.1.7:5201": {
+          "packets": 404,
+          "payload_packets": 401,
+          "payload_bytes_including_retransmissions": 579237
+        }
+      }
+    },
+    "suite-b-dpu-pf1": {
+      "tcp_packets": 13781,
+      "flows": {
+        "2.2.2.7:5201->2.2.2.8:48768": {
+          "packets": 17,
+          "payload_packets": 10,
+          "payload_bytes_including_retransmissions": 3024
+        },
+        "2.2.2.7:5201->2.2.2.8:48784": {
+          "packets": 206,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48786": {
+          "packets": 399,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48796": {
+          "packets": 431,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48806": {
+          "packets": 293,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48820": {
+          "packets": 342,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48830": {
+          "packets": 280,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48834": {
+          "packets": 238,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48836": {
+          "packets": 327,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48850": {
+          "packets": 155,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48858": {
+          "packets": 351,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48864": {
+          "packets": 406,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48866": {
+          "packets": 334,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48878": {
+          "packets": 435,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48888": {
+          "packets": 437,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48900": {
+          "packets": 392,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48910": {
+          "packets": 466,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48922": {
+          "packets": 227,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48932": {
+          "packets": 349,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48944": {
+          "packets": 248,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.8:48768->2.2.2.7:5201": {
+          "packets": 22,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 3186
+        },
+        "2.2.2.8:48784->2.2.2.7:5201": {
+          "packets": 240,
+          "payload_packets": 237,
+          "payload_bytes_including_retransmissions": 341765
+        },
+        "2.2.2.8:48786->2.2.2.7:5201": {
+          "packets": 464,
+          "payload_packets": 462,
+          "payload_bytes_including_retransmissions": 667565
+        },
+        "2.2.2.8:48796->2.2.2.7:5201": {
+          "packets": 511,
+          "payload_packets": 508,
+          "payload_bytes_including_retransmissions": 734173
+        },
+        "2.2.2.8:48806->2.2.2.7:5201": {
+          "packets": 347,
+          "payload_packets": 344,
+          "payload_bytes_including_retransmissions": 496701
+        },
+        "2.2.2.8:48820->2.2.2.7:5201": {
+          "packets": 398,
+          "payload_packets": 395,
+          "payload_bytes_including_retransmissions": 570549
+        },
+        "2.2.2.8:48830->2.2.2.7:5201": {
+          "packets": 320,
+          "payload_packets": 317,
+          "payload_bytes_including_retransmissions": 457605
+        },
+        "2.2.2.8:48834->2.2.2.7:5201": {
+          "packets": 274,
+          "payload_packets": 271,
+          "payload_bytes_including_retransmissions": 390997
+        },
+        "2.2.2.8:48836->2.2.2.7:5201": {
+          "packets": 378,
+          "payload_packets": 375,
+          "payload_bytes_including_retransmissions": 541589
+        },
+        "2.2.2.8:48850->2.2.2.7:5201": {
+          "packets": 180,
+          "payload_packets": 177,
+          "payload_bytes_including_retransmissions": 254885
+        },
+        "2.2.2.8:48858->2.2.2.7:5201": {
+          "packets": 412,
+          "payload_packets": 409,
+          "payload_bytes_including_retransmissions": 590821
+        },
+        "2.2.2.8:48864->2.2.2.7:5201": {
+          "packets": 495,
+          "payload_packets": 492,
+          "payload_bytes_including_retransmissions": 711005
+        },
+        "2.2.2.8:48866->2.2.2.7:5201": {
+          "packets": 392,
+          "payload_packets": 390,
+          "payload_bytes_including_retransmissions": 563309
+        },
+        "2.2.2.8:48878->2.2.2.7:5201": {
+          "packets": 510,
+          "payload_packets": 507,
+          "payload_bytes_including_retransmissions": 732725
+        },
+        "2.2.2.8:48888->2.2.2.7:5201": {
+          "packets": 527,
+          "payload_packets": 524,
+          "payload_bytes_including_retransmissions": 757341
+        },
+        "2.2.2.8:48900->2.2.2.7:5201": {
+          "packets": 450,
+          "payload_packets": 447,
+          "payload_bytes_including_retransmissions": 645845
+        },
+        "2.2.2.8:48910->2.2.2.7:5201": {
+          "packets": 551,
+          "payload_packets": 549,
+          "payload_bytes_including_retransmissions": 793541
+        },
+        "2.2.2.8:48922->2.2.2.7:5201": {
+          "packets": 271,
+          "payload_packets": 268,
+          "payload_bytes_including_retransmissions": 386653
+        },
+        "2.2.2.8:48932->2.2.2.7:5201": {
+          "packets": 409,
+          "payload_packets": 406,
+          "payload_bytes_including_retransmissions": 586477
+        },
+        "2.2.2.8:48944->2.2.2.7:5201": {
+          "packets": 297,
+          "payload_packets": 294,
+          "payload_bytes_including_retransmissions": 424301
+        }
+      }
+    },
+    "suite-b": {
+      "tcp_packets": 33526,
+      "flows": {
+        "1.1.1.7:5201->1.1.1.8:46500": {
+          "packets": 18,
+          "payload_packets": 10,
+          "payload_bytes_including_retransmissions": 3027
+        },
+        "1.1.1.7:5201->1.1.1.8:46516": {
+          "packets": 112,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46524": {
+          "packets": 315,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46540": {
+          "packets": 375,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46544": {
+          "packets": 462,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46558": {
+          "packets": 373,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46574": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46580": {
+          "packets": 311,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46586": {
+          "packets": 489,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46598": {
+          "packets": 116,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46610": {
+          "packets": 430,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46622": {
+          "packets": 364,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46630": {
+          "packets": 348,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46640": {
+          "packets": 429,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46652": {
+          "packets": 453,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46660": {
+          "packets": 187,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46664": {
+          "packets": 391,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46680": {
+          "packets": 410,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46686": {
+          "packets": 426,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.7:5201->1.1.1.8:46698": {
+          "packets": 347,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "1.1.1.8:46500->1.1.1.7:5201": {
+          "packets": 21,
+          "payload_packets": 8,
+          "payload_bytes_including_retransmissions": 4650
+        },
+        "1.1.1.8:46516->1.1.1.7:5201": {
+          "packets": 173,
+          "payload_packets": 170,
+          "payload_bytes_including_retransmissions": 262125
+        },
+        "1.1.1.8:46524->1.1.1.7:5201": {
+          "packets": 503,
+          "payload_packets": 500,
+          "payload_bytes_including_retransmissions": 738517
+        },
+        "1.1.1.8:46540->1.1.1.7:5201": {
+          "packets": 575,
+          "payload_packets": 572,
+          "payload_bytes_including_retransmissions": 839877
+        },
+        "1.1.1.8:46544->1.1.1.7:5201": {
+          "packets": 731,
+          "payload_packets": 728,
+          "payload_bytes_including_retransmissions": 1068661
+        },
+        "1.1.1.8:46558->1.1.1.7:5201": {
+          "packets": 575,
+          "payload_packets": 572,
+          "payload_bytes_including_retransmissions": 848565
+        },
+        "1.1.1.8:46574->1.1.1.7:5201": {
+          "packets": 676,
+          "payload_packets": 673,
+          "payload_bytes_including_retransmissions": 990469
+        },
+        "1.1.1.8:46580->1.1.1.7:5201": {
+          "packets": 478,
+          "payload_packets": 475,
+          "payload_bytes_including_retransmissions": 700869
+        },
+        "1.1.1.8:46586->1.1.1.7:5201": {
+          "packets": 776,
+          "payload_packets": 773,
+          "payload_bytes_including_retransmissions": 1132373
+        },
+        "1.1.1.8:46598->1.1.1.7:5201": {
+          "packets": 177,
+          "payload_packets": 174,
+          "payload_bytes_including_retransmissions": 272261
+        },
+        "1.1.1.8:46610->1.1.1.7:5201": {
+          "packets": 651,
+          "payload_packets": 648,
+          "payload_bytes_including_retransmissions": 961509
+        },
+        "1.1.1.8:46622->1.1.1.7:5201": {
+          "packets": 566,
+          "payload_packets": 564,
+          "payload_bytes_including_retransmissions": 828293
+        },
+        "1.1.1.8:46630->1.1.1.7:5201": {
+          "packets": 525,
+          "payload_packets": 522,
+          "payload_bytes_including_retransmissions": 771821
+        },
+        "1.1.1.8:46640->1.1.1.7:5201": {
+          "packets": 673,
+          "payload_packets": 670,
+          "payload_bytes_including_retransmissions": 983229
+        },
+        "1.1.1.8:46652->1.1.1.7:5201": {
+          "packets": 713,
+          "payload_packets": 710,
+          "payload_bytes_including_retransmissions": 1042597
+        },
+        "1.1.1.8:46660->1.1.1.7:5201": {
+          "packets": 291,
+          "payload_packets": 288,
+          "payload_bytes_including_retransmissions": 431541
+        },
+        "1.1.1.8:46664->1.1.1.7:5201": {
+          "packets": 607,
+          "payload_packets": 604,
+          "payload_bytes_including_retransmissions": 893453
+        },
+        "1.1.1.8:46680->1.1.1.7:5201": {
+          "packets": 629,
+          "payload_packets": 626,
+          "payload_bytes_including_retransmissions": 920965
+        },
+        "1.1.1.8:46686->1.1.1.7:5201": {
+          "packets": 677,
+          "payload_packets": 674,
+          "payload_bytes_including_retransmissions": 989021
+        },
+        "1.1.1.8:46698->1.1.1.7:5201": {
+          "packets": 539,
+          "payload_packets": 536,
+          "payload_bytes_including_retransmissions": 790645
+        },
+        "2.2.2.7:5201->2.2.2.8:48768": {
+          "packets": 17,
+          "payload_packets": 10,
+          "payload_bytes_including_retransmissions": 3024
+        },
+        "2.2.2.7:5201->2.2.2.8:48784": {
+          "packets": 206,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48786": {
+          "packets": 399,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48796": {
+          "packets": 431,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48806": {
+          "packets": 293,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48820": {
+          "packets": 342,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48830": {
+          "packets": 280,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48834": {
+          "packets": 238,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48836": {
+          "packets": 327,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48850": {
+          "packets": 155,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48858": {
+          "packets": 351,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48864": {
+          "packets": 406,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48866": {
+          "packets": 334,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48878": {
+          "packets": 435,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48888": {
+          "packets": 437,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48900": {
+          "packets": 392,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48910": {
+          "packets": 466,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48922": {
+          "packets": 227,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48932": {
+          "packets": 349,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.7:5201->2.2.2.8:48944": {
+          "packets": 248,
+          "payload_packets": 0,
+          "payload_bytes_including_retransmissions": 0
+        },
+        "2.2.2.8:48768->2.2.2.7:5201": {
+          "packets": 22,
+          "payload_packets": 9,
+          "payload_bytes_including_retransmissions": 4753
+        },
+        "2.2.2.8:48784->2.2.2.7:5201": {
+          "packets": 329,
+          "payload_packets": 326,
+          "payload_bytes_including_retransmissions": 486565
+        },
+        "2.2.2.8:48786->2.2.2.7:5201": {
+          "packets": 615,
+          "payload_packets": 613,
+          "payload_bytes_including_retransmissions": 910829
+        },
+        "2.2.2.8:48796->2.2.2.7:5201": {
+          "packets": 675,
+          "payload_packets": 672,
+          "payload_bytes_including_retransmissions": 987573
+        },
+        "2.2.2.8:48806->2.2.2.7:5201": {
+          "packets": 459,
+          "payload_packets": 456,
+          "payload_bytes_including_retransmissions": 674805
+        },
+        "2.2.2.8:48820->2.2.2.7:5201": {
+          "packets": 525,
+          "payload_packets": 522,
+          "payload_bytes_including_retransmissions": 771821
+        },
+        "2.2.2.8:48830->2.2.2.7:5201": {
+          "packets": 427,
+          "payload_packets": 424,
+          "payload_bytes_including_retransmissions": 628469
+        },
+        "2.2.2.8:48834->2.2.2.7:5201": {
+          "packets": 377,
+          "payload_packets": 374,
+          "payload_bytes_including_retransmissions": 554621
+        },
+        "2.2.2.8:48836->2.2.2.7:5201": {
+          "packets": 508,
+          "payload_packets": 505,
+          "payload_bytes_including_retransmissions": 745757
+        },
+        "2.2.2.8:48850->2.2.2.7:5201": {
+          "packets": 243,
+          "payload_packets": 240,
+          "payload_bytes_including_retransmissions": 362037
+        },
+        "2.2.2.8:48858->2.2.2.7:5201": {
+          "packets": 543,
+          "payload_packets": 540,
+          "payload_bytes_including_retransmissions": 797885
+        },
+        "2.2.2.8:48864->2.2.2.7:5201": {
+          "packets": 647,
+          "payload_packets": 644,
+          "payload_bytes_including_retransmissions": 945581
+        },
+        "2.2.2.8:48866->2.2.2.7:5201": {
+          "packets": 513,
+          "payload_packets": 511,
+          "payload_bytes_including_retransmissions": 751549
+        },
+        "2.2.2.8:48878->2.2.2.7:5201": {
+          "packets": 670,
+          "payload_packets": 667,
+          "payload_bytes_including_retransmissions": 986125
+        },
+        "2.2.2.8:48888->2.2.2.7:5201": {
+          "packets": 680,
+          "payload_packets": 677,
+          "payload_bytes_including_retransmissions": 996261
+        },
+        "2.2.2.8:48900->2.2.2.7:5201": {
+          "packets": 603,
+          "payload_packets": 600,
+          "payload_bytes_including_retransmissions": 883317
+        },
+        "2.2.2.8:48910->2.2.2.7:5201": {
+          "packets": 712,
+          "payload_packets": 710,
+          "payload_bytes_including_retransmissions": 1054181
+        },
+        "2.2.2.8:48922->2.2.2.7:5201": {
+          "packets": 361,
+          "payload_packets": 358,
+          "payload_bytes_including_retransmissions": 532901
+        },
+        "2.2.2.8:48932->2.2.2.7:5201": {
+          "packets": 548,
+          "payload_packets": 545,
+          "payload_bytes_including_retransmissions": 800781
+        },
+        "2.2.2.8:48944->2.2.2.7:5201": {
+          "packets": 394,
+          "payload_packets": 391,
+          "payload_bytes_including_retransmissions": 576341
+        }
+      }
+    }
+  },
+  "wire_comparisons": {
+    "pf0": {
+      "a_packets": 14775,
+      "b_packets": 14775,
+      "a_only_records": 0,
+      "b_only_records": 0
+    },
+    "pf1": {
+      "a_packets": 13781,
+      "b_packets": 13781,
+      "a_only_records": 0,
+      "b_only_records": 0
+    }
+  },
+  "host_vs_wire": {
+    "pf0": {
+      "wire_incoming_tcp_packets": 7989,
+      "host_incoming_tcp_packets": 7685,
+      "wire_only_records": 608,
+      "host_only_records": 304,
+      "wire_only_payload_packets": 608,
+      "scope": "Exact IPs, ports, sequence, ACK, payload length, flags. Offload/coalescing and capture start/stop may change counts; compare capture logs for losses and timing before attributing."
+    },
+    "pf1": {
+      "wire_incoming_tcp_packets": 7448,
+      "host_incoming_tcp_packets": 7158,
+      "wire_only_records": 580,
+      "host_only_records": 290,
+      "wire_only_payload_packets": 580,
+      "scope": "Exact IPs, ports, sequence, ACK, payload length, flags. Offload/coalescing and capture start/stop may change counts; compare capture logs for losses and timing before attributing."
+    }
+  }
+}
