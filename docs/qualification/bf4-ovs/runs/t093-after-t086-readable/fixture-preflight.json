@@ -1,0 +1,113 @@
+{
+  "before": {
+    "healthy": true,
+    "nodes": {
+      "suite-a-dpu": {
+        "vf_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "expected_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "last_reported_mkeys": 6,
+        "recent_mkey_exhaustion": true,
+        "mkey_exhaustion_samples": [
+          "2026/11/12 23:32:09 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:09 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:09 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0"
+        ],
+        "healthy": true,
+        "runtime_boot_id": "dmtmhlf9pof1"
+      },
+      "suite-b-dpu": {
+        "vf_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "expected_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "last_reported_mkeys": 1,
+        "recent_mkey_exhaustion": true,
+        "mkey_exhaustion_samples": [
+          "2026/11/12 23:32:41 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:41 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:41 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0"
+        ],
+        "healthy": true,
+        "runtime_boot_id": "dmtmhzyzhw3o"
+      }
+    },
+    "scope": "Representor set/names and non-invasive native MKey headroom/exhaustion diagnostics. No MR registration or test workload is added."
+  },
+  "ready": {
+    "healthy": true,
+    "nodes": {
+      "suite-a-dpu": {
+        "vf_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "expected_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "last_reported_mkeys": 6,
+        "recent_mkey_exhaustion": true,
+        "mkey_exhaustion_samples": [
+          "2026/11/12 23:32:09 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:09 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:09 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0"
+        ],
+        "healthy": true,
+        "runtime_boot_id": "dmtmhlf9pof1"
+      },
+      "suite-b-dpu": {
+        "vf_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "expected_representors": {
+          "(0, 0)": "eth0",
+          "(0, 1)": "eth1",
+          "(1, 0)": "eth2",
+          "(1, 1)": "eth3"
+        },
+        "last_reported_mkeys": 1,
+        "recent_mkey_exhaustion": true,
+        "mkey_exhaustion_samples": [
+          "2026/11/12 23:32:41 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:41 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0",
+          "2026/11/12 23:32:41 bf4 mlx5 resource-reject status=0xf site=nic_resources.go:139 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).mkeyCommand counters=0/524288 contexts=1 resources=9 objects=42 umem=0 mkeys=64 cqs=13 tables=9 metadata_headers=0"
+        ],
+        "healthy": true,
+        "runtime_boot_id": "dmtmhzyzhw3o"
+      }
+    },
+    "scope": "Representor set/names and non-invasive native MKey headroom/exhaustion diagnostics. No MR registration or test workload is added."
+  },
+  "recovery": null,
+  "reset_exit_codes": [
+    0,
+    0,
+    0,
+    0
+  ]
+}

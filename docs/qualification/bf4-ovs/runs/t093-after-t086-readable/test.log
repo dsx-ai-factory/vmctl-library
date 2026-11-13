@@ -1,0 +1,140 @@
+Start test
+[0;33m#################################[0;0m
+[0;33m## TEST test-ovs-dpdk-meter.sh ##[0;0m
+[0;33m#################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 23:39:05 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m23:39:18 | [0;0mConfiguring bridge br-phy with 2 reps
+[0;36m23:39:18 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m23:39:18 | [0;0mAdd ovs dpdk port pf0
+[0;36m23:39:19 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m23:39:19 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m23:39:19 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m23:39:19 | [0;0mAdd ovs dpdk port pf0vf1
+[0;36m23:39:19 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf1 -- set Interface pf0vf1 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]
+[0;36m23:39:19 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[0;36m23:39:19 | [0;0mAttach enp9s0f0v1 to namespace ns1
+[0;36m23:39:19 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-meter br-phy meter=1,pktps,band=type=drop,rate=3
+[0;36m23:39:19 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-flow br-phy priority=100,table=0,actions=meter:1,normal
+[0;36m* Testing meter on PF[0;0m
+[0;36m23:39:20 | [0;0m[0;37mExecuting | [0;0mtimeout 5 ip netns exec ns0 ping -c 100 -i 0.01 1.1.1.8 > /tmp/ping_out
+[0;32mReceived 1 packets[0;0m
+[0;36m* Check DOCA offloads[0;0m
+[0;36m23:39:21 | [0;0mNumber of filtered rules: 2
+[0;36m23:39:21 | [0;0mNumber of offloaded rules: 2
+[0;36m23:39:21 | [0;0mskip sw vs total: in sw 18, total 18, expected 100000
+[0;36m23:39:21 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 del-meter br-phy meter=1
+[0;36m23:39:23 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-meter br-phy meter=1,pktps,burst,band=type=drop,rate=50,burst_size=1
+[0;36m23:39:23 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-meter br-phy meter=2,pktps,burst,band=type=drop,rate=50,burst_size=1
+[0;36m23:39:23 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-flow br-phy table=0,in_port=pf0vf0,actions=meter:1,pf0vf1
+[0;36m23:39:23 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-flow br-phy table=0,in_port=pf0vf1,actions=meter:2,pf0vf0
+[0;36m* Testing meter on REPs[0;0m
+[0;36m23:39:23 | [0;0m[0;37mExecuting | [0;0mip netns exec ns1 timeout 9 tcpdump -qnnei enp9s0f0v1 -Q in -w /tmp/tcpdump &
+[0;36m23:39:23 | [0;0m[0;37mExecuting | [0;0mip netns exec ns1 timeout 9 /root/ovs-tests/ovs-dpdk-tests/../scapy-traffic-tester.py -l -i enp9s0f0v1 --src-ip 1.1.1.7 --time 6 &
+libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
+[0;36m23:39:23 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 timeout 9 /root/ovs-tests/ovs-dpdk-tests/../scapy-traffic-tester.py -i enp9s0f0v0 --src-ip 1.1.1.7 --dst-ip 1.1.1.8 --time 4 --pkt-count 100 --inter 0.01 &
+tcpdump: listening on enp9s0f0v1, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+/usr/lib/python3/dist-packages/scapy/sendrecv.py:485: SyntaxWarning: 'iface' has no effect on L3 I/O send(). For multicast/link-local see https://scapy.readthedocs.io/en/latest/usage.html#multicast
+  warnings.warn(
+/usr/lib/python3/dist-packages/scapy/sendrecv.py:485: SyntaxWarning: 'iface' has no effect on L3 I/O send(). For multicast/link-local see https://scapy.readthedocs.io/en/latest/usage.html#multicast
+  warnings.warn(
+WARNING: MAC address to reach destination not found. Using broadcast.
+[0;36m* Check DOCA offloads[0;0m
+[0;36m23:39:26 | [0;0mNumber of filtered rules: 2
+[0;36m23:39:26 | [0;0mNumber of offloaded rules: 2
+[0;36m23:39:26 | [0;0mskip sw vs total: in sw 36, total 218, expected 100000
+OFPST_METER reply (OF1.3) (xid=0x2):
+meter:1 flow_count:1 packet_in_count:239 byte_in_count:249682 duration:3.409s bands:
+0: packet_count:121 byte_count:125914
+
+meter:2 flow_count:1 packet_in_count:6 byte_in_count:1304 duration:3.380s bands:
+0: packet_count:0 byte_count:0
+wait for scapy-traffic-tester.py to finish
+126 packets captured
+146 packets received by filter
+0 packets dropped by kernel
+reading from file /tmp/tcpdump, link-type EN10MB (Ethernet), snapshot length 262144
+[0;32mExpected at most 210 packets to pass and 124 passed.[0;0m
+[0;36m23:39:27 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 del-meter br-phy meter=1
+WARNING: MAC address to reach destination not found. Using broadcast.
+---- Run as client ----
+dev: enp9s0f0v0
+src_ip: 1.1.1.7
+dst_ip: 1.1.1.8
+src_port: 1116
+src_port_count: 1
+dst_port: 2267
+dst_port_count: 1
+pkt_count: 100
+inter: 0.01
+time: 4
+client_only: False
+char: z
+Prepared 1 packets
+
+sent 400 packets
+[0;36m23:39:29 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 del-meter br-phy meter=2
+WARNING: more MAC address to reach destination not found. Using broadcast.
+---- Run as listener ----
+dev: enp9s0f0v1
+src_ip: 1.1.1.7
+time: 6
+Start sniff and fwd on enp9s0f0v1
+filter: udp and src host 1.1.1.7
+
+received 3 packets
+[0;36m* Check re-add of representor port without an error[0;0m
+[0;36m23:39:32 | [0;0mDel ovs VF port pf0vf0
+[0;36m23:39:32 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m23:39:32 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+Wait for bgs 8740
+runtime: 44s
+[0;32mTEST PASSED[0;0m
