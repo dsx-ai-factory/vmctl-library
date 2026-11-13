@@ -103,12 +103,8 @@ func TestDOCARewriteChecksumsAndAtomicity(t *testing.T) {
 				t.Fatal("source or IPv4 header changed")
 			}
 			bad := bytes.Clone(frame)
-			if tcp {
-				bad[23] = 17
-			} else {
-				bad[23] = 6
-				bad[46] = 0x50
-			}
+			bad[23] = 1 // Both TCP and generic NAT fields reject ICMP.
+
 			p = flowPacket{frame: bad}
 			match = packetMatch(bad)
 			originalMatch := match

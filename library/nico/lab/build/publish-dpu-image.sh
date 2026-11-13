@@ -136,6 +136,10 @@ prepare_image() {
   image_sha=$(sha256sum "$image_layer" | awk '{print $1}')
   printf '%s\n' "$image_hash" >"$image_dir/top-hash"
   printf '%s\n' "$image_sha" >"$image_dir/layer-sha256"
+  # VM exports may contain root-only files. These are public PXE artifacts;
+  # the non-root HTTP server must be able to traverse and read the image.
+  find "$image_dir" -type d -exec chmod 0755 {} +
+  find "$image_dir" -type f -exec chmod 0644 {} +
 }
 
 # Keep preparation outside command substitution: Bash otherwise disables

@@ -167,3 +167,44 @@ self-hosted-control-plane checks, library planning, and workflow-contract checks
 passed. The amd64 recipe uses the same provisioner and launcher, but an amd64 VM
 build/live acceptance was not run in this qualification. NICo child images must
 be rebuilt to consume the updated parent; existing deployments were not changed.
+
+### Modeled BF4 firmware bridge
+
+The BMC shim supports `firmware-state power-target`,
+`firmware-stage power-target MANIFEST_PATH PAYLOAD_PATH`, and
+`firmware-activate power-target SHA256`. Each returns the device SDK firmware
+snapshot as JSON. Stage streams the opaque payload over the existing BMC vsock
+media endpoint; guest paths are never sent to the daemon.
+
+The daemon authenticates the BMC's peer CID through its existing power binding.
+It selects exactly one filesystem-enabled `bf4` device attached to that bound
+machine through a `dpu` or `dpu-b` port, with `firmware_psid` configured. Both
+ports of the same logical board refer to one store. Other attached NICs,
+including CX9s with the same PSID, are not board firmware authorities. Missing
+or multiple eligible boards fail closed. No stack fields or device descriptor
+fields are added.
+
+The broker and device use `pkg/device/firmware.Store` and its cross-process
+transaction lock. Staging checks the manifest, board PSID, payload length, and
+package/component digests before acknowledging durable storage. Activation
+selects the matching staged digest. Stored bytes are modeled firmware data;
+the emulator does not execute vendor firmware. Inventory reads return persisted
+state without rehashing every payload; staging, activation, and device attach
+perform the applicable integrity checks.
+
+`require-host-privilege power-target Restricted` verifies the bound BF4 board's
+explicit `privilege_mode: zero-trust` configuration. It uses the same authenticated
+BMC binding and rejects other modes, missing policy, and missing or ambiguous
+board authority. It does not change device privilege or acknowledge an unenforced
+mode. The BF4 device package enforces restricted host access independently.
+
+
+### Native BMC managed media
+
+The shim exposes `media-state power-target`, `media-import power-target PATH`,
+and `media-insert`, `media-eject`, and `media-destroy power-target ID` for the
+native BMC installer. State returns a JSON array; mutations return a JSON media
+record. Import hashes and streams a nonempty regular file (up to 4 GiB) through
+the existing authenticated media broker, and verifies the returned checksum and
+size. Insert and eject verify the returned ID and insertion state. These commands
+retain the daemon's BMC-to-machine binding; they do not accept arbitrary domains.

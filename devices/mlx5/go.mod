@@ -14,3 +14,6 @@ require (
 replace github.com/NVIDIA/vmctl => ../../deps/vmctl
 
 replace github.com/NVIDIA/vmctl/devices/docaflow => ./docaflow
+
+require github.com/NVIDIA/vmctl/devices/mlx5/shared v0.0.0
+replace github.com/NVIDIA/vmctl/devices/mlx5/shared => ./shared

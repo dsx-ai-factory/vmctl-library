@@ -96,7 +96,7 @@ fi
 # The DPU receives an address in 192.168.50.0/24 before its agent starts.
 # Advertise the compatibility address on that same link so first-boot
 # cloud-init can install the agent package from the BFB registry.
-bfb_registry_address="http://192.168.50.250:$bfb_registry_node_port"
+bfb_registry_address="https://192.168.50.250:$bfb_registry_node_port"
 operator_patch=$(jq -nc \
   --arg address "$bfb_registry_address" \
   --arg api_vip "$dpf_api_vip" \

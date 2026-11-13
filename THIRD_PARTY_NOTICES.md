@@ -13,7 +13,7 @@ committed `testdata/profile.yaml` is a separate NVIDIA-authored synthetic input.
 The [iPXE ROM build](devices/mlx5/cmd/mlx5-device-uefi/README.md) fetches iPXE
 revision `6262f1081fe185564e8ec8365a1d23597ec6e6f5` and applies the NVIDIA-authored
 `prepare-driver.py` transformation. The repository does not include the iPXE
-source archive, driver context/removal patch, or generated ROM. The downloaded
+source archive, upstream source-context patches, or generated ROM. The downloaded
 `golan.c` is copyright 2013–2015 Mellanox Technologies Ltd. and GPL-2.0-or-later;
 locally transformed source and ROMs retain applicable upstream terms. The MIT
 grant for the transformation does not relicense iPXE output.

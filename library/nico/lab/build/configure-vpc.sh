@@ -22,6 +22,18 @@ VERIFY_UNALLOCATED_HOST=${NICO_LOCAL_VERIFY_UNALLOCATED_HOST:-true}
 # Optional: an NVLink logical partition to create and make the VPC's
 # default, so NICo connects every GPU of the VPC's instances to it.
 NVLINK_PARTITION_NAME=${NICO_LOCAL_NVLINK_LOGICAL_PARTITION_NAME:-}
+SPECTRUM_X_PARTITION_NAME=${NICO_LOCAL_SPECTRUM_X_PARTITION_NAME:-}
+SPECTRUM_X_DEVICE=${NICO_LOCAL_SPECTRUM_X_DEVICE:-}
+SPECTRUM_X_COUNT=${NICO_LOCAL_SPECTRUM_X_COUNT:-8}
+if [ -n "$SPECTRUM_X_PARTITION_NAME" ]; then
+  case "$SPECTRUM_X_COUNT" in
+    ''|*[!0-9]*) echo 'Spectrum-X device count must be an integer' >&2; exit 1 ;;
+  esac
+  [ "$SPECTRUM_X_COUNT" -ge 1 ] && [ "$SPECTRUM_X_COUNT" -le 64 ] &&
+    [ -n "$SPECTRUM_X_DEVICE" ] || {
+    echo 'Spectrum-X requires a device description and 1–64 devices' >&2; exit 1
+  }
+fi
 
 case "$VERIFY_UNALLOCATED_HOST" in
   true|false) ;;
@@ -473,6 +485,26 @@ else
 fi
 wait_for_status vpc-prefix "$prefix_id" "VPC prefix $PREFIX_NAME"
 
+# Resolve a fresh lab's partition through REST instead of retaining a previous
+# deployment's UUID. The default generic lab requests no Spectrum-X attachments.
+spectrum_x_attachments='[]'
+if [ -n "$SPECTRUM_X_PARTITION_NAME" ]; then
+  partitions=$(rest GET "/spectrumx-partition?siteId=$site_id&pageSize=100")
+  partition=$(printf '%s\n' "$partitions" | jq -c --arg name "$SPECTRUM_X_PARTITION_NAME" \
+    '[.[] | select(.name == $name)] | if length == 0 then empty elif length == 1 then .[0] else error("ambiguous Spectrum-X partitions") end')
+  if [ -z "$partition" ]; then
+    payload=$(jq -nc --arg name "$SPECTRUM_X_PARTITION_NAME" --arg site "$site_id" \
+      '{name: $name, siteId: $site}')
+    partition=$(rest POST /spectrumx-partition "$payload")
+  fi
+  spectrum_x_partition_id=$(printf '%s\n' "$partition" | jq -er '.id')
+  wait_for_status spectrumx-partition "$spectrum_x_partition_id" "Spectrum-X partition $SPECTRUM_X_PARTITION_NAME"
+  spectrum_x_attachments=$(jq -nc --arg partition "$spectrum_x_partition_id" \
+    --arg device "$SPECTRUM_X_DEVICE" --argjson count "$SPECTRUM_X_COUNT" \
+    '[range(0; $count) | {spectrumXPartitionId: $partition, device: $device,
+      deviceInstance: ., attachmentType: "Physical"}]')
+fi
+
 instances_for_machine() {
   machine_id=$1
   rest GET "/instance?machineId=$machine_id&pageSize=100"
@@ -492,8 +524,11 @@ wait_for_allocatable_machine() {
     case "$machine_status:$controller_state" in
       Ready:*|*:Ready*) unset REST_DEADLINE; return 0 ;;
     esac
-    case "$machine_status" in
-      Initializing|Reset|Unknown) ;;
+    # A health alert may also mask a controller still doing normal bring-up.
+    # Keep waiting for those states; only Ready above permits allocation.
+    case "$machine_status:$controller_state" in
+      Error:HostInitializing/*|Error:DPUInitializing/*|Error:WaitingForCleanup/*|Error:Validation/*) ;;
+      Initializing:*|Reset:*|Unknown:*) ;;
       *)
         echo "$allocatable_name cannot be allocated (status: $machine_status; controller state: $controller_state)" >&2
         return 1
@@ -530,9 +565,12 @@ allocate_host() {
   current=$(instances_for_machine "$machine_id")
   if printf '%s\n' "$current" |
     jq -e --arg vpc "$vpc_id" --arg prefix "$prefix_id" --arg os "$operating_system_id" \
+      --argjson attachments "$spectrum_x_attachments" \
       'length == 1 and .[0].vpcId == $vpc and
        .[0].operatingSystemId == $os and
-       .[0].interfaces[0].vpcPrefixId == $prefix' \
+       .[0].interfaces[0].vpcPrefixId == $prefix and
+       ((.[0].spectrumXAttachments // [] | map({spectrumXPartitionId, device, deviceInstance, attachmentType}) | sort_by(.deviceInstance)) ==
+        ($attachments | sort_by(.deviceInstance)))' \
       >/dev/null; then
     instance_id=$(printf '%s\n' "$current" | jq -er '.[0].id')
     refresh_allocation_token
@@ -553,6 +591,7 @@ allocate_host() {
     --arg vpc "$vpc_id" \
     --arg prefix "$prefix_id" \
     --arg os "$operating_system_id" \
+    --argjson attachments "$spectrum_x_attachments" \
     '{
       name: $name,
       description: "vmctl NICo lab instance installed through the public API",
@@ -563,7 +602,7 @@ allocate_host() {
       phoneHomeEnabled: true,
       interfaces: [{vpcPrefixId: $prefix, isPhysical: true}],
       allowUnhealthyMachine: true
-    }')
+    } + (if $attachments == [] then {} else {spectrumXAttachments: $attachments} end)')
   instance=$(rest POST /instance "$payload")
   instance_id=$(printf '%s\n' "$instance" | jq -er '.id')
   echo "allocated $machine_name as instance $instance_id"

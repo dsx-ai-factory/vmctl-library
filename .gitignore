@@ -29,3 +29,6 @@ __pycache__/
 
 # Generated RShim EFI loader.
 /devices/rshim/bootmedia/loader/build/
+
+# Qualification captures belong in external evidence storage, not source control.
+/docs/qualification/

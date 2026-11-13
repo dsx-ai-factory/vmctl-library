@@ -4,7 +4,7 @@ package model
 
 import (
 	"encoding/binary"
-	"github.com/NVIDIA/vmctl/devices/mlx5/internal/commandcapture"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/commandcapture"
 	"testing"
 )
 

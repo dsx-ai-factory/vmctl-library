@@ -76,10 +76,12 @@ func TestParseCommandRejectsUnboundedVirshCommandsAndTargets(t *testing.T) {
 		{name: "different target", arguments: []string{"reset", "chosen-by-guest"}},
 		{name: "arbitrary command", arguments: []string{"list", PowerTargetDomain}},
 		{name: "different boot target", arguments: []string{"dumpxml", "--inactive", "chosen-by-guest"}},
-		{name: "different virtual media target", arguments: []string{"detach-disk", PowerTargetDomain, "sdb", "--persistent"}},
+		{name: "unknown virtual media target", arguments: []string{"detach-disk", PowerTargetDomain, "sdz", "--persistent"}},
 		{name: "firmware update callback", arguments: []string{"firmware-update", PowerTargetDomain, "DPU_OS", "HTTP", "http://example.test/image"}},
 		{name: "pause", arguments: []string{"suspend", PowerTargetDomain}},
 		{name: "extra argument", arguments: []string{"reset", PowerTargetDomain, "extra"}},
+		{name: "network boot for a different target", arguments: []string{"boot-once-network", "chosen-by-guest"}},
+		{name: "network boot with an extra argument", arguments: []string{"boot-once-network", PowerTargetDomain, "extra"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -110,6 +112,14 @@ func TestClientTranslatesBMCMockBootOrderCommands(t *testing.T) {
 		{
 			name: "arm network once", arguments: []string{"define", definition},
 			response: powerResponse{BootDevice: "network"}, operation: "set_boot_device", bootDevice: "network",
+		},
+		{
+			name: "arm network once directly", arguments: []string{"boot-once-network", PowerTargetDomain},
+			response: powerResponse{BootDevice: "network"}, operation: "set_boot_device", bootDevice: "network",
+		},
+		{
+			name: "cancel pending boot", arguments: []string{"boot-default", PowerTargetDomain},
+			response: powerResponse{BootDevice: "disk"}, operation: "set_boot_device", bootDevice: "disk",
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -144,7 +154,7 @@ func TestClientTranslatesBMCMockBootOrderCommands(t *testing.T) {
 	}
 }
 
-func TestBootDeviceFromDomainXMLAcceptsOnlyBoundedDiskAndNetworkOrder(t *testing.T) {
+func TestBootDeviceFromDomainXMLAcceptsOnlyBoundedBootOrder(t *testing.T) {
 	for _, testCase := range []struct {
 		name       string
 		xml        string
@@ -155,7 +165,7 @@ func TestBootDeviceFromDomainXMLAcceptsOnlyBoundedDiskAndNetworkOrder(t *testing
 		{name: "network then disk", xml: `<domain><os><boot dev="network"/><boot dev="hd"/></os></domain>`, wantDevice: "network"},
 		{name: "disk then network", xml: `<domain><os><boot dev="hd"/><boot dev="network"/></os></domain>`, wantDevice: "disk"},
 		{name: "missing boot device", xml: `<domain><os/></domain>`, wantError: "has no boot device"},
-		{name: "unsupported boot device", xml: `<domain><os><boot dev="cdrom"/></os></domain>`, wantError: "is not supported"},
+		{name: "unsupported boot device", xml: `<domain><os><boot dev="fd"/></os></domain>`, wantError: "is not supported"},
 		{name: "trailing document", xml: `<domain><os><boot dev="hd"/></os></domain><domain/>`, wantError: "is invalid"},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {

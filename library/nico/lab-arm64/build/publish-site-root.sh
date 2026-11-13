@@ -63,7 +63,12 @@ if [ "$publish_pxe" = true ]; then
           rm -f -- "$temporary"
         }
         trap cleanup EXIT HUP INT TERM
-        install -d -m 0755 "$(dirname -- "$destination")"
+        directory=$(dirname -- "$destination")
+        # The root-owned shared volume grants fsGroup write access. Do not
+        # chmod an existing directory from the unprivileged PXE container.
+        if [ ! -d "$directory" ]; then
+          install -d -m 0755 "$directory"
+        fi
         umask 022
         cat >"$temporary"
         test -s "$temporary"

@@ -42,6 +42,15 @@ class WorkspaceTests(unittest.TestCase):
         self.assertEqual(files["library/dpu/build/runtime"].read_text(), "native")
         self.assertIn("library/roots/base/build/recipe", files)
 
+    def test_shared_device_code_replaces_old_root_locations(self):
+        self.add(self.core, "shared/mlx5/model/old.go", "old")
+        self.add(self.core, "shared/firmware/worker.go", "old")
+        self.add(self.library, "devices/mlx5/shared/model/model.go", "current")
+        files = self.plan("library")
+        self.assertNotIn("shared/mlx5/model/old.go", files)
+        self.assertNotIn("shared/firmware/worker.go", files)
+        self.assertIn("devices/mlx5/shared/model/model.go", files)
+
     def test_examples_override_core_but_keep_core_source_support(self):
         self.add(self.core, "examples/nico-local/removed", "old")
         self.add(self.core, "scripts/stage-go-source.py", "stager")

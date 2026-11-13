@@ -5,7 +5,7 @@ package main
 
 import (
 	"github.com/NVIDIA/vmctl/devices/mlx5"
-	"github.com/NVIDIA/vmctl/devices/mlx5/internal/optionrom"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/optionrom"
 	"github.com/NVIDIA/vmctl/pkg/device/native"
 	"log"
 	"os"
@@ -23,7 +23,7 @@ func main() {
 }
 
 func setup(s *native.Setup) error {
-	if err := optionrom.Attach(s); err != nil {
+	if err := optionrom.Attach(s, 0xa2dc); err != nil {
 		return err
 	}
 	return mlx5.Setup(s)

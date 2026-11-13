@@ -141,9 +141,9 @@ type formsHTTP func(*http.Request) (*http.Response, error)
 
 func (f formsHTTP) Do(request *http.Request) (*http.Response, error) { return f(request) }
 
-func formsMediaServer(t *testing.T, content string) HTTPDoer {
+func formsMediaServer(t *testing.T, content, expectedURL string) HTTPDoer {
 	return formsHTTP(func(request *http.Request) (*http.Response, error) {
-		if request.URL.String() != "http://registry.test:8080/config.img" {
+		if request.URL.String() != expectedURL {
 			t.Errorf("media URL = %s", request.URL)
 			return nil, errors.New("unexpected media URL")
 		}
@@ -279,16 +279,20 @@ func TestDefineAcceptsRenderedDomainWithDrives(t *testing.T) {
 	}
 }
 
-func TestUpdateDeviceInsertsConfigMediaThroughDaemon(t *testing.T) {
+func TestUpdateDeviceInsertsBothMediaTargetsThroughDaemon(t *testing.T) {
 	content := "dpf configuration media"
-	for _, device := range []string{formsInsertedCD, formsWritableCD} {
+	for _, device := range []string{formsInsertedCD, formsWritableCD, formsInsertedOSCD} {
 		for _, flags := range [][]string{{"--config"}, {"--live", "--config"}} {
 			dialer := newFormsDialer(t,
 				formsMediaExchange("list", "", mediaResponse{Media: &[]mediaDevice{}}),
 				formsMediaCreate(content, "media-1"),
 				formsMediaExchange("insert", "media-1", mediaResponse{Device: &mediaDevice{ID: "media-1", Inserted: true}}),
 			)
-			client := Client{Dialer: dialer, HTTPClient: formsMediaServer(t, content), Deadline: time.Second}
+			expectedURL := "http://registry.test:8080/config.img"
+			if device == formsInsertedOSCD {
+				expectedURL = "http://registry.test:8080/os.iso"
+			}
+			client := Client{Dialer: dialer, HTTPClient: formsMediaServer(t, content, expectedURL), Deadline: time.Second, MediaSlotsPath: filepath.Join(t.TempDir(), "slots.json")}
 			arguments := append([]string{"--connect", "vm:///system", "update-device", PowerTargetDomain, formsXMLFile(t, device)}, flags...)
 			if _, err := client.Run(t.Context(), arguments); err != nil {
 				t.Fatal(err)
@@ -304,17 +308,16 @@ func TestUpdateDeviceWithEmptyConfigCDEjectsThroughDaemon(t *testing.T) {
 		formsMediaExchange("eject", "media-1", mediaResponse{Device: &mediaDevice{ID: "media-1"}}),
 		formsMediaExchange("destroy", "media-1", mediaResponse{Device: &mediaDevice{ID: "media-1"}}),
 	)
-	client := Client{Dialer: dialer, Deadline: time.Second}
+	client := Client{Dialer: dialer, Deadline: time.Second, MediaSlotsPath: filepath.Join(t.TempDir(), "slots.json")}
 	if _, err := client.Run(t.Context(), []string{"update-device", PowerTargetDomain, formsXMLFile(t, formsEmptyConfigCD), "--live", "--config"}); err != nil {
 		t.Fatal(err)
 	}
 	dialer.finish()
 }
 
-func TestEmptyOSCDAndEmptyAttachNeedNoDaemon(t *testing.T) {
+func TestEmptyAttachNeedsNoDaemon(t *testing.T) {
 	client := Client{Dialer: newFormsDialer(t), Deadline: time.Second}
 	for _, arguments := range [][]string{
-		{"update-device", PowerTargetDomain, formsXMLFile(t, formsEmptyOSCD), "--config"},
 		{"attach-device", PowerTargetDomain, formsXMLFile(t, formsEmptyOSCD), "--live", "--config"},
 		{"attach-device", PowerTargetDomain, formsXMLFile(t, formsEmptyConfigCD), "--config"},
 		{"attach-device", PowerTargetDomain, formsXMLFile(t, formsEmptyConfigCD), "--live"},
@@ -330,7 +333,6 @@ func TestDeviceCommandsRejectUnsupportedDevices(t *testing.T) {
 	for _, testCase := range []struct {
 		command, device string
 	}{
-		{"update-device", formsInsertedOSCD},
 		{"update-device", formsFileCD},
 		{"update-device", formsForeignCD},
 		{"update-device", `<disk type="file" device="disk"><driver name="qemu" type="raw"/><target dev="sdc" bus="sata"/><alias name="ua-bmc-mock-vmedia-ConfigCd"/></disk>`},
@@ -344,5 +346,35 @@ func TestDeviceCommandsRejectUnsupportedDevices(t *testing.T) {
 		if _, err := client.Run(t.Context(), []string{testCase.command, PowerTargetDomain, formsXMLFile(t, testCase.device), "--config"}); err == nil {
 			t.Errorf("%s accepted %s", testCase.command, testCase.device)
 		}
+	}
+}
+
+// Empty-drive updates eject only the addressed slot, preserving the other CD.
+func TestUpdateDeviceEjectsOnlySelectedMediaSlot(t *testing.T) {
+	for _, target := range []string{OSMediaTarget, ConfigMediaTarget} {
+		t.Run(target, func(t *testing.T) {
+			slotsPath := filepath.Join(t.TempDir(), "slots.json")
+			if err := (mediaSlots{OSMediaTarget: "os", ConfigMediaTarget: "config"}).save(slotsPath); err != nil {
+				t.Fatal(err)
+			}
+			selected, other, deviceXML := "os", ConfigMediaTarget, formsEmptyOSCD
+			if target == ConfigMediaTarget {
+				selected, other, deviceXML = "config", OSMediaTarget, formsEmptyConfigCD
+			}
+			dialer := newFormsDialer(t,
+				formsMediaExchange("list", "", mediaResponse{Media: &[]mediaDevice{{ID: "os", Inserted: true}, {ID: "config", Inserted: true}}}),
+				formsMediaExchange("eject", selected, mediaResponse{Device: &mediaDevice{ID: selected}}),
+				formsMediaExchange("destroy", selected, mediaResponse{Device: &mediaDevice{ID: selected}}),
+			)
+			client := Client{Dialer: dialer, Deadline: time.Second, MediaSlotsPath: slotsPath}
+			if _, err := client.Run(t.Context(), []string{"update-device", PowerTargetDomain, formsXMLFile(t, deviceXML), "--live", "--config"}); err != nil {
+				t.Fatal(err)
+			}
+			dialer.finish()
+			slots, err := loadMediaSlots(slotsPath)
+			if err != nil || slots[target] != "" || slots[other] == "" {
+				t.Fatalf("slots=%v err=%v", slots, err)
+			}
+		})
 	}
 }

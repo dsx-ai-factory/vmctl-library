@@ -106,6 +106,18 @@ class RmsValuesTests(unittest.TestCase):
                          [{"domain": "site-wide", "secret": "rms-switch-cert-material"}])
         self.assertEqual(server["clientTlsCertificates"][0]["secret"], "rms-nmxc-client-certificate")
 
+    def test_renewal_window_is_shorter_than_vault_issued_lifetime(self):
+        upstream = ("certificates:\n  enabled: true\n"
+                    "  issuerRef:\n    name: vault-nico-issuer\n"
+                    "  duration: 8760h0m0s\n  renewBefore: 720h0m0s\n\n" + self.UPSTREAM)
+        values = yaml.safe_load(rms_values.configure_rms(upstream, "nvswitch.lab.test"))
+        cert = values["certificates"]
+        self.assertEqual(cert["renewBefore"], "168h0m0s")
+        self.assertLess(168, 30 * 24)
+        self.assertTrue(cert["enabled"])
+        self.assertEqual(cert["issuerRef"], {"name": "vault-nico-issuer"})
+        self.assertEqual(cert["duration"], "8760h0m0s")
+
     def test_refuses_to_configure_twice(self):
         once = rms_values.configure_rms(self.UPSTREAM, "nvswitch.lab.test")
         with self.assertRaises(rms_values.ValuesError):

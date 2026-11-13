@@ -17,6 +17,7 @@ network appliance, or product component for your topology.
 | Component | What it provides |
 | --- | --- |
 | [DPU operating system](docs/user/dpu.md) | Ubuntu ARM64, native mlx5 drivers, DOCA OVS, and shared provisioning services |
+| [BF4 / ConnectX-9 Weave devices (draft)](docs/weave-devices.md) | Independent device models and shared mechanisms from the two-node Weave qualification; compatible Core APIs required |
 | [mlx5 device](docs/user/mlx5.md) | Virtual network device, guest backend, and device-specific firmware |
 | [DOCA Flow packet actions](devices/mlx5/docaflow/README.md) | Shared MAC/IP/port rewrites, TTL changes, and checksum handling used by device models |
 | [InfiniBand device](docs/user/infiniband.md) | Experimental pair of mlx5-compatible HCAs, virtual IB cable, and stock-driver acceptance workflow |
@@ -52,7 +53,9 @@ required by the selected recipe.
 
 ## Licensing and contributions
 
-First-party source is licensed under [MIT](LICENSE). This project is currently
+First-party source is licensed under [MIT](LICENSE), except the imported BF4/CX9
+and `devices/mlx5/shared` snapshot sources, which retain their
+Apache-2.0 headers and module-local LICENSE files. This project is currently
 not accepting contributions; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Source dependencies are separate projects and retain their own licenses:

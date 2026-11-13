@@ -49,9 +49,27 @@ def prepare(data):
     source = replace_once(
         source, r"(?=^struct pci_driver golan_driver\b)",
         NODNIC_DRIVER, "register NODNIC cleanup")
-    return replace_once(
+    source = replace_once(
         source, r"(\.remove[ \t]*=[ \t]*)golan_remove([ \t]*,)",
-        r"\1golan_remove_normal\2", "retain normal cleanup").encode("utf-8")
+        r"\1golan_remove_normal\2", "retain normal cleanup")
+    source = replace_once(
+        source, r"^[ \t]*writel\([^\n]*&golan->iseg->cmdq_addr_h\);$",
+        "\twritel(cpu_to_be32((uint64_t)virt_to_bus(golan->cmd.addr) >> 32),\n"
+        "\t       &golan->iseg->cmdq_addr_h);",
+        "preserve upper command DMA address")
+    source = replace_once(
+        source, r"(^[ \t]*golan->caps\.flags[ \t]*&=[ \t]*~)([^;\n]+);",
+        r"\1cpu_to_be64(\2);", "encode capability flag mask")
+    source = replace_once(
+        source, r"(^[ \t]*)(golan->caps\.log_max_qp)[ \t]*=[ \t]*([^;\n]+);",
+        r"\1\2 = cpu_to_be16(\n\t\t(be16_to_cpu(\2) & ~0x1f) | \3);",
+        "preserve capability bits and encode QP limit")
+    source = replace_once(
+        source, r"(^static struct pci_device_id golan_nics\[\][^\n]*\{)([\s\S]*?)(^\};)",
+        lambda match: match[1] + match[2] +
+        '\tPCI_ROM ( 0x15b3, 0xa2df, "BlueField-4", "BlueField-4 network controller HCA driver", 0 ),\n' +
+        match[3], "register BF4 PCI ID")
+    return source.encode("utf-8")
 
 
 def main():

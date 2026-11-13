@@ -79,7 +79,7 @@ func TestPrebootEthernetDriverDMAAndWrap(t *testing.T) {
 			}
 		}
 	}
-	if m.preboot.fault {
+	if m.preboot.Fault {
 		t.Fatal("preboot faulted")
 	}
 }
@@ -94,7 +94,7 @@ func TestPrebootBackpressureDMAFaultAndDisable(t *testing.T) {
 	if err := m.HandleEvents(); err != nil {
 		t.Fatal(err)
 	}
-	if m.preboot.tx.consumer != 0 || m.preboot.cqProducer != 0 {
+	if m.preboot.Tx.Consumer != 0 || m.preboot.CqProducer != 0 {
 		t.Fatal("completed a blocked send")
 	}
 	l.blocked = false
@@ -102,7 +102,7 @@ func TestPrebootBackpressureDMAFaultAndDisable(t *testing.T) {
 	if err := m.HandleEvents(); !errors.Is(err, errMemory) {
 		t.Fatalf("lost DMA error: %v", err)
 	}
-	if !m.preboot.fault || len(l.tx) != 0 {
+	if !m.preboot.Fault || len(l.tx) != 0 {
 		t.Fatal("fault produced a packet")
 	}
 	m.Reset()
@@ -110,12 +110,12 @@ func TestPrebootBackpressureDMAFaultAndDisable(t *testing.T) {
 	if err := m.HandleEvents(); err != nil {
 		t.Fatal(err)
 	}
-	if m.preboot.active || len(l.tx) != 0 {
+	if m.preboot.Active || len(l.tx) != 0 {
 		t.Fatal("reset retained preboot ownership")
 	}
 	m.WritePreboot(0x14, 1<<9)
 	m.WritePreboot(0x14, 1<<8)
-	if m.enabled || m.initialized || m.preboot.active {
+	if m.enabled || m.initialized || m.preboot.Active {
 		t.Fatal("disable did not release HCA")
 	}
 }
@@ -140,7 +140,7 @@ func TestPrebootRejectsInvalidQueuesAndRevokedLink(t *testing.T) {
 			if err := m.HandleEvents(); err != nil {
 				t.Fatal(err)
 			}
-			if !m.preboot.fault || len(l.tx) != 0 || m.preboot.cqProducer != 0 {
+			if !m.preboot.Fault || len(l.tx) != 0 || m.preboot.CqProducer != 0 {
 				t.Fatal("invalid request used DMA")
 			}
 		})
@@ -167,7 +167,7 @@ func TestPrebootReceiveFilterAndPortReopen(t *testing.T) {
 	if err := m.HandleEvents(); err != nil {
 		t.Fatal(err)
 	}
-	if m.preboot.rx.consumer != 0 || m.preboot.cqProducer != 0 {
+	if m.preboot.Rx.Consumer != 0 || m.preboot.CqProducer != 0 {
 		t.Fatal("foreign unicast reached RX")
 	}
 	m.WritePreboot(0x2104, 3<<30|1<<29)
@@ -175,11 +175,11 @@ func TestPrebootReceiveFilterAndPortReopen(t *testing.T) {
 	if err := m.HandleEvents(); err != nil {
 		t.Fatal(err)
 	}
-	if m.preboot.rx.consumer != 1 || !bytes.Equal(mem.data[0x62000:][:60], frame) {
+	if m.preboot.Rx.Consumer != 1 || !bytes.Equal(mem.data[0x62000:][:60], frame) {
 		t.Fatal("promiscuous receive failed")
 	}
 	m.WritePreboot(0x2104, 0)
-	if m.preboot.tx != (prebootRing{}) || m.preboot.rx != (prebootRing{}) || m.preboot.cqProducer != 0 || m.preboot.cqLow != 0 {
+	if m.preboot.Tx != (prebootRing{}) || m.preboot.Rx != (prebootRing{}) || m.preboot.CqProducer != 0 || m.preboot.CqLow != 0 {
 		t.Fatal("port close retained queue state")
 	}
 	l.rx = append(l.rx, frame)
