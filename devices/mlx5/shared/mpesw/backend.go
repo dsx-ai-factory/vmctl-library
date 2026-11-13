@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package mpesw
 
 // Pending is an internal result. A command adapter must retain ownership and

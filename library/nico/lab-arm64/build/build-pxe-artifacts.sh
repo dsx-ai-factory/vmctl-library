@@ -53,7 +53,7 @@ for required in \
   "$asset_root/dhcp.network" \
   "$asset_root/scout-dhcp.network" \
   "$asset_root/scout-loader-postinst.chroot" \
-  "$asset_root/scout-postinst.patch" \
+  "$asset_root/prepare-scout.py" \
   /usr/share/nico/forge-scout \
   "$vendor_source/crates/scout/misc/forge-scout.service" \
   "$vendor_source/crates/scout/misc/DEBIAN/postinst" \
@@ -151,7 +151,7 @@ fi
 # pxe/Makefile.toml does: its mkosi configuration, top-level extra tree,
 # profiles and staged build-output files, and its Scout package and
 # postinstall. The lab changes the postinstall only through
-# scout-postinst.patch, which replaces physical NVIDIA GPU enablement with the
+# prepare-scout.py, which replaces physical NVIDIA GPU enablement with the
 # simulated GPU's stack, and adds its DHCP network.
 cp -a "$vendor_source/pxe/mkosi.conf" "$work_dir/scout-source/mkosi.conf"
 cp -a "$vendor_source/pxe/mkosi.extra" "$work_dir/scout-source/mkosi.extra"
@@ -172,15 +172,12 @@ install -m 0644 "$asset_root/scout-dhcp.network" \
 install -m 0644 "$asset_root/scout-dhcp.network" \
   "$loader_profile/mkosi.extra/etc/systemd/network/dhcp.network"
 
-# NICo's postinstall, patched.
+# Transform NICo's postinstall only after verifying its exact source hash.
 install -m 0755 "$vendor_source/pxe/mkosi.profiles/scout-oss-aarch64/mkosi.postinst.chroot" \
   "$scout_profile/mkosi.postinst.chroot"
-if ! patch --directory="$scout_profile" --strip=1 --forward --quiet \
-    <"$asset_root/scout-postinst.patch"; then
-  echo "the lab's Scout postinstall patch no longer applies to NICo's" >&2
-  echo "  patch: $asset_root/scout-postinst.patch" >&2
-  echo "  NICo file: $vendor_source/pxe/mkosi.profiles/scout-oss-aarch64/mkosi.postinst.chroot" >&2
-  echo "  hint: rebase the patch onto the pinned NICo revision" >&2
+if ! python3 "$asset_root/prepare-scout.py" "$scout_profile"; then
+  echo "the pinned NICo postinstall does not match the Scout transformation" >&2
+  echo "  hint: update the source pin and prepare-scout.py together" >&2
   exit 1
 fi
 

@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package qos
 
 // PIPG follows the public mstflint register layout. This software port supports

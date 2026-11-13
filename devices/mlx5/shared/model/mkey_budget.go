@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package model
 
 import "github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"

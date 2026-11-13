@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package dpa
 
 // ClockFrequencyKHz describes the microsecond clock shared by PCC events,

@@ -1,5 +1,5 @@
 /* SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: MIT
  * Read-only QUERY_ESW_FUNCTIONS through the stock rdma-core DEVX API.
  */
 #include <errno.h>

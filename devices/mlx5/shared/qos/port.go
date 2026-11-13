@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package qos models the configuration registers of one Ethernet port. It owns
 // no DMA, capability policy or packet scheduler. Adapters authorize a port owner.

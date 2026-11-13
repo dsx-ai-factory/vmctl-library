@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package subfunction implements mlx5 SF wire validation and lifecycle rules.
 // Device adapters own children, DMA, PCI apertures, forwarding and event delivery.

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package functioncontrol defines the bounded host-enable and policy exchange between
 // separately scheduled PCI functions. It owns no DMA and trusts no peer identity:

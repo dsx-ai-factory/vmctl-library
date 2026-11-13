@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package dpa
 
 // PCCEvents binds outstanding event tokens to adapter-owned flow generations.
