@@ -1,0 +1,5 @@
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	5.680s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/qos	1.012s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer	1.017s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	1.075s
+sha256:3ae3905df3cf6a32c21f449136931277ac15fa6146e2b41d5ea860751e4b3468

@@ -1,0 +1,42 @@
+{
+  "suite-a-dpu": {
+    "files": {
+      "/root/bf4-control-fixture/host-pf-peer.sh": "9fe9f96cad3eaba00db888fe3caeeb558c9dd6ec1b9b3ecad678bf3fd6587cba",
+      "/root/bf4-control-fixture/multiport-owner.sh": "244ce8c5126155ccd2259885b6acdbc819c49738eaab80ed81c9aeac3e99e60e",
+      "/root/bf4-control-fixture/control-fixture.sh": "2083797ccf20eea51298fe4c29ad92a9e1b88d70571b2842d8d70ef447a3ee3f",
+      "/root/bf4-control-fixture/veth-owner.sh": "74b79a5da4228cc2fb73c811cc0d5d93fb232fc725f5c11a80797a5c0f7092b1",
+      "/root/bf4-control-fixture/eswitch-owner.sh": "4485ac8d38eeb5248e972c6e66f6f7e39c6a26a4cc8fa14584028dd69041328e",
+      "/root/bf4-control-fixture/dpdk-representor-selector.sh": "a394a403af48f84d36b66013228b90425b227133a43a099bd2eb15ff7913ce54",
+      "/root/bf4-control-fixture/hairpin-owner.sh": "e80253fc7b0fdbcb9b108d35ea4e66edc8eced4eb95c0bb52fd46809feb3837c",
+      "/root/bf4-control-fixture/t083-native.sh": "e700688e47bb1aab51ab43a499f3fe15505278840812721ddd52d0b716a71804",
+      "/root/bf4-control-fixture/representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+      "/root/bf4-control-fixture/t083-scapy25.sh": "c759de441ddeaa810a895910ec6e493681b5e89df3a2c014bbc6829d4445aaa4",
+      "/root/bf4-control-fixture/t083-owner.sh": "1c18c804ce8d3e39d677db096d357a4437bdf3658b0738a9a765790feb0cf0c2",
+      "/root/bf4-control-fixture/role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+      "/root/bf4-control-fixture/namespace-owner.sh": "705646e6d5d06d1eff9ccec417a774c655cf2671e9db15ae41b6b50460b052a6"
+    },
+    "scapy_version": "2.5.0",
+    "scapy_path": "/root/bf4-t083-deps/scapy-2.5.0/scapy/__init__.py",
+    "bare_lldp_hex": "0180c200000e52540012345688cc"
+  },
+  "suite-b-dpu": {
+    "files": {
+      "/root/bf4-control-fixture/host-pf-peer.sh": "9fe9f96cad3eaba00db888fe3caeeb558c9dd6ec1b9b3ecad678bf3fd6587cba",
+      "/root/bf4-control-fixture/multiport-owner.sh": "244ce8c5126155ccd2259885b6acdbc819c49738eaab80ed81c9aeac3e99e60e",
+      "/root/bf4-control-fixture/control-fixture.sh": "2083797ccf20eea51298fe4c29ad92a9e1b88d70571b2842d8d70ef447a3ee3f",
+      "/root/bf4-control-fixture/veth-owner.sh": "74b79a5da4228cc2fb73c811cc0d5d93fb232fc725f5c11a80797a5c0f7092b1",
+      "/root/bf4-control-fixture/eswitch-owner.sh": "4485ac8d38eeb5248e972c6e66f6f7e39c6a26a4cc8fa14584028dd69041328e",
+      "/root/bf4-control-fixture/dpdk-representor-selector.sh": "a394a403af48f84d36b66013228b90425b227133a43a099bd2eb15ff7913ce54",
+      "/root/bf4-control-fixture/hairpin-owner.sh": "e80253fc7b0fdbcb9b108d35ea4e66edc8eced4eb95c0bb52fd46809feb3837c",
+      "/root/bf4-control-fixture/t083-native.sh": "70dbd99c2d70cd184fa78e8412e6e7d7921e6be34bd7364c6cc803787272ef72",
+      "/root/bf4-control-fixture/representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+      "/root/bf4-control-fixture/t083-scapy25.sh": "6360e7b40c1a43870919834b31aee55d1f1721608cf301873b4b3fd9961e452a",
+      "/root/bf4-control-fixture/t083-owner.sh": "1c18c804ce8d3e39d677db096d357a4437bdf3658b0738a9a765790feb0cf0c2",
+      "/root/bf4-control-fixture/role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+      "/root/bf4-control-fixture/namespace-owner.sh": "705646e6d5d06d1eff9ccec417a774c655cf2671e9db15ae41b6b50460b052a6"
+    },
+    "scapy_version": "2.5.0",
+    "scapy_path": "/root/bf4-t083-deps/scapy-2.5.0/scapy/__init__.py",
+    "bare_lldp_hex": "0180c200000e52540012345688cc"
+  }
+}

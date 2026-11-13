@@ -15,7 +15,7 @@ func (m *Model) switchCaps(group uint16, in, out []byte) {
 	}
 	clear(out[16:])
 	if group == 9 {
-		if m.multiportFDB != nil {
+		if m.multiportFDB != nil || m.multiportDriver {
 			// Released drivers retain this legacy shared-FDB prerequisite even
 			// though they use reserved uplink metadata instead of a shared ACL.
 			// Upstream removed that stale gate in Linux commit 66b25da0cfed.
@@ -33,7 +33,7 @@ func (m *Model) switchCaps(group uint16, in, out []byte) {
 		return
 	}
 	set(out[16:], "flow_table_eswitch_cap", "fdb_to_vport_reg_c_id", 1)
-	if m.multiportFDB != nil {
+	if m.multiportFDB != nil || m.multiportDriver {
 		set(out[16:], "flow_table_eswitch_cap", "egress_acl_forward_to_vport", 1)
 		egress := section(out[16:], "flow_table_eswitch_cap", "flow_table_properties_esw_acl_egress")
 		for name, value := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": 128, "log_max_ft_num": 6, "log_max_flow": 12} {

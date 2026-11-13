@@ -1,0 +1,22 @@
+{
+  "all_test_source_hashes_match": true,
+  "test_count": 157,
+  "feature_counts_overlap": {
+    "conntrack": 46,
+    "IPv6": 9,
+    "multiport": 12,
+    "lifecycle": 16,
+    "VLAN": 9,
+    "hash/entropy": 8,
+    "VXLAN": 38,
+    "other": 25,
+    "Geneve": 15,
+    "GRE": 14,
+    "hairpin": 5,
+    "SF": 2,
+    "meter": 10,
+    "mirror": 16,
+    "LAG": 3
+  },
+  "scope": "Static filename feature tags and explicit source requirements only; not a claim of complete runtime prerequisites."
+}

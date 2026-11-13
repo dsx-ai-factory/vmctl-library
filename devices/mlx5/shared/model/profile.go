@@ -79,7 +79,7 @@ func (m *Model) hostMaximumCaps() [256]byte {
 
 func (m *Model) maximumCaps() [256]byte {
 	caps := m.hostMaximumCaps()
-	if m.multiportFDB != nil && m.embedded && m.eswitchManager && m.sf == nil {
+	if (m.multiportFDB != nil || m.multiportDriver) && m.embedded && m.eswitchManager && m.sf == nil {
 		for name, value := range map[string]uint64{"num_lag_ports": uint64(m.multiportPortCount()), "lag_master": 1, "lag_native_fdb_selection": 1, "create_lag_when_not_master_up": 1, "port_selection_cap": 1} {
 			set(caps[:], "cmd_hca_cap", name, value)
 		}
@@ -206,7 +206,7 @@ func (m *Model) general2Caps() [256]byte {
 		// Owned priority queues and PCC_CONFIG option52 implement this path.
 		caps[0x2e] |= 0x80
 	}
-	caps[20] = headerInsertSize // Existing bounded ARG IPv4/UDP/VXLAN insertion.
+	caps[20] = maxHeaderInsertSize // Bounded VXLAN/plain Geneve/tagged headers or one Geneve TLV.
 	set(caps[:], "cmd_hca_cap_2", "flow_counter_bulk_log_max_alloc", flowCounterMaxLog)
 	return caps
 }

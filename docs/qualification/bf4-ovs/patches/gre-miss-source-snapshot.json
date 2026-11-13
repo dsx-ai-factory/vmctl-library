@@ -1,0 +1,26 @@
+{
+  "device_package_digest": "sha256:78d28aa7c748a2ca6e2d8bb870a48a74c06411eb4ceacee1d7d61b580646f120",
+  "device_source_commit": null,
+  "base_snapshot": "patches/gre-send-diagnostic-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013",
+    "BF4-PATCH-017"
+  ],
+  "files": {
+    "devices/mlx5/shared/hws/encapsulation.go": "8d6ac3fde797b08c9ca0bfb5a3887aea9701b2826833ebd5a0dd26e8850aac66",
+    "devices/mlx5/shared/hws/gre_miss_encapsulation_test.go": "75ad3e14f50fb645412c0fba25b6d6876ce13cdb4c38ad5882bb81f3ba413b33"
+  },
+  "note": "Bounded GRE miss encapsulation entropy fix; no GRE hardware offload capability changes. Temporary packet path traces removed. Built from local source including unrelated RDMA changes, not a clean committed-tree build. Shared race/CX9 tests passed.",
+  "qualification_run_ids": [],
+  "regression_run_ids": []
+}

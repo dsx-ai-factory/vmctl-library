@@ -1,0 +1,14 @@
+{
+  "status": "fixed_in_staged_source_not_deployed",
+  "problem": "Rapid sibling restart can preserve the native peer ID without an observed disconnected membership sample. A new random epoch may be lower, causing permanent handshake rejection.",
+  "before": "bf4-t100-restart-before.log",
+  "after": "bf4-t100-restart-final.log",
+  "change": "Challenge a lower epoch using a freshly advanced local generation. Keep admission closed and previous remote epoch unchanged until the sibling echoes that fresh generation. Invalidate and republish target inventory under the recovered session.",
+  "regressions": [
+    "TestSiblingRestartRecoversWithoutObservedOfflineMembership",
+    "TestSiblingRecoveryRequiresFreshEchoAndRetainsProbeUnderPressure",
+    "TestSiblingInvalidStateCannotCancelRecovery"
+  ],
+  "earlier_attempt": "bf4-t100-restart-after1.log: restart case passed; old local stale-control test required uninterrupted admission. It now checks that remote generation never rolls back, old data never delivers, and fresh handshake restores admission after the required pause. Upstream suite assertions untouched.",
+  "qualification_scope": "Local protocol/model/native-adapter tests. No production activation, device package update, original T100 execution, accepted failure or commit."
+}

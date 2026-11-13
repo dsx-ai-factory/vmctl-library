@@ -1,0 +1,186 @@
+{
+  "flows": [
+    {
+      "ufid": "b262d969-f67b-40ee-a0bd-b06d6cf103a7",
+      "failed_snapshot": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.012s, flags:R, dp:ovs, actions:pf0, dp-extra-info:miniflow_bits(4,2)",
+      "later_samples": [
+        {
+          "timeNs": 1794427934980757438,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.250s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935012865947,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.283s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935045704202,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.315s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935077338569,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.346s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935108618022,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.378s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935141120542,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.410s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935172484323,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.441s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935204001964,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.473s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935235424152,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.504s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935266753430,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.535s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935297899033,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.567s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935329438037,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.599s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935363605799,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.633s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935396039645,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.665s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935429375429,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.699s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935462947766,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.733s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935495566170,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.765s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935527676653,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.797s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935559759912,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.828s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935591131635,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.859s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935621923086,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.890s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935653018563,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.922s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935684217014,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:4, bytes:216, used:0.953s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935715437730,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.000s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935746496052,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.031s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935777758579,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.062s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935809031262,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.094s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935840343475,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.125s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935871373775,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.156s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935902496964,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.188s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935934697561,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.220s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427935968294206,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.254s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427936000406740,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.285s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427936031938543,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.317s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        },
+        {
+          "timeNs": 1794427936063587071,
+          "offloaded": true,
+          "flow": "ufid:b262d969-f67b-40ee-a0bd-b06d6cf103a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=02:00:00:04:92:01),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6,tos=0x8/0xfc,ttl=64/0,frag=no),tcp(src=5201/0,dst=34304/0),tcp_flags(0/0), packets:6, bytes:324, used:0.350s, flags:R, offloaded:yes, dp:doca, actions:pf0, dp-extra-info:miniflow_bits(4,2)"
+        }
+      ]
+    }
+  ],
+  "note": "Sampler starts after original ERROR line. Upstream count assertion and rawFAIL preserved. SameUFID comparison tests eventual hardware publication without changing that failed snapshot."
+}

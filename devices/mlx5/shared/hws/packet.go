@@ -10,13 +10,13 @@ import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
 )
 
-// DecapVXLAN removes one validated outer tunnel and copies only its declared
+// DecapVXLAN removes one validated VXLAN or option-free Geneve tunnel and copies its declared
 // inner Ethernet frame. Invalid bounds/flags/fragmentation leave state intact.
 func (p *Packet) DecapVXLAN(reparse bool, match *[512]byte) bool {
 	if len(p.Frame) > p.MaxFrame || p.MaxFrame < 14 {
 		return false
 	}
-	inner := ethernet.VxlanEthernet(p.Frame)
+	inner := ethernet.TunnelEthernet(p.Frame)
 	if inner == nil {
 		return false
 	}

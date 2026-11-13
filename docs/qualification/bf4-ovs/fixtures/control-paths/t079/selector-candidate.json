@@ -1,0 +1,13 @@
+{
+  "test_id": "BF4-OVS-T079",
+  "files": {
+    "fixtures/control-paths/control-fixture.sh": "497c09b439815af96cbb0cd54454429c4ab3936d4fc9223d90e0df69bd9357b4",
+    "fixtures/control-paths/dpdk-representor-selector.sh": "45b9578c05382d2204529d5a0d6da17d1c9a8366161e05af2848f09304f47bd9",
+    "fixtures/control-paths/role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+    "fixtures/control-paths/representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+    "fixtures/control-paths/namespace-owner.sh": "6cf1702b486b27e2644e68addc59cc49e05fabf4e0b026730d407cdd9a933bb3",
+    "fixtures/control-paths/test-namespace-owner.sh": "e13ba5e2954922138ce50273567796bcc953b586c72add90f2834433ffbb8e96",
+    "fixtures/control-paths/veth-owner.sh": "582d6c343904401628c5eee52b3f5230a62a7a400fa0f8a31534c5177c9c55c4"
+  },
+  "status": "candidate; selector-only original test still fails"
+}

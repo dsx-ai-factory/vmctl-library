@@ -1,0 +1,549 @@
+tail: /var/log/openvswitch/ovs-vswitchd.log: file truncated
+
+2026-11-11T17:51:57.312Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-11T17:51:57.315Z|00002|ovs_numa|INFO|Discovered 2 CPU cores on NUMA node 0
+2026-11-11T17:51:57.315Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 2 CPU cores
+2026-11-11T17:51:57.315Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-11T17:51:57.315Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-11T17:51:57.317Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-11T17:51:57.317Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-11T17:51:57.317Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-11T17:51:57.317Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-11T17:51:57.317Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-11T17:51:57.317Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-11T17:51:57.317Z|00012|ovs_doca|INFO|[2026-11-11 17:51:57:317308][1010336704][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-11T17:51:57.317Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-11T17:51:57.317Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-11T17:51:57.317Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-11T17:51:57.317Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-2163 --in-memory --lcores 0@0.
+2026-11-11T17:51:57.326Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 2
+2026-11-11T17:51:57.326Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-11T17:51:57.326Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-11T17:51:57.327Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-11T17:51:57.328Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-11T17:51:57.431Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-11T17:51:57.431Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-11T17:51:57.431Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-11T17:51:57.431Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-11T17:51:57.431Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-11T17:51:57.431Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-11T17:51:57.431Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-11T17:51:57.431Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-11T17:51:57.433Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-11T17:51:57.433Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-11T17:51:57.441Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-11T17:52:06.101Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-11T17:52:06.103Z|00002|ovs_numa|INFO|Discovered 2 CPU cores on NUMA node 0
+2026-11-11T17:52:06.103Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 2 CPU cores
+2026-11-11T17:52:06.104Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-11T17:52:06.104Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-11T17:52:06.106Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-11T17:52:06.106Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-11T17:52:06.106Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-11T17:52:06.106Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-11T17:52:06.106Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-11T17:52:06.106Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-11T17:52:06.106Z|00012|ovs_doca|INFO|[2026-11-11 17:52:06:106217][201384896][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-11T17:52:06.106Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-11T17:52:06.106Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-11T17:52:06.106Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-11T17:52:06.106Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-2405 --in-memory --lcores 0@0.
+2026-11-11T17:52:06.115Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 2
+2026-11-11T17:52:06.115Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-11T17:52:06.115Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-11T17:52:06.116Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-11T17:52:06.117Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-11T17:52:06.220Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-11T17:52:06.220Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-11T17:52:06.220Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-11T17:52:06.220Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-11T17:52:06.220Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-11T17:52:06.220Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-11T17:52:06.220Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-11T17:52:06.220Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-11T17:52:06.227Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-11T17:52:06.227Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-11T17:52:06.234Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-11T17:52:07.946Z|00033|pmd_perf|INFO|DPDK provided TSC frequency: 4193700 KHz
+2026-11-11T17:52:07.949Z|00001|netdev_offload(hw_offload3)|INFO|taking offload thread ID 1
+2026-11-11T17:52:07.949Z|00034|dpif_netdev_extract|INFO|Default MFEX Extract implementation is scalar.
+2026-11-11T17:52:07.949Z|00035|dpif_doca_impl|INFO|Default DPIF implementation is dpif_scalar.
+2026-11-11T17:52:07.958Z|00036|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  1, max sleep:    0 us.
+2026-11-11T17:52:07.958Z|00037|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  1 created.
+2026-11-11T17:52:07.958Z|00038|dpif_doca|INFO|There are 1 pmd threads on numa node 0
+2026-11-11T17:52:07.959Z|00039|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports recirculation
+2026-11-11T17:52:07.959Z|00040|ofproto_dpif|INFO|doca@ovs-doca: VLAN header stack length probed as 1
+2026-11-11T17:52:07.959Z|00041|ofproto_dpif|INFO|doca@ovs-doca: MPLS label stack length probed as 3
+2026-11-11T17:52:07.959Z|00042|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports truncate action
+2026-11-11T17:52:07.959Z|00043|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports unique flow ids
+2026-11-11T17:52:07.959Z|00044|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports clone action
+2026-11-11T17:52:07.959Z|00001|dpdk(pmd-c01/id:6)|INFO|PMD thread uses DPDK lcore 1.
+2026-11-11T17:52:07.960Z|00045|ofproto_dpif|INFO|doca@ovs-doca: Max sample nesting level probed as 10
+2026-11-11T17:52:07.960Z|00046|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports eventmask in conntrack action
+2026-11-11T17:52:07.960Z|00047|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_clear action
+2026-11-11T17:52:07.960Z|00048|ofproto_dpif|INFO|doca@ovs-doca: Max dp_hash algorithm probed to be 2
+2026-11-11T17:52:07.960Z|00049|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports check_pkt_len action
+2026-11-11T17:52:07.960Z|00050|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports timeout policy in conntrack action
+2026-11-11T17:52:07.960Z|00051|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zero_snat
+2026-11-11T17:52:07.960Z|00052|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports add_mpls action
+2026-11-11T17:52:07.960Z|00053|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state
+2026-11-11T17:52:07.960Z|00054|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zone
+2026-11-11T17:52:07.960Z|00055|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_mark
+2026-11-11T17:52:07.960Z|00056|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_label
+2026-11-11T17:52:07.960Z|00057|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state_nat
+2026-11-11T17:52:07.960Z|00058|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple
+2026-11-11T17:52:07.960Z|00059|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple6
+2026-11-11T17:52:07.960Z|00060|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports IPv6 ND Extensions
+2026-11-11T17:52:07.960Z|00061|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 0, setting n-revalidator-threads to 1
+2026-11-11T17:52:07.960Z|00062|ofproto_dpif_upcall|INFO|Starting 1 threads
+2026-11-11T17:52:07.964Z|00002|netdev_offload(pmd-c01/id:6)|INFO|taking offload thread ID 2
+2026-11-11T17:52:07.964Z|00063|dpif_doca|INFO|pmd-rxq-affinity isolates PMD core
+2026-11-11T17:52:07.964Z|00064|dpif_doca|INFO|PMD auto load balance interval set to 1 mins
+2026-11-11T17:52:07.964Z|00065|dpif_doca|INFO|PMD auto load balance improvement threshold set to 25%
+2026-11-11T17:52:07.964Z|00066|dpif_doca|INFO|PMD auto load balance load threshold set to 95%
+2026-11-11T17:52:07.965Z|00067|dpif_doca|INFO|PMD auto load balance is disabled.
+2026-11-11T17:52:07.965Z|00068|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-11T17:52:07.965Z|00069|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  1, max sleep:    0 us.
+2026-11-11T17:52:07.965Z|00070|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-11T17:52:07.965Z|00071|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  1, max sleep:    0 us.
+2026-11-11T17:52:07.966Z|00072|dpif_doca_ext|INFO|PMD quiescent idling mode disabled.
+2026-11-11T17:52:07.966Z|00073|dpif_doca_ext|INFO|Limiting hw-offload-ct-add-queue-size to the conntrack offload size 1024
+2026-11-11T17:52:07.966Z|00074|dpif_doca_ext|INFO|hw-offload-ct-add-queue-size = 1024
+2026-11-11T17:52:07.974Z|00075|netdev_offload|INFO|br-phy: Assigned flow API 'doca_flow_api'.
+2026-11-11T17:52:07.974Z|00076|bridge|INFO|bridge br-phy: added interface br-phy on port 65534
+2026-11-11T17:52:07.974Z|00077|bridge|INFO|bridge br-phy: using datapath ID 00007aa75cd1dc4b
+2026-11-11T17:52:07.976Z|00078|connmgr|INFO|br-phy: added service controller "punix:/var/run/openvswitch/br-phy.mgmt"
+2026-11-11T17:52:08.035Z|00079|ovs_doca|WARN|[2026-11-11 17:52:08:035707][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.035Z|00080|ovs_doca|WARN|[2026-11-11 17:52:08:035986][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:08.036Z|00081|ovs_doca|WARN|[2026-11-11 17:52:08:036150][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.036Z|00082|ovs_doca|WARN|[2026-11-11 17:52:08:036180][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:08.036Z|00083|ovs_doca|WARN|[2026-11-11 17:52:08:036214][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.036Z|00084|ovs_doca|WARN|[2026-11-11 17:52:08:036258][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:08.036Z|00085|ovs_doca|WARN|[2026-11-11 17:52:08:036298][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.036Z|00086|ovs_doca|WARN|[2026-11-11 17:52:08:036334][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:08.048Z|00087|ovs_doca|WARN|[2026-11-11 17:52:08:048935][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.048Z|00088|ovs_doca|WARN|[2026-11-11 17:52:08:048981][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:08.049Z|00089|ovs_doca|WARN|[2026-11-11 17:52:08:049016][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.049Z|00090|ovs_doca|WARN|[2026-11-11 17:52:08:049062][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:08.049Z|00091|ovs_doca|WARN|[2026-11-11 17:52:08:049169][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.049Z|00092|ovs_doca|WARN|[2026-11-11 17:52:08:049183][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:08.049Z|00093|ovs_doca|WARN|[2026-11-11 17:52:08:049192][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.049Z|00094|ovs_doca|WARN|[2026-11-11 17:52:08:049194][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:08.052Z|00095|netdev_doca_ext|INFO|Created dev-cache. 8 entries
+2026-11-11T17:52:08.056Z|00096|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,cmd_fd=66,pd_handle=1'
+2026-11-11T17:52:08.090Z|00097|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T17:52:08.093Z|00098|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' attached to DPDK
+2026-11-11T17:52:08.093Z|00099|netdev_doca|INFO|Found ESW manager port 0 for device 0
+2026-11-11T17:52:08.093Z|00100|netdev_doca|INFO|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:08.093Z|00101|netdev_doca|INFO|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:08.093Z|00102|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-11T17:52:08.093Z|00103|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-11T17:52:08.100Z|00104|ovs_doca|INFO|pf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-11T17:52:08.337Z|00105|netdev_offload|INFO|taking offload thread ID 0
+2026-11-11T17:52:08.484Z|00106|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x8809 rule
+2026-11-11T17:52:08.484Z|00107|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x88cc rule
+2026-11-11T17:52:08.484Z|00108|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x888e rule
+2026-11-11T17:52:08.492Z|00109|dpdk_offload_doca|INFO|Number of connections: requested 1024, effective 1024
+2026-11-11T17:52:08.578Z|00110|netdev_offload|INFO|pf0: Assigned flow API 'doca_flow_api'.
+2026-11-11T17:52:08.579Z|00111|netdev_doca|INFO|Port 0: 02:00:00:04:91:81
+2026-11-11T17:52:08.580Z|00112|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:08.583Z|00113|bridge|INFO|bridge br-phy: added interface pf0 on port 1
+2026-11-11T17:52:08.624Z|00114|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-11T17:52:08.649Z|00115|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T17:52:08.651Z|00116|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T17:52:08.651Z|00117|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T17:52:08.651Z|00118|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:08.651Z|00119|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:08.651Z|00120|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:08.651Z|00121|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:08.651Z|00122|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T17:52:08.655Z|00123|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T17:52:08.665Z|00124|ovs_doca|WARN|[2026-11-11 17:52:08:665720][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.665Z|00125|ovs_doca|WARN|[2026-11-11 17:52:08:665730][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:08.665Z|00126|ovs_doca|WARN|[2026-11-11 17:52:08:665739][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.665Z|00127|ovs_doca|WARN|[2026-11-11 17:52:08:665740][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:08.665Z|00128|ovs_doca|WARN|[2026-11-11 17:52:08:665751][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.665Z|00129|ovs_doca|WARN|[2026-11-11 17:52:08:665752][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:08.665Z|00130|ovs_doca|WARN|[2026-11-11 17:52:08:665759][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:08.665Z|00131|ovs_doca|WARN|[2026-11-11 17:52:08:665761][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:08.669Z|00132|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:08.671Z|00133|netdev_offload|INFO|pf0vf0: Assigned flow API 'doca_flow_api'.
+2026-11-11T17:52:08.672Z|00134|netdev_doca|INFO|Port 1: ba:d9:18:a5:71:ae
+2026-11-11T17:52:08.673Z|00135|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:08.674Z|00136|bridge|INFO|bridge br-phy: added interface pf0vf0 on port 2
+2026-11-11T17:52:12.024Z|00002|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:024977][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[send_print_bad_cqe:544]: CQE ERR:0x2, Ven_ERR:0x0, HW-synd:0x0, OP:0xd, QPN:0xb, WQE_CNT:0x9a
+2026-11-11T17:52:12.025Z|00003|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025037][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 00009a2c 00000b08 00000008 0000005c
+2026-11-11T17:52:12.025Z|00004|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025074][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 00000000 60000006 00000050 00000007
+2026-11-11T17:52:12.025Z|00005|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025076][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 0000006a 00000000 00000000 00000000
+2026-11-11T17:52:12.025Z|00006|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025078][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 00000000 00000000 00000000 00000000
+2026-11-11T17:52:12.025Z|00007|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025080][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 00000000 00000000 00000000 00000000
+2026-11-11T17:52:12.025Z|00008|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025081][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 00000000 00000000 00000000 00000005
+2026-11-11T17:52:12.025Z|00009|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025083][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 00000000 00000000 00000000 00000000
+2026-11-11T17:52:12.025Z|00010|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025084][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[debug_dump_wqebb:802]: 10000000 00140000 00000000 00000000
+2026-11-11T17:52:12.025Z|00011|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:025123][58713792][DOCA][ERR][FLOW][engine_pipe.c:1172] pipe 'OVS_CT_ZONE_CONTROL_PIPE_pf0_5' entry add completed with failure (queue=0)
+2026-11-11T17:52:12.025Z|00012|dpdk_offload_doca(hw_offload3)|ERR|doca_offload_entry_process: [qid:0] add aux=0x5e7395467420 entry 0x7857f42c7e20 failure
+2026-11-11T17:52:12.031Z|00013|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:031532][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:60] nv_hws failed to create entry, err %d -5
+2026-11-11T17:52:12.031Z|00014|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:031554][58713792][DOCA][ERR][FLOW][hws_pipe_queue.c:881] failed pushing to pipe queue sync, rc -5
+2026-11-11T17:52:12.031Z|00015|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:031557][58713792][DOCA][ERR][FLOW][hws_pipe_core.c:755] failed pushing to pipe core - pop queue id 0 rc=-5
+2026-11-11T17:52:12.031Z|00016|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:031559][58713792][DOCA][ERR][FLOW][engine_pipe_control.c:464] control pipe entry add failed, rc = -5
+2026-11-11T17:52:12.031Z|00017|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:031565][58713792][DOCA][ERR][FLOW][doca_flow.c:1458] pipe 'OVS_CT_ZONE_CONTROL_PIPE_pf0_5' (control) entry create failed, queue=0, rc=-5
+2026-11-11T17:52:12.035Z|00018|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:035417][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[nv_hws_table_destroy:492]: Cannot destroy table containing matchers
+2026-11-11T17:52:12.035Z|00019|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:035434][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:172] failed to destroy group, err -16
+2026-11-11T17:52:12.090Z|00020|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:090723][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:60] nv_hws failed to create entry, err %d -5
+2026-11-11T17:52:12.090Z|00021|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:090741][58713792][DOCA][ERR][FLOW][hws_pipe_queue.c:881] failed pushing to pipe queue sync, rc -5
+2026-11-11T17:52:12.090Z|00022|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:090744][58713792][DOCA][ERR][FLOW][hws_pipe_core.c:755] failed pushing to pipe core - pop queue id 0 rc=-5
+2026-11-11T17:52:12.090Z|00023|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:090746][58713792][DOCA][ERR][FLOW][engine_pipe_control.c:464] control pipe entry add failed, rc = -5
+2026-11-11T17:52:12.090Z|00024|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:090748][58713792][DOCA][ERR][FLOW][doca_flow.c:1458] pipe 'OVS_CT_ZONE_CONTROL_PIPE_pf0vf0_5' (control) entry create failed, queue=0, rc=-5
+2026-11-11T17:52:12.107Z|00025|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:107724][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[nv_hws_table_destroy:492]: Cannot destroy table containing matchers
+2026-11-11T17:52:12.107Z|00026|ovs_doca(hw_offload3)|WARN|[2026-11-11 17:52:12:107740][58713792][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:172] failed to destroy group, err -16
+2026-11-11T17:52:16.247Z|00137|memory|INFO|158260 kB peak resident set size after 10.1 seconds
+2026-11-11T17:52:16.247Z|00138|memory|INFO|idl-cells-Open_vSwitch:212 ports:3 revalidators:2 rules:10 udpif keys:20
+2026-11-11T17:52:27.976Z|00139|bridge|INFO|bridge br-phy: deleted interface pf0vf0 on port 2
+2026-11-11T17:52:27.977Z|00140|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:28.000Z|00141|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.001Z|00142|ovs_doca|WARN|[2026-11-11 17:52:28:001842][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 131 (syndrome: 0)
+2026-11-11T17:52:28.001Z|00143|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.004Z|00144|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T17:52:28.043Z|00145|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-11T17:52:28.072Z|00146|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T17:52:28.074Z|00147|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T17:52:28.074Z|00148|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T17:52:28.074Z|00149|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.074Z|00150|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.074Z|00151|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.074Z|00152|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.074Z|00153|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T17:52:28.082Z|00154|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T17:52:28.090Z|00155|ovs_doca|WARN|[2026-11-11 17:52:28:090863][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.090Z|00156|ovs_doca|WARN|[2026-11-11 17:52:28:090928][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:28.090Z|00157|ovs_doca|WARN|[2026-11-11 17:52:28:090991][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.091Z|00158|ovs_doca|WARN|[2026-11-11 17:52:28:091140][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:28.091Z|00159|ovs_doca|WARN|[2026-11-11 17:52:28:091172][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.091Z|00160|ovs_doca|WARN|[2026-11-11 17:52:28:091230][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:28.091Z|00161|ovs_doca|WARN|[2026-11-11 17:52:28:091285][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.091Z|00162|ovs_doca|WARN|[2026-11-11 17:52:28:091286][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:28.095Z|00163|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.096Z|00164|ovs_doca|WARN|[2026-11-11 17:52:28:096489][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 133 (syndrome: 0)
+2026-11-11T17:52:28.096Z|00165|ovs_doca|WARN|[2026-11-11 17:52:28:096499][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_alloc_single_stc:458]: Failed to modify STC action_type 133 tbl_type 6
+2026-11-11T17:52:28.096Z|00166|ovs_doca|WARN|[2026-11-11 17:52:28:096501][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_stc_cache_get:645]: Failed to create new STC for action ifc type: 133
+2026-11-11T17:52:28.096Z|00167|ovs_doca|WARN|[2026-11-11 17:52:28:096503][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_dest_create_single_stc:523]: Failed to allocate STC table type [6]
+2026-11-11T17:52:28.096Z|00168|ovs_doca|WARN|[2026-11-11 17:52:28:096505][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_create_dest_vport_hws:862]: Failed creating stc for port 2
+2026-11-11T17:52:28.096Z|00169|ovs_doca|WARN|[2026-11-11 17:52:28:096506][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[nv_hws_action_create_dest_vport:906]: Failed to create vport action HWS
+2026-11-11T17:52:28.096Z|00170|ovs_doca|WARN|[2026-11-11 17:52:28:096508][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:657] failed to create dest action VPORT, flag 64, err EREMOTEIO
+2026-11-11T17:52:28.096Z|00171|ovs_doca|WARN|[2026-11-11 17:52:28:096964][201384896][DOCA][ERR][FLOW][engine_port.c:677] failed to create port - creating dpdk port
+2026-11-11T17:52:28.096Z|00172|ovs_doca|WARN|[2026-11-11 17:52:28:096972][201384896][DOCA][ERR][FLOW][engine_port.c:832] failed creating port - driver port creation error for port indexed 0
+2026-11-11T17:52:28.096Z|00173|ovs_doca|WARN|[2026-11-11 17:52:28:096979][201384896][DOCA][ERR][FLOW][doca_flow.c:1609] failed creating doca flow port - port creation failed
+2026-11-11T17:52:28.096Z|00174|ovs_doca|ERR|Failed to start doca flow port_id 1. Error: 1 (Unknown error)
+2026-11-11T17:52:28.096Z|00175|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.096Z|00176|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.097Z|00177|netdev_doca|ERR|Failed to init DOCA port pf0vf0 port_id 1
+2026-11-11T17:52:28.097Z|00178|dpif_doca|ERR|Failed to set interface pf0vf0 new configuration
+2026-11-11T17:52:28.097Z|00179|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:28.098Z|00180|dpif|WARN|doca@ovs-doca: failed to add pf0vf0 as port: Invalid argument
+2026-11-11T17:52:28.098Z|00181|bridge|WARN|could not add network device pf0vf0 to ofproto (Invalid argument)
+2026-11-11T17:52:28.100Z|00182|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T17:52:28.104Z|00183|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-11T17:52:28.134Z|00184|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T17:52:28.136Z|00185|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T17:52:28.136Z|00186|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T17:52:28.136Z|00187|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.136Z|00188|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.136Z|00189|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.136Z|00190|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.136Z|00191|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T17:52:28.144Z|00192|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T17:52:28.150Z|00193|ovs_doca|WARN|[2026-11-11 17:52:28:150458][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.150Z|00194|ovs_doca|WARN|[2026-11-11 17:52:28:150486][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:28.150Z|00195|ovs_doca|WARN|[2026-11-11 17:52:28:150506][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.150Z|00196|ovs_doca|WARN|[2026-11-11 17:52:28:150519][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:28.150Z|00197|ovs_doca|WARN|[2026-11-11 17:52:28:150537][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.150Z|00198|ovs_doca|WARN|[2026-11-11 17:52:28:150549][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:28.150Z|00199|ovs_doca|WARN|[2026-11-11 17:52:28:150567][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.150Z|00200|ovs_doca|WARN|[2026-11-11 17:52:28:150670][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:28.154Z|00201|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.155Z|00202|ovs_doca|WARN|[2026-11-11 17:52:28:155816][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 133 (syndrome: 0)
+2026-11-11T17:52:28.155Z|00203|ovs_doca|WARN|[2026-11-11 17:52:28:155849][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_alloc_single_stc:458]: Failed to modify STC action_type 133 tbl_type 6
+2026-11-11T17:52:28.155Z|00204|ovs_doca|WARN|[2026-11-11 17:52:28:155863][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_stc_cache_get:645]: Failed to create new STC for action ifc type: 133
+2026-11-11T17:52:28.155Z|00205|ovs_doca|WARN|[2026-11-11 17:52:28:155875][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_dest_create_single_stc:523]: Failed to allocate STC table type [6]
+2026-11-11T17:52:28.155Z|00206|ovs_doca|WARN|[2026-11-11 17:52:28:155886][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_create_dest_vport_hws:862]: Failed creating stc for port 2
+2026-11-11T17:52:28.155Z|00207|ovs_doca|WARN|[2026-11-11 17:52:28:155904][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[nv_hws_action_create_dest_vport:906]: Failed to create vport action HWS
+2026-11-11T17:52:28.155Z|00208|ovs_doca|WARN|[2026-11-11 17:52:28:155906][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:657] failed to create dest action VPORT, flag 64, err EREMOTEIO
+2026-11-11T17:52:28.156Z|00209|ovs_doca|WARN|[2026-11-11 17:52:28:156395][201384896][DOCA][ERR][FLOW][engine_port.c:677] failed to create port - creating dpdk port
+2026-11-11T17:52:28.156Z|00210|ovs_doca|WARN|[2026-11-11 17:52:28:156404][201384896][DOCA][ERR][FLOW][engine_port.c:832] failed creating port - driver port creation error for port indexed 0
+2026-11-11T17:52:28.156Z|00211|ovs_doca|WARN|[2026-11-11 17:52:28:156407][201384896][DOCA][ERR][FLOW][doca_flow.c:1609] failed creating doca flow port - port creation failed
+2026-11-11T17:52:28.156Z|00212|ovs_doca|ERR|Failed to start doca flow port_id 1. Error: 1 (Unknown error)
+2026-11-11T17:52:28.156Z|00213|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.156Z|00214|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.156Z|00215|netdev_doca|ERR|Failed to init DOCA port pf0vf0 port_id 1
+2026-11-11T17:52:28.156Z|00216|dpif_doca|ERR|Failed to set interface pf0vf0 new configuration
+2026-11-11T17:52:28.156Z|00217|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:28.157Z|00218|dpif|WARN|doca@ovs-doca: failed to add pf0vf0 as port: Invalid argument
+2026-11-11T17:52:28.157Z|00219|bridge|WARN|could not add network device pf0vf0 to ofproto (Invalid argument)
+2026-11-11T17:52:28.160Z|00220|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T17:52:28.164Z|00221|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-11T17:52:28.196Z|00222|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T17:52:28.199Z|00223|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T17:52:28.199Z|00224|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T17:52:28.199Z|00225|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.199Z|00226|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.199Z|00227|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.199Z|00228|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.199Z|00229|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T17:52:28.208Z|00230|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T17:52:28.217Z|00231|ovs_doca|WARN|[2026-11-11 17:52:28:217848][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.217Z|00232|ovs_doca|WARN|[2026-11-11 17:52:28:217889][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:28.217Z|00233|ovs_doca|WARN|[2026-11-11 17:52:28:217913][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.217Z|00234|ovs_doca|WARN|[2026-11-11 17:52:28:217926][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:28.217Z|00235|ovs_doca|WARN|[2026-11-11 17:52:28:217944][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.217Z|00236|ovs_doca|WARN|[2026-11-11 17:52:28:217956][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:28.217Z|00237|ovs_doca|WARN|[2026-11-11 17:52:28:217981][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.217Z|00238|ovs_doca|WARN|[2026-11-11 17:52:28:217993][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:28.222Z|00239|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.223Z|00240|ovs_doca|WARN|[2026-11-11 17:52:28:223737][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 133 (syndrome: 0)
+2026-11-11T17:52:28.223Z|00241|ovs_doca|WARN|[2026-11-11 17:52:28:223765][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_alloc_single_stc:458]: Failed to modify STC action_type 133 tbl_type 6
+2026-11-11T17:52:28.223Z|00242|ovs_doca|WARN|[2026-11-11 17:52:28:223769][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_stc_cache_get:645]: Failed to create new STC for action ifc type: 133
+2026-11-11T17:52:28.223Z|00243|ovs_doca|WARN|[2026-11-11 17:52:28:223771][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_dest_create_single_stc:523]: Failed to allocate STC table type [6]
+2026-11-11T17:52:28.223Z|00244|ovs_doca|WARN|[2026-11-11 17:52:28:223772][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_create_dest_vport_hws:862]: Failed creating stc for port 2
+2026-11-11T17:52:28.223Z|00245|ovs_doca|WARN|[2026-11-11 17:52:28:223774][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[nv_hws_action_create_dest_vport:906]: Failed to create vport action HWS
+2026-11-11T17:52:28.223Z|00246|ovs_doca|WARN|[2026-11-11 17:52:28:223775][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:657] failed to create dest action VPORT, flag 64, err EREMOTEIO
+2026-11-11T17:52:28.224Z|00247|ovs_doca|WARN|[2026-11-11 17:52:28:224460][201384896][DOCA][ERR][FLOW][engine_port.c:677] failed to create port - creating dpdk port
+2026-11-11T17:52:28.224Z|00248|ovs_doca|WARN|[2026-11-11 17:52:28:224486][201384896][DOCA][ERR][FLOW][engine_port.c:832] failed creating port - driver port creation error for port indexed 0
+2026-11-11T17:52:28.224Z|00249|ovs_doca|WARN|[2026-11-11 17:52:28:224491][201384896][DOCA][ERR][FLOW][doca_flow.c:1609] failed creating doca flow port - port creation failed
+2026-11-11T17:52:28.224Z|00250|ovs_doca|ERR|Failed to start doca flow port_id 1. Error: 1 (Unknown error)
+2026-11-11T17:52:28.224Z|00251|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.224Z|00252|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.224Z|00253|netdev_doca|ERR|Failed to init DOCA port pf0vf0 port_id 1
+2026-11-11T17:52:28.224Z|00254|dpif_doca|ERR|Failed to set interface pf0vf0 new configuration
+2026-11-11T17:52:28.224Z|00255|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:28.225Z|00256|dpif|WARN|doca@ovs-doca: failed to add pf0vf0 as port: Invalid argument
+2026-11-11T17:52:28.225Z|00257|bridge|WARN|could not add network device pf0vf0 to ofproto (Invalid argument)
+2026-11-11T17:52:28.228Z|00258|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T17:52:28.233Z|00259|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-11T17:52:28.262Z|00260|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T17:52:28.265Z|00261|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T17:52:28.265Z|00262|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T17:52:28.265Z|00263|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.265Z|00264|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.265Z|00265|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.265Z|00266|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.265Z|00267|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T17:52:28.273Z|00268|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T17:52:28.279Z|00269|ovs_doca|WARN|[2026-11-11 17:52:28:279875][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.279Z|00270|ovs_doca|WARN|[2026-11-11 17:52:28:279885][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:28.279Z|00271|ovs_doca|WARN|[2026-11-11 17:52:28:279893][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.279Z|00272|ovs_doca|WARN|[2026-11-11 17:52:28:279894][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:28.279Z|00273|ovs_doca|WARN|[2026-11-11 17:52:28:279901][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.279Z|00274|ovs_doca|WARN|[2026-11-11 17:52:28:279903][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:28.279Z|00275|ovs_doca|WARN|[2026-11-11 17:52:28:279910][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.279Z|00276|ovs_doca|WARN|[2026-11-11 17:52:28:279911][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:28.283Z|00277|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.284Z|00278|ovs_doca|WARN|[2026-11-11 17:52:28:284930][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 133 (syndrome: 0)
+2026-11-11T17:52:28.285Z|00279|ovs_doca|WARN|[2026-11-11 17:52:28:285141][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_alloc_single_stc:458]: Failed to modify STC action_type 133 tbl_type 6
+2026-11-11T17:52:28.285Z|00280|ovs_doca|WARN|[2026-11-11 17:52:28:285147][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_stc_cache_get:645]: Failed to create new STC for action ifc type: 133
+2026-11-11T17:52:28.285Z|00281|ovs_doca|WARN|[2026-11-11 17:52:28:285150][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_dest_create_single_stc:523]: Failed to allocate STC table type [6]
+2026-11-11T17:52:28.285Z|00282|ovs_doca|WARN|[2026-11-11 17:52:28:285152][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_create_dest_vport_hws:862]: Failed creating stc for port 2
+2026-11-11T17:52:28.285Z|00283|ovs_doca|WARN|[2026-11-11 17:52:28:285154][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[nv_hws_action_create_dest_vport:906]: Failed to create vport action HWS
+2026-11-11T17:52:28.285Z|00284|ovs_doca|WARN|[2026-11-11 17:52:28:285156][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:657] failed to create dest action VPORT, flag 64, err EREMOTEIO
+2026-11-11T17:52:28.285Z|00285|ovs_doca|WARN|[2026-11-11 17:52:28:285680][201384896][DOCA][ERR][FLOW][engine_port.c:677] failed to create port - creating dpdk port
+2026-11-11T17:52:28.285Z|00286|ovs_doca|WARN|[2026-11-11 17:52:28:285725][201384896][DOCA][ERR][FLOW][engine_port.c:832] failed creating port - driver port creation error for port indexed 0
+2026-11-11T17:52:28.285Z|00287|ovs_doca|WARN|[2026-11-11 17:52:28:285740][201384896][DOCA][ERR][FLOW][doca_flow.c:1609] failed creating doca flow port - port creation failed
+2026-11-11T17:52:28.285Z|00288|ovs_doca|ERR|Failed to start doca flow port_id 1. Error: 1 (Unknown error)
+2026-11-11T17:52:28.286Z|00289|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.286Z|00290|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.286Z|00291|netdev_doca|ERR|Failed to init DOCA port pf0vf0 port_id 1
+2026-11-11T17:52:28.286Z|00292|dpif_doca|ERR|Failed to set interface pf0vf0 new configuration
+2026-11-11T17:52:28.286Z|00293|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:28.287Z|00294|dpif|WARN|doca@ovs-doca: failed to add pf0vf0 as port: Invalid argument
+2026-11-11T17:52:28.287Z|00295|bridge|WARN|could not add network device pf0vf0 to ofproto (Invalid argument)
+2026-11-11T17:52:28.290Z|00296|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T17:52:28.297Z|00297|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-11T17:52:28.334Z|00298|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-11T17:52:28.336Z|00299|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-11T17:52:28.336Z|00300|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-11T17:52:28.336Z|00301|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.336Z|00302|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-11T17:52:28.336Z|00303|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.336Z|00304|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.336Z|00305|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-11T17:52:28.344Z|00306|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-11T17:52:28.354Z|00307|ovs_doca|WARN|[2026-11-11 17:52:28:354029][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.354Z|00308|ovs_doca|WARN|[2026-11-11 17:52:28:354039][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-11T17:52:28.354Z|00309|ovs_doca|WARN|[2026-11-11 17:52:28:354055][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.354Z|00310|ovs_doca|WARN|[2026-11-11 17:52:28:354057][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-11T17:52:28.354Z|00311|ovs_doca|WARN|[2026-11-11 17:52:28:354064][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.354Z|00312|ovs_doca|WARN|[2026-11-11 17:52:28:354066][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-11T17:52:28.354Z|00313|ovs_doca|WARN|[2026-11-11 17:52:28:354073][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-11T17:52:28.354Z|00314|ovs_doca|WARN|[2026-11-11 17:52:28:354074][201384896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-11T17:52:28.358Z|00315|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.359Z|00316|ovs_doca|WARN|[2026-11-11 17:52:28:359926][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 133 (syndrome: 0)
+2026-11-11T17:52:28.359Z|00317|ovs_doca|WARN|[2026-11-11 17:52:28:359953][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_alloc_single_stc:458]: Failed to modify STC action_type 133 tbl_type 6
+2026-11-11T17:52:28.359Z|00318|ovs_doca|WARN|[2026-11-11 17:52:28:359957][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_stc_cache_get:645]: Failed to create new STC for action ifc type: 133
+2026-11-11T17:52:28.359Z|00319|ovs_doca|WARN|[2026-11-11 17:52:28:359960][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_dest_create_single_stc:523]: Failed to allocate STC table type [6]
+2026-11-11T17:52:28.359Z|00320|ovs_doca|WARN|[2026-11-11 17:52:28:359963][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[action_create_dest_vport_hws:862]: Failed creating stc for port 2
+2026-11-11T17:52:28.359Z|00321|ovs_doca|WARN|[2026-11-11 17:52:28:359965][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[nv_hws_action_create_dest_vport:906]: Failed to create vport action HWS
+2026-11-11T17:52:28.359Z|00322|ovs_doca|WARN|[2026-11-11 17:52:28:359968][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][nv_hws_wrappers.c:657] failed to create dest action VPORT, flag 64, err EREMOTEIO
+2026-11-11T17:52:28.360Z|00323|ovs_doca|WARN|[2026-11-11 17:52:28:360490][201384896][DOCA][ERR][FLOW][engine_port.c:677] failed to create port - creating dpdk port
+2026-11-11T17:52:28.360Z|00324|ovs_doca|WARN|[2026-11-11 17:52:28:360500][201384896][DOCA][ERR][FLOW][engine_port.c:832] failed creating port - driver port creation error for port indexed 0
+2026-11-11T17:52:28.360Z|00325|ovs_doca|WARN|[2026-11-11 17:52:28:360502][201384896][DOCA][ERR][FLOW][doca_flow.c:1609] failed creating doca flow port - port creation failed
+2026-11-11T17:52:28.360Z|00326|ovs_doca|ERR|Failed to start doca flow port_id 1. Error: 1 (Unknown error)
+2026-11-11T17:52:28.360Z|00327|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-11T17:52:28.360Z|00328|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-11T17:52:28.360Z|00329|netdev_doca|ERR|Failed to init DOCA port pf0vf0 port_id 1
+2026-11-11T17:52:28.360Z|00330|dpif_doca|ERR|Failed to set interface pf0vf0 new configuration
+2026-11-11T17:52:28.360Z|00331|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-11T17:52:28.361Z|00332|dpif|WARN|doca@ovs-doca: failed to add pf0vf0 as port: Invalid argument
+2026-11-11T17:52:28.361Z|00333|bridge|WARN|could not add network device pf0vf0 to ofproto (Invalid argument)
+2026-11-11T17:52:28.364Z|00334|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-11T17:52:28.371Z|00335|bridge|INFO|bridge br-phy: deleted interface br-phy on port 65534
+2026-11-11T17:52:28.371Z|00336|bridge|INFO|bridge br-phy: deleted interface pf0 on port 1
+2026-11-11T17:52:29.095Z|00337|ovs_doca|WARN|[2026-11-11 17:52:29:095055][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 131 (syndrome: 0)
+2026-11-11T17:52:29.096Z|00338|ovs_doca|WARN|[2026-11-11 17:52:29:096206][201384896][DOCA][ERR][FLOW::DRIVER::RUNTIME][driver:0] NV_HWS[cmd_stc_modify:731]: Failed to modify STC FW action_type 131 (syndrome: 0)
+2026-11-11T17:52:29.167Z|00339|ovs_doca|INFO|pf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-11T17:52:29.872Z|00001|ovs_rcu(urcu2)|WARN|blocked 1000 ms waiting for main to quiesce
+2026-11-11T17:52:30.178Z|00340|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' has been removed
+2026-11-11T17:52:30.179Z|00341|ovs_doca|WARN|[2026-11-11 17:52:30:179168][201384896][DOCA][ERR][CORE][linux_devx_adapter.cpp:656] devx_obj_destroy failed for pd_handle=0x5e7393e8c8f0. errno=EBUSY (16)
+2026-11-11T17:52:30.179Z|00342|ovs_doca|WARN|[2026-11-11 17:52:30:179185][201384896][DOCA][ERR][CORE][protection_domain.cpp:89] PD 0x5e7393eaf5a0: Failed to destroy PD. err=DOCA_ERROR_DRIVER
+2026-11-11T17:52:30.179Z|00343|ovs_doca|WARN|[2026-11-11 17:52:30:179198][201384896][DOCA][ERR][CORE][doca_dev.cpp:127] Device 0x5e7393d6de50: Failed to destroy device: failed to deallocate PD for dev mlx5_0. err=DOCA_ERROR_DRIVER
+2026-11-11T17:52:30.179Z|00344|ovs_doca|WARN|[2026-11-11 17:52:30:179210][201384896][DOCA][ERR][CORE][doca_dev.cpp:160] Device 0x5e7393d6de50: Failed to destroy device. err=DOCA_ERROR_IN_USE
+2026-11-11T17:52:30.179Z|00345|ovs_doca|WARN|[2026-11-11 17:52:30:179212][201384896][DOCA][ERR][CORE][doca_dev.cpp:1302] Device 0x5e7393d6de50: Failed to close local device. err=DOCA_ERROR_IN_USE
+2026-11-11T17:52:30.179Z|00346|netdev_doca_ext|ERR|0000:08:00.0,p0: Failed to close doca_dev. 3 (Resource already in use)
+2026-11-11T17:52:30.179Z|00347|netdev_doca_ext|INFO|Destroyed dev-cache. 8 entries
+2026-11-11T17:52:30.199Z|00348|timeval|WARN|Unreasonably long 1828ms poll interval (31ms user, 50ms system)
+2026-11-11T17:52:30.199Z|00349|timeval|WARN|faults: 15 minor, 0 major
+2026-11-11T17:52:30.199Z|00350|timeval|WARN|context switches: 2520 voluntary, 16 involuntary
+2026-11-11T17:52:30.199Z|00351|coverage|INFO|Event coverage level error, avg rate over last: 5 seconds, last minute, last hour,  hash=933b582b:
+2026-11-11T17:52:30.199Z|00352|coverage|INFO|51 events never hit
+2026-11-11T17:52:30.199Z|00353|coverage|INFO|Skipping details of duplicate event coverage for hash=933b582b
+2026-11-11T17:52:30.199Z|00354|coverage|INFO|Event coverage level info, avg rate over last: 5 seconds, last minute, last hour,  hash=8f227c05:
+2026-11-11T17:52:30.199Z|00355|coverage|INFO|bridge_reconfigure         0.0/sec     0.000/sec        0.0000/sec   total: 17
+2026-11-11T17:52:30.199Z|00356|coverage|INFO|ofproto_flush              0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-11T17:52:30.199Z|00357|coverage|INFO|ofproto_recv_openflow      0.0/sec     0.000/sec        0.0000/sec   total: 51
+2026-11-11T17:52:30.199Z|00358|coverage|INFO|ofproto_update_port        0.0/sec     0.000/sec        0.0000/sec   total: 5
+2026-11-11T17:52:30.199Z|00359|coverage|INFO|rev_reconfigure            0.0/sec     0.000/sec        0.0000/sec   total: 13
+2026-11-11T17:52:30.199Z|00360|coverage|INFO|rev_port_toggled           0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-11T17:52:30.199Z|00361|coverage|INFO|rev_flow_table             0.0/sec     0.000/sec        0.0000/sec   total: 8
+2026-11-11T17:52:30.199Z|00362|coverage|INFO|rev_mac_learning           0.0/sec     0.000/sec        0.0000/sec   total: 3
+2026-11-11T17:52:30.199Z|00363|coverage|INFO|upcall_flow_limit_grew     0.0/sec     0.000/sec        0.0000/sec   total: 46
+2026-11-11T17:52:30.199Z|00364|coverage|INFO|upcall_flow_del_rev        0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-11T17:52:30.199Z|00365|coverage|INFO|upcall_flow_del_idle_or_limit   0.0/sec     0.000/sec        0.0000/sec   total: 10
+2026-11-11T17:52:30.199Z|00366|coverage|INFO|xlate_actions              0.0/sec     0.000/sec        0.0000/sec   total: 34
+2026-11-11T17:52:30.199Z|00367|coverage|INFO|ccmap_shrink               0.0/sec     0.000/sec        0.0000/sec   total: 42
+2026-11-11T17:52:30.199Z|00368|coverage|INFO|cmap_expand                0.0/sec     0.000/sec        0.0000/sec   total: 195
+2026-11-11T17:52:30.199Z|00369|coverage|INFO|cmap_shrink                0.0/sec     0.000/sec        0.0000/sec   total: 149
+2026-11-11T17:52:30.199Z|00370|coverage|INFO|conntrack_l3csum_checked   0.0/sec     0.000/sec        0.0000/sec   total: 13668
+2026-11-11T17:52:30.199Z|00371|coverage|INFO|conntrack_l4csum_checked   0.0/sec     0.000/sec        0.0000/sec   total: 13668
+2026-11-11T17:52:30.199Z|00372|coverage|INFO|dpif_execute               0.0/sec     0.000/sec        0.0000/sec   total: 6
+2026-11-11T17:52:30.199Z|00373|coverage|INFO|dpif_flow_del              0.0/sec     0.000/sec        0.0000/sec   total: 37
+2026-11-11T17:52:30.199Z|00374|coverage|INFO|dpif_flow_flush            0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-11T17:52:30.199Z|00375|coverage|INFO|dpif_flow_get              0.0/sec     0.000/sec        0.0000/sec   total: 25
+2026-11-11T17:52:30.199Z|00376|coverage|INFO|dpif_flow_put              0.0/sec     0.000/sec        0.0000/sec   total: 32
+2026-11-11T17:52:30.199Z|00377|coverage|INFO|dpif_flow_put_error        0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-11T17:52:30.199Z|00378|coverage|INFO|dpif_port_add              0.0/sec     0.000/sec        0.0000/sec   total: 8
+2026-11-11T17:52:30.199Z|00379|coverage|INFO|dpif_port_del              0.0/sec     0.000/sec        0.0000/sec   total: 4
+2026-11-11T17:52:30.199Z|00380|coverage|INFO|flow_extract               0.0/sec     0.000/sec        0.0000/sec   total: 4
+2026-11-11T17:52:30.199Z|00381|coverage|INFO|miniflow_malloc            0.0/sec     0.000/sec        0.0000/sec   total: 692
+2026-11-11T17:52:30.199Z|00382|coverage|INFO|hmap_pathological          0.0/sec     0.000/sec        0.0000/sec   total: 15
+2026-11-11T17:52:30.199Z|00383|coverage|INFO|hmap_expand                0.0/sec     0.000/sec        0.0000/sec   total: 3104
+2026-11-11T17:52:30.199Z|00384|coverage|INFO|hmap_shrink                0.0/sec     0.000/sec        0.0000/sec   total: 8
+2026-11-11T17:52:30.199Z|00385|coverage|INFO|mac_learning_learned       0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-11T17:52:30.199Z|00386|coverage|INFO|netdev_received            0.0/sec     0.000/sec        0.0000/sec   total: 13451
+2026-11-11T17:52:30.199Z|00387|coverage|INFO|netdev_sent                0.0/sec     0.000/sec        0.0000/sec   total: 13457
+2026-11-11T17:52:30.199Z|00388|coverage|INFO|netdev_get_stats           0.0/sec     0.000/sec        0.0000/sec   total: 24
+2026-11-11T17:52:30.199Z|00389|coverage|INFO|txn_unchanged              0.0/sec     0.000/sec        0.0000/sec   total: 22
+2026-11-11T17:52:30.199Z|00390|coverage|INFO|txn_incomplete             0.0/sec     0.000/sec        0.0000/sec   total: 20
+2026-11-11T17:52:30.199Z|00391|coverage|INFO|txn_success                0.0/sec     0.000/sec        0.0000/sec   total: 7
+2026-11-11T17:52:30.199Z|00392|coverage|INFO|poll_create_node           0.0/sec     0.000/sec        0.0000/sec   total: 139278
+2026-11-11T17:52:30.199Z|00393|coverage|INFO|poll_zero_timeout          0.0/sec     0.000/sec        0.0000/sec   total: 25293
+2026-11-11T17:52:30.199Z|00394|coverage|INFO|rconn_queued               0.0/sec     0.000/sec        0.0000/sec   total: 34
+2026-11-11T17:52:30.199Z|00395|coverage|INFO|rconn_sent                 0.0/sec     0.000/sec        0.0000/sec   total: 34
+2026-11-11T17:52:30.199Z|00396|coverage|INFO|seq_change                 0.0/sec     0.000/sec        0.0000/sec   total: 157410
+2026-11-11T17:52:30.199Z|00397|coverage|INFO|pstream_open               0.0/sec     0.000/sec        0.0000/sec   total: 4
+2026-11-11T17:52:30.199Z|00398|coverage|INFO|stream_open                0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-11T17:52:30.199Z|00399|coverage|INFO|unixctl_received           0.0/sec     0.000/sec        0.0000/sec   total: 8
+2026-11-11T17:52:30.199Z|00400|coverage|INFO|unixctl_replied            0.0/sec     0.000/sec        0.0000/sec   total: 8
+2026-11-11T17:52:30.199Z|00401|coverage|INFO|util_xalloc                0.0/sec     0.000/sec        0.0000/sec   total: 323764
+2026-11-11T17:52:30.199Z|00402|coverage|INFO|vconn_received             0.0/sec     0.000/sec        0.0000/sec   total: 75
+2026-11-11T17:52:30.199Z|00403|coverage|INFO|vconn_sent                 0.0/sec     0.000/sec        0.0000/sec   total: 58
+2026-11-11T17:52:30.199Z|00404|coverage|INFO|netdev_set_policing        0.0/sec     0.000/sec        0.0000/sec   total: 15
+2026-11-11T17:52:30.199Z|00405|coverage|INFO|netdev_set_hwaddr          0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-11T17:52:30.199Z|00406|coverage|INFO|netdev_get_ethtool         0.0/sec     0.000/sec        0.0000/sec   total: 3
+2026-11-11T17:52:30.199Z|00407|coverage|INFO|netlink_received           0.0/sec     0.000/sec        0.0000/sec   total: 1445
+2026-11-11T17:52:30.199Z|00408|coverage|INFO|netlink_recv_jumbo         0.0/sec     0.000/sec        0.0000/sec   total: 5
+2026-11-11T17:52:30.199Z|00409|coverage|INFO|netlink_sent               0.0/sec     0.000/sec        0.0000/sec   total: 1350
+2026-11-11T17:52:30.199Z|00410|coverage|INFO|route_table_dump           0.0/sec     0.000/sec        0.0000/sec   total: 10
+2026-11-11T17:52:30.199Z|00411|coverage|INFO|doca_queue_empty           0.0/sec     0.000/sec        0.0000/sec   total: 144
+2026-11-11T17:52:30.199Z|00412|coverage|INFO|doca_ct_entry_completion_retry   0.0/sec     0.000/sec        0.0000/sec   total: 81
+2026-11-11T17:52:30.199Z|00413|coverage|INFO|nln_changed                0.0/sec     0.000/sec        0.0000/sec   total: 28
+2026-11-11T17:52:30.199Z|00414|coverage|INFO|67 events never hit
+2026-11-11T17:52:30.215Z|00003|netdev_offload(pmd-c01/id:6)|INFO|releasing offload thread ID 2
+2026-11-11T17:52:30.215Z|00004|dpdk(pmd-c01/id:6)|INFO|PMD thread released DPDK lcore 1.
+2026-11-11T17:52:31.513Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-11T17:52:31.517Z|00002|ovs_numa|INFO|Discovered 2 CPU cores on NUMA node 0
+2026-11-11T17:52:31.517Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 2 CPU cores
+2026-11-11T17:52:31.517Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-11T17:52:31.517Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-11T17:52:31.519Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-11T17:52:31.519Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-11T17:52:31.519Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-11T17:52:31.519Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-11T17:52:31.519Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-11T17:52:31.519Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-11T17:52:31.519Z|00012|ovs_doca|INFO|[2026-11-11 17:52:31:519690][432628672][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-11T17:52:31.519Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-11T17:52:31.519Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-11T17:52:31.519Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-11T17:52:31.519Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-2687 --in-memory --lcores 0@0.
+2026-11-11T17:52:31.528Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 2
+2026-11-11T17:52:31.528Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-11T17:52:31.529Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-11T17:52:31.530Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-11T17:52:31.531Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-11T17:52:31.634Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-11T17:52:31.634Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-11T17:52:31.634Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-11T17:52:31.634Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-11T17:52:31.634Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-11T17:52:31.634Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-11T17:52:31.634Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-11T17:52:31.634Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-11T17:52:31.641Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-11T17:52:31.641Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-11T17:52:31.649Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-11T17:52:40.659Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-11T17:52:40.661Z|00002|ovs_numa|INFO|Discovered 2 CPU cores on NUMA node 0
+2026-11-11T17:52:40.661Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 2 CPU cores
+2026-11-11T17:52:40.661Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-11T17:52:40.662Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-11T17:52:40.664Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-11T17:52:40.664Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-11T17:52:40.664Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-11T17:52:40.664Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-11T17:52:40.664Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-11T17:52:40.664Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-11T17:52:40.664Z|00012|ovs_doca|INFO|[2026-11-11 17:52:40:664186][3094463424][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-11T17:52:40.664Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-11T17:52:40.664Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-11T17:52:40.664Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-11T17:52:40.664Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-2879 --in-memory --lcores 0@0.
+2026-11-11T17:52:40.673Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 2
+2026-11-11T17:52:40.673Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-11T17:52:40.673Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-11T17:52:40.675Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-11T17:52:40.675Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-11T17:52:40.778Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-11T17:52:40.778Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-11T17:52:40.778Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-11T17:52:40.778Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-11T17:52:40.778Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-11T17:52:40.779Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-11T17:52:40.779Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-11T17:52:40.779Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-11T17:52:40.780Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-11T17:52:40.780Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-11T17:52:40.788Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

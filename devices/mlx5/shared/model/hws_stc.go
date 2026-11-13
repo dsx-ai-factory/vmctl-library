@@ -80,7 +80,7 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) (resultE
 			return nil
 		}
 	case 0x0b:
-		if param[0] == 0x48 && !m.validHeaderInsertBinding(leaf.owner, binary.BigEndian.Uint32(param[4:8]), 0, nil) {
+		if param[0] == 0x48 && !m.validHeaderInsertBinding(leaf.owner, binary.BigEndian.Uint32(param[4:8]), 0, uint32(param[3])*2, nil) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -127,10 +127,77 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) (resultE
 		}
 	}
 	if m.activeSTC(leaf, offset) {
-		m.resourceFailure(out, 6)
-		return nil
+		if leaf.actions[offset] == descriptor.Context {
+			return nil
+		}
+		var err error
+		old := leaf.actions[offset]
+		var retireSlots uint8
+		if old[19] == 8 && old[18] == 5 {
+			retireSlots = 1 << 2
+		} else if old[19] == 6 && old[18] == 6 {
+			// Captured inline IPv4 address SET retirement. Metadata SET,
+			// other packet fields and arbitrary live edits remain pinned.
+			field := binary.BigEndian.Uint16(old[32:34])
+			if field == 0x1015 || field == 0x1016 {
+				retireSlots = 1 << 3
+			}
+		}
+		if retireSlots != 0 && descriptor.Action == 0x83 && descriptor.Position == 3 && old[17] == descriptor.Direction && (old[17] == 0xa || old[17] == 0xb || old[17] == 0xc) {
+			err = m.retireActivePacketEditSTC(leaf, offset, retireSlots)
+		} else {
+			err = m.replaceActiveSTCTerminal(leaf, offset, descriptor.Context)
+		}
+		if err != nil {
+			m.traceValidationError(err)
+			m.resourceFailure(out, 6)
+			return nil
+		}
 	}
 	leaf.actions[offset] = descriptor.Context
+	return nil
+}
+
+// DOCA changes live FDB destination actions to DROP when a port is removed and
+// reuses the STC when it is added again. Entries cache their decoded terminal
+// action, so publish the validated replacement to every referencing rule too.
+// Inline edits, counters, TIRs and indexed action-STE jumps remain pinned.
+func (m *Model) replaceActiveSTCTerminal(leaf *hwsLeaf, offset uint32, next [128]byte) error {
+	old := leaf.actions[offset]
+	terminal := func(action byte) bool {
+		return action == 0x82 || action == 0x83 || action == 0x85 || action == 0x86
+	}
+	if old[18] != 3 || old[16] != next[16] || old[17] != next[17] || old[18] != next[18] ||
+		old[17] != 0xa && old[17] != 0xb && old[17] != 0xc || !terminal(old[19]) || !terminal(next[19]) {
+		return fmt.Errorf("active STC update requires compatible FDB terminal actions: uid=%d offset=%d old=%x new=%x", leaf.owner, offset, old, next)
+	}
+	entries := m.referencingSTCEntries(leaf, offset, 1<<1)
+	if len(entries) == 0 {
+		return fmt.Errorf("active STC has no published referencing rule: uid=%d offset=%d", leaf.owner, offset)
+	}
+	action, kind, target := uint64(4), byte(0), uint32(0)
+	switch next[19] {
+	case 0x82:
+		kind, target = 1, binary.BigEndian.Uint32(next[32:36])
+	case 0x83:
+		action = 2
+	case 0x85:
+		target = uint32(binary.BigEndian.Uint16(next[34:36]))
+	case 0x86:
+		target = 0xffff
+	}
+	bound := flowEntry{kind: kind, destination: target}
+	if (next[19] == 0x85 || next[19] == 0x86) && !m.bindSTCOwner(&bound, next) {
+		return fmt.Errorf("foreign STC target is unavailable")
+	}
+	for entry := range entries {
+		if entry.retired {
+			continue
+		}
+		entry.flow.action = action | entry.flow.action&8 // Preserve the rule's counter.
+		entry.flow.kind, entry.flow.destination = kind, target
+		entry.flow.destinationOwner, entry.flow.targetLease, entry.flow.foreignGeneration = bound.destinationOwner, bound.targetLease, bound.foreignGeneration
+	}
 	return nil
 }
 
@@ -167,6 +234,18 @@ func (m *Model) validSTCDestination(action byte, param []byte) bool {
 		return false
 	}
 	if param[4]&0x80 != 0 && owner != local {
+		if m.multiportForward != nil {
+			target := uint32(port)
+			if action == 0x86 {
+				if port != 0 && port != 0xffff {
+					return false
+				}
+				target = uplinkVport
+			} else if action != 0x85 || port == 0xffff {
+				return false
+			}
+			return m.siblingSwitchOwner(owner) && m.multiportForward.link.MultiportTarget(true, target) != 0
+		}
 		return action == 0x86 && (port == 0 || port == 0xffff) && m.validRemoteDestination(uplinkVport, owner) || action == 0x85 && port != uplinkVport && m.validRemoteDestination(uint32(port), owner)
 	}
 	if action == 0x86 {
@@ -182,10 +261,61 @@ func (m *Model) stcReferencesVport(port uint16) bool {
 			continue
 		}
 		for _, ctx := range leaf.actions {
-			if ctx[19] == 0x85 && binary.BigEndian.Uint16(ctx[34:36]) == port {
+			if ctx[19] == 0x85 && binary.BigEndian.Uint16(ctx[34:36]) == port && (ctx[36]&0x80 == 0 || uint64(binary.BigEndian.Uint16(ctx[32:34])) == get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// DOCA retires shared VLAN-removal and inline IPv4 address SET actions before
+// all referencing rules are removed. Replace these validated FDB packet edits by DROP
+// and preserving counters. The slot remains pinned until those rules disappear.
+func (m *Model) retireActivePacketEditSTC(leaf *hwsLeaf, offset uint32, slots uint8) error {
+	entries := m.referencingSTCEntries(leaf, offset, slots)
+	if len(entries) == 0 {
+		return fmt.Errorf("active packet-edit STC has no published referencing rule: uid=%d offset=%d", leaf.owner, offset)
+	}
+	for entry := range entries {
+		entry.retired = true
+		entry.flow = flowEntry{action: 2 | entry.flow.action&8, counter: entry.flow.counter}
+	}
+	return nil
+}
+
+func (m *Model) referencingSTCEntries(leaf *hwsLeaf, offset uint32, slots uint8) map[*hwsEntry]struct{} {
+	entries := make(map[*hwsEntry]struct{})
+	for key, rtc := range m.hwsLeaves {
+		if key.kind != hwsRTC {
+			continue
+		}
+		collect := func(entry *hwsEntry) {
+			if entry.stc != leaf {
+				return
+			}
+			for slot, selected := range entry.offsets {
+				if entry.used&slots&(1<<slot) != 0 && selected == offset {
+					entries[entry] = struct{}{}
+					return
+				}
+			}
+		}
+		for _, entry := range rtc.entries {
+			collect(entry)
+		}
+		for _, entry := range rtc.indexed {
+			collect(entry)
+		}
+	}
+	return entries
+}
+
+func (m *Model) bindSTCOwner(entry *flowEntry, ctx [128]byte) bool {
+	owner := binary.BigEndian.Uint16(ctx[32:34])
+	if ctx[36]&0x80 != 0 && uint64(owner) != get(m.caps[:], "cmd_hca_cap", "vhca_id") {
+		return m.bindForeignDestination(entry, owner)
+	}
+	entry.destinationOwner, entry.targetLease, entry.foreignGeneration = 0, 0, 0
+	return true
 }

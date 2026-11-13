@@ -1,0 +1,79 @@
+{
+  "scope": "Staged source only; no package update, original-suite run, new qualified fix or commit.",
+  "coordinator": "devices/mlx5/shared/mpesw/mode.go",
+  "protocol": {
+    "request_kind": 4,
+    "ack_kind": 5,
+    "wire_bytes": 48,
+    "binding": "Authenticated sibling identity, both current channel epochs, monotonically increasing nonzero request token and matching mode flags.",
+    "pending_bound": "One local operation, one cached remote response; no internal message queue.",
+    "roles": "Native adapter derives issuer from attachment plane; PF0 starts operations and PF1 handles them."
+  },
+  "behavior": [
+    "Both local and sibling callbacks run only on their own event thread, without foreign model calls or DMA.",
+    "Local activation failure completes with its error; remote activation failure revokes local activation.",
+    "Disable revokes local forwarding immediately; success waits for sibling teardown acknowledgment.",
+    "Duplicate requests retransmit cached acknowledgment without rerunning the transition; old tokens and conflicting replacement requests are ignored.",
+    "Session revocation discards local mode and all request/response authority; reconnect does not reactivate mode automatically.",
+    "A successful acknowledgment not yet consumed by firmware becomes status4 after reset."
+  ],
+  "regression": {
+    "before": "mode-unconsumed-before.log",
+    "before_result": "expected_fail: result true,0 after reset; wanted done,4",
+    "after": "bf4-t100-mode-final.log",
+    "after_result": "pass"
+  },
+  "test_development_correction": "Initial malformed-request test incorrectly treated a different nonzero request token as malformed. Tokens identify valid new requests; removed that invalid assumption. Wrong-token acknowledgments remain rejected.",
+  "integration": "Existing two-model native shared-root/metadata round trip now activates and tears down through the actual coordinated mode exchange, and verifies reset revocation.",
+  "remaining": [
+    "Controller and command-queue asynchronous completion/ownership, reset/slot-reuse/timeout handling.",
+    "Production setup and target publication, driver discovery and remaining shared-FDB command contracts.",
+    "Isolated candidate build, retained-VM update, original unchanged T100 qualification."
+  ],
+  "validation": [
+    {
+      "command": "go test -race mpesw functionpeer model",
+      "status": "pass"
+    },
+    {
+      "command": "go test -tags connectx9 functionpeer model",
+      "status": "pass"
+    },
+    {
+      "command": "go test bf4/cmd/bf4",
+      "status": "pass"
+    },
+    {
+      "command": "go vet mpesw functionpeer model",
+      "status": "pass"
+    }
+  ],
+  "source_files": {
+    "devices/mlx5/shared/mpesw/control.go": "fd7c11c9641d57fd0daec0b00bed8265e356fa825bea0c864aafa58460b99cb8",
+    "devices/mlx5/shared/mpesw/control_test.go": "3ee6113388fda21716b398605410b153e432450dda8607f96cebe970e77200f8",
+    "devices/mlx5/shared/mpesw/peer.go": "cccfbc0816e9546015b5b59b50fd4b9877d6034cfde01205f420bf906af456a1",
+    "devices/mlx5/shared/mpesw/peer_test.go": "30f491e62370dd7ff1bb7ee848628f1356d057e71a385b160759615353cef813",
+    "devices/mlx5/shared/functionpeer/multiport.go": "e861a61bbbeae7c92adf8752c7ea9929ebd494790668ee00b53cda0a70d15887",
+    "devices/mlx5/shared/functionpeer/bf4_multiport_test.go": "f422b4a452fdd1ee9aaf0a9b4873b57ab8c2760e736f4f7dad2124719145b3bd",
+    "devices/mlx5/shared/functionpeer/peer.go": "2918d8a9952747707ce21499626c272cf22f44891a5c942649b4791db7b7de2c",
+    "devices/mlx5/shared/model/multiport.go": "3fcbe1350e7b0a52ed9051cfd1063c5b27c31bd7a6e578b541d08462fcb5808d",
+    "devices/mlx5/shared/model/multiport_test.go": "7572949619adae72b5eb26d782bedc46b497e8bce50169eb9cb2d66e699cd882",
+    "devices/mlx5/shared/model/model.go": "7c94cb493388abd771b6eec6818714840838087a75b4b2b68519efae5c8419aa",
+    "devices/mlx5/shared/model/eq.go": "005eb1e44e21656ee1e5b129549990b28be9ef1fa437c94ec2ba7027b12775fc",
+    "devices/mlx5/shared/model/commands.go": "26ff40cfd377095a872be8ccb4aa3185bbf03d265963741c0e1da15ecf3df868",
+    "devices/mlx5/shared/mpesw/targets.go": "c230c61e12bc20edfa8012b66902fe6cb7bb4e00ae6e5feccabc8cf9a2129662",
+    "devices/mlx5/shared/mpesw/targets_test.go": "2928d791a8e2b1f3ea9b8bb5506a3b3d59fd63919e48f5718c7d07b0bb870d3a",
+    "devices/mlx5/shared/model/multiport_forward.go": "4f52b042582d6a869e1ad48ecf39c22920378a1e1fcec2a34b05bb8839888296",
+    "devices/mlx5/shared/model/bf4_multiport_forward_test.go": "9e5a816e4c4c3318958ba91af7598e3307de0b97e92bff107074135b3bc18c32",
+    "devices/mlx5/shared/model/bf4_multiport_native_test.go": "cc6d453da7f63a179db7298c293c990ed24d95a2c9859a4722bd593bb0dd68a0",
+    "devices/mlx5/shared/model/managed_forward.go": "90dffac5cded9125e9bcfb88cfab9242e2673392f4765555fa7376c73c270de5",
+    "devices/mlx5/shared/model/steering.go": "fe945c9e441de86b2456c45b477b9797c09f2ad50e86fa15688e247a67e81e5f",
+    "devices/mlx5/shared/model/hws_stc.go": "31bad8cd3eee4d6addba1768ed7005be9ed03c945a31b78b0b9fd5b3a81340ba",
+    "devices/mlx5/shared/model/hws_gta.go": "83b94da4c1bb7d2d45bafaa6f7cdebc8bd516651c88789f327bc7c6b72989d99",
+    "devices/mlx5/shared/mpesw/mode.go": "58e20b43417e7aa59bb9e47123f5a5545c96bd9d49316b1e75aa19cdc7a8648c",
+    "devices/mlx5/shared/mpesw/mode_test.go": "d03071c050995eb1fa6db0112ec976d0a88df314f5af9adcd92400c28876b72e"
+  },
+  "deployed": false,
+  "capabilities_advertised": false,
+  "upstream_test_result_changed": false
+}

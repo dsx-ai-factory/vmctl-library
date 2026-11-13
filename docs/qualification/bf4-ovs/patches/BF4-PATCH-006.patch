@@ -1,0 +1,88 @@
+--- a/devices/mlx5/shared/hws/parser_fields.go
++++ b/devices/mlx5/shared/hws/parser_fields.go
+@@ -17,6 +17,7 @@
+ 	parserL2Smac150           = field("fte_match_set_lyr_2_4", "smac_15_0")
+ 	parserL2Smac4716          = field("fte_match_set_lyr_2_4", "smac_47_16")
+ 	parserL2SvlanTag          = field("fte_match_set_lyr_2_4", "svlan_tag")
++	parserL2TcpFlags          = field("fte_match_set_lyr_2_4", "tcp_flags")
+ 	parserL2TtlHoplimit       = field("fte_match_set_lyr_2_4", "ttl_hoplimit")
+ 	parserMiscInnerEspSpi     = field("fte_match_set_misc", "inner_esp_spi")
+ 	parserMiscOuterEspSpi     = field("fte_match_set_misc", "outer_esp_spi")
+--- a/devices/mlx5/shared/hws/selector.go
++++ b/devices/mlx5/shared/hws/selector.go
+@@ -70,6 +70,9 @@
+ 	switch getField(match[:], parserL2IpProtocol) {
+ 	case 6:
+ 		copy(hl[96:100], match[20:24])
++		if family == 4 || family == 6 {
++			hl[101] = byte(getField(match[:], parserL2TcpFlags))
++		}
+ 	case 17:
+ 		copy(hl[96:100], match[28:32])
+ 	}
+@@ -165,6 +168,9 @@
+ // selectorMask describes implemented parser bits; zero denotes an unsupported
+ // byte. This is a mapping query, not a fallible validation operation.
+ func selectorMask(src int) byte {
++	if src == 101 {
++		return 0xff // eth_l4_outer.tcp_flags; neighboring integrity bits stay unsupported.
++	}
+ 	switch {
+ 	case src >= 388 && src < 396 || src >= 624 && src < 627:
+ 		return 0xff
+--- a/devices/mlx5/shared/hws/tag_plan.go
++++ b/devices/mlx5/shared/hws/tag_plan.go
+@@ -194,6 +194,10 @@
+ 				v = byte(getField(match[at:], tagFields.frag)&1) << 4
+ 			case 100:
+ 				v = byte(getField(match[:], tagFields.frag)&1) << 1
++			case 101:
++				if (family == 4 || family == 6) && proto == 6 {
++					v = byte(getField(match[:], parserL2TcpFlags))
++				}
+ 			case 9, 12, 25, 28:
+ 				at := 0
+ 				if src >= 16 {
+--- /dev/null
++++ b/devices/mlx5/shared/hws/tcp_flags_selector_test.go
+@@ -0,0 +1,40 @@
++// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
++// SPDX-License-Identifier: Apache-2.0
++package hws
++
++import "testing"
++
++func TestOuterTCPFlagsSelector(t *testing.T) {
++	// Linux HWS definer.h places eth_l4_outer.tcp_flags at parser byte101.
++	var context [128]byte
++	context[51], context[127] = 101, 0xff
++	resolver := func(uint16) (uint16, bool) { return 0, true }
++	for _, format := range []byte{4, 5} {
++		var cache TagCache
++		for _, family := range []uint64{4, 6} {
++			for _, proto := range []uint64{6, 17} {
++				for flags := uint64(0); flags < 256; flags++ {
++					var match [512]byte
++					set(match[:], "fte_match_set_lyr_2_4", "ip_version", family)
++					set(match[:], "fte_match_set_lyr_2_4", "ip_protocol", proto)
++					set(match[:], "fte_match_set_lyr_2_4", "tcp_flags", flags)
++					got, err := SelectTag(&context, match, format, resolver, &cache)
++					legacy, oldErr := selectTagFormatLegacy(&context, match, format, resolver)
++					var want [44]byte
++					if proto == 6 {
++						want[31] = byte(flags)
++					}
++					if err != nil || oldErr != nil || got != want || legacy != want {
++						t.Fatalf("format=%d family=%d proto=%d flags=%x: got=%x legacy=%x want=%x err=%v oldErr=%v", format, family, proto, flags, got, legacy, want, err, oldErr)
++					}
++				}
++			}
++		}
++	}
++	// Enabling flags must not silently enable neighboring integrity bits.
++	context[51], context[127] = 100, 4
++	var cache TagCache
++	if _, err := SelectTag(&context, [512]byte{}, 4, resolver, &cache); err == nil {
++		t.Fatal("unsupported neighboring parser bit accepted")
++	}
++}

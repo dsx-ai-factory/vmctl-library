@@ -1,0 +1,9 @@
+{
+  "original_ping_replies": 10,
+  "original_ping_transmitted": 10,
+  "native_gta_validation_errors": 0,
+  "queue_depletion_timeouts": 0,
+  "nonfatal_delete_failure_callbacks": 3,
+  "supplemental_cleanup_verdict": "fail",
+  "provider_unchanged": true
+}

@@ -25,6 +25,7 @@ func (m *Model) SetManagedLinks(host, uplink PacketLink) {
 	if !m.embedded {
 		return
 	}
+	m.discardManagedWireQueue()
 	m.managedHostLink, m.managedUplink = host, uplink
 	if host != nil && uplink != nil {
 		m.SetPacketLink(&managerLink{m})
@@ -43,12 +44,15 @@ func (l *managerLink) TryTransmit(frame []byte) bool {
 }
 
 // ForwardManaged drains owned packets with bounded work per callback. A full
-// destination drops Ethernet; the host RC implementation owns any retries.
+// destination drops Ethernet after bounded admission; uplink serialization
+// retains admitted frames without replaying steering or meter actions.
 // Rules execute only on the ECPF frontend, never by accessing host DMA.
 func (m *Model) ForwardManaged() {
 	if !m.embedded {
 		return
 	}
+	m.flushManagedWireQueue()
+	defer m.flushManagedWireQueue()
 	for _, input := range []struct {
 		port uint16
 		link PacketLink
@@ -131,6 +135,12 @@ func (m *Model) forwardManagedHops(source uint16, sqn uint32, frame []byte, meta
 	}
 
 	packet := flowPacket{frame: frame, registerB: registerB, flowTag: flowTag}
+	if m.multiportForward != nil && m.multiportForward.root != nil {
+		budget := 64
+		packet.budget = &budget
+		m.sendMultiport(m.multiportForward.root, match, &packet, hops)
+		return
+	}
 	if m.remoteRoot != 0 {
 		m.forwardRemoteRoot(match, &packet, hops)
 		return
@@ -161,7 +171,7 @@ func (m *Model) forwardManagedTable(table uint32, match [512]byte, packet *flowP
 	if err != nil {
 		m.tracePacketDrop(err)
 	}
-	if err != nil || end != flowHit || hit == nil || len(hit.branches) == 0 && hit.kind != 0 && hit.kind != 2 {
+	if err != nil || end != flowHit || hit == nil || len(hit.branches) == 0 && hit.kind != 0 && hit.kind != 2 && hit.destinationOwner == 0 {
 		m.stats.Add(statistics.SwitchNoMatch, 1)
 		return
 	}
@@ -182,6 +192,13 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		}
 		return
 	}
+	if m.multiportForward != nil && hit.destinationOwner != 0 {
+		if hit.kind == 0 && hit.destination == managerVport && !packet.tagSet && packet.flowTag == 0 {
+			packet.flowTag = hit.flowTag
+		}
+		m.sendMultiport(hit, match, packet, hops)
+		return
+	}
 	frame := packet.frame
 	destination := hit.destination
 	if hit.destinationOwner != 0 {
@@ -198,7 +215,7 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		}
 		// Vport LAG gathers manager receive traffic at the master NIC pipeline.
 		// Its demux table sends slave traffic back after shared receive rules.
-		packet.egressDone = true
+		packet.egressHandled = true
 	}
 	if hit.kind == 2 {
 		rqn, _ := m.resolveTIR(hit, match)
@@ -216,8 +233,8 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 	if destination == managerVport && !packet.tagSet && packet.flowTag == 0 {
 		packet.flowTag = hit.flowTag
 	}
-	if !packet.egressDone {
-		packet.egressDone = true
+	if !packet.egressHandled {
+		packet.egressHandled = true
 		if root := m.egressRoots[uint16(destination)]; root != 0 {
 			evaluation := flowEvaluation{octets: uint64(len(frame)), now: time.Now()}
 			effects := flowWalkEffects{evaluation: &evaluation, applyMeters: true}
@@ -240,7 +257,9 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		}
 	}
 	if destination == managerVport {
-
+		if m.multiportForward != nil && m.aggregateMultiportNIC(match, packet, hops) {
+			return
+		}
 		if !m.managerAvailable() {
 			return
 		}
@@ -250,6 +269,10 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		rx := &flowPacket{frame: frame, registerB: packet.registerB, flowTag: packet.flowTag}
 		receiveHit, receiveMatch, _, err := m.walkPacketFlowResult(m.rootTable, match, nil, rx)
 		if err == nil && receiveHit != nil && receiveHit.destinationOwner != 0 {
+			if m.multiportForward != nil {
+				m.sendMultiport(receiveHit, receiveMatch, rx, hops)
+				return
+			}
 			if m.transmitMultiportDestination(receiveHit.destinationOwner, managerVport, receiveMatch, rx, hops) != device.SendQueued {
 				m.stats.Add(statistics.SwitchUnavailable, 1)
 			}
@@ -289,7 +312,8 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 			return
 		}
 		packet.traceState("local_wire", 0, match, "local uplink selected")
-		output = m.managedUplink
+		m.transmitManagedWire(frame)
+		return
 	default:
 		if destination > 0 && destination <= uint32(m.remoteVFCount) {
 			view := m.vfVports[destination]

@@ -1,0 +1,1 @@
+reading from file /home/vm/fixture-checks/t083-uplink-matrix-v3/t083-uplink-native-v3/suite-a-dpu.pcap, link-type EN10MB (Ethernet), snapshot length 262144

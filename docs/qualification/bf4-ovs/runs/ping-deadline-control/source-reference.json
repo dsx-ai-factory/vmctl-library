@@ -1,0 +1,6 @@
+{
+  "url": "https://raw.githubusercontent.com/iputils/iputils/master/ping/ping_common.c",
+  "retrieved_date": "2026-11-11",
+  "sha256": "714dd9166440dee126fc2b606085c0ed71bb63aa9786d5c56412702067764176",
+  "scope": "Source matches generic deadline/count behavior; deployed test-host versioniputils20250605. This controlled veth probe is independent of BF4."
+}

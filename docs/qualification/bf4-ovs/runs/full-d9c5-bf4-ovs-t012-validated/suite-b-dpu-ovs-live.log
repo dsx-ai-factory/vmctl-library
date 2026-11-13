@@ -1,0 +1,200 @@
+2026-11-12T04:05:55.489Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T04:05:55.492Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T04:05:55.492Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T04:05:55.492Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T04:05:55.493Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T04:05:55.516Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T04:05:55.517Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T04:05:55.517Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T04:05:55.517Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T04:05:55.517Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T04:05:55.517Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T04:05:55.517Z|00012|ovs_doca|INFO|[2026-11-12 04:05:55:517086][2908615616][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T04:05:55.517Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T04:05:55.517Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T04:05:55.517Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T04:05:55.517Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-107158 --in-memory --lcores 0@0.
+2026-11-12T04:05:55.526Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T04:05:55.526Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T04:05:55.527Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T04:05:55.529Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T04:05:55.529Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T04:05:55.632Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T04:05:55.632Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-12T04:05:55.633Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-12T04:05:55.633Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-12T04:05:55.633Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-12T04:05:55.633Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T04:05:55.633Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T04:05:55.633Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T04:05:55.635Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T04:05:55.635Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-12T04:05:55.643Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T04:05:58.929Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T04:05:58.932Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T04:05:58.932Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T04:05:58.932Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T04:05:58.932Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T04:05:58.944Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T04:05:58.944Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T04:05:58.944Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T04:05:58.944Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T04:05:58.944Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T04:05:58.944Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T04:05:58.944Z|00012|ovs_doca|INFO|[2026-11-12 04:05:58:944928][3724624832][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T04:05:58.945Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T04:05:58.945Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T04:05:58.945Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T04:05:58.945Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-107352 --in-memory --lcores 0@0.
+2026-11-12T04:05:58.954Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T04:05:58.954Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T04:05:58.955Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T04:05:58.956Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T04:05:58.957Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T04:05:59.060Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T04:05:59.060Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-12T04:05:59.060Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-12T04:05:59.060Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-12T04:05:59.060Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-12T04:05:59.061Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T04:05:59.061Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T04:05:59.061Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T04:05:59.062Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T04:05:59.063Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-12T04:05:59.071Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T04:06:01.992Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T04:06:01.995Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T04:06:01.995Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T04:06:01.995Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T04:06:01.995Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T04:06:02.000Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T04:06:02.000Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T04:06:02.000Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T04:06:02.000Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T04:06:02.000Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T04:06:02.000Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T04:06:02.000Z|00012|ovs_doca|INFO|[2026-11-12 04:06:02:000857][3889140672][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T04:06:02.000Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T04:06:02.000Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T04:06:02.000Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T04:06:02.000Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-107650 --in-memory --lcores 0@0.
+2026-11-12T04:06:02.010Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T04:06:02.010Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T04:06:02.010Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T04:06:02.012Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T04:06:02.012Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T04:06:02.116Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T04:06:02.117Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-12T04:06:02.117Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-12T04:06:02.117Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-12T04:06:02.117Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-12T04:06:02.117Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T04:06:02.117Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T04:06:02.117Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T04:06:02.119Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T04:06:02.119Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-12T04:06:02.128Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T04:06:24.122Z|00033|memory|INFO|34684 kB peak resident set size after 22.1 seconds
+2026-11-12T04:06:24.122Z|00034|memory|INFO|idl-cells-Open_vSwitch:19
+2026-11-12T04:06:25.369Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T04:06:25.371Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T04:06:25.372Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T04:06:25.372Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T04:06:25.372Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T04:06:25.373Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T04:06:25.373Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T04:06:25.373Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T04:06:25.373Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T04:06:25.373Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T04:06:25.373Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T04:06:25.373Z|00012|ovs_doca|INFO|[2026-11-12 04:06:25:373856][3076699072][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T04:06:25.373Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T04:06:25.373Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T04:06:25.373Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T04:06:25.373Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-107950 --in-memory --lcores 0@0.
+2026-11-12T04:06:25.383Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T04:06:25.383Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T04:06:25.384Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T04:06:25.385Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T04:06:25.386Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T04:06:25.489Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T04:06:25.489Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-12T04:06:25.489Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-12T04:06:25.489Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-12T04:06:25.489Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-12T04:06:25.490Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T04:06:25.490Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T04:06:25.490Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T04:06:25.491Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T04:06:25.491Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-12T04:06:25.500Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T04:06:28.630Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T04:06:28.633Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T04:06:28.633Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T04:06:28.633Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T04:06:28.633Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T04:06:28.635Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T04:06:28.635Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T04:06:28.635Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T04:06:28.635Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T04:06:28.635Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T04:06:28.635Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T04:06:28.635Z|00012|ovs_doca|INFO|[2026-11-12 04:06:28:635426][1739445184][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T04:06:28.635Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T04:06:28.635Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T04:06:28.635Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T04:06:28.635Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-108144 --in-memory --lcores 0@0.
+2026-11-12T04:06:28.645Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T04:06:28.645Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T04:06:28.645Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T04:06:28.647Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T04:06:28.647Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T04:06:28.751Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T04:06:28.751Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-12T04:06:28.751Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-12T04:06:28.751Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-12T04:06:28.751Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-12T04:06:28.751Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T04:06:28.751Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T04:06:28.751Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T04:06:28.753Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T04:06:28.753Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-12T04:06:28.761Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T04:06:31.840Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T04:06:31.843Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T04:06:31.843Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T04:06:31.843Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T04:06:31.844Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T04:06:31.859Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T04:06:31.859Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T04:06:31.859Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T04:06:31.859Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T04:06:31.859Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T04:06:31.860Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T04:06:31.860Z|00012|ovs_doca|INFO|[2026-11-12 04:06:31:860047][3561477056][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T04:06:31.860Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T04:06:31.860Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T04:06:31.860Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T04:06:31.860Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-108451 --in-memory --lcores 0@0.
+2026-11-12T04:06:31.869Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T04:06:31.869Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T04:06:31.870Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T04:06:31.871Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T04:06:31.872Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T04:06:31.975Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T04:06:31.975Z|00023|conntrack_offload|INFO|Conntrack offload size set to 1024
+2026-11-12T04:06:31.975Z|00024|conntrack_offload|INFO|Conntrack offloading is enabled
+2026-11-12T04:06:31.975Z|00025|conntrack_offload|INFO|Conntrack IPv6 offloading is disabled
+2026-11-12T04:06:31.975Z|00026|conntrack_offload|INFO|Conntrack unidirectional UDP offloading is disabled
+2026-11-12T04:06:31.976Z|00027|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T04:06:31.976Z|00028|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T04:06:31.976Z|00029|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T04:06:31.978Z|00030|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T04:06:31.978Z|00031|ovs_doca|INFO|DOCA-CT Enabled
+2026-11-12T04:06:31.986Z|00032|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

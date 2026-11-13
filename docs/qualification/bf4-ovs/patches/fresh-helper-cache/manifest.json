@@ -1,0 +1,4 @@
+{
+  "patches/fresh-helper-cache/helper-cache-fixture-evidence.json": "21b9a60d1ee637a8d5392d0782550390053c684a1745f1b3cb0550cea08d70b0",
+  "patches/fresh-helper-cache/isolate-helper-cache.py": "51eb026c484179d70ad885f621908405be18edd42172735d66a6b9adb0fc604f"
+}

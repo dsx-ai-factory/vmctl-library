@@ -1,0 +1,29 @@
+{
+  "fixturePreflightPassed": true,
+  "fixtureBaselineRevision": "representors-mkey-headroom-1",
+  "fixturePostHealthy": true,
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-meter-iperf.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 70.2,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 2,
+    "positiveCounterFlows": 2
+  },
+  "errors": [
+    "ERROR: Number of filtered rules expected to be same as offloaded rules."
+  ],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/97e36a3bd1a531f15adc555deaccc8653d25f8444215f569eed17ac01d4e95bc/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

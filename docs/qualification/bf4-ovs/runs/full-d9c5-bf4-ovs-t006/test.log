@@ -1,0 +1,65 @@
+Start test
+[0;33m################################################[0;0m
+[0;33m## TEST test-ovs-dpdk-bond-port-init-order.sh ##[0;0m
+[0;33m################################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 02:52:42 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+Unbind vfs of p0
+Clear bonding
+Cannot find device "enp9s0f0v0"
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+Config bonding p0 p1 mode 802.3ad
+[0;31mERROR: Failed[0;0m
+[0;31mERROR: VF LAG not activated in the driver?[0;0m
+runtime: 26s
+Clear bonding
+Cannot find device "enp9s0f0v0"
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098

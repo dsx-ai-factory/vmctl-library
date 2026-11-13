@@ -12,6 +12,8 @@ type wireLayout struct {
 }
 
 var wireLayouts = map[string]wireLayout{
+	// Linux v7.0 port-selection capability header.
+	"port_selection_cap": {size: 4096, fields: map[string]Field{"port_select_flow_table": {0x10, 1}}},
 	// OFED mlx5_ifc.h capability groups 0x20 and 0x1b.
 	"cmd_hca_cap_2": {size: 256, fields: map[string]Field{
 		"cross_vhca_object_to_object_supported": {0xe0, 32},

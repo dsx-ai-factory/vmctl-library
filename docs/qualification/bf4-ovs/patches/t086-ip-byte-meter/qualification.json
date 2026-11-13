@@ -1,0 +1,33 @@
+{
+  "test_id": "BF4-OVS-T086",
+  "patch_id": "BF4-PATCH-042",
+  "scope": "device",
+  "status": "pass_repeated",
+  "commit_sha": null,
+  "device_package_digest": "sha256:20914823f6b45b2ba0113ee65a73b505de9be4bfc70ab477ec8c4850d0454b74",
+  "qualification_run_ids": [
+    "BF4-OVS-20261112-T086-FIX1",
+    "BF4-OVS-20261112-T086-FIX1-REPEAT"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261112-T093-AFTER-T086-READABLE",
+    "BF4-OVS-20261112-T028-AFTER-T086-FIX1"
+  ],
+  "diagnostic_run_ids": [
+    "BF4-OVS-20261112-T086-CURRENT",
+    "BF4-OVS-20261112-T086-DIAG1"
+  ],
+  "original_assertions_preserved": true,
+  "provider_unchanged": true,
+  "tests_unchanged": true,
+  "checks": "live-checks.json",
+  "regression_capture_correction": "BF4-PATCH-043; first T093 rawPASS is supplementalFAIL due unreadable capture, corrected rerun124UDP<=210 qualifies",
+  "native_validation": [
+    "BF4 model/HWS/ethernet race PASS",
+    "CX9 model PASS",
+    "model vet PASS"
+  ],
+  "final_health": "final-health/checks.json",
+  "limitations": "Only observed single-bucket green-start IP-byte mode0 added; PPSmode3 preserved. Modes1/2, dual-bucket and reserved profiles remain rejected. Non-IP/unusable IP-length frames charge full frame conservatively; physical malformed/non-IP meter parity is unqualified.",
+  "acceptance_exception": false
+}

@@ -1,0 +1,39 @@
+{
+  "name": "test-ovs-dpdk-ct-geneve-2.sh",
+  "status": "fail",
+  "acceptance": "accepted_throughput_failure",
+  "exitCode": 1,
+  "seconds": 59.6,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 8,
+    "positiveCounterFlows": 7
+  },
+  "errors": [
+    "ERROR: Server traffic is 1, lower than limit 50",
+    "ERROR: Client traffic is 1, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    1.0,
+    1.0,
+    1.25,
+    0.87,
+    1.5,
+    1.12,
+    1.12,
+    1.12,
+    1.25,
+    1.13,
+    1.12,
+    1.15,
+    1.12
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

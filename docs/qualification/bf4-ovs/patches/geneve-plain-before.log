@@ -1,0 +1,11 @@
+Captured initial regression execution before implementation (persisted from tool output).
+Command: /usr/local/lib/vm/go/current/go/bin/go test github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws -run Geneve -count=1
+Working directory: /home/awrenn/tmp/bf4-ovs-next-20261111/bf4
+Exit code: 1
+--- FAIL: TestGenevePlainInsertion (0.00s)
+    geneve_test.go:34: plain Ethernet/IPv4/UDP/Geneve insertion rejected
+--- FAIL: TestGenevePlainInnerMatchAndDecap (0.00s)
+    geneve_test.go:46: Geneve inner tuple or raw tunnel header missing
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.003s
+FAIL

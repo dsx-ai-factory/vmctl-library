@@ -1,0 +1,98 @@
+Start test
+[0;33m#####################################[0;0m
+[0;33m## TEST test-ovs-dpdk-multi-pmd.sh ##[0;0m
+[0;33m#####################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 02:14:10 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+Remote server 10.89.81.2
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m02:14:24 | [0;0mConfiguring bridge br-phy with 1 reps
+[0;36m02:14:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m02:14:24 | [0;0mAdd ovs dpdk port pf0
+[0;36m02:14:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m02:14:24 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m02:14:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m02:14:24 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Configuring remote nic[0;0m
+[0;36m* Configuring simple bridge br-phy over remote arm side[0;0m
+[0;36m02:14:28 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m02:14:28 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m02:14:28 | [0;0mAdd ovs dpdk port pf0
+[0;36m02:14:28 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m02:14:29 | [0;0mAdd ovs dpdk port pf0hpf
+[0;36m02:14:29 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0hpf -- set Interface pf0hpf type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[65535]
+[0;36m02:14:35 | [0;0m/root/ovs-tests/ovs-dpdk-tests/../scapy-traffic-tester.py -i p0 --src-ip 1.1.1.1 --dst-ip 1.1.1.1 --inter 0 --dst-port-count=100 --pkt-count=1 --client-only
+---- Run as client ----
+dev: p0
+src_ip: 1.1.1.1
+dst_ip: 1.1.1.1
+src_port: 1554
+src_port_count: 1
+dst_port: 2147
+dst_port_count: 100
+pkt_count: 1
+inter: 0.0
+time: 10
+client_only: True
+char: a
+Prepared 100 packets
+
+sent 100 packets
+[0;36m02:14:39 | [0;0mstatistics          : {hw_sampled_bytes=0, hw_sampled_packets=0, ovs_rx_qos_drops=0, ovs_tx_failure_drops=0, ovs_tx_invalid_hwol_drops=0, ovs_tx_mtu_exceeded_drops=0, ovs_tx_qos_drops=0, rx_bytes=106600, rx_dropped=0, rx_errors=0, rx_ipv4_esp_bytes=0, rx_ipv4_esp_packets=0, rx_ipv4_icmp_bytes=0, rx_ipv4_icmp_packets=0, rx_ipv4_other_bytes=0, rx_ipv4_other_packets=0, rx_ipv4_tcp_bytes=0, rx_ipv4_tcp_packets=0, rx_ipv4_udp_bytes=106600, rx_ipv4_udp_packets=100, rx_ipv6_esp_bytes=0, rx_ipv6_esp_packets=0, rx_ipv6_icmp_bytes=0, rx_ipv6_icmp_packets=0, rx_ipv6_other_bytes=0, rx_ipv6_other_packets=0, rx_ipv6_tcp_bytes=0, rx_ipv6_tcp_packets=0, rx_ipv6_udp_bytes=0, rx_ipv6_udp_packets=0, rx_missed_errors=0, rx_other_bytes=0, rx_other_packets=0, rx_packets=100, rx_q0_bytes=111600, rx_q0_packets=100, sw_meter_dropped_bytes=0, sw_meter_dropped_packets=0, sw_rx_bytes=111600, sw_rx_packets=100, tx_bytes=70, tx_dropped=0, tx_errors=0, tx_packets=1, tx_q0_bytes=0, tx_q0_packets=0, tx_q1_bytes=70, tx_q1_packets=1, tx_q2_bytes=0, tx_q2_packets=0}
+/root/ovs-tests/ovs-dpdk-tests/../common.sh: line 946: echo: write error: Invalid argument
+Runtime error (func=(main), adr=13): Divide by zero
+[0;36m02:14:40 | [0;0mq0=100, q1=0, ratio=
+[0;31mERROR: q0=100, q1=0, ratio=[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+runtime: 46s
+[0;31mTEST FAILED[0;0m

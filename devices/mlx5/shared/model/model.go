@@ -10,6 +10,7 @@ import (
 	"errors"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	sharedfirmware "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/multiport"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc"
 	portqos "github.com/NVIDIA/vmctl/devices/mlx5/shared/qos"
@@ -45,6 +46,8 @@ type multiportPeer struct {
 }
 
 type Model struct {
+	multiportForward *multiportForwarding
+	multiport        *mpesw.Controller
 	multiportPeer
 	multiportOthers                          [4]*multiportPeer
 	remoteRootOwner                          uint16
@@ -58,6 +61,7 @@ type Model struct {
 	wireAttached, wireUp                     bool
 	wireSchedule                             portqos.WireSchedule
 	wireRetry                                *time.Timer
+	managedWireQueue                         *managedWireQueue
 	portQoS                                  portqos.Port
 	nvSRIOV                                  bool
 	hostVFMax, remoteVFCount, remoteVFNumber uint16
@@ -127,6 +131,8 @@ type Model struct {
 	// Mailbox storage is owned by this frontend and reused between commands.
 	// Input and output stay separate until dispatch and output DMA complete.
 	commandTransport command.Transport
+	pendingCommand   *pendingCommand
+	multiportDriver  bool
 	// givenPages holds page addresses the driver gave with MANAGE_PAGES.
 	givenPages        []uint64
 	counters          ethernetCounters
@@ -315,10 +321,12 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 	}
 	switch offset {
 	case commandAddressHigh:
+		m.cancelPendingCommand()
 		m.queue = uint64(word)<<32 | m.queue&0xffffffff
 		m.publishOwnSFInitSegment()
 
 	case commandAddressLow:
+		m.cancelPendingCommand()
 		m.queue = m.queue&0xffffffff00000000 | uint64(word&0xfffff000)
 		m.publishOwnSFInitSegment()
 
@@ -337,6 +345,7 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 func (m *Model) Reset() {
 	m.resetMultiport()
 	m.preboot = prebootState{}
+	m.discardManagedWireQueue()
 	m.wireUp = false
 	m.wireSchedule.Reset()
 	if m.wireRetry != nil {
@@ -412,7 +421,30 @@ func (m *Model) execute(address uint64) error {
 			completionEQs |= uint32(1) << (id - 1)
 		}
 	}
+	if m.pendingCommand != nil {
+		if m.pendingCommand.address == address {
+			return nil
+		}
+		op := binary.BigEndian.Uint16(descriptor[16:18])
+		if op == 0x840 || op == 0x843 || op == 0x844 || op == 0x845 {
+			// Preserve one outstanding lifecycle operation; another slot is busy.
+			return m.finishCommand(address, &descriptor, 6, completionEQs)
+		}
+	}
+	original := descriptor
 	status, err := m.command(&descriptor)
+	if errors.Is(err, command.ErrPending) {
+		m.pendingCommand = &pendingCommand{address: address, queue: m.queue, descriptor: original, completionEQs: completionEQs, deadline: time.Now().Add(5 * time.Second)}
+		for id, eq := range m.eqs {
+			if id >= 1 && id <= 32 && completionEQs&(uint32(1)<<(id-1)) != 0 {
+				m.pendingCommand.eqs[id-1] = eq
+			}
+		}
+		if m.notifier != nil {
+			m.notifier.Notify()
+		}
+		return nil
+	}
 	var pending *command.Pending
 	if errors.As(err, &pending) {
 		if m.pendingPeerCommands == nil {
@@ -426,7 +458,11 @@ func (m *Model) execute(address uint64) error {
 		// error. If it does not, retain HW ownership and let the driver time out.
 		return errors.Join(err, m.complete(address, &descriptor, 6))
 	}
-	if err := m.complete(address, &descriptor, status); err != nil {
+	return m.finishCommand(address, &descriptor, status, completionEQs)
+}
+
+func (m *Model) finishCommand(address uint64, descriptor *[commandStride]byte, status byte, completionEQs uint32) error {
+	if err := m.complete(address, descriptor, status); err != nil {
 		return err
 	}
 	var data [32]byte

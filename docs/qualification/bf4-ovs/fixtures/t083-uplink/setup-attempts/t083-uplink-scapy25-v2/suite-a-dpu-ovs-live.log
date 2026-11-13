@@ -1,0 +1,8 @@
+tail: /var/log/openvswitch/ovs-vswitchd.log: file truncated
+
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

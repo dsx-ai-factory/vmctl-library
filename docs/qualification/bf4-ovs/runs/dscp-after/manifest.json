@@ -1,0 +1,15 @@
+{
+  "runs/dscp-after/observed-doca-flows.txt": "8ea359be226addbc5971dc9e6c93d768cdb622c9e1c25e26c8ac85969446a08f",
+  "runs/dscp-after/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/dscp-after/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/dscp-after/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/dscp-after/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/dscp-after/result.json": "b437fd918d93910fc59c1149fe8b3af86e497c8c0313159dfaea1067936eaac1",
+  "runs/dscp-after/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/dscp-after/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/dscp-after/suite-a-dpu-device.log": "42cd00df351382e05ec569f42b5641010e43eeab13514d888f22877d3b25a33d",
+  "runs/dscp-after/suite-a-dpu-ovs-live.log": "da92e5833bf803cde765c021db84872d4f949f501576f65cea6223a8b42e37d3",
+  "runs/dscp-after/suite-b-dpu-device.log": "ab9a9e3cc618807710027ba2de1377a4d56584568795bf7d6dee140c8c8f8772",
+  "runs/dscp-after/suite-b-dpu-ovs-live.log": "7e25568263007cff2c4d337b551e71c00531ff4431f751744c6246af642493d9",
+  "runs/dscp-after/test.log": "8800666f4c44001f4cc7dc346b24fe73e8e0e45a2223edcda1cba05d89dd3801"
+}

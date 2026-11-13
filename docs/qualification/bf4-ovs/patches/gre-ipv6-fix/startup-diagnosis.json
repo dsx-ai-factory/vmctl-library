@@ -1,0 +1,9 @@
+{
+  "first_capture": "runs/gre-ipv6-startup-capture",
+  "first_capture_summary": "11/10reported; bothVFcaptures sameICMPid7412 requests/replies1..11; lastreply followsreply10by1.413ms. Bridgecollectorsinvalid because interface-down. No ping process exit timestamp, no claim about userspace receipt.",
+  "second_capture": "runs/gre-ipv6-startup-capture2",
+  "second_capture_summary": "11/10reported; validbr-phy captures22/25packets showIPv6DAD/NS/NA. BothVFcollectorsinvalid because interface-down. No cross-run capture merging to infer end-to-end delivery.",
+  "cold_start_failure": "runs/gre-ipv6-fix1",
+  "cold_start_scope": "0/10failure not reproduced by latestoriginalrepeat or eitherinstrumentedrun. Keep I024open; successful-runND does not establish failed-run cause.",
+  "score_policy": "Bothcapture runs results[]; originalcleanrepeat10/10alonequalifiesT066. No historicalfailureorping-policy waiver."
+}

@@ -1,0 +1,133 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+// SPDX-License-Identifier: Apache-2.0
+package model
+
+import (
+	"encoding/binary"
+	"testing"
+)
+
+func geneveParserRequest(uid uint16) []byte {
+	in := hwsRequest(uid, 0xb, 0, 80)
+	in[28], in[29], in[30], in[31] = 0xff, 0xff, 0x80, 1
+	return in
+}
+
+func TestGeneveParserLifecycle(t *testing.T) {
+	m, _ := geneveTestManager(t)
+	uid := steeringUID(t, m)
+	other := steeringUID(t, m)
+	in := geneveParserRequest(uid)
+	id := mustCommand(t, m, 0xa00, in)
+	out := ownerStatus(t, m, 0xa02, hwsRequest(uid, 0xb, id, 16), 80, 0)
+	if out[26] != 0x80 || binary.BigEndian.Uint16(out[28:]) != 0xffff || out[30] != 0x80 || out[31] != 1 {
+		t.Fatalf("bad parser query %x", out)
+	}
+	ownerStatus(t, m, 0xa02, hwsRequest(other, 0xb, id, 16), 80, 3)
+	ownerStatus(t, m, 0xa03, hwsRequest(other, 0xb, id, 16), 16, 3)
+	ownerStatus(t, m, 0xa00, in, 16, 0xf)
+	req := steeringRequest(uid, 64)
+	sample := ownerStatus(t, m, 0xb13, req, 32, 0)
+	if sample[18] != 33 || sample[19] != 141 || sample[20] != 16 {
+		t.Fatalf("bad sample map %x", sample)
+	}
+	req[23] = 1
+	ownerStatus(t, m, 0xb13, req, 32, 3)
+	destroyUID := make([]byte, 16)
+	binary.BigEndian.PutUint16(destroyUID[10:], uid)
+	ownerStatus(t, m, 0xa06, destroyUID, 16, 6)
+	ownerStatus(t, m, 0xa03, hwsRequest(uid, 0xb, id, 16), 16, 0)
+	ownerStatus(t, m, 0xa02, hwsRequest(uid, 0xb, id, 16), 80, 5)
+	ownerStatus(t, m, 0xa06, destroyUID, 16, 0)
+	// Reset cannot leave an orphan parser or reuse a stale object ID.
+	next := mustCommand(t, m, 0xa00, geneveParserRequest(0))
+	m.resetResources()
+	m.enabled, m.initialized = true, true
+	ownerStatus(t, m, 0xa02, hwsRequest(0, 0xb, next, 16), 80, 5)
+	newer := mustCommand(t, m, 0xa00, geneveParserRequest(0))
+	if newer == next {
+		t.Fatal("reset reused stale parser ID")
+	}
+}
+
+func TestGeneveParserRejectsUnsupported(t *testing.T) {
+	for _, at := range []int{8, 12, 16, 24, 25, 26, 27, 31, 32, 79} {
+		m, _ := geneveTestManager(t)
+		in := geneveParserRequest(0)
+		in[at] ^= 0x80
+		ownerStatus(t, m, 0xa00, in, 16, 3)
+	}
+	m, _ := geneveTestManager(t)
+	for _, n := range []int{8, 15, 16, 79} {
+		ownerStatus(t, m, 0xa00, geneveParserRequest(0)[:min(n, 80)], 16, func() byte {
+			if n < 16 || n != 80 {
+				return 0x50
+			}
+			return 3
+		}())
+	}
+}
+
+func TestGeneveParserOwnedSampleAndPinning(t *testing.T) {
+	m, _ := geneveTestManager(t)
+	uid := steeringUID(t, m)
+	other := steeringUID(t, m)
+	id := mustCommand(t, m, 0xa00, geneveParserRequest(uid))
+	var ctx [128]byte
+	ctx[39] = 141
+	ctx[52] = 133
+	for i := 100; i < 104; i++ {
+		ctx[i] = 0xff
+	}
+	ctx[120] = 1
+	def := &hwsLeaf{owner: uid, context: ctx}
+	// Bounded wire parser stores the raw option header/data. Only this
+	// owner's registered class/type may publish parser0 data and validity.
+	inner := patternUDP(t)
+	header := []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0x45, 0, 0, 0, 0, 0, 0x40, 0, 64, 17, 0, 0, 7, 7, 7, 7, 7, 7, 7, 8, 0, 0, 0x17, 0xc1, 0, 0, 0, 0, 2, 0x40, 0x65, 0x58, 0, 0, 42, 0, 0xff, 0xff, 0x80, 1, 0, 0, 0x12, 0x34}
+	frame := append(header, inner...)
+	binary.BigEndian.PutUint16(frame[16:], uint16(len(frame)-14))
+	binary.BigEndian.PutUint16(frame[38:], uint16(len(frame)-34))
+	match := packetMatch(frame)
+	got, err := m.selectTagFormat(def, match, 4)
+	if err != nil || binary.BigEndian.Uint32(got[4:8]) != 0x1234 || got[24] != 1 {
+		t.Fatalf("owned sample tag%x error%v", got, err)
+	}
+	def.owner = other
+	got, err = m.selectTagFormat(def, match, 4)
+	if err != nil || got != [44]byte{} {
+		t.Fatalf("foreign parser matched%x %v", got, err)
+	}
+	def.owner = uid
+	for _, at := range []int{50, 51, 52} {
+		frame[at] ^= 1
+		got, err = m.selectTagFormat(def, packetMatch(frame), 4)
+		if err != nil || got != [44]byte{} {
+			t.Fatalf("wrong class/type byte%d matched%x %v", at, got, err)
+		}
+		frame[at] ^= 1
+	}
+	// A live RTC whose definer samples parser0 pins the registered parser.
+	m.hwsLeaves[resourceKey{hwsDefiner, 123}] = def
+	rtc := &hwsLeaf{owner: uid, entries: map[[44]byte]*hwsEntry{{}: {}}}
+	rtc.context[24] = 4
+	binary.BigEndian.PutUint32(rtc.context[28:], 123)
+	m.hwsLeaves[resourceKey{hwsRTC, 456}] = rtc
+	ownerStatus(t, m, 0xa03, hwsRequest(uid, 0xb, id, 16), 16, 6)
+	clear(rtc.entries)
+	ownerStatus(t, m, 0xa03, hwsRequest(uid, 0xb, id, 16), 16, 0)
+	got, err = m.selectTagFormat(def, match, 4)
+	if err != nil || got != [44]byte{} {
+		t.Fatalf("destroyed parser matched%x %v", got, err)
+	}
+}
+
+func geneveTestManager(t *testing.T) (*Model, *memory) {
+	m, mem := newTestModel(t)
+	m.ConfigureFunction(true, true, 9, nil)
+	m.ConfigureESwitchManager(true)
+	m.remoteAdmin = 2
+	m.enabled, m.initialized = true, true
+	m.setHostGate(true)
+	return m, mem
+}

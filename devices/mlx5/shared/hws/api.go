@@ -39,10 +39,18 @@ type PatternEdit struct {
 type HeaderInsert struct {
 	Arguments []byte
 	Offset    uint32
+	Size      uint32 // Zero infers the bounded Ethernet or VLAN/Ethernet template.
 }
 
 const HeaderInsertSize = 50
 const headerInsertSize = HeaderInsertSize
+const TaggedHeaderInsertSize = HeaderInsertSize + 4
+const GeneveTLVHeaderInsertSize = HeaderInsertSize + 8
+const MaxHeaderInsertSize = GeneveTLVHeaderInsertSize
+
+func ValidHeaderInsertSize(size uint32) bool {
+	return size == HeaderInsertSize || size == TaggedHeaderInsertSize || size == GeneveTLVHeaderInsertSize
+}
 
 func (p *Packet) acquire(n int) []byte {
 	if p.AcquirePacket != nil {

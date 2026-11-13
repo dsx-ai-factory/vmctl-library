@@ -77,7 +77,7 @@ func (p *flowPacket) applyPattern(edit *patternEdit, match *[512]byte) bool {
 }
 func (p *flowPacket) insertHeader(edit *headerInsertEdit) bool {
 	view := p.sharedPacket()
-	ok := view.InsertHeader(&hws.HeaderInsert{Arguments: edit.argument.argData, Offset: edit.offset})
+	ok := view.InsertHeader(&hws.HeaderInsert{Arguments: edit.argument.argData, Offset: edit.offset, Size: edit.size})
 	p.updateSharedPacket(view)
 	return ok
 }

@@ -26,13 +26,15 @@ func ValidRSSSelectors(ctx []byte) bool {
 
 func PacketMatch(frame []byte) [512]byte {
 	match := PacketMatchOuter(frame)
-	if VxlanEthernet(frame) != nil {
+	if TunnelEthernet(frame) != nil {
 		_, _, udp, _, _ := BoundedIP(frame)
-		// misc5 tunnel_header_0/1 preserve the complete validated VXLAN header.
+		// misc5 tunnel_header_0/1 preserve the validated base tunnel header.
 		copy(match[400:408], frame[udp+8:udp+16])
-		wire.SetField(match[64:], parserMiscVxlanVni, uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
+		if VxlanEthernet(frame) != nil {
+			wire.SetField(match[64:], parserMiscVxlanVni, uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
+		}
 	}
-	if inner := VxlanInner(frame); inner != nil {
+	if inner := validatedInnerIP(TunnelEthernet(frame)); inner != nil {
 		parsed := PacketMatchOuter(inner) // Exactly one tunnel layer; no recursion.
 		copy(match[128:192], parsed[:64])
 		wire.SetField(match[64:], parserMiscInnerEspSpi, wire.GetField(parsed[64:], parserMiscOuterEspSpi))
@@ -113,7 +115,40 @@ func VxlanEthernet(frame []byte) []byte {
 }
 
 func VxlanInner(frame []byte) []byte {
-	inner := VxlanEthernet(frame)
+	return validatedInnerIP(VxlanEthernet(frame))
+}
+
+// TunnelEthernet recognizes exactly the supported VXLAN and option-free
+// Geneve forms. Unsupported options never expose a guessed inner offset.
+func TunnelEthernet(frame []byte) []byte {
+	if inner := VxlanEthernet(frame); inner != nil {
+		return inner
+	}
+	_, end, udp, proto, ok := BoundedIP(frame)
+	if !ok || proto != 17 || end-udp < 16 || binary.BigEndian.Uint16(frame[udp+2:]) != 6081 {
+		return nil
+	}
+	n := int(binary.BigEndian.Uint16(frame[udp+4:]))
+	if n < 30 || n > end-udp {
+		return nil
+	}
+	h := frame[udp+8 : udp+16]
+	if h[0] != 0 || h[1] != 0 || binary.BigEndian.Uint16(h[2:]) != 0x6558 || h[7] != 0 {
+		return nil
+	}
+	inner := frame[udp+16 : udp+n]
+	for at := 12; ; at += 4 {
+		kind := binary.BigEndian.Uint16(inner[at : at+2])
+		if kind != 0x8100 && kind != 0x88a8 {
+			return inner
+		}
+		if len(inner) < at+6 {
+			return nil
+		}
+	}
+}
+
+func validatedInnerIP(inner []byte) []byte {
 	innerIP, innerEnd, l4, p, valid := BoundedIP(inner)
 	if !valid {
 		return nil

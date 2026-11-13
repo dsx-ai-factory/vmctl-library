@@ -1,0 +1,59 @@
+{
+  "fixturePreflightPassed": true,
+  "fixtureBaselineRevision": "representors-mkey-headroom-1",
+  "fixturePostHealthy": true,
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-meter-resize-tcp-2-switches.sh",
+  "status": "fail",
+  "acceptance": "accepted_throughput_failure",
+  "exitCode": 1,
+  "seconds": 60.8,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 44,
+    "positiveCounterFlows": 43
+  },
+  "errors": [
+    "ERROR: Server traffic is 2, lower than limit 50",
+    "ERROR: Client traffic is 2, lower than limit 50",
+    "ERROR: Server traffic is 2, lower than limit 50",
+    "ERROR: Client traffic is 2, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.75,
+    1.37,
+    2.25,
+    2.12,
+    2.63,
+    1.82,
+    1.87,
+    2.0,
+    2.13,
+    2.0,
+    2.37,
+    2.07,
+    1.82,
+    0.5,
+    2.0,
+    2.25,
+    1.87,
+    1.88,
+    1.7,
+    1.62,
+    2.0,
+    2.38,
+    2.0,
+    2.37,
+    2.07,
+    1.7
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/20914823f6b45b2ba0113ee65a73b505de9be4bfc70ab477ec8c4850d0454b74/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

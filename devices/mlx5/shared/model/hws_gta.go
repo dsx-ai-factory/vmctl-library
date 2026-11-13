@@ -12,6 +12,15 @@ import (
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
+// A valid GTA request may fail its table operation without invalidating the SQ.
+// HWS send.c consumes bit31 and syndrome bits0..1 in a request CQE byte count:
+// 1 = SET_FLOW_FAIL, 2 = DISABLE_FLOW_FAIL.
+type gtaOperationError uint32
+
+func (s gtaOperationError) Error() string {
+	return fmt.Sprintf("GTA operation failed: status=%#x", uint32(s))
+}
+
 // OFED hws/send.h: control(16), GTA control(48), STE data(64). Only single
 // hash-indexed SELECT tags, by-offset/hash-split slots, and default NOP slots
 // plus DROP/local HIT execute.
@@ -23,6 +32,7 @@ type hwsEntry struct {
 	stc     *hwsLeaf
 	offsets [5]uint32
 	used    uint8
+	retired bool // A live action was retired to DROP; only rule replacement can revive it.
 	flow    flowEntry
 }
 
@@ -105,8 +115,11 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (commit func(), prepareErr e
 		}
 	}
 	if op != 0 {
-		if !allZero(w[20:40]) || !allZero(w[64:68]) || !allZero(w[80:84]) || !jumbo && !allZero(w[84:96]) || old == nil {
-			return nil, gtaValidationError(sq.owner, w, "invalid delete descriptor or missing entry")
+		if !allZero(w[20:40]) || !allZero(w[64:68]) || !allZero(w[80:84]) || !jumbo && !allZero(w[84:96]) {
+			return nil, gtaValidationError(sq.owner, w, "invalid delete descriptor")
+		}
+		if old == nil {
+			return nil, gtaOperationError(0x80000002)
 		}
 		if audit != nil {
 			audit.parsed(map[string]any{"operation": "delete", "rtc": old.rtcID, "slot": old.slot, "tag_hex": fmt.Sprintf("%x", key)})
@@ -230,11 +243,11 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (commit func(), prepareErr e
 			aid := binary.BigEndian.Uint32(ctx[36:40])
 			offset := binary.BigEndian.Uint32(w[92:96])
 			pd := binary.BigEndian.Uint32(rtc.context[16:20]) & 0xffffff
-			if !m.validHeaderInsertBinding(rtc.owner, aid, offset, &pd) {
+			if !m.validHeaderInsertBinding(rtc.owner, aid, offset, uint32(ctx[35])*2, &pd) {
 				return nil, gtaValidationError(sq.owner, w, "header insertion argument binding invalid")
 			}
 			arg := m.argLeaf(aid)
-			entry.flow.headerInsert = &headerInsertEdit{argument: arg, offset: (aid%arg.count + offset) * 64}
+			entry.flow.headerInsert = &headerInsertEdit{argument: arg, offset: (aid%arg.count + offset) * 64, size: uint32(ctx[35]) * 2}
 			entry.flow.reparse = entry.flow.reparse || ctx[16] == 2
 			continue
 		}
@@ -351,8 +364,11 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (commit func(), prepareErr e
 			if ctx[19] == 0x86 {
 				entry.flow.destination = 0xffff
 			}
+			if m.multiportForward != nil && !m.bindSTCOwner(&entry.flow, ctx) {
+				return nil, gtaValidationError(sq.owner, w, "foreign destination lease is unavailable")
+			}
 			owner := binary.BigEndian.Uint16(ctx[32:34])
-			if ctx[36]&0x80 != 0 && owner != uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
+			if m.multiportForward == nil && ctx[36]&0x80 != 0 && owner != uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
 				entry.flow.destinationOwner = owner
 				entry.flow.destinationEpoch = m.remoteDestinationEpoch(entry.flow.destination, entry.flow.destinationOwner)
 			}

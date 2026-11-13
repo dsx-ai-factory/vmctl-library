@@ -1,0 +1,49 @@
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:467 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=13 objects=111 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=100 mod=7 in=16 out=4112 status=2 request=01000002000000070000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0x100 modifier=0x7 uid=2 status=0x2 request=01000002000000070000000000000000 response=02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:467 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=13 objects=111 umem=0 mkeys=6 cqs=18 tables=119 metadata_headers=9
+2026/11/12 01:56:49 bf4 command op=100 mod=7 in=16 out=4112 status=2 request=01000002000000070000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=4 opcode=0x100 modifier=0x7 uid=2 status=0x2 request=01000002000000070000000000000000 response=02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:467 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=14 objects=111 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=100 mod=7 in=16 out=4112 status=2 request=01000002000000070000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0x100 modifier=0x7 uid=2 status=0x2 request=01000002000000070000000000000000 response=02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:79 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=14 objects=111 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=b31 mod=0 in=64 out=32 status=2 request=0b310002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0xb31 modifier=0x0 uid=2 status=0x2 request=0b310002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 response=0200000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:79 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=14 objects=111 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=b31 mod=0 in=64 out=32 status=2 request=0b310002000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0xb31 modifier=0x0 uid=2 status=0x2 request=0b310002000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000 response=0200000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:79 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=14 objects=111 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=b31 mod=0 in=64 out=32 status=2 request=0b310002000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0xb31 modifier=0x0 uid=2 status=0x2 request=0b310002000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000 response=0200000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:79 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=14 objects=111 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=b31 mod=0 in=64 out=32 status=2 request=0b310002000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0xb31 modifier=0x0 uid=2 status=0x2 request=0b310002000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000000000000000000000 response=0200000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 release-reference source=0x904/7 target=0x802/6 count=1 remaining=1
+2026/11/12 01:56:49 bf4 mlx5 release-reference source=0x400/9 target=0x802/6 count=1 remaining=0
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:467 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=14 objects=111 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=100 mod=7 in=16 out=4112 status=2 request=01000002000000070000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0x100 modifier=0x7 uid=2 status=0x2 request=01000002000000070000000000000000 response=02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:208 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=16 objects=112 umem=0 mkeys=8 cqs=18 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=771 mod=0 in=16 out=16 status=2 request=07710002000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0x771 modifier=0x0 uid=2 status=0x2 request=07710002000000000000000000000000 response=02000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 release-reference source=0x400/9 target=0x802/7 count=1 remaining=0
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:208 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=16 objects=113 umem=2 mkeys=8 cqs=19 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=771 mod=0 in=16 out=16 status=2 request=07710002000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0x771 modifier=0x0 uid=2 status=0x2 request=07710002000000000000000000000000 response=02000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 release-reference source=0x400/12 target=0x802/7 count=1 remaining=1
+2026/11/12 01:56:49 bf4 mlx5 resource-reject status=0x2 site=commands.go:208 github.com/nvidia-dev/vmctl/devices/mlx5/shared/model.(*Model).dispatch counters=0/524288 contexts=2 resources=16 objects=114 umem=4 mkeys=8 cqs=20 tables=123 metadata_headers=13
+2026/11/12 01:56:49 bf4 command op=771 mod=0 in=16 out=16 status=2 request=07710002000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 lifecycle vhca=2 opcode=0x771 modifier=0x0 uid=2 status=0x2 request=07710002000000000000000000000000 response=02000000000000000000000000000000
+2026/11/12 01:56:49 bf4 mlx5 release-reference source=0x400/16 target=0x802/7 count=1 remaining=2
+2026/11/12 01:57:00 bf4 mlx5 release-reference source=0x400/16 target=0x802/7 count=1 remaining=2
+2026/11/12 01:57:00 bf4 mlx5 release-reference source=0x400/12 target=0x802/7 count=1 remaining=1
+2026/11/12 01:57:00 bf4 mlx5 release-reference source=0x400/9 target=0x802/7 count=1 remaining=0
+2026/11/12 01:57:00 bf4 mlx5 retire kind=0x802 id=8 uid=2 incoming=0
+2026/11/12 01:57:00 bf4 mlx5 reclaim kind=0x802 id=8 uid=2 count=1
+2026/11/12 01:57:00 bf4 mlx5 retire kind=0x802 id=7 uid=2 incoming=0
+2026/11/12 01:57:00 bf4 mlx5 reclaim kind=0x802 id=7 uid=2 count=1
+2026/11/12 01:57:00 bf4 mlx5 retire kind=0x802 id=6 uid=2 incoming=0
+2026/11/12 01:57:00 bf4 mlx5 reclaim kind=0x802 id=6 uid=2 count=1
+2026/11/12 01:57:00 bf4 mlx5 retire kind=0x802 id=6 uid=2 incoming=0
+2026/11/12 01:57:00 bf4 mlx5 reclaim kind=0x802 id=6 uid=2 count=1

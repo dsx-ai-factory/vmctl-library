@@ -1,0 +1,244 @@
+Start test
+[0;33m###################################[0;0m
+[0;33m## TEST test-ovs-dpdk-dp-hash.sh ##[0;0m
+[0;33m###################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 04:18:35 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m04:18:48 | [0;0mConfiguring bridge br-phy with 2 reps
+[0;36m04:18:48 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m04:18:48 | [0;0mAdd ovs dpdk port pf0
+[0;36m04:18:48 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m04:18:49 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m04:18:49 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m04:18:49 | [0;0mAdd ovs dpdk port pf0vf1
+[0;36m04:18:49 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf1 -- set Interface pf0vf1 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]
+[0;36m04:18:49 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[0;36m04:18:49 | [0;0mAttach enp9s0f0v1 to namespace ns1
+1e7dc7de-1086-4a5e-b626-76906946cef7
+    Bridge br-phy
+        fail_mode: standalone
+        datapath_type: netdev
+        Port pf0vf0
+            Interface pf0vf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]"}
+        Port pf0vf1
+            Interface pf0vf1
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]"}
+        Port pf0
+            Interface pf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2"}
+        Port br-phy
+            Interface br-phy
+                type: internal
+    ovs_version: "3.5.0052"
+[0;36m04:18:49 | [0;0mOVS groups:
+NXST_GROUP_DESC reply (xid=0x2):
+ group_id=1,type=select,bucket=bucket_id:0,watch_port:3,actions=output:3
+[0;36m04:18:49 | [0;0mOVS flow rules:
+NXST_FLOW reply (xid=0x4):
+ cookie=0x0, duration=0.078s, table=0, n_packets=0, n_bytes=0, idle_age=0, in_port=2 actions=group:1
+ cookie=0x0, duration=0.055s, table=0, n_packets=0, n_bytes=0, idle_age=0, in_port=3 actions=output:2
+[0;36m04:18:51 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 ping -q -c 10 -w 2 -i 0.01 1.1.1.8 -s 56
+PING 1.1.1.8 (1.1.1.8) 56(84) bytes of data.
+
+--- 1.1.1.8 ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 93ms
+rtt min/avg/max/mdev = 0.795/2.249/7.626/2.236 ms
+[0;36m04:18:52 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 timeout 10 iperf3 -f Mbits -s -D --logfile /tmp/perf_server
+[0;36m* Look for local iperf pid[0;0m
+43657
+[0;36m04:18:56 | [0;0mWait for traffic pid 43660
+[0;36m* Check DOCA offloads[0;0m
+[0;36m04:18:59 | [0;0mNumber of filtered rules: 9
+[0;36m04:18:59 | [0;0mNumber of offloaded rules: 9
+[0;36m04:18:59 | [0;0mskip sw vs total: in sw 64, total 359803, expected 100000
+[0;36m04:18:59 | [0;0mServer traffic:
+-----------------------------------------------------------
+Server listening on 5201 (test #1)
+-----------------------------------------------------------
+Accepted connection from 1.1.1.8, port 51590
+[  6] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 51602
+[  9] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 51610
+[ 11] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 51620
+[ 13] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 51636
+[ 15] local 1.1.1.7 port 5201 connected to 1.1.1.8 port 51652
+[ ID] Interval           Transfer     Bitrate
+[  6]   0.00-1.01   sec  17.2 MBytes  17.0 MBytes/sec                  
+[  9]   0.00-1.01   sec  21.0 MBytes  20.7 MBytes/sec                  
+[ 11]   0.00-1.03   sec  23.1 MBytes  22.5 MBytes/sec                  
+[ 13]   0.00-1.03   sec  26.5 MBytes  25.8 MBytes/sec                  
+[ 15]   0.00-1.03   sec  14.1 MBytes  13.7 MBytes/sec                  
+[SUM]   0.00-1.01   sec   102 MBytes   101 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   1.01-2.01   sec  16.4 MBytes  16.5 MBytes/sec                  
+[  9]   1.01-2.01   sec  17.6 MBytes  17.7 MBytes/sec                  
+[ 11]   1.03-2.01   sec  30.8 MBytes  31.4 MBytes/sec                  
+[ 13]   1.03-2.02   sec  28.5 MBytes  28.8 MBytes/sec                  
+[ 15]   1.03-2.02   sec  22.8 MBytes  23.0 MBytes/sec                  
+[SUM]   1.01-2.01   sec   116 MBytes   117 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   2.01-3.01   sec  18.2 MBytes  18.2 MBytes/sec                  
+[  9]   2.01-3.01   sec  32.6 MBytes  32.6 MBytes/sec                  
+[ 11]   2.01-3.01   sec  16.1 MBytes  16.1 MBytes/sec                  
+[ 13]   2.02-3.01   sec  26.5 MBytes  26.8 MBytes/sec                  
+[ 15]   2.02-3.02   sec  19.9 MBytes  19.9 MBytes/sec                  
+[SUM]   2.01-3.01   sec   113 MBytes   113 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   3.01-4.01   sec  20.4 MBytes  20.4 MBytes/sec                  
+[  9]   3.01-4.01   sec  19.4 MBytes  19.4 MBytes/sec                  
+[ 11]   3.01-4.01   sec  37.1 MBytes  37.1 MBytes/sec                  
+[ 13]   3.01-4.01   sec  13.2 MBytes  13.3 MBytes/sec                  
+[ 15]   3.02-4.01   sec  21.6 MBytes  21.8 MBytes/sec                  
+[SUM]   3.01-4.01   sec   112 MBytes   112 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   4.01-5.00   sec  22.2 MBytes  22.4 MBytes/sec                  
+[  9]   4.01-5.00   sec  25.6 MBytes  25.8 MBytes/sec                  
+[ 11]   4.01-5.03   sec  40.5 MBytes  39.7 MBytes/sec                  
+[ 13]   4.01-5.05   sec  12.0 MBytes  11.5 MBytes/sec                  
+[ 15]   4.01-5.05   sec  13.4 MBytes  12.8 MBytes/sec                  
+[SUM]   4.01-5.00   sec   114 MBytes   114 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  6]   5.00-5.05   sec   128 KBytes  2.49 MBytes/sec                  
+[  9]   5.00-5.05   sec  1.88 MBytes  37.4 MBytes/sec                  
+[ 11]   5.03-5.05   sec  0.00 Bytes  0.00 MBytes/sec                  
+[ 13]   5.05-5.05   sec  0.00 Bytes  0.00 MBytes/sec                  
+[ 15]   5.05-5.05   sec  0.00 Bytes  0.00 MBytes/sec                  
+[SUM]   5.00-5.05   sec  2.00 MBytes  39.9 MBytes/sec                  
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate
+[  6]   0.00-5.05   sec  94.6 MBytes  18.7 MBytes/sec                  receiver
+[  9]   0.00-5.05   sec   118 MBytes  23.5 MBytes/sec                  receiver
+[ 11]   0.00-5.05   sec   157 MBytes  31.1 MBytes/sec                  receiver
+[ 13]   0.00-5.05   sec   107 MBytes  21.1 MBytes/sec                  receiver
+[ 15]   0.00-5.05   sec  91.8 MBytes  18.2 MBytes/sec                  receiver
+[SUM]   0.00-5.05   sec   568 MBytes   113 MBytes/sec                  receiver
+[0;36m04:18:59 | [0;0mClient traffic:
+Connecting to host 1.1.1.7, port 5201
+[  5] local 1.1.1.8 port 51602 connected to 1.1.1.7 port 5201
+[  7] local 1.1.1.8 port 51610 connected to 1.1.1.7 port 5201
+[  9] local 1.1.1.8 port 51620 connected to 1.1.1.7 port 5201
+[ 11] local 1.1.1.8 port 51636 connected to 1.1.1.7 port 5201
+[ 13] local 1.1.1.8 port 51652 connected to 1.1.1.7 port 5201
+[ ID] Interval           Transfer     Bitrate         Retr  Cwnd
+[  5]   0.00-1.00   sec  17.1 MBytes  17.1 MBytes/sec    0    444 KBytes       
+[  7]   0.00-1.02   sec  24.5 MBytes  24.1 MBytes/sec  244    488 KBytes       
+[  9]   0.00-1.02   sec  23.0 MBytes  22.6 MBytes/sec    1    482 KBytes       
+[ 11]   0.00-1.02   sec  30.8 MBytes  30.2 MBytes/sec   90    525 KBytes       
+[ 13]   0.00-1.02   sec  14.0 MBytes  13.7 MBytes/sec    0    484 KBytes       
+[SUM]   0.00-1.00   sec   109 MBytes   109 MBytes/sec  335             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   1.00-2.00   sec  16.2 MBytes  16.3 MBytes/sec    0    656 KBytes       
+[  7]   1.02-2.00   sec  14.1 MBytes  14.4 MBytes/sec    0    611 KBytes       
+[  9]   1.02-2.02   sec  31.5 MBytes  31.4 MBytes/sec    0    520 KBytes       
+[ 11]   1.02-2.03   sec  28.1 MBytes  27.9 MBytes/sec    0    564 KBytes       
+[ 13]   1.02-2.03   sec  23.2 MBytes  23.0 MBytes/sec    0    793 KBytes       
+[SUM]   1.00-2.00   sec   113 MBytes   113 MBytes/sec    0             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   2.00-3.00   sec  18.2 MBytes  18.3 MBytes/sec  175    397 KBytes       
+[  7]   2.00-3.00   sec  34.8 MBytes  34.8 MBytes/sec   56    362 KBytes       
+[  9]   2.02-3.00   sec  15.9 MBytes  16.2 MBytes/sec    0    530 KBytes       
+[ 11]   2.03-3.00   sec  22.6 MBytes  23.2 MBytes/sec   13    421 KBytes       
+[ 13]   2.03-3.04   sec  22.0 MBytes  21.7 MBytes/sec   50    441 KBytes       
+[SUM]   2.00-3.00   sec   114 MBytes   114 MBytes/sec  294             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   3.00-4.00   sec  23.5 MBytes  23.5 MBytes/sec   10    185 KBytes       
+[  7]   3.00-4.00   sec  20.2 MBytes  20.2 MBytes/sec    0    385 KBytes       
+[  9]   3.00-4.00   sec  38.1 MBytes  38.1 MBytes/sec   17    229 KBytes       
+[ 11]   3.00-4.00   sec  12.8 MBytes  12.7 MBytes/sec   30    436 KBytes       
+[ 13]   3.04-4.04   sec  23.6 MBytes  23.5 MBytes/sec    0    472 KBytes       
+[SUM]   3.00-4.00   sec   118 MBytes   118 MBytes/sec   57             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[  5]   4.00-5.03   sec  19.2 MBytes  18.8 MBytes/sec    0    338 KBytes       
+[  7]   4.00-5.03   sec  26.2 MBytes  25.6 MBytes/sec    0    428 KBytes       
+[  9]   4.00-5.03   sec  48.4 MBytes  47.3 MBytes/sec    5    486 KBytes       
+[ 11]   4.00-5.03   sec  14.0 MBytes  13.7 MBytes/sec    0    329 KBytes       
+[ 13]   4.04-5.03   sec  8.75 MBytes  8.91 MBytes/sec    0    484 KBytes       
+[SUM]   4.00-5.03   sec   117 MBytes   114 MBytes/sec    5             
+- - - - - - - - - - - - - - - - - - - - - - - - -
+[ ID] Interval           Transfer     Bitrate         Retr
+[  5]   0.00-5.03   sec  94.5 MBytes  18.8 MBytes/sec  185            sender
+[  5]   0.00-5.05   sec  94.6 MBytes  18.7 MBytes/sec                  receiver
+[  7]   0.00-5.03   sec   120 MBytes  23.9 MBytes/sec  300            sender
+[  7]   0.00-5.05   sec   118 MBytes  23.5 MBytes/sec                  receiver
+[  9]   0.00-5.03   sec   157 MBytes  31.2 MBytes/sec   23            sender
+[  9]   0.00-5.05   sec   157 MBytes  31.1 MBytes/sec                  receiver
+[ 11]   0.00-5.03   sec   109 MBytes  21.6 MBytes/sec  133            sender
+[ 11]   0.00-5.05   sec   107 MBytes  21.1 MBytes/sec                  receiver
+[ 13]   0.00-5.03   sec  91.6 MBytes  18.2 MBytes/sec   50            sender
+[ 13]   0.00-5.05   sec  91.8 MBytes  18.2 MBytes/sec                  receiver
+[SUM]   0.00-5.03   sec   572 MBytes   114 MBytes/sec  691             sender
+[SUM]   0.00-5.05   sec   568 MBytes   113 MBytes/sec                  receiver
+
+iperf Done.
+[0;36m04:18:59 | [0;0mValidate traffic server: 113 , client: 113
+[0;36m04:18:59 | [0;0m[0;37mExecuting | [0;0mkillall -9 -q iperf3 &>/dev/null
+[0;36m04:18:59 | [0;0m[0;37mExecuting on remote | [0;0mkillall -9 -q iperf3 &>/dev/null
+flow-dump from pmd on cpu core: 3
+ufid:1e44f339-aef7-4574-b950-373719f249a7, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=ff:ff:ff:ff:ff:ff/00:00:00:00:00:00),eth_type(0x0806),arp(sip=1.1.1.7/0.0.0.0,tip=1.1.1.8/0.0.0.0,op=1/0,sha=02:00:00:04:11:01/00:00:00:00:00:00,tha=00:00:00:00:00:00/00:00:00:00:00:00), packets:0, bytes:0, used:never, dp:ovs, actions:hash(sym_l4(0)),recirc(0x80000001), dp-extra-info:miniflow_bits(3,1), dp-offload-info:'action translation error: unable to get root group pipe'
+ufid:2e206985-7035-4a05-8aed-8c003a38f66c, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=1/0,tos=0/0,ttl=64/0,frag=no),icmp(type=8/0,code=0/0), packets:4684, bytes:315212, used:0.951s, offloaded:yes, dp:doca, actions:hash(sym_l4(0)),recirc(0x80000001), dp-extra-info:miniflow_bits(3,2)
+ufid:6a9f214e-a580-4d91-893f-edbe1a97b351, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=33:33:ff:04:11:01/00:00:00:00:00:00),eth_type(0x86dd),ipv6(src=::/::,dst=ff02::1:ff04:1101/::,label=0/0,proto=58/0,tclass=0/0,hlimit=255/0,frag=no),icmpv6(type=135/0,code=0/0),nd(target=fe80::ff:fe04:1101/::,sll=00:00:00:00:00:00/00:00:00:00:00:00,tll=00:00:00:00:00:00/00:00:00:00:00:00), packets:5, bytes:470, used:4.154s, offloaded:yes, dp:doca, actions:hash(sym_l4(0)),recirc(0x80000001), dp-extra-info:miniflow_bits(3,2)
+ufid:2efdcebb-7904-4d21-a5a9-f29ae5cde71c, recirc_id(0x80000001),dp_hash(0x100ee/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6/0,tos=0/0,ttl=64/0,frag=no),tcp(src=5201/0,dst=51590/0),tcp_flags(0/0), packets:12, bytes:1732, used:0.951s, flags:P., offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:5965f935-8872-4850-9ba9-fb6621b23363, recirc_id(0x80000001),dp_hash(0xb31dd503/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=ff:ff:ff:ff:ff:ff/00:00:00:00:00:00),eth_type(0x0806),arp(sip=1.1.1.7/0.0.0.0,tip=1.1.1.8/0.0.0.0,op=1/0,sha=02:00:00:04:11:01/00:00:00:00:00:00,tha=00:00:00:00:00:00/00:00:00:00:00:00), packets:0, bytes:0, used:never, offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,1)
+ufid:163f5b5c-e18e-438d-9787-889421bda187, recirc_id(0x80000001),dp_hash(0x1006c/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6/0,tos=0/0,ttl=64/0,frag=no),tcp(src=5201/0,dst=51610/0),tcp_flags(0/0), packets:1043, bytes:70730, used:0.951s, flags:., offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:6c853297-052b-44af-924a-c8de774ab973, recirc_id(0x80000001),dp_hash(0xd0cadee2/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=1/0,tos=0/0,ttl=64/0,frag=no),icmp(type=8/0,code=0/0), packets:9, bytes:882, used:8.757s, offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:2c95cded-936b-4e2b-8a03-0f622a7d2f23, recirc_id(0x80000001),dp_hash(0x100ab/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=33:33:00:00:00:02/00:00:00:00:00:00),eth_type(0x86dd),ipv6(src=fe80::ff:fe04:1101/::,dst=ff02::2/::,label=0/0,proto=58/0,tclass=0/0,hlimit=255/0,frag=no),icmpv6(type=133/0,code=0/0), packets:1, bytes:70, used:4.154s, offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:089765bd-69e4-42fa-a656-e693a881130d, recirc_id(0x80000001),dp_hash(0x10003/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6/0,tos=0/0,ttl=64/0,frag=no),tcp(src=5201/0,dst=51636/0),tcp_flags(0/0), packets:898, bytes:60448, used:0.951s, flags:., offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:3491c0b7-fcd3-47d5-ac2b-7dac35f2608f, recirc_id(0x80000001),dp_hash(0x10014/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6/0,tos=0/0,ttl=64/0,frag=no),tcp(src=5201/0,dst=51620/0),tcp_flags(0/0), packets:870, bytes:57836, used:0.951s, flags:., offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:2968b54b-baf7-4a8c-94d7-d64000b1f441, recirc_id(0x80000001),dp_hash(0x1008a/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6/0,tos=0/0,ttl=64/0,frag=no),tcp(src=5201/0,dst=51602/0),tcp_flags(0/0), packets:958, bytes:63836, used:0.951s, flags:., offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:7a185696-058f-48e5-86d0-09d272444922, recirc_id(0x80000001),dp_hash(0x10067/0xf),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf0),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01/00:00:00:00:00:00,dst=02:00:00:04:11:02/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.7/0.0.0.0,dst=1.1.1.8/0.0.0.0,proto=6/0,tos=0/0,ttl=64/0,frag=no),tcp(src=5201/0,dst=51652/0),tcp_flags(0/0), packets:888, bytes:59304, used:0.951s, flags:., offloaded:yes, dp:doca, actions:pf0vf1, dp-extra-info:miniflow_bits(4,2)
+ufid:e4f83d90-1277-490d-aed9-743bd4fec747, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf1),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:02/00:00:00:00:00:00,dst=02:00:00:04:11:01/00:00:00:00:00:00),eth_type(0x0800),ipv4(src=1.1.1.8/0.0.0.0,dst=1.1.1.7/0.0.0.0,proto=1/0,tos=0/0,ttl=64/0,frag=no),icmp(type=0/0,code=0/0), packets:414281, bytes:625922390, used:0.951s, offloaded:yes, dp:doca, actions:pf0vf0, dp-extra-info:miniflow_bits(3,2)
+ufid:00ad0cba-1877-40f6-8763-60df707dd401, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf1),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:02/00:00:00:00:00:00,dst=33:33:ff:00:00:01/00:00:00:00:00:00),eth_type(0x86dd),ipv6(src=::/::,dst=ff02::1:ff00:1/::,label=0/0,proto=58/0,tclass=0/0,hlimit=255/0,frag=no),icmpv6(type=135/0,code=0/0),nd(target=2001:db8:0:f101::1/::,sll=00:00:00:00:00:00/00:00:00:00:00:00,tll=00:00:00:00:00:00/00:00:00:00:00:00), packets:5, bytes:446, used:4.154s, offloaded:yes, dp:doca, actions:pf0vf0, dp-extra-info:miniflow_bits(3,2)
+ufid:530cea10-ff52-4530-a751-9701da408cfd, recirc_id(0),dp_hash(0/0),skb_priority(0/0),nv_mp_pid(0/0),nv_mp_preferred(0/0),nv_mp_strict(0/0),in_port(pf0vf1),skb_mark(0/0),ct_state(0/0),ct_zone(0/0),ct_mark(0/0),ct_label(0/0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:02/00:00:00:00:00:00,dst=02:00:00:04:11:01/00:00:00:00:00:00),eth_type(0x0806),arp(sip=1.1.1.8/0.0.0.0,tip=1.1.1.7/0.0.0.0,op=2/0,sha=02:00:00:04:11:02/00:00:00:00:00:00,tha=02:00:00:04:11:01/00:00:00:00:00:00), packets:0, bytes:0, used:never, offloaded:yes, dp:doca, actions:pf0vf0, dp-extra-info:miniflow_bits(3,1)
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+runtime: 41s
+[0;32mTEST PASSED[0;0m

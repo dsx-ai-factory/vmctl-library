@@ -1,0 +1,21 @@
+{
+  "patches/gre-retire-fix/build-gre-retire-fix1.sh": "ad37af8952d164e05c09d1f5a6cda4c11eb2c60674e762d05231b82378f19079",
+  "patches/gre-retire-fix/encapsulation.go.snapshot": "63473d0df07f9d5eeb6595d57e0526adbf2c1c3dba5534f58adc2730e9693944",
+  "patches/gre-retire-fix/gre-retire-after.log": "a21b2f0deda5389bd86a40f95ccf8eaa79a7f2d96b63032cab792c3aa99a3de0",
+  "patches/gre-retire-fix/gre-retire-before-final-test.json": "919bc533cf6c26ac582fd0194352777c1611b9c525cfab8e05272875b481ac97",
+  "patches/gre-retire-fix/gre-retire-before-final-test.log": "20a88b9d2b8e1a663d6433dbf13e729d7713831ffc373aeb2b7a85ca165312c4",
+  "patches/gre-retire-fix/gre-retire-before.log": "589880ef2ef6f1e18d96dc3c9ff2365e6cb458c98d6f0b2da830a0d50d8b5916",
+  "patches/gre-retire-fix/gre-retire-fix1-build/build.log": "a96911dd7c412137df13cf23eeed1b160f2c21da1d8043d390f76517b8a388f2",
+  "patches/gre-retire-fix/gre-retire-fix1-build/cx9.log": "d38c2cae9b1995cb386d6a88dd254fb4e2006f834655870dfa5705e8888eac73",
+  "patches/gre-retire-fix/gre-retire-fix1-build/focused.log": "dea759f75153423847b8cd1614eb0b650cef6a99b540de7a295eaa61befc009b",
+  "patches/gre-retire-fix/gre-retire-fix1-build/race.log": "658cd072ec339b2b5d4482e7974635bc5cb759370ee8e9f79cc98bf64532b5a9",
+  "patches/gre-retire-fix/gre-retire-fix1-update/after.json": "155bac803239f7314f6b3de343bb62cb327b70b5402d442b051dd338494f76e9",
+  "patches/gre-retire-fix/gre-retire-fix1-update/before.json": "2c83b2471d6a448f407f3db9b4d753f7440a1e9510b9a55b8f9ed04367a3fdbd",
+  "patches/gre-retire-fix/gre-retire-fix1-update/result.json": "3acfa7dff859639d4fd8b63133f064f40ab8423788a9279aa91e225fbc857115",
+  "patches/gre-retire-fix/gre-retire-fix1-update/stack-update.log": "ea106664cd457277a3ec914c24d2b4b0bdd166796b6ed4d2fb0c752f3a66f6c3",
+  "patches/gre-retire-fix/gre-retire-fix1-update/suite-a-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-retire-fix/gre-retire-fix1-update/suite-b-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-retire-fix/gre-retire-fix1-update/suite.yaml": "19bcd19d991099feddb60a657ba95790195bc821963dbd23ccfcb7b78e3c406b",
+  "patches/gre-retire-fix/hws_gre_retire_test.go.snapshot": "6fe8e86882b99483a7cd2cf350e41e03b36964839fbd31f3b53ddd4f7561eacc",
+  "patches/gre-retire-fix/hws_stc.go.snapshot": "eb629a0905fb27cb655f0e2d1da9cde4d7a2176a912a99994131fde4b9f70eac"
+}

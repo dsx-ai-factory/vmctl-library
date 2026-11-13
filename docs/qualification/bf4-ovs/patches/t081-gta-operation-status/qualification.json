@@ -1,0 +1,38 @@
+{
+  "status": "queue_poisoning_fixed_cleanup_open",
+  "full_T081_fix_claimed": false,
+  "commit_sha": null,
+  "provider_unchanged": true,
+  "test_sources_unchanged": true,
+  "candidate_digest": "sha256:97e36a3bd1a531f15adc555deaccc8653d25f8444215f569eed17ac01d4e95bc",
+  "target": "Return a normal request CQE with byte_count0x80000002 for a valid missing-match deactivate. Preserve fatal errors for invalid descriptors, ownership and PD. Missing deletes are still failures; no fabricated success or duplicate reference counts.",
+  "operation_status_reference": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/torvalds/linux/+/c7decec2f2d2ab0366567f9e30c0e1418cece43f/drivers/net/ethernet/mellanox/mlx5/core/steering/hws/send.c",
+  "checks_passed": [
+    "Go race tests: model/hws/ethernet",
+    "ConnectX9 model tests",
+    "Go vet model"
+  ],
+  "initial_test_failure": "New CQ-DMA test initially expected the SQ to remain ready on a DMA fault, contrary to the existing event-dispatch contract. Corrected it to require an unconsumed WQE and fatal DMA state, then replay after normal SQ reset. Behavioral code unchanged by that correction.",
+  "remaining_question": "This candidate addresses fatal queue poisoning. It does not establish that a missing-match deletion should succeed on physical hardware, and may leave a nonfatal per-rule cleanup error.",
+  "original_raw_verdict": "pass",
+  "overall_acceptance": "fail",
+  "qualification_run_ids": [
+    "BF4-OVS-20261112-T081-STATUS",
+    "BF4-OVS-20261112-T081-STATUS-REPEAT"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261112-T028-AFTER-T081-STATUS",
+    "BF4-OVS-20261112-T079-AFTER-T081-STATUS"
+  ],
+  "per_run": {
+    "ping": "10/10",
+    "gta_validation_errors": 0,
+    "queue_depletion_timeouts": 0,
+    "delete_failure_callbacks": 3
+  },
+  "next_step": "Device-only investigation: establish hardware semantics of equal-tag ACTIVATE followed by repeated DEACTIVATE. Current valid missing-match delete returns normal DISABLE_FLOW_FAIL and no longer poisons SQ; three per-rule cleanup errors remain. Preserve unchanged provider/tests and strict access checks; do not fabricate success or add invented duplicate reference counts.",
+  "final_lab_package": "sha256:97e36a3bd1a531f15adc555deaccc8653d25f8444215f569eed17ac01d4e95bc",
+  "final_health": "patches/t081-gta-operation-status/final-health/identity-check.json",
+  "installed_provider_hashes": "patches/t081-gta-operation-status/final-health/provider-sha256.json",
+  "commit_recording": "Qualification predates the local fix commit. Commit linkage is maintained in the inventory; no post-commit runtime verification is claimed."
+}

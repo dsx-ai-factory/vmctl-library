@@ -11,6 +11,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/multiport"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcccontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/peerpacket"
@@ -19,6 +20,7 @@ import (
 )
 
 type Endpoint struct {
+	coordinatedPeer            *mpesw.Peer
 	statistics                 *statistics.Collection
 	stats                      *statistics.Counters
 	multiport                  [4]*multiport.Wire
@@ -107,6 +109,9 @@ func (e *Endpoint) challenge() {
 	e.pending = &m
 }
 func (e *Endpoint) Reset() {
+	if e.coordinatedPeer != nil {
+		e.coordinatedPeer.Reset()
+	}
 	for _, w := range e.multiport {
 		if w != nil {
 			w.Reset()
@@ -148,6 +153,8 @@ func (e *Endpoint) Poll() error {
 	role := e.peerPort(e.manager, e.plane)
 	e.members = device.AppendPeers(e.peers, e.members[:0])
 	e.multiportMembership()
+	e.coordinatedMembership()
+	defer e.pollCoordinated()
 	defer e.pollMultiport()
 	e.pccMembership()
 	defer e.pollPCC()
@@ -189,6 +196,10 @@ func (e *Endpoint) Poll() error {
 		if !ok {
 			exhausted = false
 			break
+		}
+		if e.coordinatedPeer != nil && e.coordinatedPeer.Receive(string(packet.From), packet.Data) {
+			device.ReleasePacketConsume(packet.Data)
+			continue
 		}
 		if e.receivePCC(string(packet.From), packet.Data) {
 			device.ReleasePacketConsume(packet.Data)

@@ -1,0 +1,27 @@
+{
+  "base_archive": "gre-ipv6-fix1-source.tar",
+  "base_archive_sha256": "94c4a6406180cef775d6a70f9183e064e176cd17e5eeffd3f5ee68eb9ba51431",
+  "base_device_digest": "sha256:d9c56fac330b399924675a0167a270fbe3ae11354e3e13af941ae06687119dfa",
+  "purpose": "Temporary ARP ingress, TX steering, FDB walk and delivery trace; not a proposed fix.",
+  "changed_paths": [
+    "deps/mlx5/model/managed_forward.go",
+    "deps/mlx5/model/packet.go",
+    "go.mod"
+  ],
+  "changed_file_hashes": {
+    "deps/mlx5/model/managed_forward.go": {
+      "before": "3838b9e6250ef1cca16dfc1bae358ac757dddd0809c436099072d6945b952279",
+      "after": "e5f9f62b8528955475e40719fe5a747a7040da15e06c3fd26eb9a8449eef98fa"
+    },
+    "deps/mlx5/model/packet.go": {
+      "before": "41773813797dc77c19d890f728d994cf2d5bcf8759a5e83ae8f9392166b11c5f",
+      "after": "899f352e7b5af026b08b02a3403215b1350958de752ca36d5c4828ec852ba682"
+    },
+    "go.mod": {
+      "before": "f73fb7748210a0ef009910553da0c6c779ca8a5567cd135b6d98c8d0ae6f4594",
+      "after": "ff3c0d03e7ae39add50737974a3149a9e74a667b3cd4b0d35c3e0fce5a84c273"
+    }
+  },
+  "diagnostic_archive_sha256": "50d4b52460d767f7255cee21dfab82ec7f6c8e920e428c6c4da538c9eeae8ff5",
+  "diagnostic_package_digest": "sha256:854579448ddd821d326630e7f80a9d29203f14045bff259321283fbfe62c1232"
+}

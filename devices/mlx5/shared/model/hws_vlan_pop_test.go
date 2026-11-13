@@ -38,8 +38,12 @@ func TestHWSVLANPopThroughGTAAndReceiveDMA(t *testing.T) {
 		if out[35] != 8 || out[51] != 2*tags {
 			t.Fatal("descriptor was not retained")
 		}
-		// An active rule pins its exact STC, including an otherwise valid pop.
-		ownerStatus(t, m, 0xa01, in, 16, 6)
+		// Reapplying an identical descriptor is harmless, but a different
+		// inline edit remains pinned by the active rule.
+		mustCommand(t, m, 0xa01, in)
+		changed := stcModify(0, stc, 2, 8, 5, 0x70020000|uint32(3-tags)*2)
+		changed[32] = 2
+		ownerStatus(t, m, 0xa01, changed, 16, 6)
 	}
 }
 

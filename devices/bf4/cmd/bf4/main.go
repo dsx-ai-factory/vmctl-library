@@ -10,6 +10,7 @@ import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functionpeer"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/optionrom"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/profiling"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/rdmafault"
@@ -208,14 +209,38 @@ func setup(s *native.Setup) error {
 
 	if control != nil && manager && planes == "2" {
 		control.EnablePCC(m.AccessSiblingPCC)
-		sibling, err := control.EnableMultiportUplink(m.ReceiveMultiportUplink)
+	}
+	multiport := control != nil && manager && planes == "2" && eswitch == "true"
+	if multiport {
+		if err := control.EnableMultiportChannel(m.ReceiveMultiport); err != nil {
+			return err
+		}
+		if err := m.ConfigureMultiportForwarding(control); err != nil {
+			return err
+		}
+		mode, err := control.ConfigureMultiportMode(func(native bool) byte {
+			if !native {
+				return 3
+			}
+			return m.SetMultiportForwarding(true)
+		}, func() { m.SetMultiportForwarding(false) })
 		if err != nil {
 			return err
 		}
-		if err := m.ConfigureMultiportUplink(2+2*uint16(plane^1), sibling); err != nil {
+		vportMode, err := control.ConfigureMultiportVportMode(func(token uint64) byte { return m.SetMultiportVportLAG(true, token) }, func() { m.SetMultiportVportLAG(false, 0) })
+		if err != nil {
+			return err
+		}
+		if plane == 0 {
+			if err := m.ConfigureMultiportControl(mpesw.NewSharedBackend(mode, vportMode)); err != nil {
+				return err
+			}
+		}
+		if err := m.ConfigureMultiportDriver(); err != nil {
 			return err
 		}
 	}
+
 	gateway.AccessRegister = func(id uint16, write bool, payload []byte) byte {
 		if id == dpa.PPCCRegister && plane == 1 && control != nil && m.CanForwardPCC() {
 			return control.AccessPCC(write, payload)
@@ -231,6 +256,9 @@ func setup(s *native.Setup) error {
 	m.Trace = func(op, mod uint16, in []byte, outSize int, status byte) {
 		if status != 0 || op >= 0x500 && op <= 0x50e || op == 0x200 || op == 0x761 {
 			log.Printf("bf4 command op=%x mod=%x in=%d out=%d status=%x request=%x", op, mod, len(in), outSize, status, in[:min(len(in), 384)])
+			if op == 0x936 && len(in) >= 840 && status != 0 {
+				log.Printf("bf4 rejected FTE destinations=%x", in[832:min(len(in), 960)])
+			}
 			if op == 0x755 && len(in) >= 508 && status != 0 {
 				log.Printf("bf4 rejected vport identity selector=%x permanent_mac=%x", in[12:16], in[502:508])
 			}
@@ -298,6 +326,12 @@ func setup(s *native.Setup) error {
 			if manager {
 				control.SetAdaptiveRetry(m.AdaptiveRetransmission())
 				control.SetTxWindow(m.TxWindow())
+			}
+			if multiport {
+				control.SetMultiportEnabled(m.MultiportAvailable())
+				if !control.PublishMultiportTargets(m.MultiportTargets()) {
+					return fmt.Errorf("BF4 multiport target inventory exceeds channel contract")
+				}
 			}
 			if err := control.Poll(); err != nil {
 				return err

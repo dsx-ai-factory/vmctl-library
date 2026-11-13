@@ -1,0 +1,29 @@
+{
+  "device_package_digest": "sha256:e04c36c1fcbd6e009133e925bb441093e97f57e141e7779ea37fae32cc9b70e0",
+  "device_source_commit": null,
+  "base_snapshot": "patches/gre-send-diagnostic-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013"
+  ],
+  "files": {
+    "devices/mlx5/shared/model/resource_trace.go": "10aaea6d4ccf7f3ab77fb3c6a4c5d7cc6306306631795c3fa6bbaefefcabb9d1",
+    "devices/mlx5/shared/model/packet.go": "50d8444bd731335fc815371d26e09b9db3bd1c3971bec888e93fd5b5f84f9664",
+    "devices/mlx5/shared/model/transmit_steering.go": "34465f81e7e2eeda82f943368a3c46021c84e8a2d2e91b463ba323c78e54b61a",
+    "devices/mlx5/shared/model/managed_forward.go": "7790ccda980d8a2b95f6d0a3ba5ca2565a97d159bda7f5426f4e8eea7de6fd7c"
+  },
+  "note": "Temporary GRE boundary tracing only, no packet semantics changed. First diagnostic failed allocation tests before deployment; v2 guards formatting behind ResourceTrace and passes shared race/CX9 model checks. Package includes unrelated local RDMA changes; no clean committed source claim.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-GRE-PATH-DIAG1"
+  ],
+  "regression_run_ids": []
+}

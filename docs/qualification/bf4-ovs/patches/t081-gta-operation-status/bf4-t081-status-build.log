@@ -1,0 +1,7 @@
+--- FAIL: TestHWSMissingDeactivateCompletionDMAIsRetryable (0.00s)
+    hws_gta_status_test.go:79: unpublished operation status consumed or poisoned the SQ
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	4.703s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	1.168s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet	1.096s
+FAIL

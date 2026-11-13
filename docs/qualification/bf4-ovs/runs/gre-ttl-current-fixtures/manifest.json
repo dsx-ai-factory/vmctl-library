@@ -1,0 +1,14 @@
+{
+  "runs/gre-ttl-current-fixtures/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/gre-ttl-current-fixtures/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/gre-ttl-current-fixtures/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/gre-ttl-current-fixtures/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/gre-ttl-current-fixtures/result.json": "94c4f9692d2994af5ab88816bd97cc603d8abdf7c2833a75388ef58b11cf6b45",
+  "runs/gre-ttl-current-fixtures/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/gre-ttl-current-fixtures/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/gre-ttl-current-fixtures/suite-a-dpu-device.log": "7dffd1f942a8e931f469f0734ee85a433cbf138197dc1f2e1312129057a558cd",
+  "runs/gre-ttl-current-fixtures/suite-a-dpu-ovs-live.log": "7bf837cd0fd57be92407d0762522db92589fd73892f67ec7c36fe8127e276829",
+  "runs/gre-ttl-current-fixtures/suite-b-dpu-device.log": "a03593f38f53f607c246e6061b0539b0ba23a45769566afb43778880c2fde417",
+  "runs/gre-ttl-current-fixtures/suite-b-dpu-ovs-live.log": "3702f89a07416ec5bd02fc8c18b6d7ffb2a2aa7b8d3cc880995db143317ab3bf",
+  "runs/gre-ttl-current-fixtures/test.log": "e5377d17da3e6aaf75ec6706796304bf93cd41d053da8d0293a2d72e22a0b6bc"
+}

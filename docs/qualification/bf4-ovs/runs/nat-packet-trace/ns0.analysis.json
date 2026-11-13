@@ -1,0 +1,135 @@
+{
+  "link_type": 1,
+  "stats": {
+    "packets": 1121
+  },
+  "flows": {
+    "in 1.1.1.8:57462->1.1.1.7:5201": {
+      "packets": 9,
+      "payload_bytes": 164,
+      "last_ms": 10250,
+      "syn": 1,
+      "ack": 8
+    },
+    "out 1.1.1.7:5201->1.1.1.8:57462": {
+      "packets": 8,
+      "payload_bytes": 4,
+      "last_ms": 10248,
+      "syn": 1,
+      "ack": 8,
+      "bad_tcp_checksum": 8,
+      "bad_tcp_checksum_small": 8,
+      "fin": 1
+    },
+    "in 1.1.1.8:57464->1.1.1.7:5201": {
+      "packets": 70,
+      "payload_bytes": 1181605,
+      "last_ms": 10250,
+      "syn": 1,
+      "ack": 69,
+      "bad_tcp_checksum": 62,
+      "large_packets": 62
+    },
+    "out 1.1.1.7:5201->1.1.1.8:57464": {
+      "packets": 45,
+      "payload_bytes": 0,
+      "last_ms": 10248,
+      "syn": 1,
+      "ack": 45,
+      "bad_tcp_checksum": 45,
+      "bad_tcp_checksum_small": 45,
+      "fin": 1
+    },
+    "in 1.1.1.8:57466->1.1.1.7:5201": {
+      "packets": 136,
+      "payload_bytes": 3432829,
+      "last_ms": 10250,
+      "syn": 1,
+      "ack": 135,
+      "bad_tcp_checksum": 126,
+      "large_packets": 126
+    },
+    "out 1.1.1.7:5201->1.1.1.8:57466": {
+      "packets": 92,
+      "payload_bytes": 0,
+      "last_ms": 10247,
+      "syn": 1,
+      "ack": 92,
+      "bad_tcp_checksum": 92,
+      "bad_tcp_checksum_small": 92,
+      "fin": 1
+    },
+    "in 1.1.1.8:57474->1.1.1.7:5201": {
+      "packets": 80,
+      "payload_bytes": 1201877,
+      "last_ms": 10250,
+      "syn": 1,
+      "ack": 79,
+      "bad_tcp_checksum": 73,
+      "large_packets": 73
+    },
+    "out 1.1.1.7:5201->1.1.1.8:57474": {
+      "packets": 62,
+      "payload_bytes": 0,
+      "last_ms": 10247,
+      "syn": 1,
+      "ack": 62,
+      "bad_tcp_checksum": 62,
+      "bad_tcp_checksum_small": 62,
+      "fin": 1
+    },
+    "in 1.1.1.8:57488->1.1.1.7:5201": {
+      "packets": 286,
+      "payload_bytes": 11511637,
+      "last_ms": 10250,
+      "syn": 1,
+      "ack": 285,
+      "bad_tcp_checksum": 273,
+      "large_packets": 273
+    },
+    "out 1.1.1.7:5201->1.1.1.8:57488": {
+      "packets": 163,
+      "payload_bytes": 0,
+      "last_ms": 10247,
+      "syn": 1,
+      "ack": 163,
+      "bad_tcp_checksum": 163,
+      "bad_tcp_checksum_small": 163,
+      "fin": 1
+    },
+    "in 1.1.1.8:57504->1.1.1.7:5201": {
+      "packets": 95,
+      "payload_bytes": 1988893,
+      "last_ms": 10250,
+      "syn": 1,
+      "ack": 94,
+      "bad_tcp_checksum": 90,
+      "large_packets": 90
+    },
+    "out 1.1.1.7:5201->1.1.1.8:57504": {
+      "packets": 75,
+      "payload_bytes": 0,
+      "last_ms": 10247,
+      "syn": 1,
+      "ack": 75,
+      "bad_tcp_checksum": 75,
+      "bad_tcp_checksum_small": 75,
+      "fin": 1
+    }
+  },
+  "seconds": {
+    "0": {
+      "in_packets": 670,
+      "in_payload": 19317005,
+      "out_packets": 439,
+      "out_payload": 4
+    },
+    "10": {
+      "out_packets": 6,
+      "out_payload": 0,
+      "in_packets": 6,
+      "in_payload": 0
+    }
+  },
+  "first_bad_received": []
+}

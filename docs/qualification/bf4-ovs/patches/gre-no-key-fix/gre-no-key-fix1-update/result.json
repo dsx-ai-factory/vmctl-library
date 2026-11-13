@@ -1,0 +1,6 @@
+{
+  "image": "localhost/bf4-ovs-suite:gre-no-key-fix1",
+  "stackExitCode": 0,
+  "errors": [],
+  "identitiesPreserved": true
+}

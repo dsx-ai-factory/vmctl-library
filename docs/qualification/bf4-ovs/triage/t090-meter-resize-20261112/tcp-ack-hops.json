@@ -1,0 +1,24 @@
+{
+  "0": {
+    "counts": {
+      "suite-a-ns0": 6776,
+      "suite-a-dpu-pf0": 6776,
+      "suite-b": 6776
+    },
+    "host_a_only_vs_wire": 0,
+    "wire_only_vs_host_a": 0,
+    "wire_only_vs_host_b": 0,
+    "host_b_only_vs_wire": 0
+  },
+  "1": {
+    "counts": {
+      "suite-a-ns1": 6323,
+      "suite-a-dpu-pf1": 6323,
+      "suite-b": 6323
+    },
+    "host_a_only_vs_wire": 0,
+    "wire_only_vs_host_a": 0,
+    "wire_only_vs_host_b": 0,
+    "host_b_only_vs_wire": 0
+  }
+}

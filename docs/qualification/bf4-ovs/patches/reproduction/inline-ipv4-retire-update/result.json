@@ -1,0 +1,6 @@
+{
+  "image": "localhost/bf4-ovs-suite:ipv4-retire-fix1",
+  "stackExitCode": 0,
+  "errors": [],
+  "identitiesPreserved": true
+}

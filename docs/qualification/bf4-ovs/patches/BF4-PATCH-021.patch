@@ -1,0 +1,718 @@
+--- a/devices/mlx5/shared/protocol/wire_layout.go
++++ b/devices/mlx5/shared/protocol/wire_layout.go
+@@ -43,6 +43,7 @@
+ 		"fdb_unified_en":      {0x1c2, 1},
+ 	}},
+ 	"cmd_hca_cap": {size: 256, fields: map[string]Field{
++		"query_match_sample_info":              {0x3, 1},
+ 		"alloc_flow_counter_pd":                {1, 1},
+ 		"flow_counter_access_aso":              {2, 1},
+ 		"flow_access_aso_opc_mod":              {8, 8},
+--- a/devices/mlx5/shared/model/eq.go
++++ b/devices/mlx5/shared/model/eq.go
+@@ -89,6 +89,7 @@
+ 	m.objects = make(map[resourceKey]*nicObject)
+ 	m.hwsLeaves = make(map[resourceKey]*hwsLeaf)
+ 	m.hwsArguments.Reset()
++	clear(m.geneveParsers)
+ 	m.activeRQT, m.activeSTCUsage = nil, nil
+ 	m.nextNICIDs = make(map[uint16]uint32)
+ 	m.pending = 0
+--- a/devices/mlx5/shared/model/model.go
++++ b/devices/mlx5/shared/model/model.go
+@@ -72,6 +72,8 @@
+ 	pendingSFs                               uint64
+ 	sfC0Pass                                 map[uint16]bool
+ 	hwsLeaves                                map[resourceKey]*hwsLeaf
++	geneveParsers                            map[uint32]*geneveParser
++	geneveParserNext                         uint32
+ 	hwsArguments                             hwsArgumentRanges
+ 	activeRQT                                usage.Index[*hwsEntry, uint32]
+ 	activeSTCUsage                           usage.Index[stcUse, stcTarget]
+--- a/devices/mlx5/shared/model/verbs.go
++++ b/devices/mlx5/shared/model/verbs.go
+@@ -51,6 +51,12 @@
+ 		return nil
+ 	}
+ 	if op == 0xa06 {
++		for _, parser := range m.geneveParsers {
++			if parser.owner == uid {
++				m.resourceFailure(out, 6)
++				return nil
++			}
++		}
+ 		if m.dpaProcesses != nil && m.dpaProcesses.HasOwner(uid) {
+ 			m.resourceFailure(out, 6)
+ 			return nil
+--- a/devices/mlx5/shared/model/shared_hws.go
++++ b/devices/mlx5/shared/model/shared_hws.go
+@@ -86,6 +86,7 @@
+ 	var context *[128]byte
+ 	var cache *hws.TagCache
+ 	if def != nil {
++		m.matchGeneveSample(def.owner, &match)
+ 		context = &def.context
+ 		cache = &def.tagPlans
+ 	}
+--- a/devices/mlx5/shared/model/commands.go
++++ b/devices/mlx5/shared/model/commands.go
+@@ -132,6 +132,12 @@
+ 	}
+ 	if opcode >= 0xa00 && opcode <= 0xa03 && modifier == dpa.MemoryObject {
+ 		return m.dpaMemoryCommand(input, output)
++	}
++	if opcode == 0xb13 {
++		return m.queryGeneveSample(input, output)
++	}
++	if opcode >= 0xa00 && opcode <= 0xa03 && modifier == geneveParserObject {
++		return m.geneveParserCommand(opcode, input, output)
+ 	}
+ 	if opcode >= 0xa00 && opcode <= 0xa03 && modifier == meterObjectType {
+ 		return m.meterCommand(opcode, input, output)
+@@ -439,6 +445,8 @@
+ 				supported := section(properties, "flow_table_prop_layout", sectionName)
+ 				if m.embedded {
+ 					set(supported, "flow_table_fields_supported", "metadata_reg_c_0", 1)
++					set(supported, "flow_table_fields_supported", "geneve_tlv_option_0_exist", 1)
++					set(supported, "flow_table_fields_supported", "geneve_tlv_option_0_data", 1)
+ 				}
+ 				for _, name := range []string{"outer_dmac", "outer_smac", "outer_ether_type", "outer_ip_version", "outer_first_prio", "outer_first_cfi", "outer_first_vid", "outer_sip", "outer_dip", "outer_frag", "outer_ip_protocol", "outer_ip_ecn", "outer_ip_dscp", "outer_udp_sport", "outer_udp_dport", "outer_tcp_sport", "outer_tcp_dport", "outer_tcp_flags"} {
+ 					set(supported, "flow_table_fields_supported", name, 1)
+@@ -567,7 +575,8 @@
+ 		"max_flow_counter_31_16": flowCounterLimit >> 16,
+ 		"alloc_flow_counter_pd":  1, "flow_counter_access_aso": 1, "flow_access_aso_opc_mod": uint64(flowCounterASOOpmod),
+ 		"wqe_based_flow_table_update_cap": 1, "match_definer_format_supported": uint64(1) << 61,
+-		"general_obj_types": uint64(1) << hwsARG, "log_max_num_header_modify_argument": hwsARGLog, "log_header_modify_argument_max_alloc": hwsARGLog,
++		"general_obj_types":       uint64(1)<<hwsARG | uint64(1)<<geneveParserObject,
++		"query_match_sample_info": 1, "flex_parser_protocols": 1 << 10, "max_geneve_tlv_options": 1, "max_geneve_tlv_option_data_len": 1, "flex_parser_id_geneve_tlv_option_0": 0, "log_max_num_header_modify_argument": hwsARGLog, "log_header_modify_argument_max_alloc": hwsARGLog,
+ 		"roce": 1, "rc": 1, "hca_cap_2": 1, "port_type": 1, "num_ports": 1, "log_max_eq": 8, "log_max_eq_sz": 15,
+ 		"log_max_pd": 6, "log_max_transport_domain": 6, "log_max_qp": 6,
+ 		"num_of_uars_per_page": 1,
+--- a/devices/mlx5/shared/hws/selector.go
++++ b/devices/mlx5/shared/hws/selector.go
+@@ -31,6 +31,9 @@
+ 		hl[79] = byte(getField(match[128:], parserL2IpProtocol)) // eth_l3_inner.protocol_next_header
+ 	}
+ 	copy(hl[388:400], match[400:412])
++	hl[133] = match[440]
++	copy(hl[564:568], match[432:436])
++	copy(hl[560:564], match[436:440])
+ 	copy(hl[624:627], match[504:507]) // Passive PLB classification metadata.
+ 
+ 	// OFED definer.h: registers.register_c_0 is byte592; source_gvmi
+@@ -178,6 +181,10 @@
+ 		return 0xff // eth_l4_outer.tcp_flags; neighboring integrity bits stay unsupported.
+ 	}
+ 	switch {
++	case src == 133:
++		return 3
++	case src >= 560 && src < 568:
++		return 0xff
+ 	case src >= 388 && src < 400 || src >= 624 && src < 627:
+ 		return 0xff
+ 	case src == 8 || src == 24:
+--- a/devices/mlx5/shared/hws/packet.go
++++ b/devices/mlx5/shared/hws/packet.go
+@@ -10,7 +10,7 @@
+ 	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
+ )
+ 
+-// DecapVXLAN removes one bounded VXLAN, option-free Geneve or GREv0 tunnel and copies its declared
++// DecapVXLAN removes one bounded VXLAN, bounded Geneve or GREv0 tunnel and copies its declared
+ // inner Ethernet frame. Invalid bounds/flags/fragmentation leave state intact.
+ func (p *Packet) DecapVXLAN(reparse bool, match *[512]byte) bool {
+ 	if len(p.Frame) > p.MaxFrame || p.MaxFrame < 14 {
+@@ -117,7 +117,10 @@
+ 	parsed := packetMatch(p.Frame)
+ 	copy(match[:64], parsed[:64])
+ 	copy(match[128:192], parsed[128:192])
+-	copy(match[400:412], parsed[400:412])
++	copy(match[400:425], parsed[400:425])
++	clear(match[432:441])
++	setField(match[64:], parserMiscGeneveExist, 0)
++	setField(match[256:], parserMisc3GeneveData, 0)
+ 	for _, f := range []wireField{parserMiscGreProtocol, parserMiscGreKPresent, parserMiscGreKey} {
+ 		setField(match[64:], f, getField(parsed[64:], f))
+ 	}
+--- a/devices/mlx5/shared/hws/tag_plan.go
++++ b/devices/mlx5/shared/hws/tag_plan.go
+@@ -101,6 +101,10 @@
+ 		case src >= 117 && src < 120:
+ 			op.kind = tagCopy
+ 			op.src = 65 + src - 117
++		case src >= 564 && src < 568:
++			op.kind, op.src = tagCopy, 432+src-564
++		case src >= 560 && src < 564:
++			op.kind, op.src = tagCopy, 436+src-560
+ 		case src >= 388 && src < 400:
+ 			op.kind, op.src = tagCopy, 400+src-388
+ 		case src >= 624 && src < 627:
+@@ -181,6 +185,8 @@
+ 		case tagDerived:
+ 			var v byte
+ 			switch src {
++			case 133:
++				v = match[440]
+ 			case 10, 11, 26, 27:
+ 				at := 0
+ 				if src >= 16 {
+@@ -324,3 +330,18 @@
+ 	}
+ 	return
+ }
++
++// UsesGeneveSample identifies the bounded parser0 data/validity selectors.
++func UsesGeneveSample(ctx *[128]byte, format byte, sample byte) bool {
++	if ctx == nil || format != 4 && format != 5 {
++		return false
++	}
++	p := compileTagPlan(*ctx, format)
++	for _, op := range p.ops {
++		start := 432 + 4*int(sample)
++		if op.kind == tagCopy && op.src < start+4 && op.src+op.size > start || op.kind == tagDerived && op.src == 133 && op.mask&(1<<sample) != 0 {
++			return true
++		}
++	}
++	return false
++}
+--- a/devices/mlx5/shared/hws/parser_fields.go
++++ b/devices/mlx5/shared/hws/parser_fields.go
+@@ -5,6 +5,8 @@
+ 
+ // Resolve fixed parser fields once; packet processing does not hash field names.
+ var (
++	parserMiscGeneveExist     = field("fte_match_set_misc", "geneve_tlv_option_0_exist")
++	parserMisc3GeneveData     = field("fte_match_set_misc3", "geneve_tlv_option_0_data")
+ 	parserMiscGreProtocol     = field("fte_match_set_misc", "gre_protocol")
+ 	parserMiscGreKPresent     = field("fte_match_set_misc", "gre_k_present")
+ 	parserMiscGreKey          = field("fte_match_set_misc", "gre_key")
+--- a/devices/mlx5/shared/ethernet/rss.go
++++ b/devices/mlx5/shared/ethernet/rss.go
+@@ -42,6 +42,10 @@
+ 	} else if TunnelEthernet(frame) != nil {
+ 		_, _, udp, _, _ := BoundedIP(frame)
+ 		copy(match[400:408], frame[udp+8:udp+16])
++		if binary.BigEndian.Uint16(frame[udp+2:]) == 6081 && frame[udp+8] == 2 {
++			copy(match[416:424], frame[udp+16:udp+24])
++			match[424] = 1
++		}
+ 		if VxlanEthernet(frame) != nil {
+ 			wire.SetField(match[64:], parserMiscVxlanVni, uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
+ 		}
+@@ -169,7 +173,7 @@
+ 	return validatedInnerIP(VxlanEthernet(frame))
+ }
+ 
+-// TunnelEthernet recognizes bounded VXLAN, option-free Geneve and GREv0
++// TunnelEthernet recognizes bounded VXLAN, Geneve with zero or one4-byte-data option and GREv0
+ // Ethernet forms. Unsupported options never expose a guessed inner offset.
+ func TunnelEthernet(frame []byte) []byte {
+ 	if inner := GREEthernet(frame); inner != nil {
+@@ -187,10 +191,19 @@
+ 		return nil
+ 	}
+ 	h := frame[udp+8 : udp+16]
+-	if h[0] != 0 || h[1] != 0 || binary.BigEndian.Uint16(h[2:]) != 0x6558 || h[7] != 0 {
+-		return nil
+-	}
+-	inner := frame[udp+16 : udp+n]
++	offset := 16
++	if h[0] == 2 {
++		if n < 38 || h[1] != (frame[udp+18]&0x80)>>1 || frame[udp+19] != 1 {
++			return nil
++		}
++		offset = 24
++	} else if h[0] != 0 || h[1] != 0 {
++		return nil
++	}
++	if binary.BigEndian.Uint16(h[2:]) != 0x6558 || h[7] != 0 {
++		return nil
++	}
++	inner := frame[udp+offset : udp+n]
+ 	for at := 12; ; at += 4 {
+ 		kind := binary.BigEndian.Uint16(inner[at : at+2])
+ 		if kind != 0x8100 && kind != 0x88a8 {
+--- /dev/null
++++ b/devices/mlx5/shared/model/geneve_parser.go
+@@ -0,0 +1,170 @@
++// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
++// SPDX-License-Identifier: Apache-2.0
++package model
++
++import (
++	"encoding/binary"
++	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws"
++)
++
++const geneveParserObject = 0xb
++
++// The bounded profile samples the header and one data DWORD of one class/type.
++// Explicit offsets, class-ignore, modification and multi-option profiles are absent.
++type geneveParser struct {
++	owner        uint16
++	id           uint32
++	class        uint16
++	kind         byte
++	word, sample byte
++}
++
++func (m *Model) geneveParserCommand(op uint16, in, out []byte) error {
++	if len(in) < 16 {
++		m.resourceFailure(out, 0x50)
++		return nil
++	}
++	if len(out) < 16 {
++		m.resourceFailure(out, 0x51)
++		return nil
++	}
++	if !m.initialized {
++		m.resourceFailure(out, 4)
++		return nil
++	}
++	uid, owned := m.steeringOwner(in)
++	if !owned || !allZero(in[4:6]) || binary.BigEndian.Uint16(in[6:]) != geneveParserObject || !allZero(in[12:16]) {
++		m.resourceFailure(out, 3)
++		return nil
++	}
++	id := binary.BigEndian.Uint32(in[8:])
++	if op == 0xa00 {
++		if len(in) != 80 {
++			m.resourceFailure(out, 0x50)
++			return nil
++		}
++		// Public mlx5_ifc_geneve_tlv_option_bits follows the16-byte general header.
++		if id != 0 || !allZero(in[16:28]) || in[31] > 1 || !allZero(in[32:]) {
++			m.resourceFailure(out, 3)
++			return nil
++		}
++		sample := byte(0)
++		for _, p := range m.geneveParsers {
++			if p.owner != uid || p.class != binary.BigEndian.Uint16(in[28:]) || p.kind != in[30] || p.word == in[31] {
++				m.resourceFailure(out, 0xf)
++				return nil
++			}
++			sample = 1 - p.sample
++		}
++		if len(m.geneveParsers) >= 2 {
++			m.resourceFailure(out, 0xf)
++			return nil
++		}
++		if m.geneveParsers == nil {
++			m.geneveParsers = make(map[uint32]*geneveParser)
++		}
++		m.geneveParserNext++
++		if m.geneveParserNext == 0 {
++			m.geneveParserNext++
++		}
++		m.geneveParsers[m.geneveParserNext] = &geneveParser{owner: uid, id: m.geneveParserNext, class: binary.BigEndian.Uint16(in[28:]), kind: in[30], word: in[31], sample: sample}
++		binary.BigEndian.PutUint32(out[8:], m.geneveParserNext)
++		return nil
++	}
++	if len(in) != 16 {
++		m.resourceFailure(out, 0x50)
++		return nil
++	}
++	p := m.geneveParsers[id]
++	if p == nil || id != p.id {
++		m.resourceFailure(out, 5)
++		return nil
++	}
++	if p.owner != uid {
++		m.resourceFailure(out, 3)
++		return nil
++	}
++	switch op {
++	case 0xa02:
++		if len(out) < 80 {
++			m.resourceFailure(out, 0x51)
++			return nil
++		}
++		clear(out[16:])
++		binary.BigEndian.PutUint32(out[8:], id)
++		out[26] = 0x80 // sample_id_valid; the owned object names one of two fixed slots.
++		binary.BigEndian.PutUint16(out[28:], p.class)
++		out[30], out[31] = p.kind, p.word
++		binary.BigEndian.PutUint32(out[32:], uint32(p.sample))
++	case 0xa03:
++		if m.geneveParserReferenced(uid, p.sample) {
++			m.resourceFailure(out, 6)
++			return nil
++		}
++		delete(m.geneveParsers, id)
++	default:
++		m.resourceFailure(out, 2)
++	}
++	return nil
++}
++
++func (m *Model) queryGeneveSample(in, out []byte) error {
++	if len(in) != 64 {
++		m.resourceFailure(out, 0x50)
++		return nil
++	}
++	if len(out) < 32 {
++		m.resourceFailure(out, 0x51)
++		return nil
++	}
++	if !m.initialized {
++		m.resourceFailure(out, 4)
++		return nil
++	}
++	_, owned := m.steeringOwner(in)
++	if !owned || !allZero(in[4:20]) || binary.BigEndian.Uint32(in[20:]) > 1 || !allZero(in[24:]) {
++		m.resourceFailure(out, 3)
++		return nil
++	}
++	// The two samples have static read-only mappings, available before creation.
++	// definer.h: parser0/1 DW141/140; oks1 bits16/17 of DW33.
++	clear(out[16:])
++	sample := byte(binary.BigEndian.Uint32(in[20:]))
++	out[18], out[19], out[20] = 33, 141-sample, 16+sample
++	return nil
++}
++
++func (m *Model) geneveParserReferenced(uid uint16, sample byte) bool {
++	for key, rtc := range m.hwsLeaves {
++		if key.kind != hwsRTC || rtc.owner != uid || len(rtc.entries) == 0 && len(rtc.indexed) == 0 {
++			continue
++		}
++		def := m.rtcDefiner(uid, binary.BigEndian.Uint32(rtc.context[28:32]))
++		if def != nil && hws.UsesGeneveSample(&def.context, rtc.context[24], sample) {
++			return true
++		}
++	}
++	return false
++}
++
++func (m *Model) matchGeneveSample(uid uint16, match *[512]byte) {
++	// Raw option bytes are set only by bounded wire parsing; programmed match
++	// parameters have no marker and retain the application's expected values.
++	if match[424] != 1 {
++		return
++	}
++	set(match[64:], "fte_match_set_misc", "geneve_tlv_option_0_exist", 0)
++	set(match[256:], "fte_match_set_misc3", "geneve_tlv_option_0_data", 0)
++	clear(match[432:441])
++	for _, p := range m.geneveParsers {
++		if p.owner != uid || binary.BigEndian.Uint16(match[416:]) != p.class || match[418] != p.kind {
++			continue
++		}
++		copy(match[432+4*int(p.sample):436+4*int(p.sample)], match[416+4*int(p.word):420+4*int(p.word)])
++		match[440] |= 1 << p.sample
++		if p.word == 1 {
++			set(match[64:], "fte_match_set_misc", "geneve_tlv_option_0_exist", 1)
++			set(match[256:], "fte_match_set_misc3", "geneve_tlv_option_0_data", uint64(binary.BigEndian.Uint32(match[420:])))
++		}
++	}
++}
+--- /dev/null
++++ b/devices/mlx5/shared/model/geneve_parser_test.go
+@@ -0,0 +1,238 @@
++// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
++// SPDX-License-Identifier: Apache-2.0
++package model
++
++import (
++	"encoding/binary"
++	"testing"
++)
++
++func geneveParserRequest(uid uint16) []byte {
++	in := hwsRequest(uid, 0xb, 0, 80)
++	in[28], in[29], in[30], in[31] = 0xff, 0xff, 0x80, 1
++	return in
++}
++
++func TestGeneveParserLifecycle(t *testing.T) {
++	m, _ := geneveTestManager(t)
++	uid := steeringUID(t, m)
++	other := steeringUID(t, m)
++	in := geneveParserRequest(uid)
++	id := mustCommand(t, m, 0xa00, in)
++	out := ownerStatus(t, m, 0xa02, hwsRequest(uid, 0xb, id, 16), 80, 0)
++	if out[26] != 0x80 || binary.BigEndian.Uint16(out[28:]) != 0xffff || out[30] != 0x80 || out[31] != 1 {
++		t.Fatalf("bad parser query %x", out)
++	}
++	ownerStatus(t, m, 0xa02, hwsRequest(other, 0xb, id, 16), 80, 3)
++	ownerStatus(t, m, 0xa03, hwsRequest(other, 0xb, id, 16), 16, 3)
++	ownerStatus(t, m, 0xa00, in, 16, 0xf)
++	req := steeringRequest(uid, 64)
++	sample := ownerStatus(t, m, 0xb13, req, 32, 0)
++	if sample[18] != 33 || sample[19] != 141 || sample[20] != 16 {
++		t.Fatalf("bad sample map %x", sample)
++	}
++	req[23] = 2
++	ownerStatus(t, m, 0xb13, req, 32, 3)
++	destroyUID := make([]byte, 16)
++	binary.BigEndian.PutUint16(destroyUID[10:], uid)
++	ownerStatus(t, m, 0xa06, destroyUID, 16, 6)
++	ownerStatus(t, m, 0xa03, hwsRequest(uid, 0xb, id, 16), 16, 0)
++	ownerStatus(t, m, 0xa02, hwsRequest(uid, 0xb, id, 16), 80, 5)
++	ownerStatus(t, m, 0xa06, destroyUID, 16, 0)
++	// Reset cannot leave an orphan parser or reuse a stale object ID.
++	next := mustCommand(t, m, 0xa00, geneveParserRequest(0))
++	m.resetResources()
++	m.enabled, m.initialized = true, true
++	ownerStatus(t, m, 0xa02, hwsRequest(0, 0xb, next, 16), 80, 5)
++	newer := mustCommand(t, m, 0xa00, geneveParserRequest(0))
++	if newer == next {
++		t.Fatal("reset reused stale parser ID")
++	}
++}
++
++func TestGeneveParserRejectsUnsupported(t *testing.T) {
++	for _, at := range []int{8, 12, 16, 24, 25, 26, 27, 31, 32, 79} {
++		m, _ := geneveTestManager(t)
++		in := geneveParserRequest(0)
++		in[at] ^= 0x80
++		ownerStatus(t, m, 0xa00, in, 16, 3)
++	}
++	m, _ := geneveTestManager(t)
++	for _, n := range []int{8, 15, 16, 79} {
++		ownerStatus(t, m, 0xa00, geneveParserRequest(0)[:min(n, 80)], 16, func() byte {
++			if n < 16 || n != 80 {
++				return 0x50
++			}
++			return 3
++		}())
++	}
++}
++
++func TestGeneveParserOwnedSampleAndPinning(t *testing.T) {
++	m, _ := geneveTestManager(t)
++	uid := steeringUID(t, m)
++	other := steeringUID(t, m)
++	id := mustCommand(t, m, 0xa00, geneveParserRequest(uid))
++	var ctx [128]byte
++	ctx[39] = 141
++	ctx[52] = 133
++	for i := 100; i < 104; i++ {
++		ctx[i] = 0xff
++	}
++	ctx[120] = 1
++	def := &hwsLeaf{owner: uid, context: ctx}
++	// Bounded wire parser stores the raw option header/data. Only this
++	// owner's registered class/type may publish parser0 data and validity.
++	inner := patternUDP(t)
++	header := []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0x45, 0, 0, 0, 0, 0, 0x40, 0, 64, 17, 0, 0, 7, 7, 7, 7, 7, 7, 7, 8, 0, 0, 0x17, 0xc1, 0, 0, 0, 0, 2, 0x40, 0x65, 0x58, 0, 0, 42, 0, 0xff, 0xff, 0x80, 1, 0, 0, 0x12, 0x34}
++	frame := append(header, inner...)
++	binary.BigEndian.PutUint16(frame[16:], uint16(len(frame)-14))
++	binary.BigEndian.PutUint16(frame[38:], uint16(len(frame)-34))
++	match := packetMatch(frame)
++	got, err := m.selectTagFormat(def, match, 4)
++	if err != nil || binary.BigEndian.Uint32(got[4:8]) != 0x1234 || got[24] != 1 {
++		t.Fatalf("owned sample tag%x error%v", got, err)
++	}
++	def.owner = other
++	got, err = m.selectTagFormat(def, match, 4)
++	if err != nil || got != [44]byte{} {
++		t.Fatalf("foreign parser matched%x %v", got, err)
++	}
++	def.owner = uid
++	for _, at := range []int{50, 51, 52} {
++		frame[at] ^= 1
++		got, err = m.selectTagFormat(def, packetMatch(frame), 4)
++		if err != nil || got != [44]byte{} {
++			t.Fatalf("wrong class/type byte%d matched%x %v", at, got, err)
++		}
++		frame[at] ^= 1
++	}
++	// A live RTC whose definer samples parser0 pins the registered parser.
++	m.hwsLeaves[resourceKey{hwsDefiner, 123}] = def
++	rtc := &hwsLeaf{owner: uid, entries: map[[44]byte]*hwsEntry{{}: {}}}
++	rtc.context[24] = 4
++	binary.BigEndian.PutUint32(rtc.context[28:], 123)
++	m.hwsLeaves[resourceKey{hwsRTC, 456}] = rtc
++	ownerStatus(t, m, 0xa03, hwsRequest(uid, 0xb, id, 16), 16, 6)
++	clear(rtc.entries)
++	ownerStatus(t, m, 0xa03, hwsRequest(uid, 0xb, id, 16), 16, 0)
++	got, err = m.selectTagFormat(def, match, 4)
++	if err != nil || got != [44]byte{} {
++		t.Fatalf("destroyed parser matched%x %v", got, err)
++	}
++}
++
++func geneveTestManager(t *testing.T) (*Model, *memory) {
++	m, mem := newTestModel(t)
++	m.ConfigureFunction(true, true, 9, nil)
++	m.ConfigureESwitchManager(true)
++	m.remoteAdmin = 2
++	m.enabled, m.initialized = true, true
++	m.setHostGate(true)
++	return m, mem
++}
++
++func TestGeneveParserCapabilities(t *testing.T) {
++	m, _ := geneveTestManager(t)
++	out := firmware(t, m, 0x100, make([]byte, 16), 4112)
++	if get(out[16:], "cmd_hca_cap", "query_match_sample_info") != 1 || get(out[16:], "cmd_hca_cap", "general_obj_types")&(1<<0xb) == 0 || get(out[16:], "cmd_hca_cap", "flex_parser_protocols")&(1<<10) == 0 || get(out[16:], "cmd_hca_cap", "max_geneve_tlv_options") != 1 || get(out[16:], "cmd_hca_cap", "max_geneve_tlv_option_data_len") != 1 {
++		t.Fatal("bounded parser discovery missing")
++	}
++	in := make([]byte, 16)
++	in[7] = 15
++	out = firmware(t, m, 0x100, in, 4112)
++	props := section(out[16:], "flow_table_nic_cap", "flow_table_properties_nic_receive")
++	if get(section(props, "flow_table_prop_layout", "ft_field_support"), "flow_table_fields_supported", "geneve_tlv_option_0_exist") != 1 {
++		t.Fatal("parser validity discovery missing")
++	}
++}
++
++func TestGeneveParserQueuedMatchingAndRetirement(t *testing.T) {
++	m, mem, link, sqn, oldRTC, table := gtaFixture(t)
++	parser := mustCommand(t, m, 0xa00, geneveParserRequest(0))
++	defIn := hwsRequest(0, hwsDefiner, 0, 144)
++	defIn[35] = 61
++	defIn[55] = 141
++	defIn[68] = 133
++	for i := 116; i < 120; i++ {
++		defIn[i] = 0xff
++	}
++	defIn[136] = 1
++	did := mustCommand(t, m, 0xa00, defIn)
++	rtcIn := hwsRequest(0, hwsRTC, 0, 144)
++	copy(rtcIn[16:], m.hwsLeaves[resourceKey{hwsRTC, oldRTC}].context[:])
++	binary.BigEndian.PutUint32(rtcIn[44:], did)
++	rtc := mustCommand(t, m, 0xa00, rtcIn)
++	mustCommand(t, m, 0x93c, rtcBind(0, table, 0, rtc))
++	gtaRoot(t, m, table)
++	frame := patternUDP(t)
++	w := gtaWQE(sqn, rtc, 0, false, frame)
++	clear(w[96:])
++	binary.BigEndian.PutUint32(w[100:], 0x1234)
++	w[120] = 1
++	postGTA(t, m, mem, sqn, w)
++	// Complete bounded Geneve wrapper with classffff/type80/data1234.
++	header := []byte{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0x45, 0, 0, 0, 0, 0, 0x40, 0, 64, 17, 0, 0, 7, 7, 7, 7, 7, 7, 7, 8, 0, 0, 0x17, 0xc1, 0, 0, 0, 0, 2, 0x40, 0x65, 0x58, 0, 0, 42, 0, 0xff, 0xff, 0x80, 1, 0, 0, 0x12, 0x34}
++	outer := append(header, frame...)
++	binary.BigEndian.PutUint16(outer[16:], uint16(len(outer)-14))
++	binary.BigEndian.PutUint16(outer[38:], uint16(len(outer)-34))
++	forward := func(want int) {
++		t.Helper()
++		if _, err := m.forwardHWSForTest(hostVport, outer); err != nil {
++			t.Fatal(err)
++		}
++		if len(link.tx) != want {
++			t.Fatalf("forwarded%d want%d", len(link.tx), want)
++		}
++	}
++	forward(1)
++	outer[57] ^= 1
++	forward(1)
++	outer[57] ^= 1
++	ownerStatus(t, m, 0xa03, hwsRequest(0, 0xb, parser, 16), 16, 6)
++	remove := gtaWQE(sqn, rtc, 2, true, frame)
++	clear(remove[96:])
++	binary.BigEndian.PutUint32(remove[100:], 0x1234)
++	remove[120] = 1
++	postGTA(t, m, mem, sqn, remove)
++	ownerStatus(t, m, 0xa03, hwsRequest(0, 0xb, parser, 16), 16, 0)
++	forward(1)
++}
++
++func TestGeneveParserHeaderAndDataSamplers(t *testing.T) {
++	m, _ := geneveTestManager(t)
++	head := geneveParserRequest(0)
++	head[31] = 0
++	h := mustCommand(t, m, 0xa00, head)
++	data := mustCommand(t, m, 0xa00, geneveParserRequest(0))
++	out := ownerStatus(t, m, 0xa02, hwsRequest(0, 0xb, data, 16), 80, 0)
++	if binary.BigEndian.Uint32(out[32:]) != 1 {
++		t.Fatal("second sample identity")
++	}
++	req := make([]byte, 64)
++	req[23] = 1
++	out = ownerStatus(t, m, 0xb13, req, 32, 0)
++	if out[18] != 33 || out[19] != 140 || out[20] != 17 {
++		t.Fatal("second sample mapping")
++	}
++	var match [512]byte
++	match[424] = 1
++	copy(match[416:], []byte{0xff, 0xff, 0x80, 1, 0, 0, 0x12, 0x34})
++	var ctx [128]byte
++	ctx[39], ctx[38], ctx[52] = 141, 140, 133
++	for i := 96; i < 104; i++ {
++		ctx[i] = 0xff
++	}
++	ctx[120] = 3
++	def := &hwsLeaf{context: ctx}
++	got, err := m.selectTagFormat(def, match, 4)
++	if err != nil || binary.BigEndian.Uint32(got[:4]) != 0x1234 || binary.BigEndian.Uint32(got[4:8]) != 0xffff8001 || got[24] != 3 {
++		t.Fatalf("header/data tag%x error%v", got, err)
++	}
++	ownerStatus(t, m, 0xa03, hwsRequest(0, 0xb, h, 16), 16, 0)
++	got, err = m.selectTagFormat(def, match, 4)
++	if err != nil || binary.BigEndian.Uint32(got[:4]) != 0x1234 || binary.BigEndian.Uint32(got[4:8]) != 0 || got[24] != 2 {
++		t.Fatalf("retained sample tag%x error%v", got, err)
++	}
++	ownerStatus(t, m, 0xa03, hwsRequest(0, 0xb, data, 16), 16, 0)
++}
+--- /dev/null
++++ b/devices/mlx5/shared/hws/geneve_receive_test.go
+@@ -0,0 +1,67 @@
++// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
++// SPDX-License-Identifier: Apache-2.0
++package hws
++
++import (
++	"bytes"
++	"encoding/binary"
++	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet"
++	"testing"
++)
++
++func TestGeneveTLVReceive(t *testing.T) {
++	inner := benchmarkUDPFrame(false)
++	p := Packet{Frame: bytes.Clone(inner), MaxFrame: 9700}
++	if !p.InsertHeader(&HeaderInsert{Arguments: geneveTLVTemplate(t), Size: 58}) {
++		t.Fatal("insert")
++	}
++	outer := bytes.Clone(p.Frame)
++	parsed := ethernet.PacketMatch(outer)
++	if !bytes.Equal(parsed[128:192], ethernetPacketOuter(inner)) {
++		t.Fatal("inner tuple missing")
++	}
++	var match [512]byte
++	match[212] = 42
++	if !p.DecapVXLAN(true, &match) || !bytes.Equal(p.Frame, inner) || match[212] != 42 {
++		t.Fatal("TLV decap or metadata")
++	}
++	if !allZero(match[400:425]) {
++		t.Fatal("decap retained stale raw tunnel metadata")
++	}
++	for _, at := range []int{20, 42, 43, 44, 49, 53} {
++		bad := bytes.Clone(outer)
++		bad[at] ^= 0xff
++		q := Packet{Frame: bad, MaxFrame: 9700}
++		before := bytes.Clone(bad)
++		if q.DecapVXLAN(true, &match) || q.Owned || !bytes.Equal(q.Frame, before) {
++			t.Fatalf("bad byte%d accepted or mutated", at)
++		}
++	}
++	for n := 0; n < len(outer); n++ {
++		bad := outer[:n]
++		if ethernet.TunnelEthernet(bad) != nil {
++			t.Fatalf("truncated%d accepted", n)
++		}
++	}
++	// Cached and legacy selectors must agree on both sample data and validity.
++	binary.BigEndian.PutUint32(parsed[432:], 0x1234)
++	parsed[440] = 1
++	var ctx [128]byte
++	ctx[39] = 141
++	ctx[52] = 133
++	for i := 100; i < 104; i++ {
++		ctx[i] = 0xff
++	}
++	ctx[120] = 1
++	gvmi := func(uint16) (uint16, bool) { return 0, true }
++	var cache TagCache
++	got, err := selectTagFormat(&ctx, parsed, 4, gvmi, &cache)
++	old, e := selectTagFormatLegacy(&ctx, parsed, 4, gvmi)
++	if err != nil || e != nil || got != old || binary.BigEndian.Uint32(got[4:8]) != 0x1234 || got[24] != 1 {
++		t.Fatalf("sample tags %x/%x errs%v/%v", got, old, err, e)
++	}
++}
++func ethernetPacketOuter(frame []byte) []byte {
++	parsed := ethernet.PacketMatchOuter(frame)
++	return parsed[:64]
++}

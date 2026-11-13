@@ -18,7 +18,7 @@ func InlinePacketSet(param []byte) ([8]byte, bool) {
 }
 func PacketSetField(f uint16) bool {
 	switch f {
-	case 1, 2, 4, 5, 8, 9, 0xa, 0xb, 0xc:
+	case 1, 2, 4, 5, 6, 8, 9, 0xa, 0xb, 0xc, 0x17:
 		return true
 	}
 	return false

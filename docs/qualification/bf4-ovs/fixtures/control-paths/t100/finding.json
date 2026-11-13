@@ -1,0 +1,33 @@
+{
+  "test_id": "BF4-OVS-T100",
+  "test": "test-ovs-dpdk-multiport-esw-inverse.sh",
+  "status": "functional_pass_throughput_exception",
+  "functional_test_fixed": true,
+  "raw_upstream_verdict": "fail",
+  "throughput_exception": true,
+  "qualification_run_id": "BF4-OVS-20261112-T100-CANDIDATE9-REPEAT",
+  "qualification_run_ids": [
+    "BF4-OVS-20261112-T100-CANDIDATE9",
+    "BF4-OVS-20261112-T100-CANDIDATE9-REPEAT"
+  ],
+  "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+  "device_source_commit": null,
+  "patch_ids": [
+    "BF4-PATCH-029",
+    "BF4-PATCH-030"
+  ],
+  "qualification_record": "fixtures/control-paths/qualifications/t100-full-functional.json",
+  "confirmed_observations": [
+    "Original T100 passes both pings with zero loss and both required2/2offload checks, twice.",
+    "Positive DOCA packet counters and completed positive traffic; raw FAIL only for throughput threshold.",
+    "T028/T079 original regressions PASS; upstream and fixture source audits match.",
+    "Final lab healthy; all VM identities/disks/resources preserved."
+  ],
+  "device_root_cause_confirmed": true,
+  "source_snapshot": "patches/t100-source-snapshot.json",
+  "raw_evidence": "runs/t100-candidate9-repeat",
+  "final_health": "fixtures/control-paths/t100/candidate9-final-health/baseline.json",
+  "implementation_progress": "fixtures/control-paths/t100/multiport-implementation/progress.json",
+  "next_step": "Review local BF4-PATCH-029 device and BF4-PATCH-030 fixture changes; commit only after separate current Git authorization. T100 functional qualification complete; throughput exception remains explicit.",
+  "historical_findings": "fixtures/control-paths/t100/finding-before-qualification.json"
+}

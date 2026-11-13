@@ -1,0 +1,20 @@
+{
+  "suite-a-ns0": {
+    "node": "suite-a",
+    "pid": 24488,
+    "path": "/tmp/t090-capture2-suite-a-ns0.pcap",
+    "log": "/tmp/t090-capture2-suite-a-ns0.pcap.log"
+  },
+  "suite-a-ns1": {
+    "node": "suite-a",
+    "pid": 24546,
+    "path": "/tmp/t090-capture2-suite-a-ns1.pcap",
+    "log": "/tmp/t090-capture2-suite-a-ns1.pcap.log"
+  },
+  "suite-b": {
+    "node": "suite-b",
+    "pid": 18362,
+    "path": "/tmp/t090-capture2-suite-b.pcap",
+    "log": "/tmp/t090-capture2-suite-b.pcap.log"
+  }
+}

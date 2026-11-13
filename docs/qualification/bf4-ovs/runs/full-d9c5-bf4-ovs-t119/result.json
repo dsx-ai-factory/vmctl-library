@@ -1,0 +1,41 @@
+{
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-vf-vf-resize.sh",
+  "status": "pass",
+  "acceptance": "pass",
+  "exitCode": 0,
+  "seconds": 46.3,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 43,
+    "positiveCounterFlows": 42
+  },
+  "errors": [],
+  "positiveRateSamples": [
+    106.0,
+    87.6,
+    104.0,
+    93.2,
+    96.1,
+    101.0,
+    94.1,
+    41.2,
+    97.4,
+    124.0,
+    178.0,
+    95.0,
+    45.9,
+    64.7,
+    97.5,
+    97.4
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/d9c56fac330b399924675a0167a270fbe3ae11354e3e13af941ae06687119dfa/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

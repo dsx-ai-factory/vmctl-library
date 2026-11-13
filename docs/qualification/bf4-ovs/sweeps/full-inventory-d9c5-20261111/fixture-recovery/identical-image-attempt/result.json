@@ -1,0 +1,9 @@
+{
+  "image": "localhost/bf4-ovs-suite:gre-ipv6-fix1",
+  "stackExitCode": 0,
+  "errors": [
+    "suite-a-dpu controller restore timed out",
+    "suite-b-dpu controller restore timed out"
+  ],
+  "identitiesPreserved": true
+}

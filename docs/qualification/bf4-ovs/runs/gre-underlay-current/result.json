@@ -1,0 +1,24 @@
+{
+  "name": "test-ovs-dpdk-ct-gre.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 39.0,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 0,
+    "positiveCounterFlows": 0
+  },
+  "errors": [
+    "ERROR: ping failed"
+  ],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

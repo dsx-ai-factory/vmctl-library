@@ -29,8 +29,9 @@ func TestKernelHWSHandoffToUserFDB(t *testing.T) {
 	if len(link.tx) != 1 || !bytes.Equal(link.tx[0], frame) {
 		t.Fatal("kernel HWS handoff did not forward real packet")
 	}
-	// Published GTA rules pin both the STC and its destination.
-	ownerStatus(t, m, 0xa01, stcModify(0, sid, 1, 0x83, 3, 0), 16, 6)
+	// A published terminal STC can change to DROP; the user table still
+	// has its own live entry/group until explicitly removed.
+	mustCommand(t, m, 0xa01, stcModify(0, sid, 1, 0x83, 3, 0))
 	assertDestroyReference(t, m, 0x931, destroy)
 	binary.BigEndian.PutUint32(mem.data[0x30000:], m.cqs[1].producer)
 	postGTA(t, m, mem, sq, gtaWQE(sq, rtc, 2, true, frame))

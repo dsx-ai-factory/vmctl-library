@@ -1,0 +1,40 @@
+{
+  "name": "test-ovs-dpdk-ct-geneve-tlv.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 41.7,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 8,
+    "positiveCounterFlows": 7
+  },
+  "errors": [
+    "ERROR: Number of filtered rules expected to be same as offloaded rules.",
+    "ERROR: Server traffic is 1, lower than limit 50",
+    "ERROR: Client traffic is 1, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.5,
+    0.88,
+    1.0,
+    0.88,
+    0.87,
+    0.82,
+    0.62,
+    1.0,
+    1.13,
+    0.75,
+    0.87,
+    0.87,
+    0.82
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

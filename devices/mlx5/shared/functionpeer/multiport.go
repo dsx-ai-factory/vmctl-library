@@ -29,7 +29,7 @@ func (e *Endpoint) EnableMultiportPeer(plane uint8, deliver func([]byte)) (*Sibl
 	if e.connectX9 {
 		limit = 4
 	}
-	if !e.manager || plane >= limit || plane == e.plane || e.multiport[plane] != nil || deliver == nil {
+	if e.coordinatedPeer != nil || !e.manager || plane >= limit || plane == e.plane || e.multiport[plane] != nil || deliver == nil {
 		return nil, fmt.Errorf("multiport uplink requires a distinct manager peer")
 	}
 	w, err := multiport.NewWire(deliver)

@@ -1,0 +1,25 @@
+{
+  "name": "test-ovs-dpdk-pre-ct-rewrite-tcp.sh",
+  "status": "pass",
+  "acceptance": "pass",
+  "exitCode": 0,
+  "seconds": 36.7,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 11,
+    "positiveCounterFlows": 9
+  },
+  "errors": [],
+  "positiveRateSamples": [
+    94.2,
+    93.9
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/a743b183f13e7c0d3f221b4f59b039e0593ca8baa2ab6e9cdf540d7786bdfe61/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

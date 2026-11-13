@@ -1,0 +1,39 @@
+{
+  "name": "test-ovs-dpdk-vlan-vxlan.sh",
+  "status": "fail",
+  "acceptance": "accepted_throughput_failure",
+  "exitCode": 1,
+  "seconds": 44.3,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 5,
+    "positiveCounterFlows": 4
+  },
+  "errors": [
+    "ERROR: Server traffic is 1, lower than limit 50",
+    "ERROR: Client traffic is 1, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.75,
+    0.75,
+    1.12,
+    0.87,
+    1.12,
+    0.92,
+    0.87,
+    0.87,
+    1.25,
+    0.75,
+    1.0,
+    0.95,
+    0.92
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

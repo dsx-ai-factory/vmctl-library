@@ -1,0 +1,18 @@
+--- FAIL: TestCapturedInlineDSCPRewrite (0.00s)
+    dscp_rewrite_test.go:17: mlx5 STC descriptor rejected: single SET/COPY operand or position
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	0.003s
+FAIL
+--- FAIL: TestDSCPSetPreservesECNAndChecksums (0.00s)
+    dscp_test.go:22: Cannot apply packet edit
+          action index: 0
+          system error:
+            Packet edit is invalid
+              field: IPv4 DSCP
+              condition: field access
+              expected: a writable field
+              actual: read-only field
+              system error: unsupported packet edit
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/docaflow	0.003s
+FAIL

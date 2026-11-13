@@ -1,0 +1,77 @@
+[
+  {
+    "timeNs": 1794428144469800327,
+    "captures": {
+      "rxq": {
+        "exitCode": 2,
+        "stdout": "",
+        "stderr": "please specify an existing datapath\novs-appctl: ovs-vswitchd: server returned an error\n"
+      },
+      "pmd": {
+        "exitCode": 0,
+        "stdout": "pmd thread numa_id 0 core_id 1:\n  packets received: 1670\n  packet recirculations: 1551\n  avg. datapath passes per packet: 1.93\n  phwol hits: 217\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 0\n  smc hits: 0\n  megaflow hits: 2995\n  avg. subtable lookups per megaflow hit: 3.20\n  miss with success upcall: 9\n  miss with failed upcall: 0\n  avg. packets per output batch: 3.82\n  idle cycles: 6860478912 (84.19%)\n  processing cycles: 1287852426 (15.81%)\n  avg cycles per packet: 4879240.32 (8148331338/1670)\n  avg processing cycles per packet: 771169.12 (1287852426/1670)\npmd thread numa_id 0 core_id 2:\n  packets received: 1615\n  packet recirculations: 1505\n  avg. datapath passes per packet: 1.93\n  phwol hits: 201\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 3\n  smc hits: 0\n  megaflow hits: 2910\n  avg. subtable lookups per megaflow hit: 2.38\n  miss with success upcall: 6\n  miss with failed upcall: 0\n  avg. packets per output batch: 3.36\n  idle cycles: 6843108006 (84.04%)\n  processing cycles: 1299821418 (15.96%)\n  avg cycles per packet: 5042061.56 (8142929424/1615)\n  avg processing cycles per packet: 804842.98 (1299821418/1615)\nmain thread:\n  packets received: 0\n  packet recirculations: 0\n  avg. datapath passes per packet: 0.00\n  phwol hits: 0\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 0\n  smc hits: 0\n  megaflow hits: 0\n  avg. subtable lookups per megaflow hit: 0.00\n  miss with success upcall: 0\n  miss with failed upcall: 0\n  avg. packets per output batch: 0.00\n",
+        "stderr": ""
+      },
+      "interfaces": {
+        "exitCode": 0,
+        "stdout": "{\"data\":[[\"br-phy\",\"internal\",[\"map\",[]],[\"map\",[[\"driver_name\",\"tun\"],[\"driver_version\",\"1.6\"],[\"firmware_version\",\"\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"false\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]],[\"pf0\",\"dpdk\",[\"map\",[[\"dpdk-devargs\",\"0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2\"],[\"n_rxq\",\"2\"]]],[\"map\",[[\"bus_info\",\"bus_name=pci, vendor_id=15b3, device_id=a2df\"],[\"driver_name\",\"mlx5_pci\"],[\"driver_version\",\"DPDK 26.03.0\"],[\"if_descr\",\"DPDK 26.03.0 mlx5_pci\"],[\"if_type\",\"6\"],[\"link_speed\",\"1Gbps\"],[\"max_hash_mac_addrs\",\"0\"],[\"max_mac_addrs\",\"128\"],[\"max_rx_pktlen\",\"1518\"],[\"max_rx_queues\",\"64\"],[\"max_tx_queues\",\"64\"],[\"max_vfs\",\"0\"],[\"max_vmdq_pools\",\"0\"],[\"min_rx_bufsize\",\"32\"],[\"n_rxq\",\"2\"],[\"n_txq\",\"3\"],[\"numa_id\",\"-1\"],[\"port_no\",\"0\"],[\"rx-steering\",\"rss\"],[\"rx_csum_offload\",\"true\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"true\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]],[\"pf0vf0\",\"dpdk\",[\"map\",[[\"dpdk-devargs\",\"0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]\"],[\"n_rxq\",\"2\"]]],[\"map\",[[\"bus_info\",\"bus_name=pci, vendor_id=15b3, device_id=a2df\"],[\"dpdk-vf-mac\",\"22:69:4b:9c:0e:47\"],[\"driver_name\",\"mlx5_pci\"],[\"driver_version\",\"DPDK 26.03.0\"],[\"if_descr\",\"DPDK 26.03.0 mlx5_pci\"],[\"if_type\",\"6\"],[\"link_speed\",\"1Gbps\"],[\"max_hash_mac_addrs\",\"0\"],[\"max_mac_addrs\",\"128\"],[\"max_rx_pktlen\",\"1518\"],[\"max_rx_queues\",\"64\"],[\"max_tx_queues\",\"64\"],[\"max_vfs\",\"0\"],[\"max_vmdq_pools\",\"0\"],[\"min_rx_bufsize\",\"32\"],[\"n_rxq\",\"2\"],[\"n_txq\",\"3\"],[\"numa_id\",\"-1\"],[\"port_no\",\"1\"],[\"rx-steering\",\"rss\"],[\"rx_csum_offload\",\"true\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"true\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]]],\"headings\":[\"name\",\"type\",\"options\",\"status\"]}\n",
+        "stderr": ""
+      },
+      "config": {
+        "exitCode": 0,
+        "stdout": "{doca-ct=\"true\", doca-ct-ipv6=\"false\", doca-init=\"true\", dpdk-max-memzones=\"50000\", flow-limit=\"128\", hw-offload=\"true\", hw-offload-ct-size=\"4096\", pmd-cpu-mask=\"0x6\"}\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "timeNs": 1794428145544501882,
+    "captures": {
+      "rxq": {
+        "exitCode": 2,
+        "stdout": "",
+        "stderr": "please specify an existing datapath\novs-appctl: ovs-vswitchd: server returned an error\n"
+      },
+      "pmd": {
+        "exitCode": 0,
+        "stdout": "pmd thread numa_id 0 core_id 1:\n  packets received: 4516\n  packet recirculations: 4393\n  avg. datapath passes per packet: 1.97\n  phwol hits: 3059\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 0\n  smc hits: 0\n  megaflow hits: 5841\n  avg. subtable lookups per megaflow hit: 2.58\n  miss with success upcall: 9\n  miss with failed upcall: 0\n  avg. packets per output batch: 1.90\n  idle cycles: 8364648893 (65.97%)\n  processing cycles: 4315299493 (34.03%)\n  avg cycles per packet: 2807783.08 (12679948386/4516)\n  avg processing cycles per packet: 955557.90 (4315299493/4516)\npmd thread numa_id 0 core_id 2:\n  packets received: 4335\n  packet recirculations: 4223\n  avg. datapath passes per packet: 1.97\n  phwol hits: 2920\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 3\n  smc hits: 0\n  megaflow hits: 5629\n  avg. subtable lookups per megaflow hit: 2.13\n  miss with success upcall: 6\n  miss with failed upcall: 0\n  avg. packets per output batch: 1.80\n  idle cycles: 8460565553 (66.76%)\n  processing cycles: 4212599875 (33.24%)\n  avg cycles per packet: 2923452.23 (12673165428/4335)\n  avg processing cycles per packet: 971764.68 (4212599875/4335)\nmain thread:\n  packets received: 0\n  packet recirculations: 0\n  avg. datapath passes per packet: 0.00\n  phwol hits: 0\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 0\n  smc hits: 0\n  megaflow hits: 0\n  avg. subtable lookups per megaflow hit: 0.00\n  miss with success upcall: 0\n  miss with failed upcall: 0\n  avg. packets per output batch: 0.00\n",
+        "stderr": ""
+      },
+      "interfaces": {
+        "exitCode": 0,
+        "stdout": "{\"data\":[[\"br-phy\",\"internal\",[\"map\",[]],[\"map\",[[\"driver_name\",\"tun\"],[\"driver_version\",\"1.6\"],[\"firmware_version\",\"\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"false\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]],[\"pf0\",\"dpdk\",[\"map\",[[\"dpdk-devargs\",\"0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2\"],[\"n_rxq\",\"2\"]]],[\"map\",[[\"bus_info\",\"bus_name=pci, vendor_id=15b3, device_id=a2df\"],[\"driver_name\",\"mlx5_pci\"],[\"driver_version\",\"DPDK 26.03.0\"],[\"if_descr\",\"DPDK 26.03.0 mlx5_pci\"],[\"if_type\",\"6\"],[\"link_speed\",\"1Gbps\"],[\"max_hash_mac_addrs\",\"0\"],[\"max_mac_addrs\",\"128\"],[\"max_rx_pktlen\",\"1518\"],[\"max_rx_queues\",\"64\"],[\"max_tx_queues\",\"64\"],[\"max_vfs\",\"0\"],[\"max_vmdq_pools\",\"0\"],[\"min_rx_bufsize\",\"32\"],[\"n_rxq\",\"2\"],[\"n_txq\",\"3\"],[\"numa_id\",\"-1\"],[\"port_no\",\"0\"],[\"rx-steering\",\"rss\"],[\"rx_csum_offload\",\"true\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"true\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]],[\"pf0vf0\",\"dpdk\",[\"map\",[[\"dpdk-devargs\",\"0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]\"],[\"n_rxq\",\"2\"]]],[\"map\",[[\"bus_info\",\"bus_name=pci, vendor_id=15b3, device_id=a2df\"],[\"dpdk-vf-mac\",\"22:69:4b:9c:0e:47\"],[\"driver_name\",\"mlx5_pci\"],[\"driver_version\",\"DPDK 26.03.0\"],[\"if_descr\",\"DPDK 26.03.0 mlx5_pci\"],[\"if_type\",\"6\"],[\"link_speed\",\"1Gbps\"],[\"max_hash_mac_addrs\",\"0\"],[\"max_mac_addrs\",\"128\"],[\"max_rx_pktlen\",\"1518\"],[\"max_rx_queues\",\"64\"],[\"max_tx_queues\",\"64\"],[\"max_vfs\",\"0\"],[\"max_vmdq_pools\",\"0\"],[\"min_rx_bufsize\",\"32\"],[\"n_rxq\",\"2\"],[\"n_txq\",\"3\"],[\"numa_id\",\"-1\"],[\"port_no\",\"1\"],[\"rx-steering\",\"rss\"],[\"rx_csum_offload\",\"true\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"true\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]]],\"headings\":[\"name\",\"type\",\"options\",\"status\"]}\n",
+        "stderr": ""
+      },
+      "config": {
+        "exitCode": 0,
+        "stdout": "{doca-ct=\"true\", doca-ct-ipv6=\"false\", doca-init=\"true\", dpdk-max-memzones=\"50000\", flow-limit=\"128\", hw-offload=\"true\", hw-offload-ct-size=\"4096\", pmd-cpu-mask=\"0x6\"}\n",
+        "stderr": ""
+      }
+    }
+  },
+  {
+    "timeNs": 1794428146625056308,
+    "captures": {
+      "rxq": {
+        "exitCode": 2,
+        "stdout": "",
+        "stderr": "please specify an existing datapath\novs-appctl: ovs-vswitchd: server returned an error\n"
+      },
+      "pmd": {
+        "exitCode": 0,
+        "stdout": "pmd thread numa_id 0 core_id 1:\n  packets received: 6788\n  packet recirculations: 6665\n  avg. datapath passes per packet: 1.98\n  phwol hits: 5331\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 0\n  smc hits: 0\n  megaflow hits: 8113\n  avg. subtable lookups per megaflow hit: 2.24\n  miss with success upcall: 9\n  miss with failed upcall: 0\n  avg. packets per output batch: 1.88\n  idle cycles: 9765532012 (56.73%)\n  processing cycles: 7447934720 (43.27%)\n  avg cycles per packet: 2535867.23 (17213466732/6788)\n  avg processing cycles per packet: 1097220.79 (7447934720/6788)\npmd thread numa_id 0 core_id 2:\n  packets received: 6487\n  packet recirculations: 6376\n  avg. datapath passes per packet: 1.98\n  phwol hits: 5072\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 3\n  smc hits: 0\n  megaflow hits: 7782\n  avg. subtable lookups per megaflow hit: 1.91\n  miss with success upcall: 6\n  miss with failed upcall: 0\n  avg. packets per output batch: 1.77\n  idle cycles: 10030120797 (58.29%)\n  processing cycles: 7177896561 (41.71%)\n  avg cycles per packet: 2652692.67 (17208017358/6487)\n  avg processing cycles per packet: 1106504.79 (7177896561/6487)\nmain thread:\n  packets received: 0\n  packet recirculations: 0\n  avg. datapath passes per packet: 0.00\n  phwol hits: 0\n  mfex opt hits: 0\n  simple match hits: 0\n  emc hits: 0\n  smc hits: 0\n  megaflow hits: 0\n  avg. subtable lookups per megaflow hit: 0.00\n  miss with success upcall: 0\n  miss with failed upcall: 0\n  avg. packets per output batch: 0.00\n",
+        "stderr": ""
+      },
+      "interfaces": {
+        "exitCode": 0,
+        "stdout": "{\"data\":[[\"br-phy\",\"internal\",[\"map\",[]],[\"map\",[[\"driver_name\",\"tun\"],[\"driver_version\",\"1.6\"],[\"firmware_version\",\"\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"false\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]],[\"pf0\",\"dpdk\",[\"map\",[[\"dpdk-devargs\",\"0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2\"],[\"n_rxq\",\"2\"]]],[\"map\",[[\"bus_info\",\"bus_name=pci, vendor_id=15b3, device_id=a2df\"],[\"driver_name\",\"mlx5_pci\"],[\"driver_version\",\"DPDK 26.03.0\"],[\"if_descr\",\"DPDK 26.03.0 mlx5_pci\"],[\"if_type\",\"6\"],[\"link_speed\",\"1Gbps\"],[\"max_hash_mac_addrs\",\"0\"],[\"max_mac_addrs\",\"128\"],[\"max_rx_pktlen\",\"1518\"],[\"max_rx_queues\",\"64\"],[\"max_tx_queues\",\"64\"],[\"max_vfs\",\"0\"],[\"max_vmdq_pools\",\"0\"],[\"min_rx_bufsize\",\"32\"],[\"n_rxq\",\"2\"],[\"n_txq\",\"3\"],[\"numa_id\",\"-1\"],[\"port_no\",\"0\"],[\"rx-steering\",\"rss\"],[\"rx_csum_offload\",\"true\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"true\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]],[\"pf0vf0\",\"dpdk\",[\"map\",[[\"dpdk-devargs\",\"0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]\"],[\"n_rxq\",\"2\"]]],[\"map\",[[\"bus_info\",\"bus_name=pci, vendor_id=15b3, device_id=a2df\"],[\"dpdk-vf-mac\",\"22:69:4b:9c:0e:47\"],[\"driver_name\",\"mlx5_pci\"],[\"driver_version\",\"DPDK 26.03.0\"],[\"if_descr\",\"DPDK 26.03.0 mlx5_pci\"],[\"if_type\",\"6\"],[\"link_speed\",\"1Gbps\"],[\"max_hash_mac_addrs\",\"0\"],[\"max_mac_addrs\",\"128\"],[\"max_rx_pktlen\",\"1518\"],[\"max_rx_queues\",\"64\"],[\"max_tx_queues\",\"64\"],[\"max_vfs\",\"0\"],[\"max_vmdq_pools\",\"0\"],[\"min_rx_bufsize\",\"32\"],[\"n_rxq\",\"2\"],[\"n_txq\",\"3\"],[\"numa_id\",\"-1\"],[\"port_no\",\"1\"],[\"rx-steering\",\"rss\"],[\"rx_csum_offload\",\"true\"],[\"tx_geneve_tso_offload\",\"false\"],[\"tx_ip_csum_offload\",\"true\"],[\"tx_out_ip_csum_offload\",\"false\"],[\"tx_out_udp_csum_offload\",\"false\"],[\"tx_sctp_csum_offload\",\"false\"],[\"tx_tcp_csum_offload\",\"true\"],[\"tx_tcp_seg_offload\",\"false\"],[\"tx_udp_csum_offload\",\"true\"],[\"tx_vxlan_tso_offload\",\"false\"]]]]],\"headings\":[\"name\",\"type\",\"options\",\"status\"]}\n",
+        "stderr": ""
+      },
+      "config": {
+        "exitCode": 0,
+        "stdout": "{doca-ct=\"true\", doca-ct-ipv6=\"false\", doca-init=\"true\", dpdk-max-memzones=\"50000\", flow-limit=\"128\", hw-offload=\"true\", hw-offload-ct-size=\"4096\", pmd-cpu-mask=\"0x6\"}\n",
+        "stderr": ""
+      }
+    }
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "patches/gre-no-key-fix/api.go.snapshot": "3496ac47a073eba126d9a8ab16342105263d59bb0bb3d5a71f05b55231ad6f79",
+  "patches/gre-no-key-fix/build-gre-no-key-fix1.sh": "6dc9ecff5fec8dda26103ce6986ab5d303e1deee0511b31b99f11443c15796c4",
+  "patches/gre-no-key-fix/encapsulation.go.snapshot": "97a3f5bd9a039641292702ab0120233f7909dc3d2b07e98ddc03ffcfc4facd3f",
+  "patches/gre-no-key-fix/gre-no-key-before.log": "dfd0fde395d008e5ff4242a098536c0f9ce95b76e91cc97bdfbf6f3dc512dc5c",
+  "patches/gre-no-key-fix/gre-no-key-fix1-build/build.log": "b91cd3e8c50f69a6b6ae5df74d229768b3cd7c9d60bac284f68aefa0b31a3c66",
+  "patches/gre-no-key-fix/gre-no-key-fix1-build/cx9.log": "d0b56c93f470c63423a833ee373dba1af9ef64f1a7982d823d7f53c211f25fad",
+  "patches/gre-no-key-fix/gre-no-key-fix1-build/focused.log": "dea759f75153423847b8cd1614eb0b650cef6a99b540de7a295eaa61befc009b",
+  "patches/gre-no-key-fix/gre-no-key-fix1-build/race.log": "0ef145f746787b3cd5b83d9d5e3caf64afe4e07a52cd1e03f37d165c5caad81c",
+  "patches/gre-no-key-fix/gre-no-key-fix1-update/after.json": "f7d6f3361b908640ce09df051a970d4993c8e560e1777004a36725e5a8a3cf87",
+  "patches/gre-no-key-fix/gre-no-key-fix1-update/before.json": "155bac803239f7314f6b3de343bb62cb327b70b5402d442b051dd338494f76e9",
+  "patches/gre-no-key-fix/gre-no-key-fix1-update/result.json": "67d5f0e312ce6636f5b9d4db4ae3ccf4baaabc751c16352d640f2763a5712c8b",
+  "patches/gre-no-key-fix/gre-no-key-fix1-update/stack-update.log": "ea106664cd457277a3ec914c24d2b4b0bdd166796b6ed4d2fb0c752f3a66f6c3",
+  "patches/gre-no-key-fix/gre-no-key-fix1-update/suite-a-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-no-key-fix/gre-no-key-fix1-update/suite-b-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-no-key-fix/gre-no-key-fix1-update/suite.yaml": "6f660295090faf5b09daee236212136e50b3023e35e4d692eb81c2d6e1a01d53",
+  "patches/gre-no-key-fix/gre_no_key_test.go.snapshot": "002d329cc1080229090ecba07c4d9185b42496d7db18c734ad14977c89001348",
+  "patches/gre-no-key-fix/hws_gre_retire_test.go.snapshot": "a4d4f4ab7efe66f09ca487107ffdd95f1c9c56266b9678909fd86f61b4285ef2",
+  "patches/gre-no-key-fix/hws_stc.go.snapshot": "4a30e771b20ea5cbfb005bcd6c1b26af9ca2aa144c259dea8437744d782e251d",
+  "patches/gre-no-key-fix/regression-before.json": "5976c6dffa26e4700f9081e02921451e8a0bbb5b347b4aaac96ea3af2dae0b2b"
+}

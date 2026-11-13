@@ -1,0 +1,22 @@
+{
+  "name": "test-ovs-dpdk-ct-udp.sh",
+  "status": "pass",
+  "acceptance": "pass",
+  "exitCode": 0,
+  "seconds": 43.5,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 8,
+    "positiveCounterFlows": 7
+  },
+  "errors": [],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/51e2bdb06b2ac9cdd74394d3ebc5d811c11f3cd5852bb204f9cecb546f22565c/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

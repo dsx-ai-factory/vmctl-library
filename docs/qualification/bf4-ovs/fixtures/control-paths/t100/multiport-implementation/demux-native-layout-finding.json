@@ -1,0 +1,16 @@
+{
+  "observed_candidate": 7,
+  "opcode": "0x930",
+  "modifier": 1,
+  "nonzero_request_bytes": {
+    "0": "0x09",
+    "1": "0x30",
+    "7": "0x01",
+    "25": "0x24",
+    "35": "0x0c"
+  },
+  "wire_context_field": "lag_master_next_table_id at context bits0x48..0x5f, request bytes33..35",
+  "diagnosis": "Initial opmod support test incorrectly used ordinary table miss fields; real native LAG demux hands off through its explicit master-next-table field.",
+  "implementation": "Strictly validate owner-local kernel NIC target and native context; materialize local next-table traversal and bind demux to the vport-LAG activation generation.",
+  "qualification_scope": "Candidate9 local replay/race checks pass; original test under iteration, no qualified fix commit."
+}

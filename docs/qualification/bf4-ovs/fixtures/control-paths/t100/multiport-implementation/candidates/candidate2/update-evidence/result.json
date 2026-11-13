@@ -1,0 +1,6 @@
+{
+  "image": "localhost/bf4-ovs-suite:t100-candidate2",
+  "stackExitCode": 0,
+  "errors": [],
+  "identitiesPreserved": true
+}

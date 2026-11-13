@@ -1,0 +1,223 @@
+Start test
+[0;33m######################################[0;0m
+[0;33m## TEST test-ovs-dpdk-bridge-del.sh ##[0;0m
+[0;33m######################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 02:54:56 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+Bind vfs of p0
+[0;36m* Test creating tunnel bridges without e2e-enabled[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m02:55:10 | [0;0mRestarting OVS
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m02:55:12 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m02:55:12 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m02:55:12 | [0;0mAdd ovs dpdk port pf0
+[0;36m02:55:12 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m02:55:13 | [0;0mConfiguring remote bridge tunnel vxlan key 42 remote_ip 7.7.7.8 with 1 reps with opts 
+[0;36m02:55:13 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-int -- set Bridge br-int datapath_type=netdev fail-mode=standalone -- br-set-external-id br-int bridge-id br-int
+[0;36m02:55:13 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m02:55:13 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-int pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+ovs-vsctl: Error detected while setting up 'pf0vf0': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+1e7dc7de-1086-4a5e-b626-76906946cef7
+    Bridge br-int
+        fail_mode: standalone
+        datapath_type: netdev
+        Port br-int
+            Interface br-int
+                type: internal
+        Port vxlan_br-int
+            Interface vxlan_br-int
+                type: vxlan
+                options: {key="42", remote_ip="7.7.7.8"}
+        Port pf0vf0
+            Interface pf0vf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]"}
+                error: "Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK"
+    Bridge br-phy
+        fail_mode: standalone
+        datapath_type: netdev
+        Port pf0
+            Interface pf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2"}
+        Port br-phy
+            Interface br-phy
+                type: internal
+    ovs_version: "3.5.0052"
+[0;36m02:55:13 | [0;0mdeleting bridges (br-int, br-phy)
+[0;36m* Test creating tunnel bridges with e2e-enabled[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m02:55:27 | [0;0mRestarting OVS
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m02:55:30 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m02:55:30 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m02:55:30 | [0;0mAdd ovs dpdk port pf0
+[0;36m02:55:30 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m02:55:31 | [0;0mConfiguring remote bridge tunnel vxlan key 42 remote_ip 7.7.7.8 with 1 reps with opts 
+[0;36m02:55:31 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-int -- set Bridge br-int datapath_type=netdev fail-mode=standalone -- br-set-external-id br-int bridge-id br-int
+[0;36m02:55:31 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m02:55:31 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-int pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+ovs-vsctl: Error detected while setting up 'pf0vf0': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+1e7dc7de-1086-4a5e-b626-76906946cef7
+    Bridge br-int
+        fail_mode: standalone
+        datapath_type: netdev
+        Port vxlan_br-int
+            Interface vxlan_br-int
+                type: vxlan
+                options: {key="42", remote_ip="7.7.7.8"}
+        Port br-int
+            Interface br-int
+                type: internal
+        Port pf0vf0
+            Interface pf0vf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]"}
+                error: "Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK"
+    Bridge br-phy
+        fail_mode: standalone
+        datapath_type: netdev
+        Port br-phy
+            Interface br-phy
+                type: internal
+        Port pf0
+            Interface pf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2"}
+    ovs_version: "3.5.0052"
+[0;36m02:55:31 | [0;0mdeleting bridges (br-int, br-phy)
+[0;36m* Test creating tunnel bridges without e2e-enabled[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m02:55:45 | [0;0mRestarting OVS
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m02:55:48 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m02:55:48 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m02:55:48 | [0;0mAdd ovs dpdk port pf0
+[0;36m02:55:48 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m02:55:48 | [0;0mConfiguring remote bridge tunnel vxlan key 42 remote_ip 7.7.7.8 with 1 reps with opts 
+[0;36m02:55:48 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-int -- set Bridge br-int datapath_type=netdev fail-mode=standalone -- br-set-external-id br-int bridge-id br-int
+[0;36m02:55:49 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m02:55:49 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-int pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+ovs-vsctl: Error detected while setting up 'pf0vf0': Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+1e7dc7de-1086-4a5e-b626-76906946cef7
+    Bridge br-phy
+        fail_mode: standalone
+        datapath_type: netdev
+        Port br-phy
+            Interface br-phy
+                type: internal
+        Port pf0
+            Interface pf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2"}
+    Bridge br-int
+        fail_mode: standalone
+        datapath_type: netdev
+        Port br-int
+            Interface br-int
+                type: internal
+        Port vxlan_br-int
+            Interface vxlan_br-int
+                type: vxlan
+                options: {key="42", remote_ip="7.7.7.8"}
+        Port pf0vf0
+            Interface pf0vf0
+                type: dpdk
+                options: {dpdk-devargs="0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]"}
+                error: "Error attaching device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK"
+    ovs_version: "3.5.0052"
+[0;36m02:55:49 | [0;0mdeleting bridges (br-int, br-phy)
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+runtime: 1m8s
+[0;32mTEST PASSED[0;0m

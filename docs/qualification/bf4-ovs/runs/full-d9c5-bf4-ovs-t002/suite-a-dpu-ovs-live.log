@@ -1,0 +1,201 @@
+tail: /var/log/openvswitch/ovs-vswitchd.log: file truncated
+
+2026-11-12T02:50:34.121Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T02:50:34.123Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T02:50:34.123Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T02:50:34.123Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T02:50:34.124Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T02:50:34.125Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T02:50:34.125Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T02:50:34.125Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T02:50:34.125Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T02:50:34.125Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T02:50:34.125Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T02:50:34.125Z|00012|ovs_doca|INFO|[2026-11-12 02:50:34:125544][2429891520][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T02:50:34.125Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T02:50:34.125Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T02:50:34.125Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T02:50:34.125Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-241441 --in-memory --lcores 0@0.
+2026-11-12T02:50:34.134Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T02:50:34.134Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T02:50:34.134Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T02:50:34.135Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T02:50:34.136Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T02:50:34.239Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T02:50:34.239Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T02:50:34.239Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T02:50:34.239Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T02:50:34.239Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T02:50:34.241Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T02:50:34.241Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T02:50:34.248Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T02:50:38.442Z|00030|dpif_netlink|INFO|Datapath dispatch mode: per-cpu
+2026-11-12T02:50:38.443Z|00031|netdev_offload_tc|INFO|probe tc: block offload is supported.
+2026-11-12T02:50:38.443Z|00032|netdev_offload_tc|INFO|probe tc: multiple masks on single tc prio is supported.
+2026-11-12T02:50:38.445Z|00033|netdev_offload_tc|INFO|probe tc: supported ovs ct_state bits: 0x3f
+2026-11-12T02:50:38.445Z|00034|netdev_offload_tc|INFO|probe tc: vxlan gbp is supported.
+2026-11-12T02:50:38.445Z|00035|netdev_offload_tc|INFO|added ingress qdisc to ovs-system
+2026-11-12T02:50:38.445Z|00036|netdev_offload|INFO|ovs-system: Assigned flow API 'linux_tc'.
+2026-11-12T02:50:38.446Z|00037|ofproto_dpif|INFO|system@ovs-system: Datapath supports recirculation
+2026-11-12T02:50:38.446Z|00038|ofproto_dpif|INFO|system@ovs-system: VLAN header stack length probed as 2
+2026-11-12T02:50:38.446Z|00039|ofproto_dpif|INFO|system@ovs-system: MPLS label stack length probed as 3
+2026-11-12T02:50:38.446Z|00040|ofproto_dpif|INFO|system@ovs-system: Datapath supports truncate action
+2026-11-12T02:50:38.446Z|00041|ofproto_dpif|INFO|system@ovs-system: Datapath supports unique flow ids
+2026-11-12T02:50:38.446Z|00042|ofproto_dpif|INFO|system@ovs-system: Datapath supports clone action
+2026-11-12T02:50:38.446Z|00043|ofproto_dpif|INFO|system@ovs-system: Max sample nesting level probed as 10
+2026-11-12T02:50:38.446Z|00044|ofproto_dpif|INFO|system@ovs-system: Datapath supports eventmask in conntrack action
+2026-11-12T02:50:38.446Z|00045|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_clear action
+2026-11-12T02:50:38.446Z|00046|ofproto_dpif|INFO|system@ovs-system: Max dp_hash algorithm probed to be 1
+2026-11-12T02:50:38.446Z|00047|ofproto_dpif|INFO|system@ovs-system: Datapath supports check_pkt_len action
+2026-11-12T02:50:38.446Z|00048|ofproto_dpif|INFO|system@ovs-system: Datapath supports timeout policy in conntrack action
+2026-11-12T02:50:38.446Z|00049|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zero_snat
+2026-11-12T02:50:38.446Z|00050|ofproto_dpif|INFO|system@ovs-system: Datapath supports add_mpls action
+2026-11-12T02:50:38.446Z|00051|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state
+2026-11-12T02:50:38.446Z|00052|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zone
+2026-11-12T02:50:38.447Z|00053|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_mark
+2026-11-12T02:50:38.447Z|00054|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_label
+2026-11-12T02:50:38.447Z|00055|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state_nat
+2026-11-12T02:50:38.447Z|00056|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple
+2026-11-12T02:50:38.447Z|00057|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple6
+2026-11-12T02:50:38.447Z|00058|ofproto_dpif|INFO|system@ovs-system: Datapath does not support IPv6 ND Extensions
+2026-11-12T02:50:38.448Z|00059|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 4, setting n-revalidator-threads to 2
+2026-11-12T02:50:38.448Z|00060|ofproto_dpif_upcall|INFO|Starting 6 threads
+2026-11-12T02:50:38.466Z|00061|netdev_offload_tc|INFO|added ingress qdisc to ov1
+2026-11-12T02:50:38.466Z|00062|netdev_offload|INFO|ov1: Assigned flow API 'linux_tc'.
+2026-11-12T02:50:38.466Z|00063|bridge|INFO|bridge ov1: added interface ov1 on port 65534
+2026-11-12T02:50:38.466Z|00064|bridge|INFO|bridge ov1: using datapath ID 0000aab4098c264b
+2026-11-12T02:50:38.466Z|00065|connmgr|INFO|ov1: added service controller "punix:/var/run/openvswitch/ov1.mgmt"
+2026-11-12T02:50:38.496Z|00066|bridge|INFO|bridge ov1: deleted interface ov1 on port 65534
+2026-11-12T02:50:38.543Z|00067|dpif_netlink|INFO|Datapath dispatch mode: per-cpu
+2026-11-12T02:50:38.543Z|00068|netdev_linux|WARN|ovs-system: ifindex changed 456->458. Reconfigure
+2026-11-12T02:50:38.543Z|00069|ofproto_dpif|INFO|system@ovs-system: Datapath supports recirculation
+2026-11-12T02:50:38.543Z|00070|ofproto_dpif|INFO|system@ovs-system: VLAN header stack length probed as 2
+2026-11-12T02:50:38.543Z|00071|ofproto_dpif|INFO|system@ovs-system: MPLS label stack length probed as 3
+2026-11-12T02:50:38.544Z|00072|ofproto_dpif|INFO|system@ovs-system: Datapath supports truncate action
+2026-11-12T02:50:38.544Z|00073|ofproto_dpif|INFO|system@ovs-system: Datapath supports unique flow ids
+2026-11-12T02:50:38.544Z|00074|ofproto_dpif|INFO|system@ovs-system: Datapath supports clone action
+2026-11-12T02:50:38.544Z|00075|ofproto_dpif|INFO|system@ovs-system: Max sample nesting level probed as 10
+2026-11-12T02:50:38.544Z|00076|ofproto_dpif|INFO|system@ovs-system: Datapath supports eventmask in conntrack action
+2026-11-12T02:50:38.544Z|00077|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_clear action
+2026-11-12T02:50:38.544Z|00078|ofproto_dpif|INFO|system@ovs-system: Max dp_hash algorithm probed to be 1
+2026-11-12T02:50:38.544Z|00079|ofproto_dpif|INFO|system@ovs-system: Datapath supports check_pkt_len action
+2026-11-12T02:50:38.544Z|00080|ofproto_dpif|INFO|system@ovs-system: Datapath supports timeout policy in conntrack action
+2026-11-12T02:50:38.544Z|00081|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zero_snat
+2026-11-12T02:50:38.544Z|00082|ofproto_dpif|INFO|system@ovs-system: Datapath supports add_mpls action
+2026-11-12T02:50:38.544Z|00083|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state
+2026-11-12T02:50:38.544Z|00084|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zone
+2026-11-12T02:50:38.544Z|00085|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_mark
+2026-11-12T02:50:38.544Z|00086|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_label
+2026-11-12T02:50:38.544Z|00087|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state_nat
+2026-11-12T02:50:38.544Z|00088|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple
+2026-11-12T02:50:38.544Z|00089|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple6
+2026-11-12T02:50:38.544Z|00090|ofproto_dpif|INFO|system@ovs-system: Datapath does not support IPv6 ND Extensions
+2026-11-12T02:50:38.544Z|00091|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 4, setting n-revalidator-threads to 2
+2026-11-12T02:50:38.544Z|00092|ofproto_dpif_upcall|INFO|Starting 6 threads
+2026-11-12T02:50:38.550Z|00093|netdev_offload_tc|INFO|added ingress qdisc to ov1
+2026-11-12T02:50:38.550Z|00094|netdev_offload|INFO|ov1: Assigned flow API 'linux_tc'.
+2026-11-12T02:50:38.550Z|00095|bridge|INFO|bridge ov1: added interface ov1 on port 65534
+2026-11-12T02:50:38.550Z|00096|bridge|INFO|bridge ov1: using datapath ID 0000be4ebacc354d
+2026-11-12T02:50:38.550Z|00097|connmgr|INFO|ov1: added service controller "punix:/var/run/openvswitch/ov1.mgmt"
+2026-11-12T02:50:38.579Z|00098|bridge|INFO|bridge ov1: deleted interface ov1 on port 65534
+2026-11-12T02:50:38.620Z|00099|dpif_netlink|INFO|Datapath dispatch mode: per-cpu
+2026-11-12T02:50:38.620Z|00100|netdev_linux|WARN|ovs-system: ifindex changed 458->460. Reconfigure
+2026-11-12T02:50:38.620Z|00101|ofproto_dpif|INFO|system@ovs-system: Datapath supports recirculation
+2026-11-12T02:50:38.620Z|00102|ofproto_dpif|INFO|system@ovs-system: VLAN header stack length probed as 2
+2026-11-12T02:50:38.620Z|00103|ofproto_dpif|INFO|system@ovs-system: MPLS label stack length probed as 3
+2026-11-12T02:50:38.620Z|00104|ofproto_dpif|INFO|system@ovs-system: Datapath supports truncate action
+2026-11-12T02:50:38.620Z|00105|ofproto_dpif|INFO|system@ovs-system: Datapath supports unique flow ids
+2026-11-12T02:50:38.620Z|00106|ofproto_dpif|INFO|system@ovs-system: Datapath supports clone action
+2026-11-12T02:50:38.620Z|00107|ofproto_dpif|INFO|system@ovs-system: Max sample nesting level probed as 10
+2026-11-12T02:50:38.620Z|00108|ofproto_dpif|INFO|system@ovs-system: Datapath supports eventmask in conntrack action
+2026-11-12T02:50:38.620Z|00109|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_clear action
+2026-11-12T02:50:38.620Z|00110|ofproto_dpif|INFO|system@ovs-system: Max dp_hash algorithm probed to be 1
+2026-11-12T02:50:38.620Z|00111|ofproto_dpif|INFO|system@ovs-system: Datapath supports check_pkt_len action
+2026-11-12T02:50:38.620Z|00112|ofproto_dpif|INFO|system@ovs-system: Datapath supports timeout policy in conntrack action
+2026-11-12T02:50:38.620Z|00113|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zero_snat
+2026-11-12T02:50:38.620Z|00114|ofproto_dpif|INFO|system@ovs-system: Datapath supports add_mpls action
+2026-11-12T02:50:38.620Z|00115|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state
+2026-11-12T02:50:38.620Z|00116|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zone
+2026-11-12T02:50:38.620Z|00117|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_mark
+2026-11-12T02:50:38.620Z|00118|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_label
+2026-11-12T02:50:38.620Z|00119|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state_nat
+2026-11-12T02:50:38.620Z|00120|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple
+2026-11-12T02:50:38.620Z|00121|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple6
+2026-11-12T02:50:38.620Z|00122|ofproto_dpif|INFO|system@ovs-system: Datapath does not support IPv6 ND Extensions
+2026-11-12T02:50:38.620Z|00123|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 4, setting n-revalidator-threads to 2
+2026-11-12T02:50:38.620Z|00124|ofproto_dpif_upcall|INFO|Starting 6 threads
+2026-11-12T02:50:38.626Z|00125|netdev_offload_tc|INFO|added ingress qdisc to ov1
+2026-11-12T02:50:38.626Z|00126|netdev_offload|INFO|ov1: Assigned flow API 'linux_tc'.
+2026-11-12T02:50:38.626Z|00127|bridge|INFO|bridge ov1: added interface ov1 on port 65534
+2026-11-12T02:50:38.626Z|00128|bridge|INFO|bridge ov1: using datapath ID 00005ae840c6eb42
+2026-11-12T02:50:38.627Z|00129|connmgr|INFO|ov1: added service controller "punix:/var/run/openvswitch/ov1.mgmt"
+2026-11-12T02:50:38.657Z|00130|bridge|INFO|bridge ov1: deleted interface ov1 on port 65534
+2026-11-12T02:50:38.698Z|00131|dpif_netlink|INFO|Datapath dispatch mode: per-cpu
+2026-11-12T02:50:38.698Z|00132|netdev_linux|WARN|ovs-system: ifindex changed 460->462. Reconfigure
+2026-11-12T02:50:38.698Z|00133|ofproto_dpif|INFO|system@ovs-system: Datapath supports recirculation
+2026-11-12T02:50:38.698Z|00134|ofproto_dpif|INFO|system@ovs-system: VLAN header stack length probed as 2
+2026-11-12T02:50:38.698Z|00135|ofproto_dpif|INFO|system@ovs-system: MPLS label stack length probed as 3
+2026-11-12T02:50:38.698Z|00136|ofproto_dpif|INFO|system@ovs-system: Datapath supports truncate action
+2026-11-12T02:50:38.698Z|00137|ofproto_dpif|INFO|system@ovs-system: Datapath supports unique flow ids
+2026-11-12T02:50:38.698Z|00138|ofproto_dpif|INFO|system@ovs-system: Datapath supports clone action
+2026-11-12T02:50:38.699Z|00139|ofproto_dpif|INFO|system@ovs-system: Max sample nesting level probed as 10
+2026-11-12T02:50:38.699Z|00140|ofproto_dpif|INFO|system@ovs-system: Datapath supports eventmask in conntrack action
+2026-11-12T02:50:38.699Z|00141|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_clear action
+2026-11-12T02:50:38.699Z|00142|ofproto_dpif|INFO|system@ovs-system: Max dp_hash algorithm probed to be 1
+2026-11-12T02:50:38.699Z|00143|ofproto_dpif|INFO|system@ovs-system: Datapath supports check_pkt_len action
+2026-11-12T02:50:38.699Z|00144|ofproto_dpif|INFO|system@ovs-system: Datapath supports timeout policy in conntrack action
+2026-11-12T02:50:38.699Z|00145|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zero_snat
+2026-11-12T02:50:38.699Z|00146|ofproto_dpif|INFO|system@ovs-system: Datapath supports add_mpls action
+2026-11-12T02:50:38.699Z|00147|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state
+2026-11-12T02:50:38.699Z|00148|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_zone
+2026-11-12T02:50:38.699Z|00149|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_mark
+2026-11-12T02:50:38.699Z|00150|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_label
+2026-11-12T02:50:38.699Z|00151|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_state_nat
+2026-11-12T02:50:38.699Z|00152|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple
+2026-11-12T02:50:38.699Z|00153|ofproto_dpif|INFO|system@ovs-system: Datapath supports ct_orig_tuple6
+2026-11-12T02:50:38.699Z|00154|ofproto_dpif|INFO|system@ovs-system: Datapath does not support IPv6 ND Extensions
+2026-11-12T02:50:38.699Z|00155|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 4, setting n-revalidator-threads to 2
+2026-11-12T02:50:38.699Z|00156|ofproto_dpif_upcall|INFO|Starting 6 threads
+2026-11-12T02:50:38.708Z|00157|netdev_offload_tc|INFO|added ingress qdisc to ov1
+2026-11-12T02:50:38.708Z|00158|netdev_offload|INFO|ov1: Assigned flow API 'linux_tc'.
+2026-11-12T02:50:38.708Z|00159|bridge|INFO|bridge ov1: added interface ov1 on port 65534
+2026-11-12T02:50:38.708Z|00160|bridge|INFO|bridge ov1: using datapath ID 0000ca6f74d2174a
+2026-11-12T02:50:38.708Z|00161|connmgr|INFO|ov1: added service controller "punix:/var/run/openvswitch/ov1.mgmt"
+2026-11-12T02:50:38.737Z|00162|bridge|INFO|bridge ov1: deleted interface ov1 on port 65534
+2026-11-12T02:50:40.167Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T02:50:40.170Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T02:50:40.170Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T02:50:40.170Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T02:50:40.170Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T02:50:40.171Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T02:50:40.171Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T02:50:40.171Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T02:50:40.171Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T02:50:40.171Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T02:50:40.171Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T02:50:40.171Z|00012|ovs_doca|INFO|[2026-11-12 02:50:40:171771][3738657728][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T02:50:40.171Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T02:50:40.171Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T02:50:40.171Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T02:50:40.171Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-241879 --in-memory --lcores 0@0.
+2026-11-12T02:50:40.181Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T02:50:40.181Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T02:50:40.181Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T02:50:40.183Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T02:50:40.183Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T02:50:40.286Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T02:50:40.286Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T02:50:40.286Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T02:50:40.286Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T02:50:40.286Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T02:50:40.288Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T02:50:40.288Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T02:50:40.297Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T02:50:50.439Z|00030|memory|INFO|34424 kB peak resident set size after 10.3 seconds
+2026-11-12T02:50:50.439Z|00031|memory|INFO|idl-cells-Open_vSwitch:19
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

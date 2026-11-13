@@ -46,8 +46,8 @@ func DecodeSTC(direction byte, ctx []byte) (STCDescriptor, error) {
 	switch action {
 	case 9:
 		// HEADER_REMOVE, decap=1, packet-start -> inner-MAC. Packet
-		// execution is bounded to standard UDP/4789 VXLAN, not arbitrary
-		// anchor removal, GRE, Geneve or nested tunnel traversal.
+		// execution is bounded to VXLAN and option-free Ethernet Geneve, not arbitrary
+		// anchor removal, Geneve options, GRE or nested tunnel traversal.
 		if position != 5 || param[0] != 0x58 || param[1] != 0 || param[2] != 0x13 || !allZero(param[3:]) {
 			return reject(3, "VXLAN decapsulation anchors, position or reserved fields")
 		}
@@ -71,7 +71,7 @@ func DecodeSTC(direction byte, ctx []byte) (STCDescriptor, error) {
 		}
 	case 0x0b:
 		vlan := param[0] == 0x44 && param[1] == 0 && param[2] == 6 && param[3] == 2 && allZero(param[4:])
-		encap := param[0] == 0x48 && param[1] == 0 && param[2] == 0 && param[3] == HeaderInsertSize/2 && allZero(param[8:])
+		encap := param[0] == 0x48 && param[1] == 0 && param[2] == 0 && ValidHeaderInsertSize(uint32(param[3])*2) && allZero(param[8:])
 		if position != 6 || (!vlan && !encap) {
 			return reject(3, "encapsulation format or position")
 		}

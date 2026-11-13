@@ -1,0 +1,22 @@
+Start test
+[0;33m#########################################[0;0m
+[0;33m## TEST test-ovs-dpdk-match-on-vlan.sh ##[0;0m
+[0;33m#########################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Wed Nov 11 21:00:03 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+Using devlink compat 0
+Flow steering mode for 0000:09:00.0 is hmfs
+Flow steering mode for 0000:09:00.1 is hmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+/root/ovs-tests/ovs-dpdk-tests/../common.sh: line 1381: [: ==: unary operator expected
+Unbind vfs of p0
+/root/ovs-tests/ovs-dpdk-tests/../common.sh: line 1381: [: ==: unary operator expected
+Change p0 eswitch (0000:09:00.0) mode to switchdev
+kernel answers: Operation not supported
+[0;31mERROR: Failed to set mode switchdev[0;0m
+runtime: 2s

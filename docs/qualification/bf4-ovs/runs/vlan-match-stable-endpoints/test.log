@@ -1,0 +1,214 @@
+Start test
+[0;33m#########################################[0;0m
+[0;33m## TEST test-ovs-dpdk-match-on-vlan.sh ##[0;0m
+[0;33m#########################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Wed Nov 11 21:08:09 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m21:08:22 | [0;0mConfiguring bridge br-phy with 1 reps
+[0;36m21:08:22 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m21:08:22 | [0;0mAdd ovs dpdk port pf0
+[0;36m21:08:22 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m21:08:23 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m21:08:23 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m21:08:35 | [0;0mConfiguring bridge br-phy with 1 reps
+[0;36m21:08:35 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m21:08:36 | [0;0mAdd ovs dpdk port pf0
+[0;36m21:08:36 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m21:08:36 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m21:08:36 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m21:08:37 | [0;0m[0;37mExecuting | [0;0mping 1.1.1.8 -i 0.1 -c 100 &
+[0;36m21:08:37 | [0;0m[0;37mExecuting | [0;0mping 2.2.2.2 -i 0.1 -c 100 &
+PING 1.1.1.8 (1.1.1.8) 56(84) bytes of data.
+64 bytes from 1.1.1.8: icmp_seq=1 ttl=64 time=11.8 ms
+64 bytes from 1.1.1.8: icmp_seq=2 ttl=64 time=1.64 ms
+64 bytes from 1.1.1.8: icmp_seq=3 ttl=64 time=1.18 ms
+64 bytes from 1.1.1.8: icmp_seq=4 ttl=64 time=1.56 ms
+64 bytes from 1.1.1.8: icmp_seq=5 ttl=64 time=1.20 ms
+64 bytes from 1.1.1.8: icmp_seq=6 ttl=64 time=1.19 ms
+64 bytes from 1.1.1.8: icmp_seq=7 ttl=64 time=1.26 ms
+64 bytes from 1.1.1.8: icmp_seq=8 ttl=64 time=1.18 ms
+64 bytes from 1.1.1.8: icmp_seq=9 ttl=64 time=1.41 ms
+64 bytes from 1.1.1.8: icmp_seq=10 ttl=64 time=1.41 ms
+64 bytes from 1.1.1.8: icmp_seq=11 ttl=64 time=1.36 ms
+64 bytes from 1.1.1.8: icmp_seq=12 ttl=64 time=1.36 ms
+64 bytes from 1.1.1.8: icmp_seq=13 ttl=64 time=1.22 ms
+64 bytes from 1.1.1.8: icmp_seq=14 ttl=64 time=1.32 ms
+64 bytes from 1.1.1.8: icmp_seq=15 ttl=64 time=1.26 ms
+64 bytes from 1.1.1.8: icmp_seq=16 ttl=64 time=1.26 ms
+64 bytes from 1.1.1.8: icmp_seq=17 ttl=64 time=1.48 ms
+64 bytes from 1.1.1.8: icmp_seq=18 ttl=64 time=1.30 ms
+64 bytes from 1.1.1.8: icmp_seq=19 ttl=64 time=1.29 ms
+64 bytes from 1.1.1.8: icmp_seq=20 ttl=64 time=1.48 ms
+64 bytes from 1.1.1.8: icmp_seq=21 ttl=64 time=1.15 ms
+64 bytes from 1.1.1.8: icmp_seq=22 ttl=64 time=1.50 ms
+64 bytes from 1.1.1.8: icmp_seq=23 ttl=64 time=1.52 ms
+64 bytes from 1.1.1.8: icmp_seq=24 ttl=64 time=1.51 ms
+64 bytes from 1.1.1.8: icmp_seq=25 ttl=64 time=1.41 ms
+64 bytes from 1.1.1.8: icmp_seq=26 ttl=64 time=1.28 ms
+64 bytes from 1.1.1.8: icmp_seq=27 ttl=64 time=1.10 ms
+64 bytes from 1.1.1.8: icmp_seq=28 ttl=64 time=1.20 ms
+64 bytes from 1.1.1.8: icmp_seq=29 ttl=64 time=1.51 ms
+64 bytes from 1.1.1.8: icmp_seq=30 ttl=64 time=1.46 ms
+64 bytes from 1.1.1.8: icmp_seq=31 ttl=64 time=1.42 ms
+64 bytes from 1.1.1.8: icmp_seq=32 ttl=64 time=1.14 ms
+64 bytes from 1.1.1.8: icmp_seq=33 ttl=64 time=1.07 ms
+64 bytes from 1.1.1.8: icmp_seq=34 ttl=64 time=1.02 ms
+64 bytes from 1.1.1.8: icmp_seq=35 ttl=64 time=1.28 ms
+64 bytes from 1.1.1.8: icmp_seq=36 ttl=64 time=1.30 ms
+64 bytes from 1.1.1.8: icmp_seq=37 ttl=64 time=1.52 ms
+64 bytes from 1.1.1.8: icmp_seq=38 ttl=64 time=1.47 ms
+64 bytes from 1.1.1.8: icmp_seq=39 ttl=64 time=1.34 ms
+64 bytes from 1.1.1.8: icmp_seq=40 ttl=64 time=1.33 ms
+64 bytes from 1.1.1.8: icmp_seq=41 ttl=64 time=1.62 ms
+64 bytes from 1.1.1.8: icmp_seq=42 ttl=64 time=1.65 ms
+64 bytes from 1.1.1.8: icmp_seq=43 ttl=64 time=1.25 ms
+64 bytes from 1.1.1.8: icmp_seq=44 ttl=64 time=1.12 ms
+64 bytes from 1.1.1.8: icmp_seq=45 ttl=64 time=1.35 ms
+64 bytes from 1.1.1.8: icmp_seq=46 ttl=64 time=1.78 ms
+64 bytes from 1.1.1.8: icmp_seq=47 ttl=64 time=1.53 ms
+64 bytes from 1.1.1.8: icmp_seq=48 ttl=64 time=1.00 ms
+64 bytes from 1.1.1.8: icmp_seq=49 ttl=64 time=1.02 ms
+64 bytes from 1.1.1.8: icmp_seq=50 ttl=64 time=1.33 ms
+64 bytes from 1.1.1.8: icmp_seq=51 ttl=64 time=1.57 ms
+64 bytes from 1.1.1.8: icmp_seq=52 ttl=64 time=1.33 ms
+64 bytes from 1.1.1.8: icmp_seq=53 ttl=64 time=1.33 ms
+64 bytes from 1.1.1.8: icmp_seq=54 ttl=64 time=1.65 ms
+64 bytes from 1.1.1.8: icmp_seq=55 ttl=64 time=1.44 ms
+64 bytes from 1.1.1.8: icmp_seq=56 ttl=64 time=1.09 ms
+64 bytes from 1.1.1.8: icmp_seq=57 ttl=64 time=1.31 ms
+64 bytes from 1.1.1.8: icmp_seq=58 ttl=64 time=1.66 ms
+64 bytes from 1.1.1.8: icmp_seq=59 ttl=64 time=1.45 ms
+64 bytes from 1.1.1.8: icmp_seq=60 ttl=64 time=1.70 ms
+64 bytes from 1.1.1.8: icmp_seq=61 ttl=64 time=1.67 ms
+64 bytes from 1.1.1.8: icmp_seq=62 ttl=64 time=1.47 ms
+64 bytes from 1.1.1.8: icmp_seq=63 ttl=64 time=1.42 ms
+64 bytes from 1.1.1.8: icmp_seq=64 ttl=64 time=1.41 ms
+64 bytes from 1.1.1.8: icmp_seq=65 ttl=64 time=1.18 ms
+64 bytes from 1.1.1.8: icmp_seq=66 ttl=64 time=1.26 ms
+64 bytes from 1.1.1.8: icmp_seq=67 ttl=64 time=1.15 ms
+64 bytes from 1.1.1.8: icmp_seq=68 ttl=64 time=1.12 ms
+64 bytes from 1.1.1.8: icmp_seq=69 ttl=64 time=1.21 ms
+64 bytes from 1.1.1.8: icmp_seq=70 ttl=64 time=1.21 ms
+64 bytes from 1.1.1.8: icmp_seq=71 ttl=64 time=1.11 ms
+64 bytes from 1.1.1.8: icmp_seq=72 ttl=64 time=1.24 ms
+64 bytes from 1.1.1.8: icmp_seq=73 ttl=64 time=1.15 ms
+64 bytes from 1.1.1.8: icmp_seq=74 ttl=64 time=1.15 ms
+64 bytes from 1.1.1.8: icmp_seq=75 ttl=64 time=0.990 ms
+64 bytes from 1.1.1.8: icmp_seq=76 ttl=64 time=1.32 ms
+64 bytes from 1.1.1.8: icmp_seq=77 ttl=64 time=1.15 ms
+64 bytes from 1.1.1.8: icmp_seq=78 ttl=64 time=1.50 ms
+64 bytes from 1.1.1.8: icmp_seq=79 ttl=64 time=1.68 ms
+64 bytes from 1.1.1.8: icmp_seq=80 ttl=64 time=1.41 ms
+64 bytes from 1.1.1.8: icmp_seq=81 ttl=64 time=1.18 ms
+64 bytes from 1.1.1.8: icmp_seq=82 ttl=64 time=1.48 ms
+64 bytes from 1.1.1.8: icmp_seq=83 ttl=64 time=1.15 ms
+64 bytes from 1.1.1.8: icmp_seq=84 ttl=64 time=1.08 ms
+64 bytes from 1.1.1.8: icmp_seq=85 ttl=64 time=1.25 ms
+64 bytes from 1.1.1.8: icmp_seq=86 ttl=64 time=1.32 ms
+64 bytes from 1.1.1.8: icmp_seq=87 ttl=64 time=1.45 ms
+64 bytes from 1.1.1.8: icmp_seq=88 ttl=64 time=1.22 ms
+64 bytes from 1.1.1.8: icmp_seq=89 ttl=64 time=1.47 ms
+64 bytes from 1.1.1.8: icmp_seq=90 ttl=64 time=1.36 ms
+64 bytes from 1.1.1.8: icmp_seq=91 ttl=64 time=1.51 ms
+64 bytes from 1.1.1.8: icmp_seq=92 ttl=64 time=1.59 ms
+64 bytes from 1.1.1.8: icmp_seq=93 ttl=64 time=1.63 ms
+64 bytes from 1.1.1.8: icmp_seq=94 ttl=64 time=1.54 ms
+64 bytes from 1.1.1.8: icmp_seq=95 ttl=64 time=1.36 ms
+64 bytes from 1.1.1.8: icmp_seq=96 ttl=64 time=1.83 ms
+64 bytes from 1.1.1.8: icmp_seq=97 ttl=64 time=1.14 ms
+64 bytes from 1.1.1.8: icmp_seq=98 ttl=64 time=1.25 ms
+64 bytes from 1.1.1.8: icmp_seq=99 ttl=64 time=1.27 ms
+64 bytes from 1.1.1.8: icmp_seq=100 ttl=64 time=1.20 ms
+
+--- 1.1.1.8 ping statistics ---
+100 packets transmitted, 100 received, 0% packet loss, time 9961ms
+rtt min/avg/max/mdev = 0.990/1.449/11.814/1.058 ms
+PING 2.2.2.2 (2.2.2.2) 56(84) bytes of data.
+
+--- 2.2.2.2 ping statistics ---
+100 packets transmitted, 0 received, 100% packet loss, time 10295ms
+
+[0;36m* Check DOCA offloads[0;0m
+[0;36m21:08:57 | [0;0mNumber of filtered rules: 2
+[0;36m21:08:57 | [0;0mNumber of offloaded rules: 2
+[0;36m21:08:57 | [0;0mskip sw vs total: in sw 23, total 222, expected 50
+[0;36m* Check DOCA offloads[0;0m
+[0;36m21:08:57 | [0;0mNumber of filtered rules: 0
+[0;36m21:08:57 | [0;0mNumber of offloaded rules: 0
+[0;31mERROR: No offloaded rules.[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;31mTEST FAILED[0;0m
+runtime: 1m10s

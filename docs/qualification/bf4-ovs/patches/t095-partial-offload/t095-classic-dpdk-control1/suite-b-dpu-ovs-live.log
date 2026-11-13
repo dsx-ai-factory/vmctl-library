@@ -1,0 +1,141 @@
+2026-11-12T13:22:10.927Z|00020|memory|INFO|31100 kB peak resident set size after 11.2 seconds
+2026-11-12T13:22:10.927Z|00021|memory|INFO|idl-cells-Open_vSwitch:19
+2026-11-12T13:22:12.190Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T13:22:12.193Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T13:22:12.193Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T13:22:12.193Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T13:22:12.194Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T13:22:12.195Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T13:22:12.195Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T13:22:12.195Z|00008|ovs_doca|INFO|DOCA Disabled - Use other_config:doca-init to enable
+2026-11-12T13:22:12.195Z|00009|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T13:22:12.195Z|00010|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T13:22:12.195Z|00011|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T13:22:12.195Z|00012|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-287231 --in-memory --lcores 0@0.
+2026-11-12T13:22:12.204Z|00013|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T13:22:12.204Z|00014|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T13:22:12.204Z|00015|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T13:22:12.206Z|00016|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T13:22:12.206Z|00017|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T13:22:12.310Z|00018|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T13:22:12.316Z|00019|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T13:22:13.824Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T13:22:13.827Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T13:22:13.827Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T13:22:13.827Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T13:22:13.827Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T13:22:13.829Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T13:22:13.829Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T13:22:13.829Z|00008|ovs_doca|INFO|DOCA Disabled - Use other_config:doca-init to enable
+2026-11-12T13:22:13.829Z|00009|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T13:22:13.829Z|00010|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T13:22:13.829Z|00011|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T13:22:13.829Z|00012|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 --file-prefix=ovs-287414 --in-memory --lcores 0@0.
+2026-11-12T13:22:13.838Z|00013|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T13:22:13.838Z|00014|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T13:22:13.838Z|00015|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T13:22:13.839Z|00016|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T13:22:13.840Z|00017|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T13:22:13.943Z|00018|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T13:22:13.948Z|00019|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T13:22:18.631Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T13:22:18.633Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T13:22:18.633Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T13:22:18.633Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T13:22:18.634Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T13:22:18.635Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T13:22:18.635Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T13:22:18.635Z|00008|ovs_doca|INFO|DOCA Disabled - Use other_config:doca-init to enable
+2026-11-12T13:22:18.635Z|00009|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T13:22:18.635Z|00010|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T13:22:18.635Z|00011|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T13:22:18.635Z|00012|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 --file-prefix=ovs-287710 --in-memory --lcores 0@0.
+2026-11-12T13:22:18.644Z|00013|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T13:22:18.644Z|00014|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T13:22:18.644Z|00015|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T13:22:18.646Z|00016|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T13:22:18.646Z|00017|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T13:22:18.750Z|00018|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T13:22:18.755Z|00019|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T13:22:21.636Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T13:22:21.639Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T13:22:21.639Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T13:22:21.640Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T13:22:21.640Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T13:22:21.641Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T13:22:21.641Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T13:22:21.641Z|00008|ovs_doca|INFO|DOCA Disabled - Use other_config:doca-init to enable
+2026-11-12T13:22:21.641Z|00009|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T13:22:21.641Z|00010|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T13:22:21.641Z|00011|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T13:22:21.641Z|00012|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 --file-prefix=ovs-288005 --in-memory --lcores 0@0.
+2026-11-12T13:22:21.650Z|00013|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T13:22:21.650Z|00014|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T13:22:21.651Z|00015|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T13:22:21.652Z|00016|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T13:22:21.653Z|00017|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T13:22:21.756Z|00018|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T13:22:21.762Z|00019|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T13:22:31.186Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T13:22:31.188Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T13:22:31.191Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T13:22:31.191Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T13:22:31.191Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T13:22:31.192Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T13:22:31.192Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T13:22:31.192Z|00008|ovs_doca|INFO|DOCA Disabled - Use other_config:doca-init to enable
+2026-11-12T13:22:31.192Z|00009|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T13:22:31.192Z|00010|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T13:22:31.192Z|00011|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T13:22:31.192Z|00012|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 --file-prefix=ovs-288306 --in-memory --lcores 0@0.
+2026-11-12T13:22:31.201Z|00013|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T13:22:31.201Z|00014|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T13:22:31.201Z|00015|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T13:22:31.203Z|00016|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T13:22:31.203Z|00017|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T13:22:31.307Z|00018|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T13:22:31.312Z|00019|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T13:22:34.426Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T13:22:34.429Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T13:22:34.429Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T13:22:34.429Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T13:22:34.429Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T13:22:34.430Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T13:22:34.430Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T13:22:34.430Z|00008|ovs_doca|INFO|DOCA Disabled - Use other_config:doca-init to enable
+2026-11-12T13:22:34.430Z|00009|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T13:22:34.430Z|00010|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T13:22:34.430Z|00011|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T13:22:34.430Z|00012|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 --file-prefix=ovs-288498 --in-memory --lcores 0@0.
+2026-11-12T13:22:34.439Z|00013|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T13:22:34.439Z|00014|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T13:22:34.439Z|00015|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T13:22:34.441Z|00016|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T13:22:34.441Z|00017|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T13:22:34.545Z|00018|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T13:22:34.550Z|00019|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T13:22:37.419Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T13:22:37.422Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T13:22:37.423Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T13:22:37.423Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T13:22:37.423Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T13:22:37.425Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T13:22:37.425Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T13:22:37.425Z|00008|ovs_doca|INFO|DOCA Disabled - Use other_config:doca-init to enable
+2026-11-12T13:22:37.425Z|00009|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T13:22:37.425Z|00010|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T13:22:37.425Z|00011|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T13:22:37.425Z|00012|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 --file-prefix=ovs-288793 --in-memory --lcores 0@0.
+2026-11-12T13:22:37.434Z|00013|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T13:22:37.434Z|00014|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T13:22:37.434Z|00015|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T13:22:37.436Z|00016|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T13:22:37.436Z|00017|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T13:22:37.539Z|00018|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T13:22:37.544Z|00019|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

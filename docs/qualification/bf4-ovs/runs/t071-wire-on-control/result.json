@@ -1,0 +1,29 @@
+{
+  "fixturePreflightPassed": true,
+  "fixtureBaselineRevision": "representors-mkey-headroom-1",
+  "fixturePostHealthy": true,
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 39.2,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 1,
+    "positiveCounterFlows": 1
+  },
+  "errors": [
+    "ERROR: ping failed"
+  ],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

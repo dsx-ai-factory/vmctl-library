@@ -1,0 +1,20 @@
+{
+  "patches/gre-investigation/build-gre-send-diag.sh": "a5e39409eb6ef72b39320682bef1c0f174cd3cfd2bf6a8241a9b3d9b3249c6fe",
+  "patches/gre-investigation/early-capture-summary.json": "d18454561e2f87b5b521938b744bc8c8e0e5fc1a4dce44a5eb0c14af5f49f408",
+  "patches/gre-investigation/gre-send-diag-build/build.log": "fad1455e5d52c12e9ffeb98d9576159cb90886c230e9b429149be525f4f43157",
+  "patches/gre-investigation/gre-send-diag-build/cx9.log": "b4653be06cc5e98b93b1b2458be072c558541143c040de76dfc873b73c5cfebc",
+  "patches/gre-investigation/gre-send-diag-build/race.log": "0a260110f886a2680d34446d0f145c5fa112a59c446906b7f1e592be0cf79aa9",
+  "patches/gre-investigation/gre-send-diag-update/after.json": "83bb33938663a6a7fd4575b6f89f7d055629a24897b02f7d071dd13f6978bbd8",
+  "patches/gre-investigation/gre-send-diag-update/before.json": "9b76d43d60ad4b2e18551799dc95cfe9d68a0208b70a42fc815a9816d59f2b2b",
+  "patches/gre-investigation/gre-send-diag-update/result.json": "85c0bed2602da6b5b6118e23b511309797baee46371961214ca877bc2a54b418",
+  "patches/gre-investigation/gre-send-diag-update/stack-update.log": "ea106664cd457277a3ec914c24d2b4b0bdd166796b6ed4d2fb0c752f3a66f6c3",
+  "patches/gre-investigation/gre-send-diag-update/suite-a-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-investigation/gre-send-diag-update/suite-b-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-investigation/gre-send-diag-update/suite.yaml": "a94b157102796deb5c995abd589c1b8292c34ca366bb6ed4adbc57a7e54a61c9",
+  "patches/gre-investigation/packet.go.snapshot": "41773813797dc77c19d890f728d994cf2d5bcf8759a5e83ae8f9392166b11c5f",
+  "patches/gre-investigation/probe-gre-tc.py": "6d013d2c5f6c4bddfe7de86861eb067bd33a2f3e80ae8860d6d63350ced6ae9b",
+  "patches/gre-investigation/run-gre-capture.py": "b1e24ae58478532544edf97d341ac942531ca36d7955bae91ce52bfc4b4cbe4f",
+  "patches/gre-investigation/run-gre-flow-capture.py": "bc676b17b0a09f66341a2c1e6aeb0c7c1b91016834878a616f1873388066b299",
+  "patches/gre-investigation/run-gre-underlay.py": "d16e29020bc5aba8c8061942d56969a098c51a4fbecb7d111842c3c9cb65e69e",
+  "patches/gre-investigation/send-diagnostic-source.json": "ffb6ae1cbbd3aedf5291b359188733caf94c67b99b5bf925bfabf709a452233b"
+}

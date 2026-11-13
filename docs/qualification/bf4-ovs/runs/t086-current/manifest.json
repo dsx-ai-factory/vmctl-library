@@ -1,0 +1,17 @@
+{
+  "runs/t086-current/fixture-postcondition.json": "c56c9679bdedbbff22ef99709b6d34be2fe5fb557d2d4951ee2e155abd2122b6",
+  "runs/t086-current/fixture-preflight.json": "00f9290198720ec9942d58d895c34943848607f485f2d0b1d3cd15119d2541f1",
+  "runs/t086-current/observed-doca-flows.txt": "a8d1c77b322ff2f7366af61264753f7a0157d3fe51935dd42ea1ee39f608843d",
+  "runs/t086-current/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t086-current/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t086-current/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t086-current/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t086-current/result.json": "1919f50d10bb2199ecdd7e9dbb6ab142ee40440a56dd6ed630b5a56bc0531b82",
+  "runs/t086-current/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t086-current/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t086-current/suite-a-dpu-device.log": "0fc48d145d66f08af4b45d77b59e4af38d8a8e27084accb576c4346867d2c91e",
+  "runs/t086-current/suite-a-dpu-ovs-live.log": "cd242d7482c6380c9361697362633fe640903ee3c5862b589849b47d773d49ac",
+  "runs/t086-current/suite-b-dpu-device.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t086-current/suite-b-dpu-ovs-live.log": "73d05f5f84a3ad1226610821ed9696e49f5afaf698217be7287a9ea931268bd2",
+  "runs/t086-current/test.log": "68c5c44f98677074257d42c8018986a8baaff9b2804f5a6ef3960719aa548fb6"
+}

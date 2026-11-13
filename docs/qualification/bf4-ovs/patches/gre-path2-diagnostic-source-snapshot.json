@@ -1,0 +1,30 @@
+{
+  "device_package_digest": "sha256:d0d3e70726c9eee5b0c8240775ff8e6c25a999c149eae94c3d18e8a83e73a307",
+  "device_source_commit": null,
+  "base_snapshot": "patches/gre-send-diagnostic-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013"
+  ],
+  "files": {
+    "devices/mlx5/shared/model/resource_trace.go": "10aaea6d4ccf7f3ab77fb3c6a4c5d7cc6306306631795c3fa6bbaefefcabb9d1",
+    "devices/mlx5/shared/model/packet.go": "50d8444bd731335fc815371d26e09b9db3bd1c3971bec888e93fd5b5f84f9664",
+    "devices/mlx5/shared/model/transmit_steering.go": "34465f81e7e2eeda82f943368a3c46021c84e8a2d2e91b463ba323c78e54b61a",
+    "devices/mlx5/shared/model/managed_forward.go": "ecae3ff9b9bec3f4c87e5a9e44b065caac9ab9389291e9ad11419e9ae37533a2",
+    "devices/mlx5/shared/model/steering.go": "a87653f10496f576f5bb2616d21f29dd64a99a4ff08f1600a6061d2f96645380"
+  },
+  "note": "Temporary GRE boundary and per-hit action trace only; no packet semantic fix. Shared race/CX9 tests passed. Package includes unrelated RDMA changes, not a clean committed source build.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-GRE-PATH-DIAG2"
+  ],
+  "regression_run_ids": []
+}

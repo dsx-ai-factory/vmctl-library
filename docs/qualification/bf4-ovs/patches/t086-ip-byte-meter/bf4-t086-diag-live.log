@@ -1,0 +1,7 @@
+suite-a-dpu controller restored
+suite-b-dpu controller restored
+{"image": "localhost/bf4-ovs-suite:t086-diag1", "stackExitCode": 0, "errors": [], "identitiesPreserved": true}
+{"operation": "apply", "ports": ["vmt12d6d1fcd832", "vmt12da928fe83e"], "learning": [false, false]}
+{"operation": "apply", "ports": ["vmtf24015e40d72", "vmt423d977c7c44"], "learning": [false, false]}
+{"operation": "apply", "before_mask": 0, "after_mask": 16384, "network_id": "42cb2a12-bb81-4b93-8042-77ec07c94eab"}
+{"fixturePreflightPassed": true, "fixtureBaselineRevision": "representors-mkey-headroom-1", "fixturePostHealthy": true, "fixtureProfileRevision": "source-ct-1", "ctProfileSize": 0, "name": "test-ovs-dpdk-meter-iperf.sh", "status": "fail", "acceptance": "fail", "exitCode": 1, "seconds": 70.8, "resetExitCodes": [0, 0, 0, 0], "observedOffload": {"docaFlows": 4, "positiveCounterFlows": 2}, "errors": ["ERROR: Number of filtered rules expected to be same as offloaded rules."], "positiveRateSamples": [], "deviceLibrary": "/home/vm/suite-state/device-packages/22374b737ee3b08eccd03d509d3b639d335a961914b5b0aee2aff20a8bcb416d/device.so", "dpuCpus": 4, "originalAssertionsPreserved": true}

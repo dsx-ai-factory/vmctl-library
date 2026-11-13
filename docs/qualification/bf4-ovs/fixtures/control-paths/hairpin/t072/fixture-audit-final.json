@@ -1,0 +1,50 @@
+{
+  "suite-a": {
+    "host-pf-peer.sh": "9fe9f96cad3eaba00db888fe3caeeb558c9dd6ec1b9b3ecad678bf3fd6587cba",
+    "multiport-owner.sh": "244ce8c5126155ccd2259885b6acdbc819c49738eaab80ed81c9aeac3e99e60e",
+    "control-fixture.sh": "2083797ccf20eea51298fe4c29ad92a9e1b88d70571b2842d8d70ef447a3ee3f",
+    "veth-owner.sh": "582d6c343904401628c5eee52b3f5230a62a7a400fa0f8a31534c5177c9c55c4",
+    "eswitch-owner.sh": "4485ac8d38eeb5248e972c6e66f6f7e39c6a26a4cc8fa14584028dd69041328e",
+    "dpdk-representor-selector.sh": "a394a403af48f84d36b66013228b90425b227133a43a099bd2eb15ff7913ce54",
+    "hairpin-owner.sh": "577a3efbdbac520ea0e1f1e4cc4fffc8e8459a358bf50d9617be350c1491f4a4",
+    "representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+    "role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+    "namespace-owner.sh": "705646e6d5d06d1eff9ccec417a774c655cf2671e9db15ae41b6b50460b052a6"
+  },
+  "suite-b": {
+    "host-pf-peer.sh": "9fe9f96cad3eaba00db888fe3caeeb558c9dd6ec1b9b3ecad678bf3fd6587cba",
+    "multiport-owner.sh": "244ce8c5126155ccd2259885b6acdbc819c49738eaab80ed81c9aeac3e99e60e",
+    "control-fixture.sh": "2083797ccf20eea51298fe4c29ad92a9e1b88d70571b2842d8d70ef447a3ee3f",
+    "veth-owner.sh": "582d6c343904401628c5eee52b3f5230a62a7a400fa0f8a31534c5177c9c55c4",
+    "eswitch-owner.sh": "4485ac8d38eeb5248e972c6e66f6f7e39c6a26a4cc8fa14584028dd69041328e",
+    "dpdk-representor-selector.sh": "a394a403af48f84d36b66013228b90425b227133a43a099bd2eb15ff7913ce54",
+    "hairpin-owner.sh": "577a3efbdbac520ea0e1f1e4cc4fffc8e8459a358bf50d9617be350c1491f4a4",
+    "representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+    "role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+    "namespace-owner.sh": "705646e6d5d06d1eff9ccec417a774c655cf2671e9db15ae41b6b50460b052a6"
+  },
+  "suite-a-dpu": {
+    "host-pf-peer.sh": "9fe9f96cad3eaba00db888fe3caeeb558c9dd6ec1b9b3ecad678bf3fd6587cba",
+    "multiport-owner.sh": "244ce8c5126155ccd2259885b6acdbc819c49738eaab80ed81c9aeac3e99e60e",
+    "control-fixture.sh": "2083797ccf20eea51298fe4c29ad92a9e1b88d70571b2842d8d70ef447a3ee3f",
+    "veth-owner.sh": "582d6c343904401628c5eee52b3f5230a62a7a400fa0f8a31534c5177c9c55c4",
+    "eswitch-owner.sh": "4485ac8d38eeb5248e972c6e66f6f7e39c6a26a4cc8fa14584028dd69041328e",
+    "dpdk-representor-selector.sh": "a394a403af48f84d36b66013228b90425b227133a43a099bd2eb15ff7913ce54",
+    "hairpin-owner.sh": "577a3efbdbac520ea0e1f1e4cc4fffc8e8459a358bf50d9617be350c1491f4a4",
+    "representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+    "role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+    "namespace-owner.sh": "705646e6d5d06d1eff9ccec417a774c655cf2671e9db15ae41b6b50460b052a6"
+  },
+  "suite-b-dpu": {
+    "host-pf-peer.sh": "9fe9f96cad3eaba00db888fe3caeeb558c9dd6ec1b9b3ecad678bf3fd6587cba",
+    "multiport-owner.sh": "244ce8c5126155ccd2259885b6acdbc819c49738eaab80ed81c9aeac3e99e60e",
+    "control-fixture.sh": "2083797ccf20eea51298fe4c29ad92a9e1b88d70571b2842d8d70ef447a3ee3f",
+    "veth-owner.sh": "582d6c343904401628c5eee52b3f5230a62a7a400fa0f8a31534c5177c9c55c4",
+    "eswitch-owner.sh": "4485ac8d38eeb5248e972c6e66f6f7e39c6a26a4cc8fa14584028dd69041328e",
+    "dpdk-representor-selector.sh": "a394a403af48f84d36b66013228b90425b227133a43a099bd2eb15ff7913ce54",
+    "hairpin-owner.sh": "577a3efbdbac520ea0e1f1e4cc4fffc8e8459a358bf50d9617be350c1491f4a4",
+    "representor-owner.sh": "0f91d3c987e67c842c697d4973e88237f379e4eccde5b329f89d678b35fe33c6",
+    "role-reload.sh": "f613a6576cfc5f3172dc174674fb75cd2b4f79ba72ce23f7c37e134d44ffb337",
+    "namespace-owner.sh": "705646e6d5d06d1eff9ccec417a774c655cf2671e9db15ae41b6b50460b052a6"
+  }
+}

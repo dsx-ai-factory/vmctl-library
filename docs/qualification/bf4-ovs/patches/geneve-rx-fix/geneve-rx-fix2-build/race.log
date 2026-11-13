@@ -1,0 +1,4 @@
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/ethernet	(cached)
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/hws	1.165s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	6.034s
+ok  	github.com/nvidia-dev/vmctl/devices/docaflow	(cached)

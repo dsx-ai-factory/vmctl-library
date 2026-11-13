@@ -1,0 +1,36 @@
+{
+  "device_package_digest": "sha256:41130af6d265e5dc998122e474688498e84eb0bebe5960d76dfb2a11af37e052",
+  "device_source_commit": null,
+  "base_snapshot": "patches/gre-actions-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013",
+    "BF4-PATCH-017",
+    "BF4-PATCH-018",
+    "BF4-PATCH-019"
+  ],
+  "files": {
+    "devices/mlx5/shared/model/hws_stc.go": "eb629a0905fb27cb655f0e2d1da9cde4d7a2176a912a99994131fde4b9f70eac",
+    "devices/mlx5/shared/model/hws_gre_retire_test.go": "6fe8e86882b99483a7cd2cf350e41e03b36964839fbd31f3b53ddd4f7561eacc",
+    "devices/mlx5/shared/hws/encapsulation.go": "63473d0df07f9d5eeb6595d57e0526adbf2c1c3dba5534f58adc2730e9693944"
+  },
+  "note": "Bounded GRE HEADER_INSERT retirement plus lifecycle regression; hws/encapsulation.go change from parent is a comment-only scope clarification. Shared focused/race/CX9 tests passed. No clean committed source attribution: unrelated local RDMA changes present.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-GRE-RETIRE-FIX1",
+    "BF4-OVS-20261111-GRE-TWO-AFTER-RETIRE-FIX1",
+    "BF4-OVS-20261111-GRE-TTL-AFTER-RETIRE-FIX1"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261111-TAGGED-VXLAN-AFTER-GRE-FIXES",
+    "BF4-OVS-20261111-GENEVE-AFTER-GRE-FIXES"
+  ]
+}

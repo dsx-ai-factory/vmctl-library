@@ -1,0 +1,290 @@
+--- a/devices/mlx5/shared/model/model.go
++++ b/devices/mlx5/shared/model/model.go
+@@ -45,6 +45,7 @@
+ 	wireAttached, wireUp                     bool
+ 	wireSchedule                             portqos.WireSchedule
+ 	wireRetry                                *time.Timer
++	managedWireQueue                         *managedWireQueue
+ 	portQoS                                  portqos.Port
+ 	nvSRIOV                                  bool
+ 	hostVFMax, remoteVFCount, remoteVFNumber uint16
+@@ -320,6 +321,7 @@
+ 
+ func (m *Model) Reset() {
+ 	m.preboot = prebootState{}
++	m.discardManagedWireQueue()
+ 	m.wireUp = false
+ 	m.wireSchedule.Reset()
+ 	if m.wireRetry != nil {
+--- a/devices/mlx5/shared/model/managed_forward.go
++++ b/devices/mlx5/shared/model/managed_forward.go
+@@ -25,6 +25,7 @@
+ 	if !m.embedded {
+ 		return
+ 	}
++	m.discardManagedWireQueue()
+ 	m.managedHostLink, m.managedUplink = host, uplink
+ 	if host != nil && uplink != nil {
+ 		m.SetPacketLink(&managerLink{m})
+@@ -43,12 +44,15 @@
+ }
+ 
+ // ForwardManaged drains owned packets with bounded work per callback. A full
+-// destination drops Ethernet; the host RC implementation owns any retries.
++// destination drops Ethernet after bounded admission; uplink serialization
++// retains admitted frames without replaying steering or meter actions.
+ // Rules execute only on the ECPF frontend, never by accessing host DMA.
+ func (m *Model) ForwardManaged() {
+ 	if !m.embedded {
+ 		return
+ 	}
++	m.flushManagedWireQueue()
++	defer m.flushManagedWireQueue()
+ 	for _, input := range []struct {
+ 		port uint16
+ 		link PacketLink
+@@ -270,7 +274,8 @@
+ 		if !m.uplinkAvailable() {
+ 			return
+ 		}
+-		output = m.managedUplink
++		m.transmitManagedWire(frame)
++		return
+ 	default:
+ 		if destination > 0 && destination <= uint32(m.remoteVFCount) {
+ 			view := m.vfVports[destination]
+--- a/devices/mlx5/shared/model/physical_link.go
++++ b/devices/mlx5/shared/model/physical_link.go
+@@ -28,6 +28,9 @@
+ 	up := m.wireAttached && m.port.admin == 1 && (!m.embedded || m.port.uplinkAdmin != 0)
+ 	if up != m.wireUp {
+ 		m.wireUp = up
++		if !up {
++			m.discardManagedWireQueue()
++		}
+ 		m.wireSchedule.Reset()
+ 		if m.wireRetry != nil {
+ 			m.wireRetry.Stop()
+--- /dev/null
++++ b/devices/mlx5/shared/model/managed_wire.go
+@@ -0,0 +1,86 @@
++// SPDX-License-Identifier: Apache-2.0
++package model
++
++import (
++	"bytes"
++	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/limits"
++	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/statistics"
++	"github.com/nvidia-dev/vmctl/pkg/device"
++)
++
++// managedWireQueue is a bounded emulator egress queue, not a hardware buffer-size
++// claim. A serialized port can be busy while the switch admits another frame.
++// Only the already-steered frame is retained; forwarding actions execute once.
++type managedWireQueue struct {
++	frames      [limits.SoftwareQueueDepth][]byte
++	head, count int
++}
++
++func (m *Model) discardManagedWireQueue() {
++	if q := m.managedWireQueue; q != nil {
++		m.stats.Add(statistics.DiscardDrops, uint64(q.count))
++		m.managedWireQueue = nil
++	}
++}
++
++func (m *Model) transmitManagedWire(frame []byte) {
++	m.flushManagedWireQueue()
++	q := m.managedWireQueue
++	if q == nil || q.count == 0 {
++		switch transmitResult(m.managedUplink, frame) {
++		case device.SendQueued:
++			return
++		case device.SendFull:
++			// Retain serialization debt, not downstream congestion. Existing
++			// Ethernet transport-full behavior remains a counted drop.
++			if !m.managedWireSerializationBusy() {
++				m.stats.Add(statistics.SwitchUnavailable, 1)
++				return
++			}
++		default:
++			m.stats.Add(statistics.SwitchUnavailable, 1)
++			return
++		}
++	}
++	if q == nil {
++		q = &managedWireQueue{}
++		m.managedWireQueue = q
++	}
++	if q.count == len(q.frames) {
++		m.stats.Add(statistics.SwitchUnavailable, 1)
++		return
++	}
++	q.frames[(q.head+q.count)%len(q.frames)] = bytes.Clone(frame)
++	q.count++
++}
++
++func (m *Model) flushManagedWireQueue() {
++	q := m.managedWireQueue
++	if q == nil || q.count == 0 {
++		return
++	}
++	if m.managedUplink == nil || !m.uplinkAvailable() {
++		m.discardManagedWireQueue()
++		return
++	}
++	for budget := 0; budget < 256 && q.count > 0; budget++ {
++		result := transmitResult(m.managedUplink, q.frames[q.head])
++		if result == device.SendFull && m.managedWireSerializationBusy() {
++			return
++		}
++		if result != device.SendQueued {
++			m.stats.Add(statistics.SwitchUnavailable, 1)
++		}
++		q.frames[q.head] = nil
++		q.head = (q.head + 1) % len(q.frames)
++		q.count--
++	}
++	if q.count > 0 && m.notifier != nil {
++		m.notifier.Notify()
++	}
++}
++
++func (m *Model) managedWireSerializationBusy() bool {
++	link, ok := m.managedUplink.(*physicalLink)
++	return ok && !m.wireSchedule.Ready(link.now())
++}
+--- /dev/null
++++ b/devices/mlx5/shared/model/managed_wire_test.go
+@@ -0,0 +1,131 @@
++// SPDX-License-Identifier: Apache-2.0
++package model
++
++import (
++	"bytes"
++	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/limits"
++	"github.com/nvidia-dev/vmctl/devices/mlx5/shared/statistics"
++	"testing"
++	"time"
++)
++
++func TestManagedWireSerializationRetainsBurstAndOwnership(t *testing.T) {
++	m, _, host, wire := managedFixture(t)
++	m.eswitchManager = true
++	m.port.admin, m.port.uplinkAdmin = 1, 2
++	link := m.PhysicalPacketLink(wire).(*physicalLink)
++	now := time.Unix(1, 0)
++	link.now = func() time.Time { return now }
++	m.SetManagedLinks(host, link)
++	first, second := ethernetFrame(), ethernetFrame()
++	first[5], second[5] = 1, 2
++	want := bytes.Clone(second)
++	host.rx = append(host.rx, first, second)
++	m.ForwardManaged()
++	if len(wire.tx) != 1 {
++		t.Fatalf("sent %d, want serialized first frame", len(wire.tx))
++	}
++	if m.managedWireQueue == nil || m.managedWireQueue.count != 1 {
++		t.Fatal("busy port discarded second frame")
++	}
++	second[5] = 99
++	m.ForwardManaged()
++	if len(wire.tx) != 1 {
++		t.Fatal("serialization debt bypassed")
++	}
++	now = m.wireSchedule.Next()
++	m.ForwardManaged()
++	if len(wire.tx) != 2 || !bytes.Equal(wire.tx[1], want) {
++		t.Fatal("queued frame lost, reordered or aliased")
++	}
++	if m.managedWireQueue.count != 0 {
++		t.Fatal("delivered frame retained")
++	}
++}
++
++func TestManagedWireBoundedOverflowAndLifecycle(t *testing.T) {
++	m, _, host, wire := managedFixture(t)
++	c := &statistics.Collection{}
++	m.SetStatistics(c)
++	m.eswitchManager = true
++	m.port.admin, m.port.uplinkAdmin = 1, 2
++	link := m.PhysicalPacketLink(wire).(*physicalLink)
++	now := time.Unix(1, 0)
++	link.now = func() time.Time { return now }
++	m.SetManagedLinks(host, link)
++	frame := ethernetFrame()
++	m.transmitManagedWire(frame)
++	for i := 0; i < limits.SoftwareQueueDepth+1; i++ {
++		m.transmitManagedWire(frame)
++	}
++	if m.managedWireQueue.count != limits.SoftwareQueueDepth {
++		t.Fatal("unbounded queue")
++	}
++	if c.Snapshot()["pf"]["switch_unavailable_drops"] != 1 {
++		t.Fatal("overflow not counted")
++	}
++	m.SetManagedLinks(host, wire)
++	m.ForwardManaged()
++	if len(wire.tx) != 1 || m.managedWireQueue != nil {
++		t.Fatal("rebind replayed old queue")
++	}
++	m.SetManagedLinks(host, link)
++	m.transmitManagedWire(frame)
++	m.Reset()
++	if m.managedWireQueue != nil {
++		t.Fatal("reset retained frames")
++	}
++}
++
++func TestManagedWireTransportCongestionStillDrops(t *testing.T) {
++	m, _, host, wire := managedFixture(t)
++	m.eswitchManager = true
++	m.port.admin, m.port.uplinkAdmin = 1, 2
++	link := m.PhysicalPacketLink(wire).(*physicalLink)
++	now := time.Unix(1, 0)
++	link.now = func() time.Time { return now }
++	m.SetManagedLinks(host, link)
++	m.transmitManagedWire(ethernetFrame())
++	m.transmitManagedWire(ethernetFrame())
++	wire.blocked = true
++	now = m.wireSchedule.Next()
++	m.ForwardManaged()
++	if m.managedWireQueue.count != 0 {
++		t.Fatal("transport congestion retained packet")
++	}
++	m.transmitManagedWire(ethernetFrame())
++	if m.managedWireQueue.count != 0 {
++		t.Fatal("transport congestion admitted new packet")
++	}
++	wire.blocked = false
++	m.ForwardManaged()
++	if len(wire.tx) != 1 {
++		t.Fatal("congestion drops replayed")
++	}
++}
++
++func TestManagedWireLinkDownDoesNotReplay(t *testing.T) {
++	m, _, host, wire := managedFixture(t)
++	m.eswitchManager = true
++	m.port.admin, m.port.uplinkAdmin = 1, 2
++	link := m.PhysicalPacketLink(wire).(*physicalLink)
++	now := time.Unix(1, 0)
++	link.now = func() time.Time { return now }
++	m.SetManagedLinks(host, link)
++	m.transmitManagedWire(ethernetFrame())
++	m.transmitManagedWire(ethernetFrame())
++	if m.managedWireQueue == nil || m.managedWireQueue.count != 1 {
++		t.Fatal("queue not exercised")
++	}
++	m.port.admin = 0
++	m.syncPhysicalPort()
++	if m.managedWireQueue != nil {
++		t.Fatal("link down retained queue")
++	}
++	m.port.admin = 1
++	m.syncPhysicalPort()
++	m.ForwardManaged()
++	if len(wire.tx) != 1 {
++		t.Fatal("link up replayed stale frame")
++	}
++}

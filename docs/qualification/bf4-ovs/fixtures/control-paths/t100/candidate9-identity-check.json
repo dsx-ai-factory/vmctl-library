@@ -1,0 +1,19 @@
+{
+  "compared_fields": [
+    "id",
+    "disk_path",
+    "image",
+    "image_hash",
+    "cpus",
+    "memory_mib",
+    "created_at"
+  ],
+  "changes": {
+    "suite-a": {},
+    "suite-b": {},
+    "suite-a-dpu": {},
+    "suite-b-dpu": {}
+  },
+  "all_running": true,
+  "result": "pass"
+}

@@ -1,0 +1,40 @@
+{
+  "name": "test-ovs-dpdk-gre-no-key.sh",
+  "status": "fail",
+  "acceptance": "fail",
+  "exitCode": 1,
+  "seconds": 43.9,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 3,
+    "positiveCounterFlows": 2
+  },
+  "errors": [
+    "ERROR: Number of filtered rules expected to be same as offloaded rules.",
+    "ERROR: Server traffic is 1, lower than limit 50",
+    "ERROR: Client traffic is 1, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.62,
+    0.87,
+    1.0,
+    0.88,
+    0.62,
+    0.8,
+    0.87,
+    1.0,
+    0.88,
+    0.75,
+    0.87,
+    0.87,
+    0.8
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/41130af6d265e5dc998122e474688498e84eb0bebe5960d76dfb2a11af37e052/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

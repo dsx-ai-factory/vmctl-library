@@ -1,0 +1,16 @@
+{
+  "runs/nat-debug1/diagnostic-only.patch": "49a65843cec588af38fd7cc1cdc92288c3627b1f7275899c92e0f3de7aee0918",
+  "runs/nat-debug1/observed-doca-flows.txt": "5a83d1dcb8d02e48702cdc6189845c0005c503b1af3133e67fc967d6e3a87502",
+  "runs/nat-debug1/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/nat-debug1/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/nat-debug1/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/nat-debug1/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/nat-debug1/result.json": "4a4e41b76c24347f435326b0ec6969f8b261b14de05efa71bcb6b0e4801c14e6",
+  "runs/nat-debug1/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/nat-debug1/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/nat-debug1/suite-a-dpu-device.log.gz": "b9742802e3826090c16d8934b2b5b060f47043bd920b2743f8fb544ee25995c5",
+  "runs/nat-debug1/suite-a-dpu-ovs-live.log": "23f6d7d1712c0d27e866398080ef16c8fd030fa7684e2e5e3c450afbf04d1ff6",
+  "runs/nat-debug1/suite-b-dpu-device.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/nat-debug1/suite-b-dpu-ovs-live.log": "33b2f51846e9568749a8754f161bb9c0e5c8dd8d9f5cf5d0dae43c5ced0f5d0d",
+  "runs/nat-debug1/test.log": "029a141a9061817832bf9deb02515c20e6ebb250d2160a65c789253e1ed3410c"
+}

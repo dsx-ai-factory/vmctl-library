@@ -93,38 +93,70 @@ func encapEntropy(frame []byte) (uint16, bool) {
 
 func (p *Packet) InsertHeader(edit *HeaderInsert) bool {
 	start := uint64(edit.Offset)
-	if start+headerInsertSize > uint64(len(edit.Arguments)) || len(p.Frame) > p.MaxFrame-headerInsertSize {
+	if start+14 > uint64(len(edit.Arguments)) {
+		return false
+	}
+	size := int(edit.Size)
+	if size == 0 {
+		size = HeaderInsertSize
+		ether := binary.BigEndian.Uint16(edit.Arguments[start+12 : start+14])
+		if ether == 0x8100 || ether == 0x88a8 {
+			size = TaggedHeaderInsertSize
+		}
+	}
+	if !ValidHeaderInsertSize(uint32(size)) || start+uint64(size) > uint64(len(edit.Arguments)) || p.MaxFrame < size || len(p.Frame) > p.MaxFrame-size {
 		return false
 	}
 	entropy, ok := encapEntropy(p.Frame)
 	if !ok {
 		return false
 	}
-	// The exact observed format is Ethernet/IPv4/UDP/VXLAN, without outer
-	// VLAN/options/fragments. These are model bounds, not hardware restrictions.
-	var scratch [headerInsertSize]byte
-	header := scratch[:]
-	copy(header, edit.Arguments[start:start+headerInsertSize])
-	if binary.BigEndian.Uint16(header[12:]) != 0x800 || header[14] != 0x45 || header[23] != 17 || binary.BigEndian.Uint16(header[20:])&0xbfff != 0 || header[42] != 8 || !allZero(header[43:46]) || header[49] != 0 {
+	// Bound execution to Ethernet[/one VLAN]/IPv4/UDP with VXLAN or
+	// Ethernet Geneve (plain or one four-byte-data TLV). The STC
+	// carries the header size; infer it only for existing direct API callers.
+	var scratch [MaxHeaderInsertSize]byte
+	header := scratch[:size]
+	copy(header, edit.Arguments[start:start+uint64(size)])
+	ip := 14
+	if size == TaggedHeaderInsertSize {
+		ether := binary.BigEndian.Uint16(header[12:14])
+		if (ether != 0x8100 && ether != 0x88a8) || binary.BigEndian.Uint16(header[16:18]) != 0x800 {
+			return false
+		}
+		ip = 18
+	} else if binary.BigEndian.Uint16(header[12:14]) != 0x800 {
 		return false
 	}
-	// DOCA target architecture encapsulation overwrites these fields. UDP
-	// checksum is intentionally omitted; the entire inner packet stays exact.
-	header[15] &= 0xfc
-	clear(header[18:20])
-	clear(header[24:26])
-	binary.BigEndian.PutUint16(header[16:], uint16(len(p.Frame)+headerInsertSize-14)) // #nosec G115 -- frame plus header is bounded by p.MaxFrame, below 65536.
-	binary.BigEndian.PutUint16(header[24:], checksum(header[14:34], 0))
-	binary.BigEndian.PutUint16(header[34:], entropy)
-	binary.BigEndian.PutUint16(header[38:], uint16(len(p.Frame)+headerInsertSize-34)) // #nosec G115 -- frame plus header is bounded by p.MaxFrame, below 65536.
-	clear(header[40:42])
-	var result []byte
-	if p.Owned && cap(p.Frame) >= len(p.Frame)+headerInsertSize {
-		result = p.Frame[:len(p.Frame)+headerInsertSize]
+	vxlan := size-ip == 36 && header[ip+28] == 8 && allZero(header[ip+29:ip+32]) && header[ip+35] == 0
+	geneve := binary.BigEndian.Uint16(header[ip+22:]) == 6081 && binary.BigEndian.Uint16(header[ip+30:]) == 0x6558 && header[ip+35] == 0
+	if size == GeneveTLVHeaderInsertSize {
+		// Exactly one eight-byte option, including four bytes of opaque data.
+		// Critical-option presence must agree with the option's type bit.
+		// This insertion action does not advertise receive TLV parsing support.
+		geneve = geneve && header[ip+28] == 2 && header[ip+29] == (header[ip+38]&0x80)>>1 && header[ip+39] == 1
 	} else {
-		result = p.acquire(len(p.Frame) + headerInsertSize)
+		geneve = geneve && header[ip+28] == 0 && header[ip+29] == 0
 	}
-	copy(result[headerInsertSize:], p.Frame)
+	if header[ip] != 0x45 || header[ip+9] != 17 || binary.BigEndian.Uint16(header[ip+6:])&0xbfff != 0 || (!vxlan && !geneve) || len(p.Frame)+size-ip > 65535 {
+		return false
+	}
+	// DOCA overwrites lengths, entropy and checksums; tag bytes and the
+	// entire inner packet remain exact. Outer IPv4 UDP checksum stays zero.
+	header[ip+1] &= 0xfc
+	clear(header[ip+4 : ip+6])
+	clear(header[ip+10 : ip+12])
+	binary.BigEndian.PutUint16(header[ip+2:], uint16(len(p.Frame)+size-ip))
+	binary.BigEndian.PutUint16(header[ip+10:], checksum(header[ip:ip+20], 0))
+	binary.BigEndian.PutUint16(header[ip+20:], entropy)
+	binary.BigEndian.PutUint16(header[ip+24:], uint16(len(p.Frame)+size-ip-20))
+	clear(header[ip+26 : ip+28])
+	var result []byte
+	if p.Owned && cap(p.Frame) >= len(p.Frame)+size {
+		result = p.Frame[:len(p.Frame)+size]
+	} else {
+		result = p.acquire(len(p.Frame) + size)
+	}
+	copy(result[size:], p.Frame)
 	copy(result, header)
 	p.Frame, p.Owned = result, true
 	return true

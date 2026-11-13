@@ -23,9 +23,12 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 		return tag, selectorError(context, "jumbo tag mask is unsupported", Field{Label: "jumbo mask", Value: fmt.Sprintf("%x", context[84:96])}, Field{Label: "expected jumbo mask", Value: "000000000000000000000000"})
 	}
 	var hl [1024]byte
+	binary.BigEndian.PutUint16(hl[10:12], vlanTCI(match[:]))
+	binary.BigEndian.PutUint16(hl[26:28], vlanTCI(match[128:]))
 	// Public HWS eth_l3_inner begins at byte 76; byte 77 is DSCP/ECN.
 	if family := getField(match[128:], parserL2IpVersion); family == 4 || family == 6 {
 		hl[77] = byte(getField(match[128:], parserL2IpDscp)<<2 | getField(match[128:], parserL2IpEcn))
+		hl[79] = byte(getField(match[128:], parserL2IpProtocol)) // eth_l3_inner.protocol_next_header
 	}
 	copy(hl[388:396], match[400:408])
 	copy(hl[624:627], match[504:507]) // Passive PLB classification metadata.
@@ -70,6 +73,9 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 	switch getField(match[:], parserL2IpProtocol) {
 	case 6:
 		copy(hl[96:100], match[20:24])
+		if family == 4 || family == 6 {
+			hl[101] = byte(getField(match[:], parserL2TcpFlags))
+		}
 	case 17:
 		copy(hl[96:100], match[28:32])
 	}
@@ -165,6 +171,12 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 // selectorMask describes implemented parser bits; zero denotes an unsupported
 // byte. This is a mapping query, not a fallible validation operation.
 func selectorMask(src int) byte {
+	if src == 10 || src == 11 || src == 26 || src == 27 {
+		return 0xff
+	}
+	if src == 101 {
+		return 0xff // eth_l4_outer.tcp_flags; neighboring integrity bits stay unsupported.
+	}
 	switch {
 	case src >= 388 && src < 396 || src >= 624 && src < 627:
 		return 0xff
@@ -178,7 +190,7 @@ func selectorMask(src int) byte {
 		return 0x3f
 	case src == 12 || src == 28 || src == 56:
 		return 0xf0
-	case src == 77 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116 || src >= 117 && src < 120:
+	case src == 77 || src == 79 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116 || src >= 117 && src < 120:
 		return 0xff
 	default:
 		return 0

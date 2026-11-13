@@ -1,0 +1,6 @@
+{
+  "files": {
+    "fixtures/t093-capture-read/apply.py": "991045b7290282c58b3e677e0bea5212d1e34806f8ee78465eb9ddc3c9a34a7f",
+    "fixtures/t093-capture-read/tcpdump-local.conf": "9a58c7136e3c283a5cd8695f6c8fcbecf88631b4d73cf3318bb4c29f9c3c7ee9"
+  }
+}

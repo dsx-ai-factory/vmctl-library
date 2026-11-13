@@ -1,0 +1,248 @@
+tail: /var/log/openvswitch/ovs-vswitchd.log: file truncated
+
+2026-11-12T01:28:09.890Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T01:28:09.893Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T01:28:09.893Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T01:28:09.893Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T01:28:09.893Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T01:28:09.907Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T01:28:09.907Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T01:28:09.907Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T01:28:09.907Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T01:28:09.907Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T01:28:09.907Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T01:28:09.907Z|00012|ovs_doca|INFO|[2026-11-12 01:28:09:907164][3156480960][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T01:28:09.907Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T01:28:09.907Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T01:28:09.907Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T01:28:09.907Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-75023 --in-memory --lcores 0@0.
+2026-11-12T01:28:09.915Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T01:28:09.915Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T01:28:09.916Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T01:28:09.917Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T01:28:09.918Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T01:28:10.021Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T01:28:10.021Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T01:28:10.021Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T01:28:10.021Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T01:28:10.021Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T01:28:10.023Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T01:28:10.023Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T01:28:10.031Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T01:28:19.921Z|00030|memory|INFO|34700 kB peak resident set size after 10.0 seconds
+2026-11-12T01:28:19.921Z|00031|memory|INFO|idl-cells-Open_vSwitch:19
+2026-11-12T01:28:22.448Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T01:28:22.451Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T01:28:22.451Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T01:28:22.451Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T01:28:22.451Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T01:28:22.452Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T01:28:22.453Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T01:28:22.453Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T01:28:22.453Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T01:28:22.453Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T01:28:22.453Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T01:28:22.453Z|00012|ovs_doca|INFO|[2026-11-12 01:28:22:453102][2449048512][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T01:28:22.453Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T01:28:22.453Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T01:28:22.453Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T01:28:22.453Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-75461 --in-memory --lcores 0@0.
+2026-11-12T01:28:22.461Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T01:28:22.462Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T01:28:22.462Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T01:28:22.463Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T01:28:22.464Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T01:28:22.567Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T01:28:22.567Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T01:28:22.567Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T01:28:22.567Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T01:28:22.567Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T01:28:22.569Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T01:28:22.569Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T01:28:22.577Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T01:28:23.856Z|00030|pmd_perf|INFO|DPDK provided TSC frequency: 4193700 KHz
+2026-11-12T01:28:23.856Z|00001|netdev_offload(hw_offload3)|INFO|taking offload thread ID 1
+2026-11-12T01:28:23.856Z|00031|dpif_netdev_extract|INFO|Default MFEX Extract implementation is scalar.
+2026-11-12T01:28:23.856Z|00032|dpif_doca_impl|INFO|Default DPIF implementation is dpif_scalar.
+2026-11-12T01:28:23.864Z|00033|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T01:28:23.864Z|00034|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3 created.
+2026-11-12T01:28:23.864Z|00035|dpif_doca|INFO|There are 1 pmd threads on numa node 0
+2026-11-12T01:28:23.864Z|00036|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports recirculation
+2026-11-12T01:28:23.865Z|00037|ofproto_dpif|INFO|doca@ovs-doca: VLAN header stack length probed as 1
+2026-11-12T01:28:23.865Z|00038|ofproto_dpif|INFO|doca@ovs-doca: MPLS label stack length probed as 3
+2026-11-12T01:28:23.865Z|00001|dpdk(pmd-c03/id:6)|INFO|PMD thread uses DPDK lcore 1.
+2026-11-12T01:28:23.865Z|00039|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports truncate action
+2026-11-12T01:28:23.865Z|00040|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports unique flow ids
+2026-11-12T01:28:23.865Z|00041|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports clone action
+2026-11-12T01:28:23.865Z|00042|ofproto_dpif|INFO|doca@ovs-doca: Max sample nesting level probed as 10
+2026-11-12T01:28:23.865Z|00043|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports eventmask in conntrack action
+2026-11-12T01:28:23.865Z|00044|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_clear action
+2026-11-12T01:28:23.865Z|00045|ofproto_dpif|INFO|doca@ovs-doca: Max dp_hash algorithm probed to be 2
+2026-11-12T01:28:23.865Z|00046|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports check_pkt_len action
+2026-11-12T01:28:23.865Z|00047|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports timeout policy in conntrack action
+2026-11-12T01:28:23.865Z|00048|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zero_snat
+2026-11-12T01:28:23.865Z|00049|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports add_mpls action
+2026-11-12T01:28:23.865Z|00050|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state
+2026-11-12T01:28:23.865Z|00051|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zone
+2026-11-12T01:28:23.865Z|00052|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_mark
+2026-11-12T01:28:23.865Z|00053|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_label
+2026-11-12T01:28:23.865Z|00054|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state_nat
+2026-11-12T01:28:23.865Z|00055|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple
+2026-11-12T01:28:23.865Z|00056|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple6
+2026-11-12T01:28:23.865Z|00057|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports IPv6 ND Extensions
+2026-11-12T01:28:23.865Z|00058|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 0, setting n-revalidator-threads to 2
+2026-11-12T01:28:23.865Z|00059|ofproto_dpif_upcall|INFO|Starting 2 threads
+2026-11-12T01:28:23.874Z|00002|netdev_offload(pmd-c03/id:6)|INFO|taking offload thread ID 2
+2026-11-12T01:28:23.874Z|00060|dpif_doca|INFO|pmd-rxq-affinity isolates PMD core
+2026-11-12T01:28:23.874Z|00061|dpif_doca|INFO|PMD auto load balance interval set to 1 mins
+2026-11-12T01:28:23.874Z|00062|dpif_doca|INFO|PMD auto load balance improvement threshold set to 25%
+2026-11-12T01:28:23.874Z|00063|dpif_doca|INFO|PMD auto load balance load threshold set to 95%
+2026-11-12T01:28:23.874Z|00064|dpif_doca|INFO|PMD auto load balance is disabled.
+2026-11-12T01:28:23.874Z|00065|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-12T01:28:23.874Z|00066|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T01:28:23.874Z|00067|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-12T01:28:23.874Z|00068|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T01:28:23.874Z|00069|dpif_doca_ext|INFO|PMD quiescent idling mode disabled.
+2026-11-12T01:28:23.880Z|00070|netdev_offload|INFO|br-phy: Assigned flow API 'doca_flow_api'.
+2026-11-12T01:28:23.880Z|00071|bridge|INFO|bridge br-phy: added interface br-phy on port 65534
+2026-11-12T01:28:23.880Z|00072|bridge|INFO|bridge br-phy: using datapath ID 00004eef5f9cdc4c
+2026-11-12T01:28:23.880Z|00073|connmgr|INFO|br-phy: added service controller "punix:/var/run/openvswitch/br-phy.mgmt"
+2026-11-12T01:28:23.936Z|00074|ovs_doca|WARN|[2026-11-12 01:28:23:936298][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.936Z|00075|ovs_doca|WARN|[2026-11-12 01:28:23:936333][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-12T01:28:23.936Z|00076|ovs_doca|WARN|[2026-11-12 01:28:23:936342][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.936Z|00077|ovs_doca|WARN|[2026-11-12 01:28:23:936348][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-12T01:28:23.936Z|00078|ovs_doca|WARN|[2026-11-12 01:28:23:936355][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.936Z|00079|ovs_doca|WARN|[2026-11-12 01:28:23:936356][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-12T01:28:23.936Z|00080|ovs_doca|WARN|[2026-11-12 01:28:23:936363][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.936Z|00081|ovs_doca|WARN|[2026-11-12 01:28:23:936365][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-12T01:28:23.950Z|00082|ovs_doca|WARN|[2026-11-12 01:28:23:950596][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.950Z|00083|ovs_doca|WARN|[2026-11-12 01:28:23:950622][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-12T01:28:23.950Z|00084|ovs_doca|WARN|[2026-11-12 01:28:23:950631][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.950Z|00085|ovs_doca|WARN|[2026-11-12 01:28:23:950633][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-12T01:28:23.950Z|00086|ovs_doca|WARN|[2026-11-12 01:28:23:950641][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.950Z|00087|ovs_doca|WARN|[2026-11-12 01:28:23:950642][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-12T01:28:23.950Z|00088|ovs_doca|WARN|[2026-11-12 01:28:23:950649][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:23.950Z|00089|ovs_doca|WARN|[2026-11-12 01:28:23:950651][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-12T01:28:23.954Z|00090|netdev_doca_ext|INFO|Created dev-cache. 8 entries
+2026-11-12T01:28:23.958Z|00091|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,cmd_fd=66,pd_handle=1'
+2026-11-12T01:28:23.993Z|00092|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-12T01:28:23.996Z|00093|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' attached to DPDK
+2026-11-12T01:28:23.996Z|00094|netdev_doca|INFO|Found ESW manager port 0 for device 0
+2026-11-12T01:28:23.996Z|00095|netdev_doca|INFO|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T01:28:23.996Z|00096|netdev_doca|INFO|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T01:28:23.996Z|00097|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-12T01:28:23.997Z|00098|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-12T01:28:24.027Z|00099|ovs_doca|INFO|pf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-12T01:28:24.330Z|00100|netdev_offload|INFO|taking offload thread ID 0
+2026-11-12T01:28:24.555Z|00101|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x8809 rule
+2026-11-12T01:28:24.555Z|00102|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x88cc rule
+2026-11-12T01:28:24.555Z|00103|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x888e rule
+2026-11-12T01:28:24.639Z|00104|netdev_offload|INFO|pf0: Assigned flow API 'doca_flow_api'.
+2026-11-12T01:28:24.640Z|00105|netdev_doca|INFO|Port 0: 02:00:00:04:91:81
+2026-11-12T01:28:24.641Z|00106|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T01:28:24.642Z|00107|bridge|INFO|bridge br-phy: added interface pf0 on port 1
+2026-11-12T01:28:24.680Z|00108|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-12T01:28:24.704Z|00109|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-12T01:28:24.706Z|00110|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-12T01:28:24.706Z|00111|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-12T01:28:24.706Z|00112|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T01:28:24.706Z|00113|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T01:28:24.706Z|00114|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-12T01:28:24.706Z|00115|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-12T01:28:24.706Z|00116|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-12T01:28:24.755Z|00117|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-12T01:28:24.761Z|00118|ovs_doca|WARN|[2026-11-12 01:28:24:761160][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.761Z|00119|ovs_doca|WARN|[2026-11-12 01:28:24:761181][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-12T01:28:24.761Z|00120|ovs_doca|WARN|[2026-11-12 01:28:24:761189][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.761Z|00121|ovs_doca|WARN|[2026-11-12 01:28:24:761190][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-12T01:28:24.761Z|00122|ovs_doca|WARN|[2026-11-12 01:28:24:761197][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.761Z|00123|ovs_doca|WARN|[2026-11-12 01:28:24:761198][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-12T01:28:24.761Z|00124|ovs_doca|WARN|[2026-11-12 01:28:24:761204][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.761Z|00125|ovs_doca|WARN|[2026-11-12 01:28:24:761205][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-12T01:28:24.766Z|00126|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-12T01:28:24.768Z|00127|netdev_offload|INFO|pf0vf0: Assigned flow API 'doca_flow_api'.
+2026-11-12T01:28:24.769Z|00128|netdev_doca|INFO|Port 1: 22:69:4b:9c:0e:47
+2026-11-12T01:28:24.770Z|00129|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T01:28:24.771Z|00130|bridge|INFO|bridge br-phy: added interface pf0vf0 on port 2
+2026-11-12T01:28:24.809Z|00131|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1],cmd_fd=66,pd_handle=1'
+2026-11-12T01:28:24.831Z|00132|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-12T01:28:24.834Z|00133|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]' attached to DPDK
+2026-11-12T01:28:24.834Z|00134|netdev_doca|INFO|Found ESW manager port 0 for device 2
+2026-11-12T01:28:24.834Z|00135|netdev_doca|INFO|pf0vf1: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T01:28:24.834Z|00136|netdev_doca|INFO|pf0vf1: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T01:28:24.834Z|00137|dpdk|INFO|ETHDEV: Device with port_id=2 already stopped
+2026-11-12T01:28:24.834Z|00138|dpdk|INFO|ETHDEV: Device with port_id=2 already stopped
+2026-11-12T01:28:24.834Z|00139|netdev_doca|INFO|pf0vf1: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-12T01:28:24.862Z|00140|ovs_doca|INFO|pf0vf1: Opening doca dev_rep for port_id 2
+2026-11-12T01:28:24.868Z|00141|ovs_doca|WARN|[2026-11-12 01:28:24:868437][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.868Z|00142|ovs_doca|WARN|[2026-11-12 01:28:24:868470][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-12T01:28:24.868Z|00143|ovs_doca|WARN|[2026-11-12 01:28:24:868479][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.868Z|00144|ovs_doca|WARN|[2026-11-12 01:28:24:868481][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-12T01:28:24.868Z|00145|ovs_doca|WARN|[2026-11-12 01:28:24:868488][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.868Z|00146|ovs_doca|WARN|[2026-11-12 01:28:24:868489][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-12T01:28:24.868Z|00147|ovs_doca|WARN|[2026-11-12 01:28:24:868496][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T01:28:24.868Z|00148|ovs_doca|WARN|[2026-11-12 01:28:24:868497][2449048512][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-12T01:28:24.872Z|00149|ovs_doca|INFO|pf0vf1: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]', port_id=2
+2026-11-12T01:28:24.874Z|00150|netdev_offload|INFO|pf0vf1: Assigned flow API 'doca_flow_api'.
+2026-11-12T01:28:24.875Z|00151|netdev_doca|INFO|Port 2: 4a:0b:1e:14:6a:d9
+2026-11-12T01:28:24.876Z|00152|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T01:28:24.878Z|00153|bridge|INFO|bridge br-phy: added interface pf0vf1 on port 3
+2026-11-12T01:28:27.834Z|00002|netdev_offload_doca(hw_offload3)|WARN|pf0vf1: rte_flow creation failed: 1 (CT offload disabled on this eswitch).
+2026-11-12T01:28:27.834Z|00003|netdev_offload_doca(hw_offload3)|WARN|pf0vf1: Failed flow:   flow create 0 priority 1 group 0xfd000000 transfer pattern port_id id is 2 physdev=1 / flow-info id spec 9 / L3-type-hint 0x0800 / L4-type-hint 6 / end actions count / set_tag index 3 data 0x00000001 mask 0x00ffffff / jump group 0x1 / end
+2026-11-12T01:28:27.935Z|00004|netdev_offload_doca(hw_offload3)|WARN|pf0vf0: rte_flow creation failed: 1 (CT offload disabled on this eswitch).
+2026-11-12T01:28:27.936Z|00005|netdev_offload_doca(hw_offload3)|WARN|pf0vf0: Failed flow:   flow create 0 priority 1 group 0xfd000000 transfer pattern port_id id is 1 physdev=1 / flow-info id spec 11 / L3-type-hint 0x0800 / L4-type-hint 6 / end actions count / set_tag index 3 data 0x00000002 mask 0x00ffffff / jump group 0x1 / end
+2026-11-12T01:28:32.581Z|00154|memory|INFO|138936 kB peak resident set size after 10.1 seconds
+2026-11-12T01:28:32.581Z|00155|memory|INFO|idl-cells-Open_vSwitch:269 ports:4 revalidators:4 rules:10 udpif keys:28
+2026-11-12T01:28:49.411Z|00156|bridge|INFO|bridge br-phy: deleted interface br-phy on port 65534
+2026-11-12T01:28:49.411Z|00157|bridge|INFO|bridge br-phy: deleted interface pf0vf0 on port 2
+2026-11-12T01:28:49.412Z|00158|bridge|INFO|bridge br-phy: deleted interface pf0 on port 1
+2026-11-12T01:28:49.412Z|00159|bridge|INFO|bridge br-phy: deleted interface pf0vf1 on port 3
+2026-11-12T01:28:49.414Z|00160|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T01:28:49.472Z|00161|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-12T01:28:49.474Z|00162|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-12T01:28:49.477Z|00163|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-12T01:28:49.477Z|00164|dpif_doca|WARN|Did not find a relevant rxq for port 'pf0vf1' rx queue 0
+2026-11-12T01:28:49.662Z|00165|ovs_doca|INFO|pf0vf1: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]', port_id=2
+2026-11-12T01:28:49.663Z|00166|dpdk|INFO|ETHDEV: Device with port_id=2 already stopped
+2026-11-12T01:28:49.666Z|00167|ovs_doca|INFO|pf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-12T01:28:50.087Z|00168|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' has been removed
+2026-11-12T01:28:50.122Z|00169|netdev_doca_ext|INFO|Destroyed dev-cache. 8 entries
+2026-11-12T01:28:50.162Z|00003|netdev_offload(pmd-c03/id:6)|INFO|releasing offload thread ID 2
+2026-11-12T01:28:50.162Z|00004|dpdk(pmd-c03/id:6)|INFO|PMD thread released DPDK lcore 1.
+2026-11-12T01:28:51.465Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T01:28:51.467Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T01:28:51.468Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T01:28:51.468Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T01:28:51.468Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T01:28:51.483Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T01:28:51.483Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T01:28:51.484Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T01:28:51.484Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T01:28:51.484Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T01:28:51.484Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T01:28:51.484Z|00012|ovs_doca|INFO|[2026-11-12 01:28:51:484068][2193540032][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T01:28:51.484Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T01:28:51.484Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T01:28:51.484Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T01:28:51.484Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-76232 --in-memory --lcores 0@0.
+2026-11-12T01:28:51.492Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T01:28:51.492Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T01:28:51.493Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T01:28:51.494Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T01:28:51.495Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T01:28:51.598Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T01:28:51.598Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T01:28:51.598Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T01:28:51.598Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T01:28:51.598Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T01:28:51.600Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T01:28:51.600Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T01:28:51.608Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T01:29:01.485Z|00030|memory|INFO|34792 kB peak resident set size after 10.0 seconds
+2026-11-12T01:29:01.485Z|00031|memory|INFO|idl-cells-Open_vSwitch:19
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

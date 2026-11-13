@@ -1,0 +1,8 @@
+2026-11-11T20:59:02.662Z|00033|memory|INFO|34760 kB peak resident set size after 11.7 seconds
+2026-11-11T20:59:02.662Z|00034|memory|INFO|idl-cells-Open_vSwitch:19
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

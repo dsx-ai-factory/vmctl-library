@@ -1,0 +1,6 @@
+=== RUN   TestT090BeforeWireBurst
+    t090_before_repro_test.go:16: serialization lost a burst frame: got1, want2
+--- FAIL: TestT090BeforeWireBurst (0.00s)
+FAIL
+FAIL	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	0.003s
+FAIL

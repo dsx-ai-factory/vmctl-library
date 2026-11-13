@@ -28,6 +28,11 @@ type eventQueue struct {
 }
 
 func (m *Model) resetResources() {
+	m.pendingCommand = nil
+	m.resetMultiportForwarding()
+	if m.multiport != nil {
+		m.multiport.Reset()
+	}
 	m.pccResponder = nil
 	clear(m.pccConfigs)
 	for _, r := range m.dpaOutboxes {

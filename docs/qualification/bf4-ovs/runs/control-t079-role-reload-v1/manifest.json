@@ -1,0 +1,16 @@
+{
+  "runs/control-t079-role-reload-v1/fixture-postcondition.json": "bf1c189f4f676654503ce8af033624f0e8950436b47799f11840537109e40a80",
+  "runs/control-t079-role-reload-v1/fixture-preflight.json": "56a14cf8c049d1a52d66bd4328b65d8d12166a0bda731a1c293deb33afc49d27",
+  "runs/control-t079-role-reload-v1/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/control-t079-role-reload-v1/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/control-t079-role-reload-v1/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/control-t079-role-reload-v1/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/control-t079-role-reload-v1/result.json": "b51d6c2d804b13a094c9c2f7ef6af357bbf279df2042d0cd283e220d32b04067",
+  "runs/control-t079-role-reload-v1/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/control-t079-role-reload-v1/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/control-t079-role-reload-v1/suite-a-dpu-device.log": "30f8a82a2537b9af70a70d38d7b24232d5827a1a267ce07a69db768f439c6399",
+  "runs/control-t079-role-reload-v1/suite-a-dpu-ovs-live.log": "9332543c45a50b82507d799b67c516ee60b74b7f9a6e3185b057dcfe568d692a",
+  "runs/control-t079-role-reload-v1/suite-b-dpu-device.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/control-t079-role-reload-v1/suite-b-dpu-ovs-live.log": "518883861874bee0d520c3b7fc888aee7c3c51c303b5d4c51113569aecf2a67d",
+  "runs/control-t079-role-reload-v1/test.log": "341261e30206779f5162ba453b7f13f966f6a74dd681d30878f7c946a13f63a3"
+}

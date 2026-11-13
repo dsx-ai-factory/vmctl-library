@@ -1,0 +1,91 @@
+Start test
+[0;33m#####################################################[0;0m
+[0;33m## TEST test-ovs-dpdk-vxlan-masked-rewrite-ipv4.sh ##[0;0m
+[0;33m#####################################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Wed Nov 11 19:47:29 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+Remote server peer-host
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m19:47:40 | [0;0mRestarting OVS
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m19:47:43 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m19:47:43 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m19:47:43 | [0;0mAdd ovs dpdk port pf0
+[0;36m19:47:43 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m19:47:44 | [0;0mConfiguring remote bridge tunnel vxlan key 42 remote_ip 7.7.7.8 with 1 reps with opts 
+[0;36m19:47:44 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-int -- set Bridge br-int datapath_type=netdev fail-mode=standalone -- br-set-external-id br-int bridge-id br-int
+[0;36m19:47:44 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m19:47:44 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-int pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m19:47:44 | [0;0mAttach enp9s0f0v0 to namespace ns0
+[0;36m* Configuring simple bridge br-phy over remote arm side[0;0m
+[0;36m19:47:44 | [0;0mConfiguring bridge br-phy with 0 reps
+[0;36m19:47:44 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m19:47:44 | [0;0mAdd ovs dpdk port pf0
+[0;36m19:47:44 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m19:47:45 | [0;0mAdd ovs dpdk port pf0hpf
+[0;36m19:47:45 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0hpf -- set Interface pf0hpf type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[65535]
+[0;36m19:47:45 | [0;0mAdding ipv4 rewrite openflow rules
+[0;36m19:47:45 | [0;0mopenflow rules:
+OFPST_FLOW reply (OF1.3) (xid=0x2):
+ cookie=0x0, duration=0.137s, table=0, n_packets=0, n_bytes=0, reset_counts arp actions=NORMAL
+ cookie=0x0, duration=0.104s, table=0, n_packets=0, n_bytes=0, reset_counts icmp actions=NORMAL
+ cookie=0x0, duration=0.066s, table=0, n_packets=0, n_bytes=0, ip,in_port=1 actions=load:0x1010a->NXM_OF_IP_SRC[8..31],output:2
+ cookie=0x0, duration=0.031s, table=0, n_packets=0, n_bytes=0, ip,in_port=2 actions=load:0x10101->NXM_OF_IP_DST[8..31],output:1
+[0;36m19:47:45 | [0;0m[0;37mExecuting | [0;0mip netns exec ns0 ping -q -c 10 -w 2 -i 0.01 1.1.1.8 -s 56
+PING 1.1.1.8 (1.1.1.8) 56(84) bytes of data.
+
+--- 1.1.1.8 ping statistics ---
+182 packets transmitted, 7 received, 96.1538% packet loss, time 1991ms
+rtt min/avg/max/mdev = 1.223/4.081/8.320/2.573 ms
+[0;31mERROR: ping failed[0;0m
+runtime: 19s
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098

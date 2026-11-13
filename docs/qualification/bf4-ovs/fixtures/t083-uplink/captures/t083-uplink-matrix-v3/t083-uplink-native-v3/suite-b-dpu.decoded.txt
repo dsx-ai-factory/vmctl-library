@@ -1,0 +1,11 @@
+reading from file /home/vm/fixture-checks/t083-uplink-matrix-v3/t083-uplink-native-v3/suite-b-dpu.pcap, link-type EN10MB (Ethernet), snapshot length 262144
+22:59:30.126749 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:30.627169 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:31.127754 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:31.628339 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:32.128762 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:32.629308 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:33.129652 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:33.630078 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:34.130451 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0
+22:59:34.630856 00:00:00:00:00:00 > 01:80:c2:00:00:0e, ethertype LLDP (0x88cc), length 14: LLDP, length 0

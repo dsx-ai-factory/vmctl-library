@@ -25,7 +25,7 @@ type MultiportUplink interface {
 // become visible only when every expected peer has the complete transport.
 func (m *Model) ConfigureMultiportUplink(owner uint16, link MultiportUplink) error {
 	count := uint16(m.multiportPortCount())
-	if m.enabled || !m.embedded || !m.eswitchManager || m.sf != nil || owner < 2 || owner%2 != 0 || owner > 2*count || owner == 2+2*uint16(m.plane) || link == nil || m.multiportPeerFor(owner) != nil {
+	if m.multiportForward != nil || m.multiport != nil || m.enabled || !m.embedded || !m.eswitchManager || m.sf != nil || owner < 2 || owner%2 != 0 || owner > 2*count || owner == 2+2*uint16(m.plane) || link == nil || m.multiportPeerFor(owner) != nil {
 		return fmt.Errorf("multiport uplink requires an inactive manager and a distinct in-device peer")
 	}
 	peer := &m.multiportPeer
@@ -273,13 +273,13 @@ func (m *Model) receiveMultiportPacketFrom(owner uint16, p multiport.Packet) {
 	match := packetMatch(p.Frame)
 	copy(match[64:128], p.Misc[:])
 	copy(match[208:240], p.Metadata[:])
-	packet := flowPacket{frame: p.Frame, flowTag: p.FlowTag, registerA: p.RegisterA, registerB: p.RegisterB, tagSet: p.TagSet, fdbRX: p.FDBRX, egressDone: true}
+	packet := flowPacket{frame: p.Frame, flowTag: p.FlowTag, registerA: p.RegisterA, registerB: p.RegisterB, tagSet: p.TagSet, fdbRX: p.FDBRX, egressHandled: true}
 	if p.Kind == multiport.FDBPacket {
 		if !m.peerRootPinnedFrom(peer, p.Table) || p.RootToken != peer.peerRootToken || !m.remoteUplinkAvailable(owner) {
 			m.stats.Add(statistics.SwitchUnavailable, 1)
 			return
 		}
-		packet.egressDone = false
+		packet.egressHandled = false
 		budget := 64
 		packet.budget = &budget
 		m.forwardManagedTable(p.Table, match, &packet, p.Hops)
@@ -292,7 +292,7 @@ func (m *Model) receiveMultiportPacketFrom(owner uint16, p multiport.Packet) {
 			m.stats.Add(statistics.SwitchUnavailable, 1)
 			return
 		}
-		packet.egressDone = false
+		packet.egressHandled = false
 	}
 	m.deliverManagedFlow(&flowEntry{destination: destination}, match, &packet, p.Hops)
 }

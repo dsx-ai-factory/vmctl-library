@@ -65,6 +65,8 @@ func (plan *RewritePlan) decode(ops [][8]byte) error {
 			op.match = protocol.Field{Offset: 44 * 8, Width: 32}
 		case 0x16:
 			op.match = protocol.Field{Offset: 60 * 8, Width: 32}
+		case 0x17:
+			// TCI is split across VID, CFI and priority in parsed match state.
 		default:
 			op.match = field("fte_match_set_lyr_2_4", mapping.match)
 		}
@@ -109,11 +111,29 @@ func (plan *RewritePlan) Apply(frame []byte, owned bool, args []byte, match *[51
 		if op.opcode == 2 {
 			operation = docaflow.Add
 		}
-		updated, err := editor.Edit(docaflow.Action{Operation: operation, Field: op.targetField, Offset: op.shift, Length: op.length, Value: value})
+		targetField, parsedField := op.targetField, op.match
+		// Captured DOCA CT NAT patterns address the shared L4 port locations
+		// using UDP field IDs even for TCP. Keep the logical executor typed
+		// and update the parsed transport fields for the actual protocol.
+		if getField(next[:], parserL2IpProtocol) == 6 {
+			switch targetField {
+			case docaflow.UDPSourcePort:
+				targetField, parsedField = docaflow.TCPSourcePort, parserL2TcpSport
+			case docaflow.UDPDestinationPort:
+				targetField, parsedField = docaflow.TCPDestinationPort, parserL2TcpDport
+			}
+		}
+		updated, err := editor.Edit(docaflow.Action{Operation: operation, Field: targetField, Offset: op.shift, Length: op.length, Value: value})
 		if err != nil {
 			return nil, err
 		}
-		setField(next[:], op.match, uint64(updated))
+		if op.targetField == docaflow.OuterVLANTCI {
+			setField(next[:], parserL2FirstVid, uint64(updated&0xfff))
+			setField(next[:], parserL2FirstCfi, uint64(updated>>12&1))
+			setField(next[:], parserL2FirstPrio, uint64(updated>>13&7))
+		} else {
+			setField(next[:], parsedField, uint64(updated))
+		}
 	}
 	if owned {
 		frame = editor.CommitOwned()
@@ -137,10 +157,11 @@ var patternPacketFields = map[uint16]struct {
 	0xb:   {docaflow.UDPSourcePort, "udp_sport"},
 	0xc:   {docaflow.UDPDestinationPort, "udp_dport"},
 	0xa:   {docaflow.IPv4TTL, "ttl_hoplimit"},
+	0x17:  {docaflow.OuterVLANTCI, ""},
 	0x15:  {docaflow.IPv4Source, ""},
 	0x16:  {docaflow.IPv4Destination, ""},
 	0x11d: {docaflow.IPv4TotalLength, ""},
 	0x4a:  {docaflow.IPv4Protocol, ""},
-	6:     {docaflow.IPv4DSCP, ""},
+	6:     {docaflow.IPv4DSCP, "ip_dscp"},
 	0x73:  {docaflow.IPv4ECN, ""},
 }

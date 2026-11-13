@@ -143,6 +143,9 @@ func (m *Model) resumeCompletion(id uint32) {
 }
 
 func (m *Model) HandleEvents() error {
+	if err := m.pollPendingCommand(time.Now()); err != nil {
+		return err
+	}
 	m.syncPhysicalPort()
 	owner := m.dispatchOwner()
 	if owner.completionRetry != nil {
@@ -153,7 +156,7 @@ func (m *Model) HandleEvents() error {
 	defer func() {
 		owner.dispatching = false
 		if owner.notifier != nil {
-			if len(owner.remoteVportPending) > 0 || len(owner.dpaProcessEvents) > 0 || len(owner.functionChangePending) > 0 || len(owner.portChangePending) > 0 || owner.sfEventsPending() {
+			if owner.pendingCommand != nil || len(owner.remoteVportPending) > 0 || len(owner.dpaProcessEvents) > 0 || len(owner.functionChangePending) > 0 || len(owner.portChangePending) > 0 || owner.sfEventsPending() {
 				owner.completionRetry = time.AfterFunc(10*time.Millisecond, owner.notifier.Notify)
 			}
 			for _, reason := range owner.blocked {

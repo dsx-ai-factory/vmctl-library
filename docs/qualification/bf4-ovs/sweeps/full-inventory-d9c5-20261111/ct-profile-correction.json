@@ -1,0 +1,27 @@
+{
+  "changed_tests": [
+    {
+      "test_id": "BF4-OVS-T045",
+      "name": "test-ovs-dpdk-e2e-del-flows.sh",
+      "before_ct_size": 0,
+      "after_ct_size": 1024
+    },
+    {
+      "test_id": "BF4-OVS-T046",
+      "name": "test-ovs-dpdk-e2e-mt-aging.sh",
+      "before_ct_size": 0,
+      "after_ct_size": 1024
+    },
+    {
+      "test_id": "BF4-OVS-T074",
+      "name": "test-ovs-dpdk-hairpin-vlan-geneve-ct.sh",
+      "before_ct_size": 0,
+      "after_ct_size": 1024
+    }
+  ],
+  "rerun_required": [
+    "BF4-OVS-T045",
+    "BF4-OVS-T046"
+  ],
+  "scope": "Fixture reset CT enablement selected from actual test source. No device package or pinned upstream source/assertion changes. Initial failures preserved; fresh correct-profile reruns required before final inventory."
+}

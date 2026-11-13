@@ -1,0 +1,20 @@
+{"fixturePreflightPassed": true, "fixtureBaselineRevision": "representors-mkey-headroom-1", "fixturePostHealthy": true, "fixtureProfileRevision": "source-ct-1", "ctProfileSize": 0, "name": "test-ovs-dpdk-meter-resize-tcp-2-switches.sh", "status": "fail", "acceptance": "accepted_throughput_failure", "exitCode": 1, "seconds": 60.8, "resetExitCodes": [0, 0, 0, 0], "observedOffload": {"docaFlows": 44, "positiveCounterFlows": 43}, "errors": ["ERROR: Server traffic is 2, lower than limit 50", "ERROR: Client traffic is 2, lower than limit 50", "ERROR: Server traffic is 2, lower than limit 50", "ERROR: Client traffic is 2, lower than limit 50"], "positiveRateSamples": [0.75, 1.37, 2.25, 2.12, 2.63, 1.82, 1.87, 2.0, 2.13, 2.0, 2.37, 2.07, 1.82, 0.5, 2.0, 2.25, 1.87, 1.88, 1.7, 1.62, 2.0, 2.38, 2.0, 2.37, 2.07, 1.7], "deviceLibrary": "/home/vm/suite-state/device-packages/20914823f6b45b2ba0113ee65a73b505de9be4bfc70ab477ec8c4850d0454b74/device.so", "dpuCpus": 4, "originalAssertionsPreserved": true}
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import os,signal,time; from pathlib import Path; p=20719; cmd=Path('/proc/'+str(p)+'/cmdline').read_bytes(); assert b'tcpdump' in cmd and b'/tmp/t090-capture.pcap' in cmd; os.kill(p,signal.SIGINT); time.sleep(1)
+                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 778, in read_bytes
+    with self.open(mode='rb', buffering=0) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/20719/cmdline'
+Traceback (most recent call last):
+  File "/home/vm/run-t090-capture.py", line 28, in <module>
+    subprocess.run(v+['shell',n,'--','sudo','python3','-c',code],check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/vm/src/vmctl/build/bin/vm', '--state-dir', '/home/vm/suite-state', 'shell', 'suite-a', '--', 'sudo', 'python3', '-c', "import os,signal,time; from pathlib import Path; p=20719; cmd=Path('/proc/'+str(p)+'/cmdline').read_bytes(); assert b'tcpdump' in cmd and b'/tmp/t090-capture.pcap' in cmd; os.kill(p,signal.SIGINT); time.sleep(1)"]' returned non-zero exit status 1.

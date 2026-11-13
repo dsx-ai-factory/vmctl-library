@@ -1,0 +1,66 @@
+{
+  "packets-suite-a/root.pcap": {
+    "counts": {},
+    "samples": []
+  },
+  "packets-suite-a-dpu/root.pcap": {
+    "counts": {},
+    "samples": []
+  },
+  "packets-suite-b/ns0.pcap": {
+    "counts": {
+      "request": 10,
+      "reply": 10
+    },
+    "samples": [
+      "1794512200.402945 ?     Out ifindex 30 e4:95:7b:08:00:02 ethertype IPv4 (0x0800), length 104: 1.1.1.7 > 1.1.1.8: ICMP echo request, id 42164, seq 1, length 64",
+      "1794512200.405474 ?     In  ifindex 30 e4:95:7b:08:00:03 ethertype IPv4 (0x0800), length 104: 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 42164, seq 1, length 64"
+    ]
+  },
+  "packets-suite-b/ns1.pcap": {
+    "counts": {
+      "request": 10,
+      "reply": 10
+    },
+    "samples": [
+      "1794512200.404443 ?     In  ifindex 31 e4:95:7b:08:00:02 ethertype IPv4 (0x0800), length 104: 1.1.1.7 > 1.1.1.8: ICMP echo request, id 42164, seq 1, length 64",
+      "1794512200.404454 ?     Out ifindex 31 e4:95:7b:08:00:03 ethertype IPv4 (0x0800), length 104: 1.1.1.8 > 1.1.1.7: ICMP echo reply, id 42164, seq 1, length 64"
+    ]
+  },
+  "packets-suite-b/root.pcap": {
+    "counts": {},
+    "samples": []
+  },
+  "packets-suite-b-dpu/root.pcap": {
+    "counts": {},
+    "samples": []
+  },
+  "suite-a-dpu-wire-16.pcap": {
+    "counts": {
+      "request": 20,
+      "reply": 20
+    },
+    "samples": [
+      "1794512200.402843 e4:95:7b:08:00:02 > e4:95:7b:08:00:03, ethertype IPv4 (0x0800), length 98: 1.1.1.7 > 1.1.1.8: ICMP echo request, id 42164, seq 1, length 64",
+      "1794512200.403553 e4:95:7b:08:00:02 > e4:95:7b:08:00:03, ethertype IPv4 (0x0800), length 98: 1.1.1.7 > 1.1.1.8: ICMP echo request, id 42164, seq 1, length 64"
+    ]
+  },
+  "suite-a-dpu-wire-17.pcap": {
+    "counts": {},
+    "samples": []
+  },
+  "suite-b-dpu-wire-16.pcap": {
+    "counts": {
+      "request": 20,
+      "reply": 20
+    },
+    "samples": [
+      "1794512200.402839 e4:95:7b:08:00:02 > e4:95:7b:08:00:03, ethertype IPv4 (0x0800), length 98: 1.1.1.7 > 1.1.1.8: ICMP echo request, id 42164, seq 1, length 64",
+      "1794512200.403562 e4:95:7b:08:00:02 > e4:95:7b:08:00:03, ethertype IPv4 (0x0800), length 98: 1.1.1.7 > 1.1.1.8: ICMP echo request, id 42164, seq 1, length 64"
+    ]
+  },
+  "suite-b-dpu-wire-17.pcap": {
+    "counts": {},
+    "samples": []
+  }
+}

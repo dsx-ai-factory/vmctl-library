@@ -1,0 +1,8 @@
+{
+  "matches_prior_qualified_baseline": true,
+  "baseline": "t079-after-t100-candidate9",
+  "diagnostics": [
+    "Device \"p0\" does not exist."
+  ],
+  "scope": "Supplemental generic cleanup guard initially stopped on this existing diagnostic. Original T079 raw PASS remains unchanged; no new warning accepted."
+}

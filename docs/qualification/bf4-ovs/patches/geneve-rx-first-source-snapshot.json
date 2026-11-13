@@ -1,0 +1,40 @@
+{
+  "device_package_digest": "sha256:b590b61b3f2600d3eb48b6ebe7f58dd1ad94fbb7097c80dbd73fd10f6c22e150",
+  "device_source_commit": null,
+  "base_snapshot": "patches/gre-no-key-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013",
+    "BF4-PATCH-017",
+    "BF4-PATCH-018",
+    "BF4-PATCH-019",
+    "BF4-PATCH-020",
+    "BF4-PATCH-021"
+  ],
+  "files": {
+    "devices/mlx5/shared/protocol/wire_layout.go": "4ef63cfcf22ae53082da2acbbe07ce978f964b2471e3dfe9d72135d3c68aeba6",
+    "devices/mlx5/shared/model/eq.go": "0083889eeaebda316a02d38ab71528f06eea07bb5176df43d51c0139cc21d8b1",
+    "devices/mlx5/shared/model/model.go": "ad82683ef27da4e67cb80ff13a67e38a3697fc93ef84092bbb9c157b01f39bcc",
+    "devices/mlx5/shared/model/verbs.go": "f80c024da242f8b5531001c56d079164b6cc8ccb8a996e27d3d24a363293ff8e",
+    "devices/mlx5/shared/model/shared_hws.go": "64c93c8af4090bb850649faebfd8ada2df23e60af1b768923c012165d2d81a6c",
+    "devices/mlx5/shared/model/commands.go": "f940c459b823d51d2fd6b1a2ad62256eb24e4d42dfa8845f0dcb3d40e79c28c0",
+    "devices/mlx5/shared/hws/selector.go": "12eb0bb71dab794ddaac7065e13a7e7409933492c5a7649187386380c811f5ec",
+    "devices/mlx5/shared/hws/packet.go": "cb59dd69eefa4be6da20f0e00722e25f23d09df4a6a26ad74d46b9ce02cfbacb",
+    "devices/mlx5/shared/hws/tag_plan.go": "bb74eaac0c4a54db2848c8f660180ce21390b044cd7ad19805c73d79f428e78a",
+    "devices/mlx5/shared/hws/parser_fields.go": "59dfbb5f99765ba948cf55791157f3d4c698f22b6f3e1ae4c9db9e2ee6616373",
+    "devices/mlx5/shared/ethernet/rss.go": "fa97ce2375db758d79995f04fc85559a4a2dc7507eebcdc823eeb4962c6b9632",
+    "devices/mlx5/shared/model/geneve_parser.go": "0dee328534be349128af434249dc14d284361e31b169f24952b358bca56d81fd",
+    "devices/mlx5/shared/model/geneve_parser_test.go": "2b91b6f0509391fd45f1e7c9460279743bc20203b036a13aa9351149056ff893",
+    "devices/mlx5/shared/hws/geneve_receive_test.go": "72edd36af5624139ce884a4e0350db451fdbb650d1e1cb564c844f067d1a7489"
+  },
+  "note": "First candidate: bounded parser object/sample-query/selectors and TLV parsing. Missing NIC discovery bit found during source audit; original live results retained independently. Local source package, not clean committed tree."
+}

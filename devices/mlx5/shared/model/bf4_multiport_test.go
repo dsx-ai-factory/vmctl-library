@@ -169,3 +169,29 @@ func TestClassicRemoteWireDestination(t *testing.T) {
 		t.Fatal("disabled LAG kept forwarding")
 	}
 }
+
+func TestSharedSwitchModelBackendsAreExclusive(t *testing.T) {
+	for _, coordinatedFirst := range []bool{false, true} {
+		m, _, _, _ := managedFixture(t)
+		m.enabled, m.initialized = false, false
+		m.ConfigureFunction(true, true, 0x020000041001, nil)
+		m.ConfigureESwitchManager(true)
+		link := &modelMultiportLink{}
+		wire := &siblingWire{epoch: 1, wire: &testLink{}}
+		if coordinatedFirst {
+			if err := m.ConfigureMultiportForwarding(link); err != nil {
+				t.Fatal(err)
+			}
+			if err := m.ConfigureMultiportUplink(4, wire); err == nil {
+				t.Fatal("two forwarding backends admitted")
+			}
+		} else {
+			if err := m.ConfigureMultiportUplink(4, wire); err != nil {
+				t.Fatal(err)
+			}
+			if err := m.ConfigureMultiportForwarding(link); err == nil {
+				t.Fatal("two forwarding backends admitted")
+			}
+		}
+	}
+}

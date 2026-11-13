@@ -1,0 +1,44 @@
+{
+  "fixturePreflightPassed": true,
+  "fixtureBaselineRevision": "representors-mkey-headroom-1",
+  "fixturePostHealthy": true,
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 1024,
+  "name": "test-ovs-dpdk-hairpin-vlan-geneve-ct.sh",
+  "status": "fail",
+  "acceptance": "accepted_throughput_failure",
+  "exitCode": 1,
+  "seconds": 47.6,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 5,
+    "positiveCounterFlows": 5
+  },
+  "errors": [
+    "ERROR: Server traffic is 33, lower than limit 50",
+    "ERROR: Client traffic is 0, lower than limit 50"
+  ],
+  "positiveRateSamples": [
+    0.37,
+    0.5,
+    0.75,
+    0.5,
+    33.4,
+    0.45,
+    0.25,
+    0.5,
+    0.75,
+    0.25,
+    0.75,
+    0.5,
+    0.45
+  ],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}

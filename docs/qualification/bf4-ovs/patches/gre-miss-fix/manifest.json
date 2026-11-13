@@ -1,0 +1,18 @@
+{
+  "patches/gre-miss-fix/build/build.log": "83d55b5bfb0aaa3e2c2ecfb9ade85ca6c87bfa24901eb24dd4ec2f575091d68d",
+  "patches/gre-miss-fix/build/cx9.log": "e2bb3dc01691b7a8cb562466f84c9e2090fe069cd879dfa2298cddc38d419f03",
+  "patches/gre-miss-fix/build/race.log": "d871d9936854b2aae7f67d45a786d50785d45232f65c51e15a66cc2283653692",
+  "patches/gre-miss-fix/build-gre-miss-fix1.sh": "0d48f086232cc47c96aa2bbe14dedf8603dde3c6e32dfd54928ce51bd6693dd7",
+  "patches/gre-miss-fix/encapsulation.go.snapshot": "8d6ac3fde797b08c9ca0bfb5a3887aea9701b2826833ebd5a0dd26e8850aac66",
+  "patches/gre-miss-fix/gre-miss-after.log": "dea759f75153423847b8cd1614eb0b650cef6a99b540de7a295eaa61befc009b",
+  "patches/gre-miss-fix/gre-miss-before.log": "50989059b92215c7584c0a2d2a95d71a23d3a9c76cecb372f698e3d5987f4ca8",
+  "patches/gre-miss-fix/gre-miss-fix1-update/after.json": "5ad0030390ffc3ed6217af0a0d618feb7b1ed21c31a3d97d7f7cf5294bb113c2",
+  "patches/gre-miss-fix/gre-miss-fix1-update/before.json": "730db2ed7e4002505a3f3e5e80a9c181d760030c8730e94f6ebd1a4ed7596abf",
+  "patches/gre-miss-fix/gre-miss-fix1-update/result.json": "072939583a990a6985d496ee556fa672f5841543e93b9ec9a45d7df378c30494",
+  "patches/gre-miss-fix/gre-miss-fix1-update/stack-update.log": "ea106664cd457277a3ec914c24d2b4b0bdd166796b6ed4d2fb0c752f3a66f6c3",
+  "patches/gre-miss-fix/gre-miss-fix1-update/suite-a-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-miss-fix/gre-miss-fix1-update/suite-b-dpu-restore.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "patches/gre-miss-fix/gre-miss-fix1-update/suite.yaml": "89eca272686f8e694c3eb20a12f95fa767c0865465b3d2e68c1dd5c4fcac7e4d",
+  "patches/gre-miss-fix/gre_miss_encapsulation_test.go.snapshot": "75ad3e14f50fb645412c0fba25b6d6876ce13cdb4c38ad5882bb81f3ba413b33",
+  "patches/gre-miss-fix/reference.json": "ee4bacc8a0a3dc4c74a9105da0b0d02aebf046b2c1e118f97244d02625c2d349"
+}

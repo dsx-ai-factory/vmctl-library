@@ -1,0 +1,12 @@
+{
+  "suite-a-inner-startup.pcap": {
+    "ether_0x806": 3
+  },
+  "suite-b-outer-startup.pcap": {
+    "ether_0x806": 12,
+    "ether_0x800": 7,
+    "ipv4_proto_47": 7,
+    "gre_7.7.7.8->7.7.7.7": 7
+  },
+  "suite-b-inner-startup.pcap": {}
+}

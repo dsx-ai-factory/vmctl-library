@@ -1,0 +1,966 @@
+tail: /var/log/openvswitch/ovs-vswitchd.log: file truncated
+
+2026-11-12T14:28:15.593Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T14:28:15.596Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T14:28:15.596Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T14:28:15.597Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T14:28:15.597Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T14:28:15.598Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T14:28:15.598Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T14:28:15.598Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T14:28:15.598Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T14:28:15.598Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T14:28:15.598Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T14:28:15.599Z|00012|ovs_doca|INFO|[2026-11-12 14:28:15:599012][2332111808][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T14:28:15.599Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T14:28:15.599Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T14:28:15.599Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T14:28:15.599Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-240587 --in-memory --lcores 0@0.
+2026-11-12T14:28:15.607Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T14:28:15.607Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T14:28:15.607Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T14:28:15.609Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T14:28:15.609Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T14:28:15.712Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T14:28:15.712Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T14:28:15.712Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T14:28:15.712Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T14:28:15.713Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T14:28:15.714Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T14:28:15.714Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T14:28:15.723Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T14:28:25.603Z|00030|memory|INFO|34612 kB peak resident set size after 10.0 seconds
+2026-11-12T14:28:25.603Z|00031|memory|INFO|idl-cells-Open_vSwitch:19
+2026-11-12T14:28:41.306Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T14:28:41.310Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T14:28:41.310Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T14:28:41.310Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T14:28:41.310Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T14:28:41.312Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T14:28:41.312Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T14:28:41.312Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T14:28:41.312Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T14:28:41.312Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T14:28:41.312Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T14:28:41.312Z|00012|ovs_doca|INFO|[2026-11-12 14:28:41:312586][2240168896][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T14:28:41.312Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T14:28:41.312Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T14:28:41.312Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T14:28:41.312Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-241723 --in-memory --lcores 0@0.
+2026-11-12T14:28:41.321Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T14:28:41.321Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T14:28:41.321Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T14:28:41.323Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T14:28:41.323Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T14:28:41.427Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T14:28:41.427Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T14:28:41.427Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T14:28:41.427Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T14:28:41.427Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T14:28:41.429Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T14:28:41.429Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T14:28:41.438Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T14:28:45.507Z|00030|pmd_perf|INFO|DPDK provided TSC frequency: 4193700 KHz
+2026-11-12T14:28:45.507Z|00001|netdev_offload(hw_offload3)|INFO|taking offload thread ID 1
+2026-11-12T14:28:45.507Z|00031|dpif_netdev_extract|INFO|Default MFEX Extract implementation is scalar.
+2026-11-12T14:28:45.507Z|00032|dpif_doca_impl|INFO|Default DPIF implementation is dpif_scalar.
+2026-11-12T14:28:45.510Z|00033|dpif_doca|DBG|static_tx_qid = 0 allocated for PMD thread on core -1, numa_id 2147483647.
+2026-11-12T14:28:45.515Z|00034|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T14:28:45.515Z|00035|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3 created.
+2026-11-12T14:28:45.515Z|00036|dpif_doca|INFO|There are 1 pmd threads on numa node 0
+2026-11-12T14:28:45.515Z|00037|dpif_doca|DBG|Creating dpcls 0x5d07bb93e420 for in_port 0
+2026-11-12T14:28:45.515Z|00038|dpif_doca|DBG|Creating 1. subtable 0x5d07bb8ac550 for in_port 0
+2026-11-12T14:28:45.515Z|00039|dpif_doca|DBG|flow_add: ufid:abb316cf-5458-43ac-933d-3b25bfa75b6d mega_ufid:b9ca0f10-8a2f-4f15-ba9d-0fb23455f26e recirc_id=0x1,dp_hash=0x1,eth,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:drop
+2026-11-12T14:28:45.515Z|00040|dpif_doca|DBG|Transient flow: recirc_id(0x1),dp_hash(0x1),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:drop
+2026-11-12T14:28:45.515Z|00041|dpif_doca|DBG|Destroying subtable 0x5d07bb8ac550 for in_port 0
+2026-11-12T14:28:45.515Z|00042|dpif_doca|DBG|flow_del: ufid:abb316cf-5458-43ac-933d-3b25bfa75b6d mega_ufid:b9ca0f10-8a2f-4f15-ba9d-0fb23455f26e recirc_id=0x1,dp_hash=0x1,eth,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:drop
+2026-11-12T14:28:45.515Z|00043|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports recirculation
+2026-11-12T14:28:45.515Z|00044|dpif_doca|DBG|Creating 1. subtable 0x5d07bb950f60 for in_port 0
+2026-11-12T14:28:45.518Z|00045|dpif_doca|DBG|flow_add: ufid:8aedda63-e0b8-4a99-a9bd-c49c8a67dbab mega_ufid:78d98735-4c70-4654-8939-3548422ae094 ip,dl_vlan=1,dl_vlan_pcp=0,vlan_tci1=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.518Z|00046|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x8100),vlan(vid=1,pcp=0),encap(eth_type(0x0800),ipv4(src=0.0.0.0,dst=0.0.0.0,proto=0,tos=0,ttl=0,frag=no)), actions:drop
+2026-11-12T14:28:45.518Z|00047|dpif_doca|DBG|Destroying subtable 0x5d07bb950f60 for in_port 0
+2026-11-12T14:28:45.518Z|00048|dpif_doca|DBG|flow_del: ufid:8aedda63-e0b8-4a99-a9bd-c49c8a67dbab mega_ufid:78d98735-4c70-4654-8939-3548422ae094 ip,dl_vlan=1,dl_vlan_pcp=0,vlan_tci1=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.518Z|00049|ofproto_dpif|INFO|doca@ovs-doca: VLAN header stack length probed as 1
+2026-11-12T14:28:45.518Z|00050|dpif_doca|DBG|Creating 1. subtable 0x5d07bb9540c0 for in_port 0
+2026-11-12T14:28:45.518Z|00051|dpif_doca|DBG|flow_add: ufid:20d77fc4-c1a4-4289-903e-26508b9b2e66 mega_ufid:e24142ae-962f-4338-91b9-def54ebd2a89 mpls,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,mpls_label=0,mpls_tc=0,mpls_ttl=0,mpls_bos=1, actions:drop
+2026-11-12T14:28:45.518Z|00052|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x8847),mpls(label=0,tc=0,ttl=0,bos=1), actions:drop
+2026-11-12T14:28:45.518Z|00053|dpif_doca|DBG|Destroying subtable 0x5d07bb9540c0 for in_port 0
+2026-11-12T14:28:45.518Z|00054|dpif_doca|DBG|flow_del: ufid:20d77fc4-c1a4-4289-903e-26508b9b2e66 mega_ufid:e24142ae-962f-4338-91b9-def54ebd2a89 mpls,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,mpls_label=0,mpls_tc=0,mpls_ttl=0,mpls_bos=1, actions:drop
+2026-11-12T14:28:45.518Z|00055|dpif_doca|DBG|Creating 1. subtable 0x5d07bb956b90 for in_port 0
+2026-11-12T14:28:45.518Z|00056|dpif_doca|DBG|flow_add: ufid:3882fd79-d7a0-4387-a142-2295957662a4 mega_ufid:5a7924a3-e672-43c5-9cc2-5664494c1aff mpls,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,mpls_label=0,mpls_tc=0,mpls_ttl=0,mpls_bos=0,mpls_lse1=256, actions:drop
+2026-11-12T14:28:45.518Z|00057|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x8847),mpls(label=0,tc=0,ttl=0,bos=0,label=0,tc=0,ttl=0,bos=1), actions:drop
+2026-11-12T14:28:45.518Z|00058|dpif_doca|DBG|Destroying subtable 0x5d07bb956b90 for in_port 0
+2026-11-12T14:28:45.518Z|00059|dpif_doca|DBG|flow_del: ufid:3882fd79-d7a0-4387-a142-2295957662a4 mega_ufid:5a7924a3-e672-43c5-9cc2-5664494c1aff mpls,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,mpls_label=0,mpls_tc=0,mpls_ttl=0,mpls_bos=0,mpls_lse1=256, actions:drop
+2026-11-12T14:28:45.518Z|00060|dpif_doca|DBG|Creating 1. subtable 0x5d07bb959860 for in_port 0
+2026-11-12T14:28:45.518Z|00061|dpif_doca|DBG|flow_add: ufid:ed34ba7b-78f9-4f61-a9e3-f23ee899af32 mega_ufid:679bd658-dd3a-461e-9640-4ae89bcbe718 mpls,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,mpls_label=0,mpls_tc=0,mpls_ttl=0,mpls_bos=0,mpls_lse1=0,mpls_lse2=256, actions:drop
+2026-11-12T14:28:45.518Z|00062|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x8847),mpls(label=0,tc=0,ttl=0,bos=0,label=0,tc=0,ttl=0,bos=0,label=0,tc=0,ttl=0,bos=1), actions:drop
+2026-11-12T14:28:45.518Z|00063|dpif_doca|DBG|Destroying subtable 0x5d07bb959860 for in_port 0
+2026-11-12T14:28:45.518Z|00064|dpif_doca|DBG|flow_del: ufid:ed34ba7b-78f9-4f61-a9e3-f23ee899af32 mega_ufid:679bd658-dd3a-461e-9640-4ae89bcbe718 mpls,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,mpls_label=0,mpls_tc=0,mpls_ttl=0,mpls_bos=0,mpls_lse1=0,mpls_lse2=256, actions:drop
+2026-11-12T14:28:45.518Z|00065|ofproto_dpif|INFO|doca@ovs-doca: MPLS label stack length probed as 3
+2026-11-12T14:28:45.518Z|00066|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports truncate action
+2026-11-12T14:28:45.518Z|00067|dpif_doca|DBG|Creating 1. subtable 0x5d07bb84d720 for in_port 0
+2026-11-12T14:28:45.518Z|00068|dpif_doca|DBG|flow_add: ufid:73cb566b-dae9-41f9-a2ef-ee80764be03a mega_ufid:f0b316a5-bc35-4716-9240-b8d0c96188f0 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x1234, actions:drop
+2026-11-12T14:28:45.518Z|00069|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x1234), actions:drop
+2026-11-12T14:28:45.518Z|00070|dpif_doca|DBG|Destroying subtable 0x5d07bb84d720 for in_port 0
+2026-11-12T14:28:45.518Z|00071|dpif_doca|DBG|flow_del: ufid:73cb566b-dae9-41f9-a2ef-ee80764be03a mega_ufid:f0b316a5-bc35-4716-9240-b8d0c96188f0 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x1234, actions:drop
+2026-11-12T14:28:45.518Z|00072|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports unique flow ids
+2026-11-12T14:28:45.518Z|00073|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports clone action
+2026-11-12T14:28:45.518Z|00074|dpif_doca|DBG|Creating 1. subtable 0x5d07bb84d1c0 for in_port 0
+2026-11-12T14:28:45.519Z|00075|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))
+2026-11-12T14:28:45.519Z|00076|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))
+2026-11-12T14:28:45.519Z|00077|dpif_doca|DBG|Destroying subtable 0x5d07bb84d1c0 for in_port 0
+2026-11-12T14:28:45.519Z|00078|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))
+2026-11-12T14:28:45.519Z|00079|dpif_doca|DBG|Creating 1. subtable 0x5d07bb83dd30 for in_port 0
+2026-11-12T14:28:45.519Z|00080|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))
+2026-11-12T14:28:45.519Z|00081|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))
+2026-11-12T14:28:45.519Z|00082|dpif_doca|DBG|Destroying subtable 0x5d07bb83dd30 for in_port 0
+2026-11-12T14:28:45.519Z|00083|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))
+2026-11-12T14:28:45.519Z|00084|dpif_doca|DBG|Creating 1. subtable 0x5d07bb964670 for in_port 0
+2026-11-12T14:28:45.519Z|00085|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))
+2026-11-12T14:28:45.519Z|00086|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))
+2026-11-12T14:28:45.519Z|00087|dpif_doca|DBG|Destroying subtable 0x5d07bb964670 for in_port 0
+2026-11-12T14:28:45.519Z|00088|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))
+2026-11-12T14:28:45.519Z|00089|dpif_doca|DBG|Creating 1. subtable 0x5d07bb967380 for in_port 0
+2026-11-12T14:28:45.519Z|00090|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))
+2026-11-12T14:28:45.519Z|00091|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))
+2026-11-12T14:28:45.519Z|00092|dpif_doca|DBG|Destroying subtable 0x5d07bb967380 for in_port 0
+2026-11-12T14:28:45.519Z|00093|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))
+2026-11-12T14:28:45.519Z|00094|dpif_doca|DBG|Creating 1. subtable 0x5d07bb96a180 for in_port 0
+2026-11-12T14:28:45.519Z|00095|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))
+2026-11-12T14:28:45.519Z|00096|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))
+2026-11-12T14:28:45.519Z|00097|dpif_doca|DBG|Destroying subtable 0x5d07bb96a180 for in_port 0
+2026-11-12T14:28:45.519Z|00098|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))
+2026-11-12T14:28:45.519Z|00099|dpif_doca|DBG|Creating 1. subtable 0x5d07bb96cf80 for in_port 0
+2026-11-12T14:28:45.519Z|00100|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))))
+2026-11-12T14:28:45.519Z|00101|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))))
+2026-11-12T14:28:45.519Z|00001|dpdk(pmd-c03/id:6)|INFO|PMD thread uses DPDK lcore 1.
+2026-11-12T14:28:45.519Z|00102|dpif_doca|DBG|Destroying subtable 0x5d07bb96cf80 for in_port 0
+2026-11-12T14:28:45.519Z|00103|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))))
+2026-11-12T14:28:45.519Z|00104|dpif_doca|DBG|Creating 1. subtable 0x5d07bb96fd80 for in_port 0
+2026-11-12T14:28:45.519Z|00105|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))))))
+2026-11-12T14:28:45.519Z|00106|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))))))
+2026-11-12T14:28:45.519Z|00107|dpif_doca|DBG|Destroying subtable 0x5d07bb96fd80 for in_port 0
+2026-11-12T14:28:45.519Z|00108|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(sample(sample=100.000%,actions(1))))))))))))))))))
+2026-11-12T14:28:45.519Z|00109|ofproto_dpif|INFO|doca@ovs-doca: Max sample nesting level probed as 10
+2026-11-12T14:28:45.519Z|00110|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports eventmask in conntrack action
+2026-11-12T14:28:45.519Z|00111|dpif_doca|DBG|Creating 1. subtable 0x5d07bb972c00 for in_port 0
+2026-11-12T14:28:45.519Z|00112|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:ct_clear
+2026-11-12T14:28:45.519Z|00113|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:ct_clear
+2026-11-12T14:28:45.519Z|00114|dpif_doca|DBG|Destroying subtable 0x5d07bb972c00 for in_port 0
+2026-11-12T14:28:45.519Z|00115|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:ct_clear
+2026-11-12T14:28:45.519Z|00116|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_clear action
+2026-11-12T14:28:45.519Z|00117|dpif_doca|DBG|Creating 1. subtable 0x5d07bb9756a0 for in_port 0
+2026-11-12T14:28:45.519Z|00118|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:hash(sym_l4(0))
+2026-11-12T14:28:45.519Z|00119|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:hash(sym_l4(0))
+2026-11-12T14:28:45.519Z|00120|dpif_doca|DBG|Destroying subtable 0x5d07bb9756a0 for in_port 0
+2026-11-12T14:28:45.519Z|00121|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:hash(sym_l4(0))
+2026-11-12T14:28:45.519Z|00122|dpif_doca|DBG|Creating 1. subtable 0x5d07bb977fb0 for in_port 0
+2026-11-12T14:28:45.519Z|00123|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:hash(doca(0))
+2026-11-12T14:28:45.519Z|00124|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:hash(doca(0))
+2026-11-12T14:28:45.519Z|00125|dpif_doca|DBG|Destroying subtable 0x5d07bb977fb0 for in_port 0
+2026-11-12T14:28:45.519Z|00126|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:hash(doca(0))
+2026-11-12T14:28:45.519Z|00127|ofproto_dpif|INFO|doca@ovs-doca: Max dp_hash algorithm probed to be 2
+2026-11-12T14:28:45.519Z|00128|dpif_doca|DBG|Creating 1. subtable 0x5d07bb962dd0 for in_port 0
+2026-11-12T14:28:45.519Z|00129|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:check_pkt_len(size=100,gt(drop),le(drop))
+2026-11-12T14:28:45.519Z|00130|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:check_pkt_len(size=100,gt(drop),le(drop))
+2026-11-12T14:28:45.519Z|00131|dpif_doca|DBG|Destroying subtable 0x5d07bb962dd0 for in_port 0
+2026-11-12T14:28:45.519Z|00132|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:check_pkt_len(size=100,gt(drop),le(drop))
+2026-11-12T14:28:45.519Z|00133|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports check_pkt_len action
+2026-11-12T14:28:45.519Z|00134|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports timeout policy in conntrack action
+2026-11-12T14:28:45.519Z|00135|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zero_snat
+2026-11-12T14:28:45.519Z|00136|dpif_doca|DBG|Creating 1. subtable 0x5d07bb97d5a0 for in_port 0
+2026-11-12T14:28:45.519Z|00137|dpif_doca|DBG|flow_add: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:add_mpls(label=0,tc=0,ttl=0,bos=0,eth_type=0x8847)
+2026-11-12T14:28:45.519Z|00138|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0/0xffff), actions:add_mpls(label=0,tc=0,ttl=0,bos=0,eth_type=0x8847)
+2026-11-12T14:28:45.519Z|00139|dpif_doca|DBG|Destroying subtable 0x5d07bb97d5a0 for in_port 0
+2026-11-12T14:28:45.519Z|00140|dpif_doca|DBG|flow_del: ufid:288ffa64-908d-4307-b7d6-de47b4342717 mega_ufid:8de3e844-8a61-4b35-865c-a29ca402b9d4 vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,dl_type=0x05ff, actions:add_mpls(label=0,tc=0,ttl=0,bos=0,eth_type=0x8847)
+2026-11-12T14:28:45.519Z|00141|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports add_mpls action
+2026-11-12T14:28:45.519Z|00142|dpif_doca|DBG|Creating 1. subtable 0x5d07bb97fed0 for in_port 0
+2026-11-12T14:28:45.519Z|00143|dpif_doca|DBG|flow_add: ufid:eba31b55-9a64-470b-9006-b7797c985fef mega_ufid:57b599c1-897b-4354-8962-cf0e39b9f365 ct_state=new,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00144|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(+new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x0800),ipv4(src=0.0.0.0,dst=0.0.0.0,proto=0,tos=0,ttl=0,frag=no), actions:drop
+2026-11-12T14:28:45.519Z|00145|dpif_doca|DBG|Destroying subtable 0x5d07bb97fed0 for in_port 0
+2026-11-12T14:28:45.519Z|00146|dpif_doca|DBG|flow_del: ufid:eba31b55-9a64-470b-9006-b7797c985fef mega_ufid:57b599c1-897b-4354-8962-cf0e39b9f365 ct_state=new,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00147|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state
+2026-11-12T14:28:45.519Z|00148|dpif_doca|DBG|Creating 1. subtable 0x5d07bb9828d0 for in_port 0
+2026-11-12T14:28:45.519Z|00149|dpif_doca|DBG|flow_add: ufid:5e32b6cd-90ee-4414-8dfa-b472ba383094 mega_ufid:1d1c7e0e-11f5-4c5a-bc59-f1f832441b3f ct_zone=1,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00150|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0x1),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x0800),ipv4(src=0.0.0.0,dst=0.0.0.0,proto=0,tos=0,ttl=0,frag=no), actions:drop
+2026-11-12T14:28:45.519Z|00151|dpif_doca|DBG|Destroying subtable 0x5d07bb9828d0 for in_port 0
+2026-11-12T14:28:45.519Z|00152|dpif_doca|DBG|flow_del: ufid:5e32b6cd-90ee-4414-8dfa-b472ba383094 mega_ufid:1d1c7e0e-11f5-4c5a-bc59-f1f832441b3f ct_zone=1,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00153|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zone
+2026-11-12T14:28:45.519Z|00154|dpif_doca|DBG|Creating 1. subtable 0x5d07bb9854c0 for in_port 0
+2026-11-12T14:28:45.519Z|00155|dpif_doca|DBG|flow_add: ufid:ada6fc35-4f26-4af7-96fa-92d716dd4279 mega_ufid:eec7bbef-7f3b-4427-88f4-0dabf62db0e3 ct_mark=0x1,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00156|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0x1),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x0800),ipv4(src=0.0.0.0,dst=0.0.0.0,proto=0,tos=0,ttl=0,frag=no), actions:drop
+2026-11-12T14:28:45.519Z|00157|dpif_doca|DBG|Destroying subtable 0x5d07bb9854c0 for in_port 0
+2026-11-12T14:28:45.519Z|00158|dpif_doca|DBG|flow_del: ufid:ada6fc35-4f26-4af7-96fa-92d716dd4279 mega_ufid:eec7bbef-7f3b-4427-88f4-0dabf62db0e3 ct_mark=0x1,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00159|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_mark
+2026-11-12T14:28:45.519Z|00160|dpif_doca|DBG|Creating 1. subtable 0x5d07bb987f10 for in_port 0
+2026-11-12T14:28:45.519Z|00161|dpif_doca|DBG|flow_add: ufid:0bb6a9db-1094-4d6b-86bc-c2e5881853ae mega_ufid:9e17b62e-b3ef-44ed-923d-e259a51573bd ct_label=0x1,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00162|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0x1),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x0800),ipv4(src=0.0.0.0,dst=0.0.0.0,proto=0,tos=0,ttl=0,frag=no), actions:drop
+2026-11-12T14:28:45.519Z|00163|dpif_doca|DBG|Destroying subtable 0x5d07bb987f10 for in_port 0
+2026-11-12T14:28:45.519Z|00164|dpif_doca|DBG|flow_del: ufid:0bb6a9db-1094-4d6b-86bc-c2e5881853ae mega_ufid:9e17b62e-b3ef-44ed-923d-e259a51573bd ct_label=0x1,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00165|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_label
+2026-11-12T14:28:45.519Z|00166|dpif_doca|DBG|Creating 1. subtable 0x5d07bb98b0a0 for in_port 0
+2026-11-12T14:28:45.519Z|00167|dpif_doca|DBG|flow_add: ufid:5724ffb0-9922-4182-ae0c-dfcb36b2a2d1 mega_ufid:370d7fcd-ae21-4459-8aeb-bdc480db919c ct_state=trk|snat,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00168|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv+trk+snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x0800),ipv4(src=0.0.0.0,dst=0.0.0.0,proto=0,tos=0,ttl=0,frag=no), actions:drop
+2026-11-12T14:28:45.519Z|00169|dpif_doca|DBG|Destroying subtable 0x5d07bb98b0a0 for in_port 0
+2026-11-12T14:28:45.519Z|00170|dpif_doca|DBG|flow_del: ufid:5724ffb0-9922-4182-ae0c-dfcb36b2a2d1 mega_ufid:370d7fcd-ae21-4459-8aeb-bdc480db919c ct_state=trk|snat,ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00171|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state_nat
+2026-11-12T14:28:45.519Z|00172|dpif_doca|DBG|Creating 1. subtable 0x5d07bb98da10 for in_port 0
+2026-11-12T14:28:45.519Z|00173|dpif_doca|DBG|flow_add: ufid:593db3d0-bb56-4771-aede-62328b238335 mega_ufid:4945cdda-8d57-4916-8076-e59cd5bf7a06 ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00174|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),ct_tuple4(src=0.0.0.0,dst=0.0.0.0,proto=1,tp_src=0,tp_dst=0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x0800),ipv4(src=0.0.0.0,dst=0.0.0.0,proto=0,tos=0,ttl=0,frag=no), actions:drop
+2026-11-12T14:28:45.519Z|00175|dpif_doca|DBG|Destroying subtable 0x5d07bb98da10 for in_port 0
+2026-11-12T14:28:45.519Z|00176|dpif_doca|DBG|flow_del: ufid:593db3d0-bb56-4771-aede-62328b238335 mega_ufid:4945cdda-8d57-4916-8076-e59cd5bf7a06 ip,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,nw_src=0.0.0.0,nw_dst=0.0.0.0,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00177|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple
+2026-11-12T14:28:45.519Z|00178|dpif_doca|DBG|Creating 1. subtable 0x5d07bb9906f0 for in_port 0
+2026-11-12T14:28:45.519Z|00179|dpif_doca|DBG|flow_add: ufid:7f03d17f-53e6-471b-9387-521d0b9c8938 mega_ufid:f7b61771-922f-4e6b-b022-affea5974586 ipv6,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,ipv6_src=::,ipv6_dst=::,ipv6_label=0x00000,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00180|dpif_doca|DBG|Transient flow: recirc_id(0),dp_hash(0),skb_priority(0),in_port(0),skb_mark(0),ct_state(-new-est-rel-rpl-inv-trk-snat-dnat),ct_zone(0),ct_mark(0),ct_label(0),ct_tuple6(src=::,dst=::,proto=1,src_port=0,dst_port=0),packet_type(ns=0,id=0),eth(src=00:00:00:00:00:00,dst=00:00:00:00:00:00),eth_type(0x86dd),ipv6(src=::,dst=::,label=0,proto=0,tclass=0,hlimit=0,frag=no), actions:drop
+2026-11-12T14:28:45.519Z|00181|dpif_doca|DBG|Destroying subtable 0x5d07bb9906f0 for in_port 0
+2026-11-12T14:28:45.519Z|00182|dpif_doca|DBG|flow_del: ufid:7f03d17f-53e6-471b-9387-521d0b9c8938 mega_ufid:f7b61771-922f-4e6b-b022-affea5974586 ipv6,vlan_tci=0x0000,dl_src=00:00:00:00:00:00,dl_dst=00:00:00:00:00:00,ipv6_src=::,ipv6_dst=::,ipv6_label=0x00000,nw_proto=0,nw_tos=0,nw_ecn=0,nw_ttl=0,nw_frag=no, actions:drop
+2026-11-12T14:28:45.519Z|00183|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple6
+2026-11-12T14:28:45.519Z|00184|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports IPv6 ND Extensions
+2026-11-12T14:28:45.519Z|00185|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 0, setting n-revalidator-threads to 2
+2026-11-12T14:28:45.519Z|00186|ofproto_dpif_upcall|INFO|Starting 2 threads
+2026-11-12T14:28:45.523Z|00002|dpif_doca(hw_offload3)|DBG|failed to add netdev flow b9ca0f10-8a2f-4f15-ba9d-0fb23455f26e
+2026-11-12T14:28:45.523Z|00003|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow b9ca0f10-8a2f-4f15-ba9d-0fb23455f26e
+2026-11-12T14:28:45.523Z|00004|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 78d98735-4c70-4654-8939-3548422ae094
+2026-11-12T14:28:45.523Z|00005|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 78d98735-4c70-4654-8939-3548422ae094
+2026-11-12T14:28:45.523Z|00006|dpif_doca(hw_offload3)|DBG|failed to add netdev flow e24142ae-962f-4338-91b9-def54ebd2a89
+2026-11-12T14:28:45.523Z|00007|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow e24142ae-962f-4338-91b9-def54ebd2a89
+2026-11-12T14:28:45.523Z|00008|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 5a7924a3-e672-43c5-9cc2-5664494c1aff
+2026-11-12T14:28:45.523Z|00009|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 5a7924a3-e672-43c5-9cc2-5664494c1aff
+2026-11-12T14:28:45.523Z|00010|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 679bd658-dd3a-461e-9640-4ae89bcbe718
+2026-11-12T14:28:45.523Z|00011|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 679bd658-dd3a-461e-9640-4ae89bcbe718
+2026-11-12T14:28:45.523Z|00012|dpif_doca(hw_offload3)|DBG|failed to add netdev flow f0b316a5-bc35-4716-9240-b8d0c96188f0
+2026-11-12T14:28:45.523Z|00013|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow f0b316a5-bc35-4716-9240-b8d0c96188f0
+2026-11-12T14:28:45.523Z|00014|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00015|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00016|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00017|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00018|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00019|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00020|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00021|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00022|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00023|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00024|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00025|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00026|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00027|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00028|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00029|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00030|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00031|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00032|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00033|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00034|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00035|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00036|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00037|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 8de3e844-8a61-4b35-865c-a29ca402b9d4
+2026-11-12T14:28:45.523Z|00038|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 57b599c1-897b-4354-8962-cf0e39b9f365
+2026-11-12T14:28:45.523Z|00039|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 57b599c1-897b-4354-8962-cf0e39b9f365
+2026-11-12T14:28:45.523Z|00040|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 1d1c7e0e-11f5-4c5a-bc59-f1f832441b3f
+2026-11-12T14:28:45.523Z|00041|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 1d1c7e0e-11f5-4c5a-bc59-f1f832441b3f
+2026-11-12T14:28:45.523Z|00042|dpif_doca(hw_offload3)|DBG|failed to add netdev flow eec7bbef-7f3b-4427-88f4-0dabf62db0e3
+2026-11-12T14:28:45.523Z|00043|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow eec7bbef-7f3b-4427-88f4-0dabf62db0e3
+2026-11-12T14:28:45.523Z|00044|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 9e17b62e-b3ef-44ed-923d-e259a51573bd
+2026-11-12T14:28:45.523Z|00045|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 9e17b62e-b3ef-44ed-923d-e259a51573bd
+2026-11-12T14:28:45.523Z|00046|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 370d7fcd-ae21-4459-8aeb-bdc480db919c
+2026-11-12T14:28:45.523Z|00047|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 370d7fcd-ae21-4459-8aeb-bdc480db919c
+2026-11-12T14:28:45.523Z|00048|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 4945cdda-8d57-4916-8076-e59cd5bf7a06
+2026-11-12T14:28:45.523Z|00049|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 4945cdda-8d57-4916-8076-e59cd5bf7a06
+2026-11-12T14:28:45.523Z|00050|dpif_doca(hw_offload3)|DBG|failed to add netdev flow f7b61771-922f-4e6b-b022-affea5974586
+2026-11-12T14:28:45.523Z|00051|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow f7b61771-922f-4e6b-b022-affea5974586
+2026-11-12T14:28:45.524Z|00002|dpif_doca(pmd-c03/id:6)|DBG|static_tx_qid = 1 allocated for PMD thread on core  3, numa_id 0.
+2026-11-12T14:28:45.524Z|00003|netdev_offload(pmd-c03/id:6)|INFO|taking offload thread ID 2
+2026-11-12T14:28:45.525Z|00187|dpif_doca|INFO|pmd-rxq-affinity isolates PMD core
+2026-11-12T14:28:45.525Z|00188|dpif_doca|INFO|PMD auto load balance interval set to 1 mins
+2026-11-12T14:28:45.525Z|00189|dpif_doca|INFO|PMD auto load balance improvement threshold set to 25%
+2026-11-12T14:28:45.525Z|00190|dpif_doca|INFO|PMD auto load balance load threshold set to 95%
+2026-11-12T14:28:45.525Z|00191|dpif_doca|INFO|PMD auto load balance is disabled.
+2026-11-12T14:28:45.525Z|00192|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-12T14:28:45.525Z|00193|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T14:28:45.525Z|00194|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-12T14:28:45.525Z|00195|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T14:28:45.525Z|00196|dpif_doca_ext|INFO|PMD quiescent idling mode disabled.
+2026-11-12T14:28:45.530Z|00197|netdev_offload_tc|DBG|tap: vport type 'br-phy' doesn't belong to the system datapath. Skipping.
+2026-11-12T14:28:45.530Z|00198|netdev_offload|DBG|br-phy: flow API 'linux_tc' is not suitable.
+2026-11-12T14:28:45.530Z|00199|netdev_offload_doca|DBG|br-phy: aux_tables_init, rv=0
+2026-11-12T14:28:45.530Z|00200|netdev_offload|INFO|br-phy: Assigned flow API 'doca_flow_api'.
+2026-11-12T14:28:45.530Z|00201|bridge|INFO|bridge br-phy: added interface br-phy on port 65534
+2026-11-12T14:28:45.530Z|00202|bridge|INFO|bridge br-phy: using datapath ID 00007eed9914144c
+2026-11-12T14:28:45.530Z|00203|connmgr|INFO|br-phy: added service controller "punix:/var/run/openvswitch/br-phy.mgmt"
+2026-11-12T14:28:45.587Z|00204|ovs_doca|WARN|[2026-11-12 14:28:45:587934][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.587Z|00205|ovs_doca|WARN|[2026-11-12 14:28:45:587961][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-12T14:28:45.587Z|00206|ovs_doca|WARN|[2026-11-12 14:28:45:587970][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.587Z|00207|ovs_doca|WARN|[2026-11-12 14:28:45:587972][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-12T14:28:45.587Z|00208|ovs_doca|WARN|[2026-11-12 14:28:45:587979][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.587Z|00209|ovs_doca|WARN|[2026-11-12 14:28:45:587980][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-12T14:28:45.587Z|00210|ovs_doca|WARN|[2026-11-12 14:28:45:587987][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.587Z|00211|ovs_doca|WARN|[2026-11-12 14:28:45:587988][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-12T14:28:45.600Z|00212|ovs_doca|WARN|[2026-11-12 14:28:45:600897][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.600Z|00213|ovs_doca|WARN|[2026-11-12 14:28:45:600930][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-12T14:28:45.600Z|00214|ovs_doca|WARN|[2026-11-12 14:28:45:600940][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.600Z|00215|ovs_doca|WARN|[2026-11-12 14:28:45:600942][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-12T14:28:45.600Z|00216|ovs_doca|WARN|[2026-11-12 14:28:45:600949][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.600Z|00217|ovs_doca|WARN|[2026-11-12 14:28:45:600950][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-12T14:28:45.600Z|00218|ovs_doca|WARN|[2026-11-12 14:28:45:600957][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:45.600Z|00219|ovs_doca|WARN|[2026-11-12 14:28:45:600958][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-12T14:28:45.604Z|00220|netdev_doca_ext|INFO|Created dev-cache. 8 entries
+2026-11-12T14:28:45.608Z|00221|ovs_doca|DBG|0000:08:00.0: DOCA-CT-IPv6 is not supported
+2026-11-12T14:28:45.608Z|00222|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,cmd_fd=66,pd_handle=1'
+2026-11-12T14:28:45.636Z|00223|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-12T14:28:45.638Z|00224|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' attached to DPDK
+2026-11-12T14:28:45.638Z|00225|netdev_doca|INFO|Found ESW manager port 0 for device 0
+2026-11-12T14:28:45.638Z|00226|netdev_doca|INFO|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:45.638Z|00227|netdev_doca|INFO|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:45.639Z|00228|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-12T14:28:45.639Z|00229|dpdk|INFO|ETHDEV: Device with port_id=0 already stopped
+2026-11-12T14:28:45.639Z|00230|netdev_doca|DBG|Port pf0: Requesting a mempool of 4640 mbufs of size 2176 on socket 0 for eswitch manager port 0 with 1 Rx and 2 Tx queues, cache line size of 64
+2026-11-12T14:28:45.640Z|00231|netdev_doca|DBG|Allocated "ovsb248395d00021580004640" mempool with 4640 mbufs
+2026-11-12T14:28:45.640Z|00232|netdev_doca|DBG|pf0: The NIC will not provide per-packet TUNNEL_ID
+2026-11-12T14:28:45.669Z|00233|ovs_doca|INFO|pf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-12T14:28:45.832Z|00234|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x5d07bc0b4e80 success
+2026-11-12T14:28:45.834Z|00235|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a040 success
+2026-11-12T14:28:45.834Z|00236|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a128 success
+2026-11-12T14:28:45.834Z|00237|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a210 success
+2026-11-12T14:28:45.834Z|00238|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a2f8 success
+2026-11-12T14:28:45.834Z|00239|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a3e0 success
+2026-11-12T14:28:45.834Z|00240|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a4c8 success
+2026-11-12T14:28:45.834Z|00241|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a5b0 success
+2026-11-12T14:28:45.834Z|00242|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a698 success
+2026-11-12T14:28:45.834Z|00243|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a780 success
+2026-11-12T14:28:45.834Z|00244|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a868 success
+2026-11-12T14:28:45.834Z|00245|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067a950 success
+2026-11-12T14:28:45.834Z|00246|netdev_offload_tc|DBG|doca: vport type 'pf0' doesn't belong to the system datapath. Skipping.
+2026-11-12T14:28:45.834Z|00247|netdev_offload|DBG|pf0: flow API 'linux_tc' is not suitable.
+2026-11-12T14:28:45.961Z|00248|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d080 success
+2026-11-12T14:28:45.961Z|00249|netdev_offload|INFO|taking offload thread ID 0
+2026-11-12T14:28:45.961Z|00250|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d160 success
+2026-11-12T14:28:45.962Z|00251|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d240 success
+2026-11-12T14:28:45.962Z|00252|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d320 success
+2026-11-12T14:28:45.962Z|00253|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d400 success
+2026-11-12T14:28:45.962Z|00254|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d4e0 success
+2026-11-12T14:28:45.962Z|00255|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d5c0 success
+2026-11-12T14:28:45.962Z|00256|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d6a0 success
+2026-11-12T14:28:45.962Z|00257|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d780 success
+2026-11-12T14:28:45.962Z|00258|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d860 success
+2026-11-12T14:28:45.962Z|00259|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28d940 success
+2026-11-12T14:28:45.962Z|00260|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28da20 success
+2026-11-12T14:28:45.963Z|00261|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28db00 success
+2026-11-12T14:28:45.963Z|00262|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28dbe0 success
+2026-11-12T14:28:45.963Z|00263|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28dcc0 success
+2026-11-12T14:28:45.963Z|00264|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc28dda0 success
+2026-11-12T14:28:45.985Z|00265|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc90bc00 success
+2026-11-12T14:28:45.998Z|00266|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc97d640 success
+2026-11-12T14:28:46.010Z|00267|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bc9eee00 success
+2026-11-12T14:28:46.024Z|00268|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bca607c0 success
+2026-11-12T14:28:46.039Z|00269|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcad23c0 success
+2026-11-12T14:28:46.052Z|00270|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcb43f80 success
+2026-11-12T14:28:46.066Z|00271|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcbb5740 success
+2026-11-12T14:28:46.079Z|00272|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcc27580 success
+2026-11-12T14:28:46.092Z|00273|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcc99140 success
+2026-11-12T14:28:46.104Z|00274|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bb84c6c0 success
+2026-11-12T14:28:46.104Z|00275|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bb84c798 success
+2026-11-12T14:28:46.112Z|00276|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcd58640 success
+2026-11-12T14:28:46.112Z|00277|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcd58718 success
+2026-11-12T14:28:46.119Z|00278|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcd0a8c0 success
+2026-11-12T14:28:46.126Z|00279|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcd4e900 success
+2026-11-12T14:28:46.132Z|00280|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcd42c80 success
+2026-11-12T14:28:46.184Z|00281|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bcd835c0 success
+2026-11-12T14:28:46.184Z|00282|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd0abd80 success
+2026-11-12T14:28:46.184Z|00283|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bb960240 success
+2026-11-12T14:28:46.184Z|00284|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bb960318 success
+2026-11-12T14:28:46.184Z|00285|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bb9603f0 success
+2026-11-12T14:28:46.194Z|00286|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd203f00 success
+2026-11-12T14:28:46.194Z|00287|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x8809 rule
+2026-11-12T14:28:46.194Z|00288|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd203fd8 success
+2026-11-12T14:28:46.194Z|00289|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x88cc rule
+2026-11-12T14:28:46.194Z|00290|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd2040b0 success
+2026-11-12T14:28:46.194Z|00291|dpdk_offload_doca|INFO|pf0: Created pre_miss 0x888e rule
+2026-11-12T14:28:46.212Z|00292|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd315700 success
+2026-11-12T14:28:46.224Z|00293|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd374200 success
+2026-11-12T14:28:46.234Z|00294|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd3d2500 success
+2026-11-12T14:28:46.246Z|00295|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd430800 success
+2026-11-12T14:28:46.262Z|00296|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd48ec00 success
+2026-11-12T14:28:46.276Z|00297|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd52f640 success
+2026-11-12T14:28:46.283Z|00298|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd5ce9c0 success
+2026-11-12T14:28:46.287Z|00299|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd166b80 success
+2026-11-12T14:28:46.287Z|00300|netdev_offload_doca|DBG|pf0: aux_tables_init, rv=0
+2026-11-12T14:28:46.287Z|00301|netdev_offload|INFO|pf0: Assigned flow API 'doca_flow_api'.
+2026-11-12T14:28:46.288Z|00302|netdev_doca|INFO|Port 0: 02:00:00:04:91:81
+2026-11-12T14:28:46.289Z|00303|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T14:28:46.289Z|00304|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf0' rx queue 0 (measured processing cycles 0).
+2026-11-12T14:28:46.289Z|00004|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf0' with queue-id 0
+2026-11-12T14:28:46.291Z|00305|bridge|INFO|bridge br-phy: added interface pf0 on port 1
+2026-11-12T14:28:46.295Z|00306|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.295Z|00307|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.329Z|00308|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.329Z|00309|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.329Z|00310|ovs_doca|INFO|Probing '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=66,pd_handle=1'
+2026-11-12T14:28:46.355Z|00311|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-12T14:28:46.357Z|00312|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' attached to DPDK
+2026-11-12T14:28:46.357Z|00313|netdev_doca|INFO|Found ESW manager port 0 for device 1
+2026-11-12T14:28:46.357Z|00314|netdev_doca|INFO|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.357Z|00315|netdev_doca|INFO|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.357Z|00316|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-12T14:28:46.357Z|00317|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-12T14:28:46.357Z|00318|netdev_doca|DBG|Reusing mempool "ovsb248395d00021580004640"
+2026-11-12T14:28:46.357Z|00319|netdev_doca|INFO|pf0vf0: Aligning representor device MTU with eswitch manager's MTU (1500).
+2026-11-12T14:28:46.357Z|00320|netdev_doca|DBG|pf0vf0: The NIC will not provide per-packet TUNNEL_ID
+2026-11-12T14:28:46.409Z|00321|ovs_doca|INFO|pf0vf0: Opening doca dev_rep for port_id 1
+2026-11-12T14:28:46.415Z|00322|ovs_doca|WARN|[2026-11-12 14:28:46:415171][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:46.415Z|00323|ovs_doca|WARN|[2026-11-12 14:28:46:415189][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2000] Failed to extract vf_cnt
+2026-11-12T14:28:46.415Z|00324|ovs_doca|WARN|[2026-11-12 14:28:46:415197][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:46.415Z|00325|ovs_doca|WARN|[2026-11-12 14:28:46:415199][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2005] Failed to extract total_vf_cnt
+2026-11-12T14:28:46.415Z|00326|ovs_doca|WARN|[2026-11-12 14:28:46:415206][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:46.415Z|00327|ovs_doca|WARN|[2026-11-12 14:28:46:415208][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2010] Failed to extract vf_stride
+2026-11-12T14:28:46.415Z|00328|ovs_doca|WARN|[2026-11-12 14:28:46:415215][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:1823] Failed to extract number from file. failed to open file
+2026-11-12T14:28:46.415Z|00329|ovs_doca|WARN|[2026-11-12 14:28:46:415216][2240168896][DOCA][WRN][CORE][linux_device_adapter.cpp:2015] Failed to extract first_vf_offset
+2026-11-12T14:28:46.418Z|00330|ovs_doca|INFO|pf0vf0: Starting '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-12T14:28:46.419Z|00331|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x5d07bc0b4f58 success
+2026-11-12T14:28:46.420Z|00332|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067aa38 success
+2026-11-12T14:28:46.420Z|00333|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067ab20 success
+2026-11-12T14:28:46.420Z|00334|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067ac08 success
+2026-11-12T14:28:46.420Z|00335|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067acf0 success
+2026-11-12T14:28:46.420Z|00336|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067add8 success
+2026-11-12T14:28:46.420Z|00337|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067aec0 success
+2026-11-12T14:28:46.420Z|00338|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067afa8 success
+2026-11-12T14:28:46.420Z|00339|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067b090 success
+2026-11-12T14:28:46.420Z|00340|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067b178 success
+2026-11-12T14:28:46.420Z|00341|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067b260 success
+2026-11-12T14:28:46.420Z|00342|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bba794e0 entry 0x758d7067b348 success
+2026-11-12T14:28:46.420Z|00343|netdev_offload_tc|DBG|doca: vport type 'pf0vf0' doesn't belong to the system datapath. Skipping.
+2026-11-12T14:28:46.420Z|00344|netdev_offload|DBG|pf0vf0: flow API 'linux_tc' is not suitable.
+2026-11-12T14:28:46.420Z|00345|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bc237390 entry 0x5d07bd166c58 success
+2026-11-12T14:28:46.420Z|00346|netdev_offload_doca|DBG|pf0vf0: aux_tables_init, rv=0
+2026-11-12T14:28:46.420Z|00347|netdev_offload|INFO|pf0vf0: Assigned flow API 'doca_flow_api'.
+2026-11-12T14:28:46.421Z|00348|netdev_doca|INFO|Port 1: 22:69:4b:9c:0e:47
+2026-11-12T14:28:46.422Z|00349|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T14:28:46.422Z|00350|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf0' rx queue 0 (measured processing cycles 0).
+2026-11-12T14:28:46.422Z|00351|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf0vf0' rx queue 0.
+2026-11-12T14:28:46.422Z|00005|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf0' with queue-id 0
+2026-11-12T14:28:46.422Z|00006|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf0vf0' with queue-id 0
+2026-11-12T14:28:46.423Z|00352|bridge|INFO|bridge br-phy: added interface pf0vf0 on port 2
+2026-11-12T14:28:46.427Z|00353|netdev_doca|DBG|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.427Z|00354|netdev_doca|DBG|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.427Z|00355|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.427Z|00356|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.433Z|00357|netdev_doca|DBG|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.433Z|00358|netdev_doca|DBG|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.433Z|00359|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.433Z|00360|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.499Z|00361|netdev_doca|DBG|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.499Z|00362|netdev_doca|DBG|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.499Z|00363|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.499Z|00364|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.503Z|00365|ovs_doca|DBG|0000:08:00.1: DOCA-CT-IPv6 is not supported
+2026-11-12T14:28:46.503Z|00366|ovs_doca|INFO|Probing '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,cmd_fd=86,pd_handle=1'
+2026-11-12T14:28:46.531Z|00367|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-12T14:28:46.534Z|00368|netdev_doca|INFO|Device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2' attached to DPDK
+2026-11-12T14:28:46.534Z|00369|netdev_doca|INFO|Found ESW manager port 2 for device 2
+2026-11-12T14:28:46.534Z|00370|netdev_doca|INFO|pf1: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.534Z|00371|netdev_doca|INFO|pf1: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:46.534Z|00372|dpdk|INFO|ETHDEV: Device with port_id=2 already stopped
+2026-11-12T14:28:46.534Z|00373|dpdk|INFO|ETHDEV: Device with port_id=2 already stopped
+2026-11-12T14:28:46.534Z|00374|netdev_doca|DBG|Port pf1: Requesting a mempool of 4640 mbufs of size 2176 on socket 0 for eswitch manager port 2 with 1 Rx and 2 Tx queues, cache line size of 64
+2026-11-12T14:28:46.550Z|00375|netdev_doca|DBG|Allocated "ovs5bd5c9e300021580004640" mempool with 4640 mbufs
+2026-11-12T14:28:46.550Z|00376|netdev_doca|DBG|pf1: The NIC will not provide per-packet TUNNEL_ID
+2026-11-12T14:28:46.601Z|00377|ovs_doca|INFO|pf1: Starting '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2', port_id=2
+2026-11-12T14:28:46.753Z|00378|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x5d07bdca2cc0 success
+2026-11-12T14:28:46.756Z|00379|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e036040 success
+2026-11-12T14:28:46.756Z|00380|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e036128 success
+2026-11-12T14:28:46.756Z|00381|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e036210 success
+2026-11-12T14:28:46.756Z|00382|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e0362f8 success
+2026-11-12T14:28:46.756Z|00383|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e0363e0 success
+2026-11-12T14:28:46.756Z|00384|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e0364c8 success
+2026-11-12T14:28:46.756Z|00385|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e0365b0 success
+2026-11-12T14:28:46.756Z|00386|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e036698 success
+2026-11-12T14:28:46.756Z|00387|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e036780 success
+2026-11-12T14:28:46.756Z|00388|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e036868 success
+2026-11-12T14:28:46.756Z|00389|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bd6a00b0 entry 0x758d5e036950 success
+2026-11-12T14:28:46.756Z|00390|netdev_offload_tc|DBG|doca: vport type 'pf1' doesn't belong to the system datapath. Skipping.
+2026-11-12T14:28:46.756Z|00391|netdev_offload|DBG|pf1: flow API 'linux_tc' is not suitable.
+2026-11-12T14:28:46.862Z|00392|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7ac00 success
+2026-11-12T14:28:46.862Z|00393|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7ace0 success
+2026-11-12T14:28:46.862Z|00394|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7adc0 success
+2026-11-12T14:28:46.862Z|00395|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7aea0 success
+2026-11-12T14:28:46.863Z|00396|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7af80 success
+2026-11-12T14:28:46.863Z|00397|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b060 success
+2026-11-12T14:28:46.863Z|00398|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b140 success
+2026-11-12T14:28:46.863Z|00399|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b220 success
+2026-11-12T14:28:46.863Z|00400|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b300 success
+2026-11-12T14:28:46.863Z|00401|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b3e0 success
+2026-11-12T14:28:46.863Z|00402|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b4c0 success
+2026-11-12T14:28:46.863Z|00403|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b5a0 success
+2026-11-12T14:28:46.863Z|00404|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b680 success
+2026-11-12T14:28:46.863Z|00405|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b760 success
+2026-11-12T14:28:46.863Z|00406|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b840 success
+2026-11-12T14:28:46.864Z|00407|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bde7b920 success
+2026-11-12T14:28:46.881Z|00408|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be4f8a40 success
+2026-11-12T14:28:46.890Z|00409|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be56a480 success
+2026-11-12T14:28:46.900Z|00410|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be5dc000 success
+2026-11-12T14:28:46.910Z|00411|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be64d9c0 success
+2026-11-12T14:28:46.920Z|00412|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be6bf5c0 success
+2026-11-12T14:28:46.930Z|00413|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be731180 success
+2026-11-12T14:28:46.941Z|00414|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be7a2c40 success
+2026-11-12T14:28:46.951Z|00415|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be814a80 success
+2026-11-12T14:28:46.961Z|00416|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be886640 success
+2026-11-12T14:28:46.971Z|00417|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be4f3380 success
+2026-11-12T14:28:46.971Z|00418|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be4f3458 success
+2026-11-12T14:28:46.978Z|00419|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be94a5c0 success
+2026-11-12T14:28:46.978Z|00420|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be94a698 success
+2026-11-12T14:28:46.983Z|00421|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be8f80c0 success
+2026-11-12T14:28:46.989Z|00422|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be93bcc0 success
+2026-11-12T14:28:46.994Z|00423|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be930000 success
+2026-11-12T14:28:47.041Z|00424|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07be970e80 success
+2026-11-12T14:28:47.041Z|00425|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bec98dc0 success
+2026-11-12T14:28:47.041Z|00426|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07becf6880 success
+2026-11-12T14:28:47.041Z|00427|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07becf6958 success
+2026-11-12T14:28:47.041Z|00428|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07becf6a30 success
+2026-11-12T14:28:47.048Z|00429|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bedf1200 success
+2026-11-12T14:28:47.048Z|00430|dpdk_offload_doca|INFO|pf1: Created pre_miss 0x8809 rule
+2026-11-12T14:28:47.048Z|00431|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bedf12d8 success
+2026-11-12T14:28:47.048Z|00432|dpdk_offload_doca|INFO|pf1: Created pre_miss 0x88cc rule
+2026-11-12T14:28:47.048Z|00433|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bedf13b0 success
+2026-11-12T14:28:47.048Z|00434|dpdk_offload_doca|INFO|pf1: Created pre_miss 0x888e rule
+2026-11-12T14:28:47.066Z|00435|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bef02c40 success
+2026-11-12T14:28:47.075Z|00436|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bef61680 success
+2026-11-12T14:28:47.082Z|00437|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07befbf940 success
+2026-11-12T14:28:47.089Z|00438|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bf01dd80 success
+2026-11-12T14:28:47.099Z|00439|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bf07c180 success
+2026-11-12T14:28:47.107Z|00440|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bf11cbc0 success
+2026-11-12T14:28:47.113Z|00441|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bf1bbfc0 success
+2026-11-12T14:28:47.117Z|00442|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] add aux=0x5d07bde25220 entry 0x5d07bed53e80 success
+2026-11-12T14:28:47.117Z|00443|netdev_offload_doca|DBG|pf1: aux_tables_init, rv=0
+2026-11-12T14:28:47.117Z|00444|netdev_offload|INFO|pf1: Assigned flow API 'doca_flow_api'.
+2026-11-12T14:28:47.119Z|00445|netdev_doca|INFO|Port 2: 02:00:00:04:91:c1
+2026-11-12T14:28:47.119Z|00446|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T14:28:47.119Z|00447|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf0' rx queue 0 (measured processing cycles 0).
+2026-11-12T14:28:47.120Z|00448|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf1' rx queue 0 (measured processing cycles 0).
+2026-11-12T14:28:47.121Z|00449|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf0vf0' rx queue 0.
+2026-11-12T14:28:47.121Z|00007|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf1' with queue-id 0
+2026-11-12T14:28:47.121Z|00008|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf0' with queue-id 0
+2026-11-12T14:28:47.121Z|00009|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf0vf0' with queue-id 0
+2026-11-12T14:28:47.122Z|00450|bridge|INFO|bridge br-phy: added interface pf1 on port 3
+2026-11-12T14:28:47.126Z|00451|netdev_doca|DBG|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.126Z|00452|netdev_doca|DBG|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.126Z|00453|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.126Z|00454|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.127Z|00455|netdev_doca|DBG|pf1: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.127Z|00456|netdev_doca|DBG|pf1: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.162Z|00457|netdev_doca|DBG|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.162Z|00458|netdev_doca|DBG|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.163Z|00459|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.163Z|00460|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.163Z|00461|netdev_doca|DBG|pf1: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.163Z|00462|netdev_doca|DBG|pf1: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.163Z|00463|ovs_doca|INFO|Probing '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=86,pd_handle=1'
+2026-11-12T14:28:47.187Z|00464|dpdk|WARN|mlx5_net: No available register for sampler.
+2026-11-12T14:28:47.190Z|00465|netdev_doca|WARN|Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK
+2026-11-12T14:28:47.190Z|00466|netdev|WARN|pf1vf0: could not set configuration (Invalid argument)
+2026-11-12T14:28:47.333Z|00010|dpif_doca(pmd-c03/id:6)|DBG|ovs-doca: miss upcall:
+recirc_id(0),dp_hash(0),skb_priority(0),nv_mp_pid(0),nv_mp_preferred(0),nv_mp_strict(0),in_port(3),skb_mark(0),ct_state(0),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:ff:04:11:01),eth_type(0x86dd),ipv6(src=::,dst=ff02::1:ff04:1101,label=0,proto=58,tclass=0,hlimit=255,frag=no),icmpv6(type=135,code=0),nd(target=fe80::ff:fe04:1101,sll=00:00:00:00:00:00,tll=00:00:00:00:00:00)
+icmp6,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:ff:04:11:01,ipv6_src=::,ipv6_dst=ff02::1:ff04:1101,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=135,icmp_code=0,nd_target=fe80::ff:fe04:1101,nd_sll=00:00:00:00:00:00,nd_tll=00:00:00:00:00:00 icmp6_csum:b71b
+2026-11-12T14:28:47.333Z|00011|dpif_doca(pmd-c03/id:6)|DBG|Creating dpcls 0x758d60005270 for in_port 3
+2026-11-12T14:28:47.333Z|00012|dpif_doca(pmd-c03/id:6)|DBG|Creating 1. subtable 0x758d600076d0 for in_port 3
+2026-11-12T14:28:47.333Z|00013|dpif_doca(pmd-c03/id:6)|DBG|flow_add: ufid:7ceff7c9-ff13-4156-bbaf-3870c5872f0f mega_ufid:b04eed78-ce51-4017-ac6b-439c0b64ffb5 icmp6,in_port=3,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:ff:04:11:01,ipv6_src=::,ipv6_dst=ff02::1:ff04:1101,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=135,icmp_code=0,nd_target=fe80::ff:fe04:1101,nd_sll=00:00:00:00:00:00,nd_tll=00:00:00:00:00:00, actions:1,2,4
+2026-11-12T14:28:47.333Z|00014|dpif_doca(pmd-c03/id:6)|DBG|Transient flow: recirc_id(0),in_port(3),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:ff:04:11:01),eth_type(0x86dd),ipv6(frag=no), actions:1,2,4
+2026-11-12T14:28:47.388Z|00052|dpif_doca(hw_offload3)|DBG|Mark id for ufid b04eed78-ce51-4017-ac6b-439c0b64ffb5 was not found
+2026-11-12T14:28:47.388Z|00053|dpif_doca(hw_offload3)|DBG|Associated dp_doca flow 0x758d60006ed0 with mark 4 mega_ufid b04eed78-ce51-4017-ac6b-439c0b64ffb5
+2026-11-12T14:28:47.388Z|00054|netdev_offload_doca(hw_offload3)|DBG|pf0vf0: Output to port 'br-phy' cannot be offloaded. cannot get netdev by port.
+2026-11-12T14:28:47.388Z|00055|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:47.388Z|00056|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:47.388Z|00057|netdev_offload_doca(hw_offload3)|DBG|mark_delayed_release: mark=4, timestamp=40176750
+2026-11-12T14:28:47.388Z|00058|dpif_doca(hw_offload3)|DBG|Freed flow mark 4 mega_ufid b04eed78-ce51-4017-ac6b-439c0b64ffb5
+2026-11-12T14:28:47.388Z|00059|dpif_doca(hw_offload3)|DBG|failed to add netdev flow b04eed78-ce51-4017-ac6b-439c0b64ffb5
+2026-11-12T14:28:47.416Z|00467|netdev_doca|DBG|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.416Z|00468|netdev_doca|DBG|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.416Z|00469|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.416Z|00470|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.416Z|00471|netdev_doca|DBG|pf1: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.416Z|00472|netdev_doca|DBG|pf1: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:47.416Z|00473|ovs_doca|INFO|Probing '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=86,pd_handle=1'
+2026-11-12T14:28:47.440Z|00474|netdev_doca|WARN|Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK
+2026-11-12T14:28:47.440Z|00475|netdev|WARN|pf1vf0: could not set configuration (Invalid argument)
+2026-11-12T14:28:48.085Z|00015|dpif_doca(pmd-c03/id:6)|DBG|ovs-doca: miss upcall:
+recirc_id(0),dp_hash(0),skb_priority(0),nv_mp_pid(0),nv_mp_preferred(0),nv_mp_strict(0),in_port(3),skb_mark(0),ct_state(0),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:ff:00:00:01),eth_type(0x86dd),ipv6(src=::,dst=ff02::1:ff00:1,label=0,proto=58,tclass=0,hlimit=255,frag=no),icmpv6(type=135,code=0),nd(target=2001:db8:0:f101::1,sll=00:00:00:00:00:00,tll=00:00:00:00:00:00)
+icmp6,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:ff:00:00:01,ipv6_src=::,ipv6_dst=ff02::1:ff00:1,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=135,icmp_code=0,nd_target=2001:db8:0:f101::1,nd_sll=00:00:00:00:00:00,nd_tll=00:00:00:00:00:00 icmp6_csum:3d7d
+2026-11-12T14:28:48.085Z|00016|dpif_doca(pmd-c03/id:6)|DBG|flow_add: ufid:b773608f-bbd5-433c-85a5-3fb06708c877 mega_ufid:3e57242c-0a5a-4b43-b52f-89505cf0163f icmp6,in_port=3,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:ff:00:00:01,ipv6_src=::,ipv6_dst=ff02::1:ff00:1,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=135,icmp_code=0,nd_target=2001:db8:0:f101::1,nd_sll=00:00:00:00:00:00,nd_tll=00:00:00:00:00:00, actions:1,2,4
+2026-11-12T14:28:48.085Z|00017|dpif_doca(pmd-c03/id:6)|DBG|Transient flow: recirc_id(0),in_port(3),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:ff:00:00:01),eth_type(0x86dd),ipv6(frag=no), actions:1,2,4
+2026-11-12T14:28:48.093Z|00060|dpif_doca(hw_offload3)|DBG|Mark id for ufid 3e57242c-0a5a-4b43-b52f-89505cf0163f was not found
+2026-11-12T14:28:48.093Z|00061|dpif_doca(hw_offload3)|DBG|Associated dp_doca flow 0x758d60009d90 with mark 5 mega_ufid 3e57242c-0a5a-4b43-b52f-89505cf0163f
+2026-11-12T14:28:48.093Z|00062|netdev_offload_doca(hw_offload3)|DBG|pf0vf0: Output to port 'br-phy' cannot be offloaded. cannot get netdev by port.
+2026-11-12T14:28:48.093Z|00063|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:48.093Z|00064|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:48.093Z|00065|netdev_offload_doca(hw_offload3)|DBG|mark_delayed_release: mark=5, timestamp=40177455
+2026-11-12T14:28:48.093Z|00066|dpif_doca(hw_offload3)|DBG|Freed flow mark 5 mega_ufid 3e57242c-0a5a-4b43-b52f-89505cf0163f
+2026-11-12T14:28:48.093Z|00067|dpif_doca(hw_offload3)|DBG|failed to add netdev flow 3e57242c-0a5a-4b43-b52f-89505cf0163f
+2026-11-12T14:28:48.341Z|00018|dpif_doca(pmd-c03/id:6)|DBG|ovs-doca: miss upcall:
+recirc_id(0),dp_hash(0),skb_priority(0),nv_mp_pid(0),nv_mp_preferred(0),nv_mp_strict(0),in_port(3),skb_mark(0),ct_state(0),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:00:00:00:02),eth_type(0x86dd),ipv6(src=fe80::ff:fe04:1101,dst=ff02::2,label=0,proto=58,tclass=0,hlimit=255,frag=no),icmpv6(type=133,code=0)
+icmp6,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:00:00:00:02,ipv6_src=fe80::ff:fe04:1101,ipv6_dst=ff02::2,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=133,icmp_code=0 icmp6_csum:5924
+2026-11-12T14:28:48.341Z|00019|dpif_doca(pmd-c03/id:6)|DBG|flow_add: ufid:2843f200-d1d9-48ce-8543-f4591230153b mega_ufid:b69debb7-59ea-4a81-ac19-c9833911ee94 icmp6,in_port=3,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:00:00:00:02,ipv6_src=fe80::ff:fe04:1101,ipv6_dst=ff02::2,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=133,icmp_code=0, actions:1,2,4
+2026-11-12T14:28:48.341Z|00020|dpif_doca(pmd-c03/id:6)|DBG|Transient flow: recirc_id(0),in_port(3),packet_type(ns=0,id=0),eth(src=02:00:00:04:11:01,dst=33:33:00:00:00:02),eth_type(0x86dd),ipv6(frag=no), actions:1,2,4
+2026-11-12T14:28:48.349Z|00068|dpif_doca(hw_offload3)|DBG|Mark id for ufid b69debb7-59ea-4a81-ac19-c9833911ee94 was not found
+2026-11-12T14:28:48.349Z|00069|dpif_doca(hw_offload3)|DBG|Associated dp_doca flow 0x758d6000af50 with mark 6 mega_ufid b69debb7-59ea-4a81-ac19-c9833911ee94
+2026-11-12T14:28:48.349Z|00070|netdev_offload_doca(hw_offload3)|DBG|pf0vf0: Output to port 'br-phy' cannot be offloaded. cannot get netdev by port.
+2026-11-12T14:28:48.349Z|00071|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:48.349Z|00072|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:48.349Z|00073|netdev_offload_doca(hw_offload3)|DBG|mark_delayed_release: mark=6, timestamp=40177711
+2026-11-12T14:28:48.349Z|00074|dpif_doca(hw_offload3)|DBG|Freed flow mark 6 mega_ufid b69debb7-59ea-4a81-ac19-c9833911ee94
+2026-11-12T14:28:48.349Z|00075|dpif_doca(hw_offload3)|DBG|failed to add netdev flow b69debb7-59ea-4a81-ac19-c9833911ee94
+2026-11-12T14:28:49.579Z|00021|dpif_doca(pmd-c03/id:6)|DBG|ovs-doca: miss upcall:
+recirc_id(0),dp_hash(0),skb_priority(0),nv_mp_pid(0),nv_mp_preferred(0),nv_mp_strict(0),in_port(2),skb_mark(0),ct_state(0),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=02:00:00:04:92:81,dst=ff:ff:ff:ff:ff:ff),eth_type(0x0800),ipv4(src=0.0.0.0,dst=255.255.255.255,proto=17,tos=0xc0,ttl=64,frag=no),udp(src=68,dst=67)
+udp,vlan_tci=0x0000,dl_src=02:00:00:04:92:81,dl_dst=ff:ff:ff:ff:ff:ff,nw_src=0.0.0.0,nw_dst=255.255.255.255,nw_tos=192,nw_ecn=0,nw_ttl=64,nw_frag=no,tp_src=68,tp_dst=67 udp_csum:6f3f
+2026-11-12T14:28:49.579Z|00022|dpif_doca(pmd-c03/id:6)|DBG|Creating dpcls 0x758d6000c090 for in_port 2
+2026-11-12T14:28:49.579Z|00023|dpif_doca(pmd-c03/id:6)|DBG|Creating 1. subtable 0x758d6000ced0 for in_port 2
+2026-11-12T14:28:49.579Z|00024|dpif_doca(pmd-c03/id:6)|DBG|flow_add: ufid:d7540955-0dbe-4db3-b563-2b03752042cc mega_ufid:f25e8b3e-2772-4392-8bc8-b17e0d07663e udp,in_port=2,vlan_tci=0x0000,dl_src=02:00:00:04:92:81,dl_dst=ff:ff:ff:ff:ff:ff,nw_src=0.0.0.0,nw_dst=255.255.255.255,nw_tos=192,nw_ecn=0,nw_ttl=64,nw_frag=no,tp_src=68,tp_dst=67, actions:1,3,4
+2026-11-12T14:28:49.579Z|00025|dpif_doca(pmd-c03/id:6)|DBG|Transient flow: recirc_id(0),in_port(2),packet_type(ns=0,id=0),eth(src=02:00:00:04:92:81,dst=ff:ff:ff:ff:ff:ff),eth_type(0x0800),ipv4(frag=no), actions:1,3,4
+2026-11-12T14:28:49.631Z|00076|dpif_doca(hw_offload3)|DBG|Mark id for ufid f25e8b3e-2772-4392-8bc8-b17e0d07663e was not found
+2026-11-12T14:28:49.631Z|00077|netdev_offload_doca(hw_offload3)|DBG|do_mark_delayed_release: mark=4, timestamp=40176750, now=40178993
+2026-11-12T14:28:49.631Z|00078|netdev_offload_doca(hw_offload3)|DBG|do_mark_delayed_release: mark=5, timestamp=40177455, now=40178993
+2026-11-12T14:28:49.631Z|00079|netdev_offload_doca(hw_offload3)|DBG|do_mark_delayed_release: mark=6, timestamp=40177711, now=40178993
+2026-11-12T14:28:49.631Z|00080|dpif_doca(hw_offload3)|DBG|Associated dp_doca flow 0x758d6000c860 with mark 6 mega_ufid f25e8b3e-2772-4392-8bc8-b17e0d07663e
+2026-11-12T14:28:49.631Z|00081|netdev_offload_doca(hw_offload3)|DBG|pf0: Output to port 'br-phy' cannot be offloaded. cannot get netdev by port.
+2026-11-12T14:28:49.631Z|00082|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:49.631Z|00083|netdev_offload_doca(hw_offload3)|DBG|action unsupported: output port
+2026-11-12T14:28:49.631Z|00084|netdev_offload_doca(hw_offload3)|DBG|mark_delayed_release: mark=6, timestamp=40178993
+2026-11-12T14:28:49.631Z|00085|dpif_doca(hw_offload3)|DBG|Freed flow mark 6 mega_ufid f25e8b3e-2772-4392-8bc8-b17e0d07663e
+2026-11-12T14:28:49.631Z|00086|dpif_doca(hw_offload3)|DBG|failed to add netdev flow f25e8b3e-2772-4392-8bc8-b17e0d07663e
+2026-11-12T14:28:51.351Z|00476|memory|INFO|176152 kB peak resident set size after 10.0 seconds
+2026-11-12T14:28:51.351Z|00477|memory|INFO|idl-cells-Open_vSwitch:326 ports:4 revalidators:4 rules:5 udpif keys:8
+2026-11-12T14:28:54.488Z|00478|netdev_doca|DBG|pf0vf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:54.488Z|00479|netdev_doca|DBG|pf0vf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:54.489Z|00480|netdev_doca|DBG|pf0: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:54.489Z|00481|netdev_doca|DBG|pf0: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:54.489Z|00482|netdev_doca|DBG|pf1: Unable to set the number of rx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:54.489Z|00483|netdev_doca|DBG|pf1: Unable to set the number of tx descriptors to 2048. Adjusted to 1024.
+2026-11-12T14:28:54.489Z|00484|ovs_doca|INFO|Probing '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0],cmd_fd=86,pd_handle=1'
+2026-11-12T14:28:54.519Z|00485|netdev_doca|WARN|Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK
+2026-11-12T14:28:54.519Z|00486|netdev|WARN|pf1vf0: could not set configuration (Invalid argument)
+2026-11-12T14:28:54.684Z|00487|bridge|INFO|bridge br-phy: deleted interface br-phy on port 65534
+2026-11-12T14:28:54.685Z|00488|bridge|INFO|bridge br-phy: deleted interface pf0vf0 on port 2
+2026-11-12T14:28:54.685Z|00489|bridge|INFO|bridge br-phy: deleted interface pf0 on port 1
+2026-11-12T14:28:54.686Z|00490|bridge|INFO|bridge br-phy: deleted interface pf1 on port 3
+2026-11-12T14:28:54.686Z|00491|dpif_doca|DBG|flow_del: ufid:2843f200-d1d9-48ce-8543-f4591230153b mega_ufid:b69debb7-59ea-4a81-ac19-c9833911ee94 icmp6,in_port=3,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:00:00:00:02,ipv6_src=fe80::ff:fe04:1101,ipv6_dst=ff02::2,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=133,icmp_code=0, actions:1,2,4
+2026-11-12T14:28:54.686Z|00492|dpif_doca|DBG|flow_del: ufid:7ceff7c9-ff13-4156-bbaf-3870c5872f0f mega_ufid:b04eed78-ce51-4017-ac6b-439c0b64ffb5 icmp6,in_port=3,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:ff:04:11:01,ipv6_src=::,ipv6_dst=ff02::1:ff04:1101,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=135,icmp_code=0,nd_target=fe80::ff:fe04:1101,nd_sll=00:00:00:00:00:00,nd_tll=00:00:00:00:00:00, actions:1,2,4
+2026-11-12T14:28:54.686Z|00493|dpif_doca|DBG|Destroying subtable 0x758d6000ced0 for in_port 2
+2026-11-12T14:28:54.686Z|00494|dpif_doca|DBG|flow_del: ufid:d7540955-0dbe-4db3-b563-2b03752042cc mega_ufid:f25e8b3e-2772-4392-8bc8-b17e0d07663e udp,in_port=2,vlan_tci=0x0000,dl_src=02:00:00:04:92:81,dl_dst=ff:ff:ff:ff:ff:ff,nw_src=0.0.0.0,nw_dst=255.255.255.255,nw_tos=192,nw_ecn=0,nw_ttl=64,nw_frag=no,tp_src=68,tp_dst=67, actions:1,3,4
+2026-11-12T14:28:54.686Z|00495|dpif_doca|DBG|Destroying subtable 0x758d600076d0 for in_port 3
+2026-11-12T14:28:54.686Z|00496|dpif_doca|DBG|flow_del: ufid:b773608f-bbd5-433c-85a5-3fb06708c877 mega_ufid:3e57242c-0a5a-4b43-b52f-89505cf0163f icmp6,in_port=3,vlan_tci=0x0000,dl_src=02:00:00:04:11:01,dl_dst=33:33:ff:00:00:01,ipv6_src=::,ipv6_dst=ff02::1:ff00:1,ipv6_label=0x00000,nw_tos=0,nw_ecn=0,nw_ttl=255,nw_frag=no,icmp_type=135,icmp_code=0,nd_target=2001:db8:0:f101::1,nd_sll=00:00:00:00:00:00,nd_tll=00:00:00:00:00:00, actions:1,2,4
+2026-11-12T14:28:54.687Z|00026|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf1' with queue-id 0
+2026-11-12T14:28:54.687Z|00027|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf0' with queue-id 0
+2026-11-12T14:28:54.687Z|00497|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T14:28:54.687Z|00498|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf0' rx queue 0 (measured processing cycles 1977108).
+2026-11-12T14:28:54.688Z|00499|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf1' rx queue 0 (measured processing cycles 0).
+2026-11-12T14:28:54.688Z|00028|dpif_doca(pmd-c03/id:6)|DBG|Received flush request on pf0vf0
+2026-11-12T14:28:54.688Z|00029|netdev_offload(pmd-c03/id:6)|DBG|disabling pf0vf0 offloads
+2026-11-12T14:28:54.688Z|00030|netdev_offload_doca(pmd-c03/id:6)|DBG|flushing offloads in pf0vf0 (physdev: pf0vf0)
+2026-11-12T14:28:54.689Z|00031|netdev_offload_doca(pmd-c03/id:6)|DBG|flushing offloads in br-phy (physdev: pf0vf0)
+2026-11-12T14:28:54.708Z|00087|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow b69debb7-59ea-4a81-ac19-c9833911ee94
+2026-11-12T14:28:54.708Z|00088|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow b04eed78-ce51-4017-ac6b-439c0b64ffb5
+2026-11-12T14:28:54.708Z|00089|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow f25e8b3e-2772-4392-8bc8-b17e0d07663e
+2026-11-12T14:28:54.708Z|00090|dpif_doca(hw_offload3)|DBG|succeed to delete netdev flow 3e57242c-0a5a-4b43-b52f-89505cf0163f
+2026-11-12T14:28:54.708Z|00091|dpif_doca(hw_offload3)|DBG|Received flush request on pf0vf0
+2026-11-12T14:28:54.708Z|00092|netdev_offload(hw_offload3)|DBG|disabling pf0vf0 offloads
+2026-11-12T14:28:54.709Z|00093|netdev_offload_doca(hw_offload3)|DBG|flushing offloads in pf0vf0 (physdev: pf0vf0)
+2026-11-12T14:28:54.709Z|00094|netdev_offload_doca(hw_offload3)|DBG|flushing offloads in br-phy (physdev: pf0vf0)
+2026-11-12T14:28:54.709Z|00500|netdev_offload_doca|DBG|pf0vf0: aux_tables_uninit
+2026-11-12T14:28:54.709Z|00501|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd166c58 success
+2026-11-12T14:28:54.709Z|00502|netdev_offload_doca|DBG|pf0vf0: aux_tables_uninit
+2026-11-12T14:28:54.709Z|00503|ovs_doca|INFO|pf0vf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]', port_id=1
+2026-11-12T14:28:54.710Z|00504|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067aa38 success
+2026-11-12T14:28:54.710Z|00505|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067ab20 success
+2026-11-12T14:28:54.710Z|00506|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067ac08 success
+2026-11-12T14:28:54.710Z|00507|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067acf0 success
+2026-11-12T14:28:54.710Z|00508|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067add8 success
+2026-11-12T14:28:54.710Z|00509|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067aec0 success
+2026-11-12T14:28:54.710Z|00510|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067afa8 success
+2026-11-12T14:28:54.710Z|00511|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067b090 success
+2026-11-12T14:28:54.710Z|00512|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067b178 success
+2026-11-12T14:28:54.710Z|00513|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067b260 success
+2026-11-12T14:28:54.710Z|00514|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067b348 success
+2026-11-12T14:28:54.710Z|00515|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x5d07bc0b4f58 success
+2026-11-12T14:28:54.711Z|00516|dpdk|INFO|ETHDEV: Device with port_id=1 already stopped
+2026-11-12T14:28:54.714Z|00517|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' has been removed
+2026-11-12T14:28:54.714Z|00518|dpif_doca|INFO|Performing pmd to rx queue assignment using cycles algorithm.
+2026-11-12T14:28:54.714Z|00519|dpif_doca|DBG|Core  3 on numa node 0 assigned port 'pf1' rx queue 0 (measured processing cycles 0).
+2026-11-12T14:28:54.714Z|00032|dpif_doca(pmd-c03/id:6)|DBG|Core 3 processing port 'pf1' with queue-id 0
+2026-11-12T14:28:54.715Z|00033|dpif_doca(pmd-c03/id:6)|DBG|Received flush request on pf0
+2026-11-12T14:28:54.715Z|00034|netdev_offload(pmd-c03/id:6)|DBG|disabling pf0 offloads
+2026-11-12T14:28:54.715Z|00035|netdev_offload_doca(pmd-c03/id:6)|DBG|flushing offloads in pf0 (physdev: pf0)
+2026-11-12T14:28:54.715Z|00036|netdev_offload_doca(pmd-c03/id:6)|DBG|flushing offloads in br-phy (physdev: pf0)
+2026-11-12T14:28:54.716Z|00095|dpif_doca(hw_offload3)|DBG|Received flush request on pf0
+2026-11-12T14:28:54.716Z|00096|netdev_offload(hw_offload3)|DBG|disabling pf0 offloads
+2026-11-12T14:28:54.716Z|00097|netdev_offload_doca(hw_offload3)|DBG|flushing offloads in pf0 (physdev: pf0)
+2026-11-12T14:28:54.716Z|00098|netdev_offload_doca(hw_offload3)|DBG|flushing offloads in br-phy (physdev: pf0)
+2026-11-12T14:28:54.716Z|00520|netdev_offload_doca|DBG|pf0: aux_tables_uninit
+2026-11-12T14:28:54.716Z|00521|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd166b80 success
+2026-11-12T14:28:54.716Z|00522|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd5ce9c0 success
+2026-11-12T14:28:54.716Z|00523|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd48ec00 success
+2026-11-12T14:28:54.717Z|00524|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd52f640 success
+2026-11-12T14:28:54.717Z|00525|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd315700 success
+2026-11-12T14:28:54.718Z|00526|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd374200 success
+2026-11-12T14:28:54.718Z|00527|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd3d2500 success
+2026-11-12T14:28:54.718Z|00528|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd430800 success
+2026-11-12T14:28:54.719Z|00529|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bb84c6c0 success
+2026-11-12T14:28:54.719Z|00530|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bb84c798 success
+2026-11-12T14:28:54.719Z|00531|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcd58640 success
+2026-11-12T14:28:54.719Z|00532|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcd58718 success
+2026-11-12T14:28:54.719Z|00533|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc90bc00 success
+2026-11-12T14:28:54.719Z|00534|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc97d640 success
+2026-11-12T14:28:54.719Z|00535|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc9eee00 success
+2026-11-12T14:28:54.719Z|00536|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bca607c0 success
+2026-11-12T14:28:54.719Z|00537|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcad23c0 success
+2026-11-12T14:28:54.719Z|00538|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcb43f80 success
+2026-11-12T14:28:54.719Z|00539|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcbb5740 success
+2026-11-12T14:28:54.720Z|00540|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcc27580 success
+2026-11-12T14:28:54.720Z|00541|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcc99140 success
+2026-11-12T14:28:54.720Z|00542|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d080 success
+2026-11-12T14:28:54.720Z|00543|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d160 success
+2026-11-12T14:28:54.720Z|00544|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d240 success
+2026-11-12T14:28:54.720Z|00545|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d320 success
+2026-11-12T14:28:54.720Z|00546|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d400 success
+2026-11-12T14:28:54.720Z|00547|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d4e0 success
+2026-11-12T14:28:54.720Z|00548|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d5c0 success
+2026-11-12T14:28:54.720Z|00549|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d6a0 success
+2026-11-12T14:28:54.720Z|00550|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d780 success
+2026-11-12T14:28:54.720Z|00551|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d860 success
+2026-11-12T14:28:54.720Z|00552|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28d940 success
+2026-11-12T14:28:54.720Z|00553|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28da20 success
+2026-11-12T14:28:54.720Z|00554|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28db00 success
+2026-11-12T14:28:54.720Z|00555|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28dbe0 success
+2026-11-12T14:28:54.720Z|00556|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28dcc0 success
+2026-11-12T14:28:54.721Z|00557|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bc28dda0 success
+2026-11-12T14:28:54.721Z|00558|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd203f00 success
+2026-11-12T14:28:54.721Z|00559|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd203fd8 success
+2026-11-12T14:28:54.721Z|00560|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd2040b0 success
+2026-11-12T14:28:54.721Z|00561|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcd835c0 success
+2026-11-12T14:28:54.721Z|00562|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bd0abd80 success
+2026-11-12T14:28:54.721Z|00563|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bb960240 success
+2026-11-12T14:28:54.721Z|00564|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bb960318 success
+2026-11-12T14:28:54.721Z|00565|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bb9603f0 success
+2026-11-12T14:28:54.721Z|00566|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcd42c80 success
+2026-11-12T14:28:54.721Z|00567|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcd4e900 success
+2026-11-12T14:28:54.721Z|00568|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bc237390 entry 0x5d07bcd0a8c0 success
+2026-11-12T14:28:54.861Z|00037|dpif_doca(pmd-c03/id:6)|DBG|ovs-doca: miss upcall:
+recirc_id(0),dp_hash(0),skb_priority(0),nv_mp_pid(0),nv_mp_preferred(0),nv_mp_strict(0),in_port(4),skb_mark(0),ct_state(0),ct_zone(0),ct_mark(0),ct_label(0),packet_type(ns=0,id=0),eth(src=02:00:00:04:92:c1,dst=ff:ff:ff:ff:ff:ff),eth_type(0x0800),ipv4(src=0.0.0.0,dst=255.255.255.255,proto=17,tos=0xc0,ttl=64,frag=no),udp(src=68,dst=67)
+udp,vlan_tci=0x0000,dl_src=02:00:00:04:92:c1,dl_dst=ff:ff:ff:ff:ff:ff,nw_src=0.0.0.0,nw_dst=255.255.255.255,nw_tos=192,nw_ecn=0,nw_ttl=64,nw_frag=no,tp_src=68,tp_dst=67 udp_csum:5db9
+2026-11-12T14:28:54.861Z|00038|dpif_doca(pmd-c03/id:6)|DBG|Creating dpcls 0x758d6000cea0 for in_port 4
+2026-11-12T14:28:54.861Z|00039|dpif_doca(pmd-c03/id:6)|DBG|Creating 1. subtable 0x758d60007d10 for in_port 4
+2026-11-12T14:28:54.861Z|00040|dpif_doca(pmd-c03/id:6)|DBG|Simple match insert: core_id(3),in_port(4),mark(0x0000000400080000).
+2026-11-12T14:28:54.861Z|00041|dpif_doca(pmd-c03/id:6)|DBG|flow_add: ufid:2f4f3ca1-ec0a-4d19-b19a-d19a36bf2abf mega_ufid:91f581de-aea2-4783-b565-cc800508a838 udp,in_port=4,vlan_tci=0x0000,dl_src=02:00:00:04:92:c1,dl_dst=ff:ff:ff:ff:ff:ff,nw_src=0.0.0.0,nw_dst=255.255.255.255,nw_tos=192,nw_ecn=0,nw_ttl=64,nw_frag=no,tp_src=68,tp_dst=67, actions:drop
+2026-11-12T14:28:54.861Z|00042|dpif_doca(pmd-c03/id:6)|DBG|Transient flow: recirc_id(0),in_port(4),packet_type(ns=0,id=0),eth_type(0x0800),ipv4(frag=no), actions:drop
+2026-11-12T14:28:54.908Z|00569|netdev_offload_doca|DBG|pf0: aux_tables_uninit
+2026-11-12T14:28:54.908Z|00570|ovs_doca|INFO|pf0: Stopping '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2', port_id=0
+2026-11-12T14:28:54.909Z|00571|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a040 success
+2026-11-12T14:28:54.909Z|00572|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a128 success
+2026-11-12T14:28:54.909Z|00573|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a210 success
+2026-11-12T14:28:54.909Z|00574|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a2f8 success
+2026-11-12T14:28:54.909Z|00575|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a3e0 success
+2026-11-12T14:28:54.909Z|00576|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a4c8 success
+2026-11-12T14:28:54.909Z|00577|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a5b0 success
+2026-11-12T14:28:54.909Z|00578|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a698 success
+2026-11-12T14:28:54.909Z|00579|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a780 success
+2026-11-12T14:28:54.909Z|00580|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a868 success
+2026-11-12T14:28:54.909Z|00099|dpif_doca(hw_offload3)|DBG|Mark id for ufid 91f581de-aea2-4783-b565-cc800508a838 was not found
+2026-11-12T14:28:54.909Z|00100|netdev_offload_doca(hw_offload3)|DBG|do_mark_delayed_release: mark=6, timestamp=40178993, now=40184271
+2026-11-12T14:28:54.909Z|00101|dpif_doca(hw_offload3)|DBG|Associated dp_doca flow 0x758d6000b9b0 with mark 6 mega_ufid 91f581de-aea2-4783-b565-cc800508a838
+2026-11-12T14:28:54.909Z|00581|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x758d7067a950 success
+2026-11-12T14:28:54.909Z|00582|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bba794e0 entry 0x5d07bc0b4e80 success
+2026-11-12T14:28:54.926Z|00102|dpdk_offload_doca(hw_offload3)|DBG|doca_offload_entry_process: [qid:1] add aux=0x5d07bde25220 entry 0x758d7800e540 success
+2026-11-12T14:28:54.926Z|00103|netdev_offload_doca(hw_offload3)|DBG|pf1:   flow create 2 user_id 0x758d7800e540 priority 1 group 0x0 transfer pattern port_id id is 2 physdev=1 / tag index is 3 data spec 0x0 data mask 0xffffff / eth type is 0x0800 has_vlan is 0 / ipv4 fragment_offset is 0x0 / end actions count / drop / end
+2026-11-12T14:28:54.926Z|00104|netdev_offload_doca(hw_offload3)|DBG|pf1/pf1: installed flow 0x758d7800e540/(nil) by ufid 91f581de-aea2-4783-b565-cc800508a838
+2026-11-12T14:28:54.926Z|00105|dpif_doca(hw_offload3)|DBG|succeed to add netdev flow 91f581de-aea2-4783-b565-cc800508a838
+2026-11-12T14:28:55.732Z|00583|netdev_doca|INFO|Device '0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2' has been removed
+2026-11-12T14:28:55.732Z|00584|timeval|WARN|Unreasonably long 1018ms poll interval (22ms user, 61ms system)
+2026-11-12T14:28:55.732Z|00585|timeval|WARN|faults: 4 minor, 0 major
+2026-11-12T14:28:55.732Z|00586|timeval|WARN|context switches: 2426 voluntary, 4 involuntary
+2026-11-12T14:28:55.732Z|00587|coverage|INFO|Event coverage level error, avg rate over last: 5 seconds, last minute, last hour,  hash=933b582b:
+2026-11-12T14:28:55.732Z|00588|coverage|INFO|51 events never hit
+2026-11-12T14:28:55.732Z|00589|coverage|INFO|Skipping details of duplicate event coverage for hash=933b582b
+2026-11-12T14:28:55.732Z|00590|coverage|INFO|Event coverage level info, avg rate over last: 5 seconds, last minute, last hour,  hash=b99180b0:
+2026-11-12T14:28:55.732Z|00591|coverage|INFO|bridge_reconfigure         0.0/sec     0.000/sec        0.0000/sec   total: 14
+2026-11-12T14:28:55.732Z|00592|coverage|INFO|ofproto_flush              0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-12T14:28:55.732Z|00593|coverage|INFO|ofproto_update_port        0.0/sec     0.000/sec        0.0000/sec   total: 5
+2026-11-12T14:28:55.732Z|00594|coverage|INFO|rev_reconfigure            0.0/sec     0.000/sec        0.0000/sec   total: 10
+2026-11-12T14:28:55.732Z|00595|coverage|INFO|rev_port_toggled           0.0/sec     0.000/sec        0.0000/sec   total: 3
+2026-11-12T14:28:55.732Z|00596|coverage|INFO|rev_flow_table             0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-12T14:28:55.732Z|00597|coverage|INFO|rev_mac_learning           0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-12T14:28:55.732Z|00598|coverage|INFO|upcall_flow_limit_grew     0.0/sec     0.000/sec        0.0000/sec   total: 16
+2026-11-12T14:28:55.732Z|00599|coverage|INFO|upcall_flow_del_purge      0.0/sec     0.000/sec        0.0000/sec   total: 4
+2026-11-12T14:28:55.732Z|00600|coverage|INFO|xlate_actions              0.0/sec     0.000/sec        0.0000/sec   total: 10
+2026-11-12T14:28:55.732Z|00601|coverage|INFO|ccmap_shrink               0.0/sec     0.000/sec        0.0000/sec   total: 30
+2026-11-12T14:28:55.732Z|00602|coverage|INFO|cmap_expand                0.0/sec     0.000/sec        0.0000/sec   total: 133
+2026-11-12T14:28:55.732Z|00603|coverage|INFO|cmap_shrink                0.0/sec     0.000/sec        0.0000/sec   total: 90
+2026-11-12T14:28:55.732Z|00604|coverage|INFO|dpif_execute               0.0/sec     0.000/sec        0.0000/sec   total: 6
+2026-11-12T14:28:55.732Z|00605|coverage|INFO|dpif_flow_del              0.0/sec     0.000/sec        0.0000/sec   total: 29
+2026-11-12T14:28:55.732Z|00606|coverage|INFO|dpif_flow_flush            0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-12T14:28:55.732Z|00607|coverage|INFO|dpif_flow_get              0.0/sec     0.000/sec        0.0000/sec   total: 25
+2026-11-12T14:28:55.732Z|00608|coverage|INFO|dpif_flow_put              0.0/sec     0.000/sec        0.0000/sec   total: 26
+2026-11-12T14:28:55.732Z|00609|coverage|INFO|dpif_flow_put_error        0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-12T14:28:55.732Z|00610|coverage|INFO|dpif_port_add              0.0/sec     0.000/sec        0.0000/sec   total: 4
+2026-11-12T14:28:55.732Z|00611|coverage|INFO|dpif_port_del              0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-12T14:28:55.732Z|00612|coverage|INFO|flow_extract               0.0/sec     0.000/sec        0.0000/sec   total: 9
+2026-11-12T14:28:55.732Z|00613|coverage|INFO|miniflow_malloc            0.0/sec     0.000/sec        0.0000/sec   total: 482
+2026-11-12T14:28:55.732Z|00614|coverage|INFO|hmap_pathological          0.0/sec     0.000/sec        0.0000/sec   total: 6
+2026-11-12T14:28:55.732Z|00615|coverage|INFO|hmap_expand                0.0/sec     0.000/sec        0.0000/sec   total: 5697
+2026-11-12T14:28:55.732Z|00616|coverage|INFO|hmap_shrink                0.0/sec     0.000/sec        0.0000/sec   total: 9
+2026-11-12T14:28:55.732Z|00617|coverage|INFO|mac_learning_learned       0.0/sec     0.000/sec        0.0000/sec   total: 2
+2026-11-12T14:28:55.732Z|00618|coverage|INFO|netdev_received            0.0/sec     0.000/sec        0.0000/sec   total: 6
+2026-11-12T14:28:55.732Z|00619|coverage|INFO|netdev_sent                0.0/sec     0.000/sec        0.0000/sec   total: 15
+2026-11-12T14:28:55.732Z|00620|coverage|INFO|netdev_get_stats           0.0/sec     0.000/sec        0.0000/sec   total: 20
+2026-11-12T14:28:55.732Z|00621|coverage|INFO|drop_action_of_pipeline    0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-12T14:28:55.732Z|00622|coverage|INFO|txn_unchanged              0.0/sec     0.000/sec        0.0000/sec   total: 18
+2026-11-12T14:28:55.732Z|00623|coverage|INFO|txn_incomplete             0.0/sec     0.000/sec        0.0000/sec   total: 15
+2026-11-12T14:28:55.732Z|00624|coverage|INFO|txn_success                0.0/sec     0.000/sec        0.0000/sec   total: 5
+2026-11-12T14:28:55.732Z|00625|coverage|INFO|poll_create_node           0.0/sec     0.000/sec        0.0000/sec   total: 23023
+2026-11-12T14:28:55.732Z|00626|coverage|INFO|poll_zero_timeout          0.0/sec     0.000/sec        0.0000/sec   total: 24
+2026-11-12T14:28:55.732Z|00627|coverage|INFO|seq_change                 0.0/sec     0.000/sec        0.0000/sec   total: 45584
+2026-11-12T14:28:55.732Z|00628|coverage|INFO|pstream_open               0.0/sec     0.000/sec        0.0000/sec   total: 4
+2026-11-12T14:28:55.732Z|00629|coverage|INFO|stream_open                0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-12T14:28:55.732Z|00630|coverage|INFO|unixctl_received           0.0/sec     0.000/sec        0.0000/sec   total: 213
+2026-11-12T14:28:55.732Z|00631|coverage|INFO|unixctl_replied            0.0/sec     0.000/sec        0.0000/sec   total: 213
+2026-11-12T14:28:55.732Z|00632|coverage|INFO|util_xalloc                0.0/sec     0.000/sec        0.0000/sec   total: 98079
+2026-11-12T14:28:55.732Z|00633|coverage|INFO|netdev_set_policing        0.0/sec     0.000/sec        0.0000/sec   total: 12
+2026-11-12T14:28:55.732Z|00634|coverage|INFO|netdev_set_hwaddr          0.0/sec     0.000/sec        0.0000/sec   total: 1
+2026-11-12T14:28:55.732Z|00635|coverage|INFO|netdev_get_ethtool         0.0/sec     0.000/sec        0.0000/sec   total: 3
+2026-11-12T14:28:55.732Z|00636|coverage|INFO|netlink_received           0.0/sec     0.000/sec        0.0000/sec   total: 1194
+2026-11-12T14:28:55.732Z|00637|coverage|INFO|netlink_recv_jumbo         0.0/sec     0.000/sec        0.0000/sec   total: 3
+2026-11-12T14:28:55.732Z|00638|coverage|INFO|netlink_sent               0.0/sec     0.000/sec        0.0000/sec   total: 1133
+2026-11-12T14:28:55.732Z|00639|coverage|INFO|route_table_dump           0.0/sec     0.000/sec        0.0000/sec   total: 7
+2026-11-12T14:28:55.732Z|00640|coverage|INFO|doca_queue_empty           0.0/sec     0.000/sec        0.0000/sec   total: 99
+2026-11-12T14:28:55.732Z|00641|coverage|INFO|nln_changed                0.0/sec     0.000/sec        0.0000/sec   total: 17
+2026-11-12T14:28:55.732Z|00642|coverage|INFO|75 events never hit
+2026-11-12T14:28:55.742Z|00043|dpif_doca(pmd-c03/id:6)|DBG|Received flush request on pf1
+2026-11-12T14:28:55.742Z|00044|netdev_offload(pmd-c03/id:6)|DBG|disabling pf1 offloads
+2026-11-12T14:28:55.742Z|00045|netdev_offload_doca(pmd-c03/id:6)|DBG|flushing offloads in pf1 (physdev: pf1)
+2026-11-12T14:28:55.742Z|00046|netdev_offload_doca(pmd-c03/id:6)|DBG|flushing offloads in br-phy (physdev: pf1)
+2026-11-12T14:28:55.760Z|00106|dpif_doca(hw_offload3)|DBG|Received flush request on pf1
+2026-11-12T14:28:55.760Z|00107|netdev_offload(hw_offload3)|DBG|disabling pf1 offloads
+2026-11-12T14:28:55.760Z|00108|netdev_offload_doca(hw_offload3)|DBG|flushing offloads in pf1 (physdev: pf1)
+2026-11-12T14:28:55.760Z|00109|netdev_offload_doca(hw_offload3)|DBG|pf1: flow destroy 2 user_id rule 0x758d7800e540 ufid 91f581de-aea2-4783-b565-cc800508a838
+2026-11-12T14:28:55.760Z|00110|netdev_offload_doca(hw_offload3)|DBG|pf1/pf1: removed flows 0x758d7800e540/0x0 associated with ufid 91f581de-aea2-4783-b565-cc800508a838
+2026-11-12T14:28:55.760Z|00111|netdev_offload_doca(hw_offload3)|DBG|flushing offloads in br-phy (physdev: pf1)
+2026-11-12T14:28:55.760Z|00643|netdev_offload_doca|DBG|pf1: aux_tables_uninit
+2026-11-12T14:28:55.760Z|00644|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bed53e80 success
+2026-11-12T14:28:55.760Z|00645|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:1] del aux=0x5d07bde25220 entry 0x758d7800e540 success
+2026-11-12T14:28:55.768Z|00646|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bf1bbfc0 success
+2026-11-12T14:28:55.768Z|00647|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bf07c180 success
+2026-11-12T14:28:55.768Z|00648|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bf11cbc0 success
+2026-11-12T14:28:55.769Z|00649|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bef02c40 success
+2026-11-12T14:28:55.769Z|00650|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bef61680 success
+2026-11-12T14:28:55.770Z|00651|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07befbf940 success
+2026-11-12T14:28:55.770Z|00652|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bf01dd80 success
+2026-11-12T14:28:55.770Z|00653|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be4f3380 success
+2026-11-12T14:28:55.771Z|00654|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be4f3458 success
+2026-11-12T14:28:55.771Z|00655|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be94a5c0 success
+2026-11-12T14:28:55.771Z|00656|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be94a698 success
+2026-11-12T14:28:55.771Z|00657|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be4f8a40 success
+2026-11-12T14:28:55.771Z|00658|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be56a480 success
+2026-11-12T14:28:55.771Z|00659|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be5dc000 success
+2026-11-12T14:28:55.771Z|00660|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be64d9c0 success
+2026-11-12T14:28:55.771Z|00661|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be6bf5c0 success
+2026-11-12T14:28:55.771Z|00662|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be731180 success
+2026-11-12T14:28:55.771Z|00663|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be7a2c40 success
+2026-11-12T14:28:55.771Z|00664|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be814a80 success
+2026-11-12T14:28:55.772Z|00665|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be886640 success
+2026-11-12T14:28:55.772Z|00666|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7ac00 success
+2026-11-12T14:28:55.772Z|00667|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7ace0 success
+2026-11-12T14:28:55.772Z|00668|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7adc0 success
+2026-11-12T14:28:55.772Z|00669|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7aea0 success
+2026-11-12T14:28:55.772Z|00670|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7af80 success
+2026-11-12T14:28:55.772Z|00671|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b060 success
+2026-11-12T14:28:55.772Z|00672|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b140 success
+2026-11-12T14:28:55.772Z|00673|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b220 success
+2026-11-12T14:28:55.772Z|00674|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b300 success
+2026-11-12T14:28:55.772Z|00675|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b3e0 success
+2026-11-12T14:28:55.772Z|00676|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b4c0 success
+2026-11-12T14:28:55.773Z|00677|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b5a0 success
+2026-11-12T14:28:55.773Z|00678|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b680 success
+2026-11-12T14:28:55.773Z|00679|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b760 success
+2026-11-12T14:28:55.773Z|00680|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b840 success
+2026-11-12T14:28:55.773Z|00681|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bde7b920 success
+2026-11-12T14:28:55.774Z|00682|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bedf1200 success
+2026-11-12T14:28:55.774Z|00683|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bedf12d8 success
+2026-11-12T14:28:55.774Z|00684|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bedf13b0 success
+2026-11-12T14:28:55.774Z|00685|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be970e80 success
+2026-11-12T14:28:55.774Z|00686|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07bec98dc0 success
+2026-11-12T14:28:55.774Z|00687|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07becf6880 success
+2026-11-12T14:28:55.774Z|00688|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07becf6958 success
+2026-11-12T14:28:55.774Z|00689|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07becf6a30 success
+2026-11-12T14:28:55.774Z|00690|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be930000 success
+2026-11-12T14:28:55.775Z|00691|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be93bcc0 success
+2026-11-12T14:28:55.775Z|00692|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bde25220 entry 0x5d07be8f80c0 success
+2026-11-12T14:28:55.926Z|00693|netdev_offload_doca|DBG|pf1: aux_tables_uninit
+2026-11-12T14:28:55.926Z|00694|ovs_doca|INFO|pf1: Stopping '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2', port_id=2
+2026-11-12T14:28:55.927Z|00695|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e036040 success
+2026-11-12T14:28:55.927Z|00696|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e036128 success
+2026-11-12T14:28:55.927Z|00697|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e036210 success
+2026-11-12T14:28:55.927Z|00698|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e0362f8 success
+2026-11-12T14:28:55.927Z|00699|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e0363e0 success
+2026-11-12T14:28:55.927Z|00700|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e0364c8 success
+2026-11-12T14:28:55.927Z|00701|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e0365b0 success
+2026-11-12T14:28:55.927Z|00702|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e036698 success
+2026-11-12T14:28:55.927Z|00703|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e036780 success
+2026-11-12T14:28:55.927Z|00704|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e036868 success
+2026-11-12T14:28:55.927Z|00705|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x758d5e036950 success
+2026-11-12T14:28:55.927Z|00706|dpdk_offload_doca|DBG|doca_offload_entry_process: [qid:0] del aux=0x5d07bd6a00b0 entry 0x5d07bdca2cc0 success
+2026-11-12T14:28:56.657Z|00707|netdev_doca|INFO|Device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2' has been removed
+2026-11-12T14:28:56.657Z|00708|ovs_doca|WARN|[2026-11-12 14:28:56:657581][2240168896][DOCA][ERR][CORE][linux_devx_adapter.cpp:656] devx_obj_destroy failed for pd_handle=0x5d07bb96b210. errno=EBUSY (16)
+2026-11-12T14:28:56.657Z|00709|ovs_doca|WARN|[2026-11-12 14:28:56:657605][2240168896][DOCA][ERR][CORE][protection_domain.cpp:89] PD 0x5d07bb91dca0: Failed to destroy PD. err=DOCA_ERROR_DRIVER
+2026-11-12T14:28:56.657Z|00710|ovs_doca|WARN|[2026-11-12 14:28:56:657617][2240168896][DOCA][ERR][CORE][doca_dev.cpp:127] Device 0x5d07bb83be50: Failed to destroy device: failed to deallocate PD for dev mlx5_1. err=DOCA_ERROR_DRIVER
+2026-11-12T14:28:56.657Z|00711|ovs_doca|WARN|[2026-11-12 14:28:56:657644][2240168896][DOCA][ERR][CORE][doca_dev.cpp:160] Device 0x5d07bb83be50: Failed to destroy device. err=DOCA_ERROR_IN_USE
+2026-11-12T14:28:56.657Z|00712|ovs_doca|WARN|[2026-11-12 14:28:56:657648][2240168896][DOCA][ERR][CORE][doca_dev.cpp:1302] Device 0x5d07bb83be50: Failed to close local device. err=DOCA_ERROR_IN_USE
+2026-11-12T14:28:56.657Z|00713|netdev_doca_ext|ERR|0000:08:00.1,p1: Failed to close doca_dev. 3 (Resource already in use)
+2026-11-12T14:28:56.657Z|00714|netdev_doca_ext|INFO|Destroyed dev-cache. 8 entries
+2026-11-12T14:28:56.667Z|00047|dpif_doca(pmd-c03/id:6)|DBG|Received flush request on br-phy
+2026-11-12T14:28:56.668Z|00048|netdev_offload(pmd-c03/id:6)|DBG|disabling br-phy offloads
+2026-11-12T14:28:56.668Z|00049|netdev_offload_doca(pmd-c03/id:6)|DBG|flushing offloads in br-phy (physdev: br-phy)
+2026-11-12T14:28:56.670Z|00112|dpif_doca(hw_offload3)|DBG|Received flush request on br-phy
+2026-11-12T14:28:56.670Z|00113|netdev_offload(hw_offload3)|DBG|disabling br-phy offloads
+2026-11-12T14:28:56.670Z|00114|netdev_offload_doca(hw_offload3)|DBG|flushing offloads in br-phy (physdev: br-phy)
+2026-11-12T14:28:56.670Z|00715|netdev_offload_doca|DBG|br-phy: aux_tables_uninit
+2026-11-12T14:28:56.685Z|00115|dpif_doca(hw_offload3)|DBG|Received flush request on ovs-doca
+2026-11-12T14:28:56.694Z|00050|dpif_doca(pmd-c03/id:6)|DBG|Received flush request on ovs-doca
+2026-11-12T14:28:56.705Z|00051|netdev_offload(pmd-c03/id:6)|INFO|releasing offload thread ID 2
+2026-11-12T14:28:56.705Z|00052|dpdk(pmd-c03/id:6)|INFO|PMD thread released DPDK lcore 1.
+2026-11-12T14:28:56.706Z|00716|jsonrpc|WARN|unix#213: send error: Broken pipe
+2026-11-12T14:28:56.707Z|00001|dpif_doca(urcu2)|DBG|Destroying subtable 0x758d60007d10 for in_port 4
+2026-11-12T14:28:56.707Z|00002|dpif_doca(urcu2)|DBG|Simple match remove: core_id(3),in_port(4),mark(0x0000000400080000).
+2026-11-12T14:28:56.707Z|00003|dpif_doca(urcu2)|DBG|flow_del: ufid:2f4f3ca1-ec0a-4d19-b19a-d19a36bf2abf mega_ufid:91f581de-aea2-4783-b565-cc800508a838 udp,in_port=4,vlan_tci=0x0000,dl_src=02:00:00:04:92:c1,dl_dst=ff:ff:ff:ff:ff:ff,nw_src=0.0.0.0,nw_dst=255.255.255.255,nw_tos=192,nw_ecn=0,nw_ttl=64,nw_frag=no,tp_src=68,tp_dst=67, actions:drop
+2026-11-12T14:28:58.075Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T14:28:58.078Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T14:28:58.078Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T14:28:58.078Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T14:28:58.078Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T14:28:58.080Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T14:28:58.080Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T14:28:58.080Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T14:28:58.080Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T14:28:58.080Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T14:28:58.080Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T14:28:58.080Z|00012|ovs_doca|INFO|[2026-11-12 14:28:58:080270][1673630656][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T14:28:58.080Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T14:28:58.080Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T14:28:58.080Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T14:28:58.080Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-242581 --in-memory --lcores 0@0.
+2026-11-12T14:28:58.088Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T14:28:58.088Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T14:28:58.089Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T14:28:58.090Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T14:28:58.090Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T14:28:58.194Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T14:28:58.194Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T14:28:58.194Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T14:28:58.194Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T14:28:58.194Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T14:28:58.195Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T14:28:58.195Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T14:28:58.203Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T14:29:08.093Z|00030|memory|INFO|34536 kB peak resident set size after 10.0 seconds
+2026-11-12T14:29:08.093Z|00031|memory|INFO|idl-cells-Open_vSwitch:19
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

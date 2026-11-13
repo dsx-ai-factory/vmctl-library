@@ -1,0 +1,42 @@
+{
+  "device_package_digest": "sha256:24a0cc678544b968021da42428a70715e747c261699a9bf999aec1e2cd1084d9",
+  "device_source_commit": null,
+  "base_snapshot": "patches/geneve-plain-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013"
+  ],
+  "files": {
+    "devices/mlx5/shared/hws/api.go": "8491034228efc23e1fda12d3b59cf2bea2141342355612a327e7ab2702eeeb27",
+    "devices/mlx5/shared/hws/encapsulation.go": "626b4d80c0744a63c1d9d34fc64f833b8bd0e7ba0516ceedaa07db969f7b8b68",
+    "devices/mlx5/shared/hws/stc.go": "bb2686580eb9398ef7f232254cf1511d547b164f1ab6464ff2f4b214d68f3e95",
+    "devices/mlx5/shared/model/hws_header_insert.go": "0d3b6ce2617d5cd816fadedef4e1c994ca398584461ab392586c5379a76cdcab",
+    "devices/mlx5/shared/model/profile.go": "467924ad7239052561439c35c9f3d6cde4db3f699922e25c5224f6f51866b9dd",
+    "devices/mlx5/shared/model/tagged_encapsulation_test.go": "d033c52d16ca75945409aefd16f8e4d86075a179086975e8432efd4311ee8f6d",
+    "devices/mlx5/shared/hws/geneve_tlv_test.go": "57e5f7cd952bfce5d73ca2ea98b79d7650f2c56b25b05c365e3d6130fcd75bcd",
+    "devices/mlx5/shared/model/geneve_tlv_insert_test.go": "6425c29f094d5f5da13d4a84dbb48b271fb375156054dc0712bff08f022be116"
+  },
+  "note": "Bounded one-four-byte-data Geneve TLV insertion only, no receive TLV parser advertised. Shared race and explicit CX9 model checks PASS. Package built from local source; live test remains FAIL6/7offloads due unsupported receive parser; insertion size rejection eliminated. TaggedVXLAN and clean plainGeneve regression runs accepted throughput-only; intermittent startup loss remains separately tracked asI020.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-GENEVE-TLV-AFTER-INSERT-FIX"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261111-TAGGED-VXLAN-AFTER-TLV-INSERT",
+    "BF4-OVS-20261111-GENEVE-TWO-STABLE-ENDPOINTS",
+    "BF4-OVS-20261111-GENEVE-TWO-STARTUP-CAPTURE"
+  ],
+  "commit_mapping": {
+    "BF4-PATCH-012": "2e38b090cb84107ca7b6f11402f46d504dc4c6c1",
+    "BF4-PATCH-013": "2e38b090cb84107ca7b6f11402f46d504dc4c6c1"
+  },
+  "commit_mapping_note": "Final executable delta files match combined signed commit. Device package24a0 was built before commit from local source, with unrelated local changes; no clean-tree build claim."
+}

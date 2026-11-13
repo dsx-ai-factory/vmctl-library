@@ -1,0 +1,38 @@
+{
+  "suite-a": {
+    "exit_code": 0,
+    "observed": {
+      "covfile_env_present": false,
+      "lab_config_covfile_assignment": false,
+      "cov01_available": false
+    },
+    "error": null
+  },
+  "suite-b": {
+    "exit_code": 0,
+    "observed": {
+      "covfile_env_present": false,
+      "lab_config_covfile_assignment": false,
+      "cov01_available": false
+    },
+    "error": null
+  },
+  "suite-a-dpu": {
+    "exit_code": 0,
+    "observed": {
+      "covfile_env_present": false,
+      "lab_config_covfile_assignment": false,
+      "cov01_available": false
+    },
+    "error": null
+  },
+  "suite-b-dpu": {
+    "exit_code": 0,
+    "observed": {
+      "covfile_env_present": false,
+      "lab_config_covfile_assignment": false,
+      "cov01_available": false
+    },
+    "error": null
+  }
+}

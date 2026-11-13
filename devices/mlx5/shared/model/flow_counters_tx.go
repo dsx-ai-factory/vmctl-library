@@ -41,7 +41,7 @@ type flowWalkEffects struct {
 	evaluation  *flowEvaluation
 }
 
-func (e *flowWalkEffects) apply(m *Model, entry *flowEntry, match *[512]byte) {
+func (e *flowWalkEffects) apply(m *Model, entry *flowEntry, match *[512]byte, packet *flowPacket) {
 	if action := entry.meter; e.applyMeters && action != nil {
 		object := m.meters[action.id]
 		color := uint64(0)
@@ -60,7 +60,14 @@ func (e *flowWalkEffects) apply(m *Model, entry *flowEntry, match *[512]byte) {
 					object.mu.Unlock()
 				}
 			} else {
-				next, green := credits[action.index].consume(parameters, 128, e.evaluation.now)
+				cost := float64(128) // Hardware PPS mode charges 128 bytes per packet.
+				if parameters[0]&3 == 0 {
+					cost = float64(e.evaluation.octets)
+					if packet != nil {
+						cost = float64(meterIPBytes(packet.frame))
+					}
+				}
+				next, green := credits[action.index].consume(parameters, cost, e.evaluation.now)
 				credits[action.index] = next
 				if e.evaluation.meters == nil {
 					e.evaluation.meters = make(map[*meterObject][2]meterCredit)

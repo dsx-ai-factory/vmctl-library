@@ -164,8 +164,9 @@ func (m *Model) prepareMeterASO(sq *nicObject, wqe []byte) (func(), bool) {
 	}
 	for offset := 0; offset < 64; offset += 32 {
 		p := data[offset : offset+32]
-		// Initial implementation accepts single-bucket, green-start packet meters.
-		if p[0] != 0 && p[0] != 0xa3 {
+		// Single-bucket, green-start IP-byte and packet meters. Other byte
+		// accounting modes and dual-bucket profiles remain unsupported.
+		if p[0] != 0 && p[0] != 0xa0 && p[0] != 0xa3 {
 			return nil, false
 		}
 		if !allZero(p[1:8]) || p[8] > 31 || p[10] > 31 || !allZero(p[12:]) {
@@ -192,6 +193,41 @@ func (m *Model) prepareMeterASO(sq *nicObject, wqe []byte) (func(), bool) {
 type meterCredit struct {
 	tokens  float64
 	updated time.Time
+}
+
+// IP-byte mode excludes Ethernet/VLAN headers and padding. For frames without
+// a usable IP length, charge the whole frame rather than granting free traffic.
+func meterIPBytes(frame []byte) int {
+	if len(frame) < 14 {
+		return len(frame)
+	}
+	offset := 14
+	protocol := binary.BigEndian.Uint16(frame[12:14])
+	for tags := 0; protocol == 0x8100 || protocol == 0x88a8; tags++ {
+		if tags == 2 || len(frame) < offset+4 {
+			return len(frame)
+		}
+		protocol = binary.BigEndian.Uint16(frame[offset+2 : offset+4])
+		offset += 4
+	}
+	switch protocol {
+	case 0x0800:
+		if len(frame) >= offset+20 && frame[offset]>>4 == 4 {
+			header := int(frame[offset]&15) * 4
+			length := int(binary.BigEndian.Uint16(frame[offset+2 : offset+4]))
+			if header >= 20 && length >= header && length <= len(frame)-offset {
+				return length
+			}
+		}
+	case 0x86dd:
+		if len(frame) >= offset+40 && frame[offset]>>4 == 6 {
+			length := 40 + int(binary.BigEndian.Uint16(frame[offset+4:offset+6]))
+			if length <= len(frame)-offset {
+				return length
+			}
+		}
+	}
+	return len(frame)
 }
 
 func (c meterCredit) consume(parameters []byte, cost float64, now time.Time) (meterCredit, bool) {

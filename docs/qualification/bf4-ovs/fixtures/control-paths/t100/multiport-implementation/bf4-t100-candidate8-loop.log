@@ -1,0 +1,12 @@
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/mpesw	1.014s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/command	1.012s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer	1.018s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	5.714s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/functionpeer	0.004s
+ok  	github.com/nvidia-dev/vmctl/devices/mlx5/shared/model	1.093s
+ok  	github.com/nvidia-dev/vmctl/devices/bf4/cmd/bf4	0.080s
+sha256:a100da44fcf49c7775b4a6133702db32011696dac1a4c794a2d48c50cd33235d
+suite-a-dpu controller restored
+suite-b-dpu controller restored
+{"image": "localhost/bf4-ovs-suite:t100-candidate8", "stackExitCode": 0, "errors": [], "identitiesPreserved": true}
+{"fixturePreflightPassed": true, "fixtureBaselineRevision": "representors-mkey-headroom-1", "fixturePostHealthy": true, "fixtureProfileRevision": "source-ct-1", "ctProfileSize": 0, "name": "test-ovs-dpdk-multiport-esw-inverse.sh", "status": "fail", "acceptance": "fail", "exitCode": 1, "seconds": 23.9, "resetExitCodes": [0, 0, 0, 0], "observedOffload": {"docaFlows": 0, "positiveCounterFlows": 0}, "errors": ["ERROR: Failed to enable multiport eswitch"], "positiveRateSamples": [], "deviceLibrary": "/home/vm/suite-state/device-packages/a100da44fcf49c7775b4a6133702db32011696dac1a4c794a2d48c50cd33235d/device.so", "dpuCpus": 4, "originalAssertionsPreserved": true}

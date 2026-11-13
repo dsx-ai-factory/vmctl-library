@@ -1,0 +1,18 @@
+{
+  "runs/t083-uplink-native-v3/fixture-postcondition.json": "c56c9679bdedbbff22ef99709b6d34be2fe5fb557d2d4951ee2e155abd2122b6",
+  "runs/t083-uplink-native-v3/fixture-preflight.json": "00f9290198720ec9942d58d895c34943848607f485f2d0b1d3cd15119d2541f1",
+  "runs/t083-uplink-native-v3/fixture-source-after.json": "b3ed6468c3057d1a78280de1e9ab16c9a8f5a192f16682d0db52b81af1118140",
+  "runs/t083-uplink-native-v3/fixture-source-before.json": "b3ed6468c3057d1a78280de1e9ab16c9a8f5a192f16682d0db52b81af1118140",
+  "runs/t083-uplink-native-v3/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t083-uplink-native-v3/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t083-uplink-native-v3/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t083-uplink-native-v3/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t083-uplink-native-v3/result.json": "b6c7286517d949e3eef695769709d8eb8b2f9d82802370652bf03c80a44b6dab",
+  "runs/t083-uplink-native-v3/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t083-uplink-native-v3/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t083-uplink-native-v3/suite-a-dpu-device.log": "5e736f8dc9f3d732be5454c3c52e10b9e17362893a02103b017e3d2824e751ab",
+  "runs/t083-uplink-native-v3/suite-a-dpu-ovs-live.log": "7518002320b51c6129c87ae41558a948e1ac907996afd8fc07a0c6d69aab94fc",
+  "runs/t083-uplink-native-v3/suite-b-dpu-device.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t083-uplink-native-v3/suite-b-dpu-ovs-live.log": "aac687e1864db008ab141d879089dea38a86a3c78028b11fa43b58faa6964b3b",
+  "runs/t083-uplink-native-v3/test.log": "ae48f5a1c5d0121da2e82b757d4def9830adf77573f8985585d029b9372adf7c"
+}

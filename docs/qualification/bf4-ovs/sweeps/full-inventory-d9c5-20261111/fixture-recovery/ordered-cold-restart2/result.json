@@ -1,0 +1,5 @@
+{
+  "all_running_after_explicit_stop_start": true,
+  "identities_disks_images_resources_preserved": true,
+  "device_package_unchanged": true
+}

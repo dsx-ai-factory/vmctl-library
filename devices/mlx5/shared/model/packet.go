@@ -121,6 +121,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	valid := (!sq.registrationOnly || opcode == 0x25) && ds > 0 && blocks <= pending && binary.BigEndian.Uint32(ctrl[4:8])>>8 == id && uint32(binary.BigEndian.Uint16(ctrl[1:3])) == sq.consumer&0xffff
 
 	var commit func()
+	var gtaStatus uint32
 	if sq.nonWire {
 		allowedFlags := byte(0x0c)
 		if opcode == 0x2c && ctrl[0] == 0 {
@@ -148,7 +149,11 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 				var validationErr error
 				commit, validationErr = m.prepareGTA(sq, wqe)
 				valid = validationErr == nil
-				if validationErr != nil {
+				if status, ok := validationErr.(gtaOperationError); ok {
+					// Report a table-operation failure in the normal request CQE.
+					// A malformed or unauthorized WQE still takes the fatal path.
+					gtaStatus, valid = uint32(status), true
+				} else if validationErr != nil {
 					// The error CQE below is the terminal protocol response.
 					m.traceValidationError(validationErr)
 				}
@@ -258,8 +263,9 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	if !sq.nonWire {
 		sq.consumer += blocks
 	}
-	if ctrl[11]&0x8 != 0 {
+	if ctrl[11]&0x8 != 0 || gtaStatus != 0 {
 		var event [64]byte
+		binary.BigEndian.PutUint32(event[44:48], gtaStatus)
 		binary.BigEndian.PutUint32(event[56:60], uint32(opcode)<<24|id)
 		binary.BigEndian.PutUint16(event[60:62], uint16(counter&0xffff))
 		before := m.cqs[cqn].producer
@@ -285,6 +291,9 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 }
 
 func (m *Model) failSend(id uint32, sq *nicObject, ctrl []byte, blocks uint32, syndrome byte) (bool, error) {
+	if m.ResourceTrace != nil {
+		m.ResourceTrace("mlx5 send-reject sq=%d consumer=%d opcode=%#x syndrome=%#x", id, sq.consumer, ctrl[3], syndrome)
+	}
 	var event [64]byte
 	event[63] = 0xd0
 	event[55] = syndrome
@@ -355,6 +364,9 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 		return frames, ok, nil
 	}
 	if len(frame) > limits.MaxFrame || !checksumPacket(frame, wqe[20]) {
+		if m.ResourceTrace != nil {
+			m.ResourceTrace("mlx5 send-frame-reject bytes=%d checksum_flags=%#x ethertype=%#x", len(frame), wqe[20], binary.BigEndian.Uint16(frame[12:14]))
+		}
 		return nil, false, nil
 	}
 	clear(sq.txFrames)

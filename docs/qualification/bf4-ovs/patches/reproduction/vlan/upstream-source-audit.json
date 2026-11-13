@@ -1,0 +1,18 @@
+{
+  "suite-a": {
+    "expectedFiles": 1053,
+    "mismatches": []
+  },
+  "suite-b": {
+    "expectedFiles": 1053,
+    "mismatches": []
+  },
+  "suite-a-dpu": {
+    "expectedFiles": 1053,
+    "mismatches": []
+  },
+  "suite-b-dpu": {
+    "expectedFiles": 1053,
+    "mismatches": []
+  }
+}

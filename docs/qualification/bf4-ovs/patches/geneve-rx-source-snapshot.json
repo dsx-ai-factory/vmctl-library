@@ -1,0 +1,47 @@
+{
+  "device_package_digest": "sha256:0a56ba31e6deafcb140e4059a6549deca98682060258ec6614ee8688ccac7f6b",
+  "device_source_commit": null,
+  "base_snapshot": "patches/gre-no-key-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012",
+    "BF4-PATCH-013",
+    "BF4-PATCH-017",
+    "BF4-PATCH-018",
+    "BF4-PATCH-019",
+    "BF4-PATCH-020",
+    "BF4-PATCH-021"
+  ],
+  "files": {
+    "devices/mlx5/shared/protocol/wire_layout.go": "4ef63cfcf22ae53082da2acbbe07ce978f964b2471e3dfe9d72135d3c68aeba6",
+    "devices/mlx5/shared/model/eq.go": "12c89c726141892bd824eb8f66c075318727dcd70575da5253df7b250f51b8e9",
+    "devices/mlx5/shared/model/model.go": "46682851c8309854ab4c3cc5e5120129b590b9842d14f1c022727251b45953ee",
+    "devices/mlx5/shared/model/verbs.go": "91f71b9894b2961ab2d4ae23ca26ceaf64f9eb92c45ea77a3e15250aa82eeab0",
+    "devices/mlx5/shared/model/shared_hws.go": "64c93c8af4090bb850649faebfd8ada2df23e60af1b768923c012165d2d81a6c",
+    "devices/mlx5/shared/model/commands.go": "97eca06d79b6b40f96545cd4c732c531991bac956227761d7113c4b94d9b7dc1",
+    "devices/mlx5/shared/hws/selector.go": "8b0b1ea0054628cfdf236165bf516773e42fbc53074416556f28d5de67ffd50d",
+    "devices/mlx5/shared/hws/packet.go": "53f80fb6e947da3c0df80be972f9852b47344adf70901f64dadbe91d7fef3548",
+    "devices/mlx5/shared/hws/tag_plan.go": "6ebde2b11b88b7abf72db527ff4dd107d45ce73923e9d1ed6a0d1883e4173e49",
+    "devices/mlx5/shared/hws/parser_fields.go": "59dfbb5f99765ba948cf55791157f3d4c698f22b6f3e1ae4c9db9e2ee6616373",
+    "devices/mlx5/shared/ethernet/rss.go": "fa97ce2375db758d79995f04fc85559a4a2dc7507eebcdc823eeb4962c6b9632",
+    "devices/mlx5/shared/model/geneve_parser.go": "e2bb7aecd0f901221eb49b390bc6eb49e36c676c8e11c95471ac3730547bbe3d",
+    "devices/mlx5/shared/model/geneve_parser_test.go": "50e3ba1dde2c5fcf4553b1438be85ba4dea38ed7fdc16ecfe6666729ecf84473",
+    "devices/mlx5/shared/hws/geneve_receive_test.go": "23cbd927498b66f44e474a06b97ad490eb3cc53434e673c7d183b6fb686ff1b8"
+  },
+  "note": "Bounded two-sampler receive implementation for the header+one dataDWORD of one class/type, ownership, query mappings, queued matching/pinning and reset. Focused/shared race/CX9 tests passed; both original TLV cases accepted throughput-only with complete functional checks; plainGeneve original regression also accepted throughput-only with complete functional checks. Local source, unrelated RDMA delta retained; no clean committed tree claim.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-GENEVE-RX-FIX2",
+    "BF4-OVS-20261111-GENEVE-TWO-AFTER-RX-FIX2"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261111-GENEVE-PLAIN-AFTER-RX-FIX2"
+  ]
+}

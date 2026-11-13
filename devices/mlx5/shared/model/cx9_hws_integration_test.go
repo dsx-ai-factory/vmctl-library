@@ -486,7 +486,7 @@ func TestHWSSteeringDropReplacementAndLifetime(t *testing.T) {
 	frame := ethernetFrame()
 	gtaRoot(t, m, table)
 	postGTA(t, m, mem, sqn, gtaWQE(sqn, rtc, 0, false, frame))
-	ownerStatus(t, m, 0xa01, stcModify(0, stc, 1, 0x83, 3, 0), 16, 6)
+	mustCommand(t, m, 0xa01, stcModify(0, stc, 1, 0x83, 3, 0))
 	drop := gtaWQE(sqn, rtc, 2, false, frame)
 	binary.BigEndian.PutUint32(drop[24:], 5)
 	postGTA(t, m, mem, sqn, drop)
@@ -499,9 +499,10 @@ func TestHWSSteeringDropReplacementAndLifetime(t *testing.T) {
 	if len(link.tx) != 0 {
 		t.Fatal("DROP forwarded")
 	}
-	// Replaced slots release their action references; live DROP remains pinned.
+	// Replaced slots release their action references; a live terminal STC
+	// can be reused without deleting the rule or its RTC.
 	mustCommand(t, m, 0xa01, stcModify(0, stc, 1, 0x83, 3, 0))
-	ownerStatus(t, m, 0xa01, stcModify(0, stc, 5, 0x86, 3, 0), 16, 6)
+	mustCommand(t, m, 0xa01, stcModify(0, stc, 5, 0x86, 3, 0))
 	assertDestroyReference(t, m, 0xa03, hwsRequest(0, hwsRTC, rtc, 16))
 	mustCommand(t, m, 0x93c, rtcBind(0, table, 0, 0))
 	postGTA(t, m, mem, sqn, gtaWQE(sqn, rtc, 4, true, frame))

@@ -1,0 +1,16 @@
+{
+  "runs/t072-hairpin-owner1/fixture-postcondition.json": "39693c7cefec3a7626ca0e6dfaf74025cee2b14b799ce149194a75f3496ed45a",
+  "runs/t072-hairpin-owner1/fixture-preflight.json": "c7f22e079d480224ab287c2a1620bee127d5cac670982e0c2a17e82b5d01a954",
+  "runs/t072-hairpin-owner1/reset-suite-a-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t072-hairpin-owner1/reset-suite-a.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t072-hairpin-owner1/reset-suite-b-dpu.log": "30adb34cde9355468e975b8c3d0aee1db5f59ac06b4bcf94420b6f18943c7288",
+  "runs/t072-hairpin-owner1/reset-suite-b.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "runs/t072-hairpin-owner1/result.json": "6b27818a4b8784d2db19ea257099eace7a06992f516e8c403dd71f0a45804a51",
+  "runs/t072-hairpin-owner1/source-audit-after.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t072-hairpin-owner1/source-audit-before.json": "2510dd8988e4352f6955efd5860eaf59cfe0cb09f0984dc6dd39a70e928c0fca",
+  "runs/t072-hairpin-owner1/suite-a-dpu-device.log": "501f3f83cd3618d019d261ba477fb5fcbc783601b5e692ed5aac169d19bd0631",
+  "runs/t072-hairpin-owner1/suite-a-dpu-ovs-live.log": "d7f2a273dccd764e29de8ef1c083e18744cc44592e3018c51164071e11cb5054",
+  "runs/t072-hairpin-owner1/suite-b-dpu-device.log": "64970707b2c996edf420a4ad87451a31504bf9406edcb5d832d140268bdfd4bb",
+  "runs/t072-hairpin-owner1/suite-b-dpu-ovs-live.log": "02d48e1e452a72ed75a3e11fcfc24b52d54db1badcac22cdf3022cc670a002de",
+  "runs/t072-hairpin-owner1/test.log": "bc068ca004349b0c51450abd72686ba8b1620c50e143d9df640c3e48546459c5"
+}

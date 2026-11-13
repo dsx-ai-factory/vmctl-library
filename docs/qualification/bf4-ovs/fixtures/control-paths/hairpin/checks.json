@@ -1,0 +1,361 @@
+{
+  "device_package_digest": "sha256:0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9",
+  "device_changes": false,
+  "upstream_assertions_changed": false,
+  "patch_ids": [
+    "BF4-PATCH-031"
+  ],
+  "records": [
+    {
+      "run_id": "BF4-OVS-20261112-T071-AFTER-T100-CANDIDATE9",
+      "test_id": "BF4-OVS-T071",
+      "patched_fixture": false,
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh",
+        "status": "fail",
+        "acceptance": "fail",
+        "exitCode": 1,
+        "seconds": 40.3,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 0,
+          "positiveCounterFlows": 0
+        },
+        "errors": [
+          "ERROR: ping failed",
+          "ERROR: No offloaded rules.",
+          "ERROR: Failed to add ingress qdisc to eth0"
+        ],
+        "positiveRateSamples": [],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "fail",
+          "transmitted": 182,
+          "received": 0
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "fail",
+          "filtered": [
+            0
+          ],
+          "offloaded": [
+            0
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T072-AFTER-T100-CANDIDATE9",
+      "test_id": "BF4-OVS-T072",
+      "patched_fixture": false,
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode.sh",
+        "status": "fail",
+        "acceptance": "fail",
+        "exitCode": 1,
+        "seconds": 41.0,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 0,
+          "positiveCounterFlows": 0
+        },
+        "errors": [
+          "ERROR: ping failed",
+          "ERROR: No offloaded rules.",
+          "ERROR: Failed to add ingress qdisc to eth0"
+        ],
+        "positiveRateSamples": [],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "fail",
+          "transmitted": 10,
+          "received": 0
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "fail",
+          "filtered": [
+            0
+          ],
+          "offloaded": [
+            0
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T071-HAIRPIN-OWNER1",
+      "test_id": "BF4-OVS-T071",
+      "patched_fixture": true,
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode-p1-2-p1.sh",
+        "status": "fail",
+        "acceptance": "fail",
+        "exitCode": 1,
+        "seconds": 39.3,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 1,
+          "positiveCounterFlows": 1
+        },
+        "errors": [
+          "ERROR: ping failed"
+        ],
+        "positiveRateSamples": [],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "fail",
+          "transmitted": 182,
+          "received": 0
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "filtered": [
+            1
+          ],
+          "offloaded": [
+            1
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "pass"
+        }
+      ]
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T072-HAIRPIN-OWNER1",
+      "test_id": "BF4-OVS-T072",
+      "patched_fixture": true,
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-hairpin-multiport-esw-mode.sh",
+        "status": "fail",
+        "acceptance": "fail",
+        "exitCode": 1,
+        "seconds": 41.2,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 0,
+          "positiveCounterFlows": 0
+        },
+        "errors": [
+          "ERROR: ping failed",
+          "ERROR: No offloaded rules."
+        ],
+        "positiveRateSamples": [],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "fail",
+          "transmitted": 10,
+          "received": 0
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "fail",
+          "filtered": [
+            0
+          ],
+          "offloaded": [
+            0
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "fail"
+        }
+      ]
+    },
+    {
+      "run_id": "BF4-OVS-20261112-T100-AFTER-HAIRPIN-OWNER1",
+      "test_id": "BF4-OVS-T100",
+      "patched_fixture": true,
+      "raw": {
+        "fixturePreflightPassed": true,
+        "fixtureBaselineRevision": "representors-mkey-headroom-1",
+        "fixturePostHealthy": true,
+        "fixtureProfileRevision": "source-ct-1",
+        "ctProfileSize": 0,
+        "name": "test-ovs-dpdk-multiport-esw-inverse.sh",
+        "status": "fail",
+        "acceptance": "accepted_throughput_failure",
+        "exitCode": 1,
+        "seconds": 49.6,
+        "resetExitCodes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "observedOffload": {
+          "docaFlows": 9,
+          "positiveCounterFlows": 5
+        },
+        "errors": [
+          "ERROR: Server traffic is 1, lower than limit 50",
+          "ERROR: Client traffic is 1, lower than limit 50",
+          "ERROR: Server traffic is 1, lower than limit 50",
+          "ERROR: Client traffic is 1, lower than limit 50"
+        ],
+        "positiveRateSamples": [
+          0.5,
+          0.88,
+          1.0,
+          1.0,
+          0.87,
+          0.85,
+          0.87,
+          1.13,
+          0.62,
+          1.0,
+          1.12,
+          0.95,
+          0.85,
+          0.5,
+          0.75,
+          0.87,
+          1.0,
+          1.0,
+          0.82,
+          0.75,
+          1.0,
+          0.87,
+          0.87,
+          1.0,
+          0.9,
+          0.82
+        ],
+        "deviceLibrary": "/home/vm/suite-state/device-packages/0d2481e283ef579d99a73a59a356498ba4447032e4a4942032a1057e8387eff9/device.so",
+        "dpuCpus": 4,
+        "originalAssertionsPreserved": true
+      },
+      "checks": [
+        {
+          "id": "ping_0",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "ping_1",
+          "verdict": "pass",
+          "transmitted": 10,
+          "received": 10
+        },
+        {
+          "id": "required_offloaded_flows",
+          "verdict": "pass",
+          "filtered": [
+            2,
+            2
+          ],
+          "offloaded": [
+            2,
+            2
+          ]
+        },
+        {
+          "id": "fixture_setup_and_cleanup",
+          "verdict": "pass"
+        },
+        {
+          "id": "throughput",
+          "verdict": "fail",
+          "measured_mbytes_per_second": [
+            0.85,
+            0.95,
+            0.85,
+            0.82,
+            0.9,
+            0.82
+          ]
+        }
+      ]
+    }
+  ],
+  "status": "T071_and_T072_functional_pass_throughput_exception",
+  "next_step": "Trace T071 echo requests/replies across local hairpin PF1 and remote DPU/VF paths; separate remaining fixture topology from model forwarding before a device patch.",
+  "final_health": "fixtures/control-paths/hairpin/final-health/baseline.json",
+  "identities_retained": true,
+  "local_checks": "PASS: bash syntax, test-hairpin-owner.sh, test-multiport-owner.sh",
+  "fixture_audit": "All nine current production fixture source hashes match on four nodes. Retained eswitch-owner.sh matches archived legacy source.",
+  "remaining_findings": {
+    "BF4-OVS-T071": "Resolved by transparent lab wire fixture032; original functional assertions pass twice, raw FAIL retained for throughput only.",
+    "BF4-OVS-T072": "Resolved by fixture033: remote host PF peer bridges plus actual PF namespace cleanup; two original functional passes with accepted throughput-only raw FAIL."
+  },
+  "T071_followup": "wire-link/qualification.json",
+  "fix_commits": {
+    "BF4-PATCH-031": "7face106744f1ddfff195a7a2d9b92da6e2f8259",
+    "BF4-PATCH-032": "4db24472fed08f2b11a477ec0e245e956554f24b"
+  },
+  "T072_followup": "t072/qualification.json"
+}

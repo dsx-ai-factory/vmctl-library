@@ -1,0 +1,36 @@
+{
+  "device_package_digest": "sha256:bfcb28011d071c3c3a2f08fd3f7629b74b562cc9a72ed38f46e89055de2934c5",
+  "device_source_commit": null,
+  "base_snapshot": "patches/inline-ipv4-retire-source-snapshot.json",
+  "patch_ids": [
+    "BF4-PATCH-002",
+    "BF4-PATCH-006",
+    "BF4-PATCH-003",
+    "BF4-PATCH-001",
+    "BF4-PATCH-007",
+    "BF4-PATCH-008",
+    "BF4-PATCH-009",
+    "BF4-PATCH-010",
+    "BF4-PATCH-011",
+    "BF4-PATCH-012"
+  ],
+  "files": {
+    "devices/mlx5/shared/ethernet/rss.go": "2460dc12a48c386a923a7d1d83c1537ffab754e0656a3f0f8de7dbdd45d430c7",
+    "devices/mlx5/shared/hws/encapsulation.go": "8f5145ae8c2fef0ab794a0dd33a8bb04018d5b1437176e5076fe338903caf4a2",
+    "devices/mlx5/shared/hws/packet.go": "b027b5180534cd5fe2286350cc7926ac6e1e7075cd2a672319ec5561221dee89",
+    "devices/mlx5/shared/hws/geneve_test.go": "bd7458b52aad15f534ccf317b1c83b5cf6ec59e080345852ece3847f247e1c76"
+  },
+  "note": "Plain Geneve only; options/TLVs rejected. Shared Ethernet/HWS/model/docaflow race and explicit CX9 model checks PASS. Two original plainGeneve CT runs accepted throughput-only. VXLAN rewrite repeat accepted10/10ping5/5offloads; initial11/10ping run retained as failed. Local source build, no clean committed-tree claim. STC comment-only change after package build excluded from executable-source hash mapping.",
+  "qualification_run_ids": [
+    "BF4-OVS-20261111-GENEVE-AFTER-PLAIN-FIX",
+    "BF4-OVS-20261111-GENEVE-PLAIN-REPEAT"
+  ],
+  "regression_run_ids": [
+    "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-GENEVE-PLAIN",
+    "BF4-OVS-20261111-VXLAN-REWRITE-AFTER-GENEVE-REPEAT"
+  ],
+  "commit_mapping": {
+    "BF4-PATCH-012": "2e38b090cb84107ca7b6f11402f46d504dc4c6c1"
+  },
+  "commit_mapping_note": "PlainGeneve changes land in combined signed commit with later TLV insertion changes. Packagebfcb snapshot remains an intermediate source variant; it is not represented as an exact combined-commit build."
+}

@@ -1,0 +1,88 @@
+tail: /var/log/openvswitch/ovs-vswitchd.log: file truncated
+
+2026-11-12T02:11:52.575Z|00001|vlog|INFO|opened log file /var/log/openvswitch/ovs-vswitchd.log
+2026-11-12T02:11:52.578Z|00002|ovs_numa|INFO|Discovered 4 CPU cores on NUMA node 0
+2026-11-12T02:11:52.578Z|00003|ovs_numa|INFO|Discovered 1 NUMA nodes and 4 CPU cores
+2026-11-12T02:11:52.578Z|00004|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connecting...
+2026-11-12T02:11:52.578Z|00005|reconnect|INFO|unix:/var/run/openvswitch/db.sock: connected
+2026-11-12T02:11:52.580Z|00006|netdev_offload|INFO|netdev: Flow API Enabled
+2026-11-12T02:11:52.580Z|00007|tc|INFO|tc: Using policy 'none'
+2026-11-12T02:11:52.580Z|00008|ovs_doca|INFO|Using DOCA 3.5.0098
+2026-11-12T02:11:52.580Z|00009|ovs_doca|INFO|DOCA ctl-pipe-size is 1024
+2026-11-12T02:11:52.580Z|00010|ovs_doca|INFO|DOCA-ETH Disabled - Use other_config:doca-eth to enable
+2026-11-12T02:11:52.580Z|00011|ovs_doca|INFO|DOCA ctl-pipe-infra-size is 1024
+2026-11-12T02:11:52.580Z|00012|ovs_doca|INFO|[2026-11-12 02:11:52:580322][77693888][DOCA][INF][CORE][doca_log.cpp:1335] DOCA version 3.5.0098
+2026-11-12T02:11:52.580Z|00013|dpdk|INFO|Using DPDK 26.03.0
+2026-11-12T02:11:52.580Z|00014|dpdk|INFO|DPDK Enabled - initializing...
+2026-11-12T02:11:52.580Z|00015|dpdk|INFO|Setting max memzones to 50000
+2026-11-12T02:11:52.580Z|00016|dpdk|INFO|EAL ARGS: ovs-vswitchd -a 0000:00:00.0 -a auxiliary:mlx5_core.sf.0 --file-prefix=ovs-159895 --in-memory --lcores 0@0.
+2026-11-12T02:11:52.589Z|00017|dpdk|INFO|EAL: Detected CPU lcores: 4
+2026-11-12T02:11:52.589Z|00018|dpdk|INFO|EAL: Detected NUMA nodes: 1
+2026-11-12T02:11:52.589Z|00019|dpdk|INFO|EAL: Detected static linkage of DPDK
+2026-11-12T02:11:52.591Z|00020|dpdk|INFO|EAL: Selected IOVA mode 'PA'
+2026-11-12T02:11:52.591Z|00021|dpdk|WARN|EAL: No free 1048576 kB hugepages reported on node 0
+2026-11-12T02:11:52.694Z|00022|dpdk|INFO|DPDK Enabled - initialized
+2026-11-12T02:11:52.694Z|00023|conntrack_offload|INFO|Conntrack offloading is disabled
+2026-11-12T02:11:52.694Z|00024|ovs_doca|INFO|DOCA doca-congestion-threhold is 60
+2026-11-12T02:11:52.694Z|00025|ovs_doca|INFO|Maximum supported shared encaps: 16396
+2026-11-12T02:11:52.694Z|00026|ovs_doca|INFO|DOCA Enabled - initializing...
+2026-11-12T02:11:52.696Z|00027|ovs_doca|INFO|DOCA Enabled - initialized
+2026-11-12T02:11:52.696Z|00028|ovs_doca|INFO|DOCA-CT - disabled
+2026-11-12T02:11:52.706Z|00029|bridge|INFO|ovs-vswitchd (Open vSwitch) 3.5.0052 26.07-based-3.3.6
+2026-11-12T02:11:56.930Z|00030|pmd_perf|INFO|DPDK provided TSC frequency: 4193700 KHz
+2026-11-12T02:11:56.930Z|00001|netdev_offload(hw_offload3)|INFO|taking offload thread ID 1
+2026-11-12T02:11:56.930Z|00031|dpif_netdev_extract|INFO|Default MFEX Extract implementation is scalar.
+2026-11-12T02:11:56.930Z|00032|dpif_doca_impl|INFO|Default DPIF implementation is dpif_scalar.
+2026-11-12T02:11:56.938Z|00033|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T02:11:56.938Z|00034|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3 created.
+2026-11-12T02:11:56.938Z|00035|dpif_doca|INFO|There are 1 pmd threads on numa node 0
+2026-11-12T02:11:56.938Z|00036|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports recirculation
+2026-11-12T02:11:56.938Z|00037|ofproto_dpif|INFO|doca@ovs-doca: VLAN header stack length probed as 1
+2026-11-12T02:11:56.938Z|00038|ofproto_dpif|INFO|doca@ovs-doca: MPLS label stack length probed as 3
+2026-11-12T02:11:56.938Z|00039|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports truncate action
+2026-11-12T02:11:56.938Z|00040|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports unique flow ids
+2026-11-12T02:11:56.938Z|00041|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports clone action
+2026-11-12T02:11:56.938Z|00042|ofproto_dpif|INFO|doca@ovs-doca: Max sample nesting level probed as 10
+2026-11-12T02:11:56.938Z|00043|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports eventmask in conntrack action
+2026-11-12T02:11:56.938Z|00044|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_clear action
+2026-11-12T02:11:56.939Z|00045|ofproto_dpif|INFO|doca@ovs-doca: Max dp_hash algorithm probed to be 2
+2026-11-12T02:11:56.939Z|00046|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports check_pkt_len action
+2026-11-12T02:11:56.939Z|00047|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports timeout policy in conntrack action
+2026-11-12T02:11:56.939Z|00048|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zero_snat
+2026-11-12T02:11:56.939Z|00049|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports add_mpls action
+2026-11-12T02:11:56.939Z|00050|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state
+2026-11-12T02:11:56.939Z|00051|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_zone
+2026-11-12T02:11:56.939Z|00052|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_mark
+2026-11-12T02:11:56.939Z|00053|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_label
+2026-11-12T02:11:56.939Z|00001|dpdk(pmd-c03/id:6)|INFO|PMD thread uses DPDK lcore 1.
+2026-11-12T02:11:56.942Z|00054|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_state_nat
+2026-11-12T02:11:56.942Z|00055|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple
+2026-11-12T02:11:56.942Z|00056|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports ct_orig_tuple6
+2026-11-12T02:11:56.942Z|00057|ofproto_dpif|INFO|doca@ovs-doca: Datapath supports IPv6 ND Extensions
+2026-11-12T02:11:56.942Z|00058|ofproto_dpif_upcall|INFO|Overriding n-handler-threads to 0, setting n-revalidator-threads to 2
+2026-11-12T02:11:56.942Z|00059|ofproto_dpif_upcall|INFO|Starting 2 threads
+2026-11-12T02:11:56.948Z|00002|netdev_offload(pmd-c03/id:6)|INFO|taking offload thread ID 2
+2026-11-12T02:11:56.948Z|00060|dpif_doca|INFO|pmd-rxq-affinity isolates PMD core
+2026-11-12T02:11:56.948Z|00061|dpif_doca|INFO|PMD auto load balance interval set to 1 mins
+2026-11-12T02:11:56.948Z|00062|dpif_doca|INFO|PMD auto load balance improvement threshold set to 25%
+2026-11-12T02:11:56.948Z|00063|dpif_doca|INFO|PMD auto load balance load threshold set to 95%
+2026-11-12T02:11:56.948Z|00064|dpif_doca|INFO|PMD auto load balance is disabled.
+2026-11-12T02:11:56.948Z|00065|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-12T02:11:56.948Z|00066|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T02:11:56.948Z|00067|dpif_doca|INFO|Default PMD thread max sleep:    0 us.
+2026-11-12T02:11:56.948Z|00068|dpif_doca|INFO|PMD thread on numa_id: 0, core id:  3, max sleep:    0 us.
+2026-11-12T02:11:56.948Z|00069|dpif_doca_ext|INFO|PMD quiescent idling mode disabled.
+2026-11-12T02:11:56.953Z|00070|netdev_offload|INFO|br-phy: Assigned flow API 'doca_flow_api'.
+2026-11-12T02:11:56.953Z|00071|bridge|INFO|bridge br-phy: added interface br-phy on port 65534
+2026-11-12T02:11:56.954Z|00072|bridge|INFO|bridge br-phy: using datapath ID 0000267261bf2a45
+2026-11-12T02:11:56.954Z|00073|connmgr|INFO|br-phy: added service controller "punix:/var/run/openvswitch/br-phy.mgmt"
+2026-11-12T02:11:57.182Z|00074|ovs_doca|INFO|DOCA offload trace enabled.
+2026-11-12T02:12:01.493Z|00075|bridge|INFO|bridge br-phy: deleted interface br-phy on port 65534
+2026-11-12T02:12:01.545Z|00003|netdev_offload(pmd-c03/id:6)|INFO|releasing offload thread ID 2
+2026-11-12T02:12:01.545Z|00004|dpdk(pmd-c03/id:6)|INFO|PMD thread released DPDK lcore 1.
+vm: operation was canceled
+  command: vm shell
+  system error: terminated signal received
+vm: SSH exited with status -1
+  command: vm daemon vm shell
+  system error: SSH exited with status -1

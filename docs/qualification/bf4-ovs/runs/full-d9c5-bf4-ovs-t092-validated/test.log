@@ -1,0 +1,113 @@
+Start test
+[0;33m#########################################[0;0m
+[0;33m## TEST test-ovs-dpdk-meter-two-esw.sh ##[0;0m
+[0;33m#########################################[0;0m
+Loading config /root/ovs-tests/lab-config.sh
+[mUbuntu 26.04.1 LTS[0;0m
+Thu Nov 12 04:43:05 UTC 2026
+Linux vm-library-root 7.0.0-43-generic unknown
+fs.suid_dumpable = 1
+NIC p0 FW 0.0.0000 PCI 0000:09:00.0 DEVICE 0xa2df BlueField-4 integrated network controller
+ARM [mUbuntu 26.04.1 LTS[0;0m
+Linux vm-library-root 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026 x86_64 GNU/Linux
+ARM NIC p0 PCI 0000:08:00.0
+MLNX_OFED
+Using devlink compat 0
+Flow steering mode for 0000:08:00.0 is dmfs
+Flow steering mode for 0000:08:00.1 is dmfs
+[0;33mWARNING: Mac address of p0 02:00:00:04:91:01 is a local address.[0;0m
+[0;33mWARNING: Mac address of p1 02:00:00:04:91:41 is a local address.[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[0;33mWARNING: Changing eswitch mode to switchdev is not supported over bf host[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m04:43:19 | [0;0mRestarting OVS
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m04:43:24 | [0;0mConfiguring bridge br-phy with 2 reps
+[0;36m04:43:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy -- set Bridge br-phy datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy bridge-id br-phy
+[0;36m04:43:24 | [0;0mAdd ovs dpdk port pf0
+[0;36m04:43:24 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0 -- set Interface pf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2
+[0;36m04:43:25 | [0;0mAdd ovs dpdk port pf0vf0
+[0;36m04:43:25 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf0 -- set Interface pf0vf0 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+[0;36m04:43:25 | [0;0mAdd ovs dpdk port pf0vf1
+[0;36m04:43:25 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy pf0vf1 -- set Interface pf0vf1 type=dpdk options:dpdk-devargs=0000:08:00.0,dv_xmeta_en=4,dv_flow_en=2,representor=[1]
+[0;36m04:43:25 | [0;0mConfiguring bridge br-phy2 with 2 reps
+[0;36m04:43:25 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 --may-exist add-br br-phy2 -- set Bridge br-phy2 datapath_type=netdev fail-mode=standalone -- br-set-external-id br-phy2 bridge-id br-phy2
+[0;36m04:43:26 | [0;0mAdd ovs dpdk port pf1
+[0;36m04:43:26 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy2 pf1 -- set Interface pf1 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2
+[0;36m04:43:26 | [0;0mAdd ovs dpdk port pf1vf0
+[0;36m04:43:26 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy2 pf1vf0 -- set Interface pf1vf0 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0]
+ovs-vsctl: Error detected while setting up 'pf1vf0': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[0]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m04:43:26 | [0;0mAdd ovs dpdk port pf1vf1
+[0;36m04:43:26 | [0;0m[0;37mExecuting | [0;0movs-vsctl --timeout=10 add-port br-phy2 pf1vf1 -- set Interface pf1vf1 type=dpdk options:dpdk-devargs=0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[1]
+ovs-vsctl: Error detected while setting up 'pf1vf1': Error attaching device '0000:08:00.1,dv_xmeta_en=4,dv_flow_en=2,representor=[1]' to DPDK.  See ovs-vswitchd log for details.
+ovs-vsctl: The default log directory is "/var/log/openvswitch".
+[0;36m04:43:26 | [0;0mAttach enp9s0f1v0 to namespace ns0
+[0;36m04:43:27 | [0;0mAttach enp9s0f1v1 to namespace ns1
+[0;36m04:43:27 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-meter br-phy2 meter=1,kbps,burst,band=type=drop,rate=100000,burst_size=10000
+[0;36m04:43:27 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-meter br-phy2 meter=2,kbps,burst,band=type=drop,rate=400000,burst_size=40000
+[0;36m04:43:27 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-flow br-phy2 table=0,in_port=pf1vf0,actions=meter:1,pf1vf1
+ovs-ofctl: pf1vf0: invalid or unknown port for in_port
+[0;36m04:43:27 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 add-flow br-phy2 table=0,in_port=pf1vf1,actions=meter:2,pf1vf0
+ovs-ofctl: pf1vf1: invalid or unknown port for in_port
+[0;36m* Generating traffic[0;0m
+[0;36m* Check DOCA offloads[0;0m
+[0;36m04:43:47 | [0;0mNumber of filtered rules: 0
+[0;36m04:43:47 | [0;0mNumber of offloaded rules: 0
+[0;31mERROR: No offloaded rules.[0;0m
+[0;36m* Check iperf3  bandwidth[0;0m
+jq: error (at <stdin>:37): null (null) and number (0) cannot be divided
+(standard_in) 1: syntax error
+[0;31mERROR: Missing rate[0;0m
+[0;36m04:43:47 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 del-meter br-phy2 meter=1
+[0;36m04:43:49 | [0;0m[0;37mExecuting | [0;0movs-ofctl -O openflow13 del-meter br-phy2 meter=2
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[0;36m* Cleaning up remote[0;0m
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+[vm-library-root] ovs-vswitchd (Open vSwitch) 3.5.0052
+RELEASE 26.07-based-3.3.6
+DPDK 26.03.0
+DOCA 3.5.0098
+runtime: 1m9s
+[0;31mTEST FAILED[0;0m

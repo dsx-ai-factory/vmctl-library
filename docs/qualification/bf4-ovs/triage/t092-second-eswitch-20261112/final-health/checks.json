@@ -1,0 +1,26 @@
+{
+  "suite-a": {
+    "retained_identity_disk_image_resources": true,
+    "running": true,
+    "candidate_package_installed": true
+  },
+  "suite-b": {
+    "retained_identity_disk_image_resources": true,
+    "running": true,
+    "candidate_package_installed": true
+  },
+  "suite-a-dpu": {
+    "retained_identity_disk_image_resources": true,
+    "running": true,
+    "candidate_package_installed": true,
+    "provider_unchanged": true,
+    "representors_healthy": true
+  },
+  "suite-b-dpu": {
+    "retained_identity_disk_image_resources": true,
+    "running": true,
+    "candidate_package_installed": true,
+    "provider_unchanged": true,
+    "representors_healthy": true
+  }
+}

@@ -1,0 +1,12 @@
+{"time_ns": 1794513659398156119, "ct_connections": 0, "established_packets": 0, "stats_rc": 1, "rules_rc": 1}
+{"time_ns": 1794513662971895273, "ct_connections": 0, "established_packets": 0, "stats_rc": 2, "rules_rc": 1}
+{"time_ns": 1794513666601001637, "ct_connections": 0, "established_packets": 0, "stats_rc": 2, "rules_rc": 1}
+{"time_ns": 1794513670163380356, "ct_connections": 0, "established_packets": 0, "stats_rc": 2, "rules_rc": 1}
+{"time_ns": 1794513673762040594, "ct_connections": 0, "established_packets": 0, "stats_rc": 0, "rules_rc": 0}
+{"time_ns": 1794513677427901286, "ct_connections": 6, "established_packets": 240, "stats_rc": 0, "rules_rc": 0}
+{"time_ns": 1794513681033498748, "ct_connections": 6, "established_packets": 3890, "stats_rc": 0, "rules_rc": 0}
+{"time_ns": 1794513684675068192, "ct_connections": 0, "established_packets": 0, "stats_rc": 0, "rules_rc": 1}
+{"time_ns": 1794513688255153915, "ct_connections": 0, "established_packets": 0, "stats_rc": 2, "rules_rc": 1}
+{"time_ns": 1794513691832059122, "ct_connections": 0, "established_packets": 0, "stats_rc": 2, "rules_rc": 1}
+{"time_ns": 1794513695404131735, "ct_connections": 0, "established_packets": 0, "stats_rc": 2, "rules_rc": 1}
+{"time_ns": 1794513698985405390, "ct_connections": 0, "established_packets": 0, "stats_rc": 2, "rules_rc": 1}

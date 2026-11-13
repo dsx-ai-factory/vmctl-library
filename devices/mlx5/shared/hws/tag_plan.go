@@ -181,10 +181,26 @@ func selectTagFormat(context *[128]byte, match [512]byte, format byte, sourceGVM
 		case tagDerived:
 			var v byte
 			switch src {
+			case 10, 11, 26, 27:
+				at := 0
+				if src >= 16 {
+					at = 128
+				}
+				tci := vlanTCI(match[at:])
+				if src%2 == 0 {
+					v = byte(tci >> 8)
+				} else {
+					v = byte(tci)
+				}
 			case 77:
 				inner := match[128:192]
 				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
 					v = byte(getField(inner, tagFields.dscp)<<2 | getField(inner, tagFields.ecn))
+				}
+			case 79:
+				inner := match[128:192]
+				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
+					v = byte(getField(inner, tagFields.proto))
 				}
 			case 8, 24:
 				at := 0
@@ -194,6 +210,10 @@ func selectTagFormat(context *[128]byte, match [512]byte, format byte, sourceGVM
 				v = byte(getField(match[at:], tagFields.frag)&1) << 4
 			case 100:
 				v = byte(getField(match[:], tagFields.frag)&1) << 1
+			case 101:
+				if (family == 4 || family == 6) && proto == 6 {
+					v = byte(getField(match[:], parserL2TcpFlags))
+				}
 			case 9, 12, 25, 28:
 				at := 0
 				if src >= 16 {
