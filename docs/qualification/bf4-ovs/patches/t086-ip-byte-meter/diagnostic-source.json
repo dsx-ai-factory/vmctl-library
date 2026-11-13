@@ -1,0 +1,7 @@
+{
+  "base_device_digest": "sha256:97e36a3bd1a531f15adc555deaccc8653d25f8444215f569eed17ac01d4e95bc",
+  "device_package_digest": "sha256:22374b737ee3b08eccd03d509d3b639d335a961914b5b0aee2aff20a8bcb416d",
+  "scope": "Diagnostic reject logging only; not the fix",
+  "file": "diagnostic-meter.go",
+  "sha256": "5a8a63ec236dfd74e393d1785cb3cbd72d98f9a40a0d4e2000ca604900782594"
+}

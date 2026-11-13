@@ -672,7 +672,7 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			}
 		}
 		if effects != nil {
-			effects.apply(m, hit, &match)
+			effects.apply(m, hit, &match, packet)
 		}
 		if hit.action&0xd80 != 0 {
 			if packet == nil {

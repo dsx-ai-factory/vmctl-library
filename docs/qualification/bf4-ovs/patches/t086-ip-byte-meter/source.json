@@ -1,0 +1,12 @@
+{
+  "base_device_digest": "sha256:97e36a3bd1a531f15adc555deaccc8653d25f8444215f569eed17ac01d4e95bc",
+  "files": {
+    "devices/mlx5/shared/model/meter.go": "2db4a21cc57c45788ab1a7810bd3138624c1303252807cf1e2f4d2eeb86c108e",
+    "devices/mlx5/shared/model/flow_counters_tx.go": "8502064c4c2ebba02c268c55ca2c53ea5516f7a386ea65b54f8cb96ba59746a6",
+    "devices/mlx5/shared/model/steering.go": "3512b0442db3784d567c810fd9db4395c18428b492f2defef8d53c051d627752",
+    "devices/mlx5/shared/model/meter_ip_bytes_test.go": "919c7b5fc49b019d862ca4ec3b3e2fcb564d7bb7ea6780baa7f3f533d85677d0"
+  },
+  "provider_unchanged": true,
+  "diagnostic_logging_included": false,
+  "device_package_digest": "sha256:20914823f6b45b2ba0113ee65a73b505de9be4bfc70ab477ec8c4850d0454b74"
+}
