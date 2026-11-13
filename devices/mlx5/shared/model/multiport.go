@@ -21,47 +21,109 @@ type MultiportUplink interface {
 	Transmit([]byte) device.SendResult
 }
 
-// ConfigureMultiportUplink binds the other BF4 manager's wire. This does not
-// advertise multiport unless metadata transport and acknowledged root binding
-// are also provided by the native adapter.
+// ConfigureMultiportUplink binds one sibling before HCA enablement. Capabilities
+// become visible only when every expected peer has the complete transport.
 func (m *Model) ConfigureMultiportUplink(owner uint16, link MultiportUplink) error {
-	if m.enabled || !m.embedded || !m.eswitchManager || m.connectX9 || m.sf != nil ||
-		owner != 2+2*uint16(m.plane^1) || link == nil || m.multiportUplink != nil {
-		return fmt.Errorf("multiport uplink requires an inactive BF4 manager and its sibling")
+	count := uint16(m.multiportPortCount())
+	if m.enabled || !m.embedded || !m.eswitchManager || m.sf != nil || owner < 2 || owner%2 != 0 || owner > 2*count || owner == 2+2*uint16(m.plane) || link == nil || m.multiportPeerFor(owner) != nil {
+		return fmt.Errorf("multiport uplink requires an inactive manager and a distinct in-device peer")
 	}
-	m.multiportOwner, m.multiportUplink = owner, link
+	peer := &m.multiportPeer
+	if peer.multiportUplink != nil {
+		peer = &multiportPeer{}
+		m.multiportOthers[owner/2-1] = peer
+	}
+	peer.multiportOwner, peer.multiportUplink = owner, link
 	if roots, ok := link.(MultiportRoots); ok {
-		roots.SetRootReceiver(m.bindPeerRoot)
+		roots.SetRootReceiver(func(table uint32, token uint64) byte { return m.bindPeerRootFrom(owner, table, token) })
 	}
 	if packets, ok := link.(MultiportPackets); ok {
-		packets.SetPacketReceiver(m.receiveMultiportPacket)
+		packets.SetPacketReceiver(func(p multiport.Packet) { m.receiveMultiportPacketFrom(owner, p) })
 	}
-	if _, packets := link.(MultiportPackets); packets {
-		if _, roots := link.(MultiportRoots); roots {
-			m.multiportFDB = multiportBackend{m}
-			m.caps = m.maximumCaps()
-			set(m.port.context[:], "nic_vport_context", "system_image_guid", get(m.port.context[:], "nic_vport_context", "node_guid"))
+	complete := true
+	for i := uint16(0); i < count; i++ {
+		if i == uint16(m.plane) {
+			continue
+		}
+		p := m.multiportPeerFor(2 + 2*i)
+		if p == nil {
+			complete = false
+			continue
+		}
+		_, packets := p.multiportUplink.(MultiportPackets)
+		_, roots := p.multiportUplink.(MultiportRoots)
+		complete = complete && packets && roots
+	}
+	if complete {
+		m.multiportFDB = multiportBackend{m}
+		set(m.port.context[:], "nic_vport_context", "system_image_guid", get(m.port.context[:], "nic_vport_context", "node_guid"))
+	}
+	m.caps = m.maximumCaps()
+	return nil
+}
+
+func (m *Model) multiportPortCount() uint8 {
+	if m.connectX9 {
+		return 4
+	}
+	return 2
+}
+func (m *Model) multiportPeerFor(owner uint16) *multiportPeer {
+	if m.multiportUplink != nil && owner == m.multiportOwner {
+		return &m.multiportPeer
+	}
+	if owner < 2 || owner%2 != 0 || owner > 8 {
+		return nil
+	}
+	return m.multiportOthers[owner/2-1]
+}
+func (m *Model) multiportPeers() []*multiportPeer {
+	peers := []*multiportPeer{}
+	if m.multiportUplink != nil {
+		peers = append(peers, &m.multiportPeer)
+	}
+	for _, p := range m.multiportOthers {
+		if p != nil {
+			peers = append(peers, p)
 		}
 	}
-	return nil
+	return peers
 }
 
 type multiportBackend struct{ m *Model }
 
 func (b multiportBackend) Enable() byte {
-	if b.m.multiportUplink == nil || b.m.multiportUplink.Epoch() == 0 {
+	peers := b.m.multiportPeers()
+	if len(peers) != int(b.m.multiportPortCount())-1 {
 		return 8
 	}
-	b.m.multiportEpoch = b.m.multiportUplink.Epoch()
+	for _, p := range peers {
+		if p.multiportUplink.Epoch() == 0 {
+			return 8
+		}
+	}
+	for _, p := range peers {
+		p.multiportEpoch = p.multiportUplink.Epoch()
+	}
 	b.m.multiportGeneration++
 	return 0
 }
 func (b multiportBackend) Disable() byte {
-	if b.m.multiportVportLag || b.m.peerRootPinned(b.m.peerRoot) {
+	if b.m.multiportVportLag || b.m.anyPeerRootPinned() {
 		return 6
 	}
-	b.m.multiportEpoch = 0
+	for _, p := range b.m.multiportPeers() {
+		p.multiportEpoch = 0
+	}
 	return 0
+}
+func (m *Model) anyPeerRootPinned() bool {
+	for _, p := range m.multiportPeers() {
+		if m.peerRootPinnedFrom(p, p.peerRoot) {
+			return true
+		}
+	}
+	return false
 }
 
 func (m *Model) multiportCommand(in, out []byte) error {
@@ -69,7 +131,7 @@ func (m *Model) multiportCommand(in, out []byte) error {
 		m.resourceFailure(out, 4)
 		return nil
 	}
-	if !m.embedded || !m.eswitchManager || m.sf != nil || m.connectX9 ||
+	if !m.embedded || !m.eswitchManager || m.sf != nil ||
 		binary.BigEndian.Uint16(in[2:4]) != 0 || m.multiportUplink == nil || m.multiportFDB == nil {
 		m.resourceFailure(out, 2)
 		return nil
@@ -80,7 +142,7 @@ func (m *Model) multiportCommand(in, out []byte) error {
 		} else if op == 0x844 {
 			if m.multiportVportLag {
 				m.resourceFailure(out, 9)
-			} else if !m.remoteUplinkAvailable(m.multiportOwner) || !m.peerRootPinned(m.peerRoot) {
+			} else if !m.multiportState.Active() || !m.anyPeerRootPinned() {
 				m.resourceFailure(out, 8)
 			} else {
 				m.multiportVportLag = true
@@ -105,17 +167,18 @@ func (m *Model) multiportCommand(in, out []byte) error {
 }
 
 func (m *Model) remoteUplinkAvailable(owner uint16) bool {
-	return m.enabled && m.initialized && m.embedded && m.eswitchManager &&
-		owner != 0 && owner == m.multiportOwner && m.multiportState.Active() &&
-		m.multiportEpoch != 0 && m.multiportUplink != nil &&
-		m.multiportEpoch == m.multiportUplink.Epoch()
+	p := m.multiportPeerFor(owner)
+	return p != nil && m.enabled && m.initialized && m.embedded && m.eswitchManager && m.multiportState.Active() && p.multiportEpoch != 0 && p.multiportEpoch == p.multiportUplink.Epoch()
 }
 
 func (m *Model) resetMultiport() {
 	m.pendingPeerCommands = nil
+	m.remoteRootPending = false
 	m.rootReplacement = nil
-	m.peerRoot, m.remoteRoot = 0, 0
-	m.peerRootEpoch, m.remoteRootEpoch = 0, 0
+	m.remoteRoot, m.remoteRootEpoch, m.remoteRootOwner = 0, 0, 0
+	for _, p := range m.multiportPeers() {
+		p.peerRoot, p.peerRootEpoch, p.peerRootToken, p.multiportEpoch = 0, 0, 0, 0
+	}
 	m.multiportVportLag = false
 	m.multiportState = multiport.State{}
 	m.multiportEpoch = 0
@@ -124,8 +187,14 @@ func (m *Model) resetMultiport() {
 // ReceiveMultiportUplink is called only by the authenticated native sibling
 // channel, with a borrowed frame. Terminal delivery does not re-enter the FDB.
 func (m *Model) ReceiveMultiportUplink(frame []byte) {
+	m.ReceiveMultiportUplinkFrom(m.multiportOwner, frame)
+}
+
+// ReceiveMultiportUplinkFrom validates the authenticated sender session.
+func (m *Model) ReceiveMultiportUplinkFrom(owner uint16, frame []byte) {
+	peer := m.multiportPeerFor(owner)
 	if !m.enabled || !m.initialized || !m.embedded || !m.eswitchManager ||
-		m.multiportUplink == nil || m.multiportUplink.Epoch() == 0 || !m.uplinkAvailable() ||
+		peer == nil || peer.multiportUplink.Epoch() == 0 || !m.uplinkAvailable() ||
 		transmitResult(m.managedUplink, frame) != device.SendQueued {
 		m.stats.Add(statistics.SwitchUnavailable, 1)
 	}
@@ -140,29 +209,42 @@ type MultiportPackets interface {
 // Peer-manager miss rules are installed while the two switches are paired,
 // before CREATE_LAG. Their lifetime is the authenticated peer session, not LAG.
 func (m *Model) validRemoteDestination(port uint32, owner uint16) bool {
-	if port == uplinkVport {
-		if !m.completeMultiportTransport() {
-			return m.remoteUplinkAvailable(owner)
-		}
-		return m.enabled && m.initialized && m.embedded && m.eswitchManager && owner == m.multiportOwner && m.multiportUplink.Epoch() != 0
+	p := m.multiportPeerFor(owner)
+	if p == nil || !m.enabled || !m.initialized || !m.embedded || !m.eswitchManager {
+		return false
 	}
-	_, ok := m.multiportUplink.(MultiportPackets)
-	return m.remotePortNumberValid(port) && ok && m.enabled && m.initialized && m.embedded && m.eswitchManager && m.multiportFDB != nil && owner == m.multiportOwner && m.multiportUplink.Epoch() != 0
+	if port == uplinkVport && !m.completeMultiportTransport() {
+		return m.remoteUplinkAvailable(owner)
+	}
+	_, packets := p.multiportUplink.(MultiportPackets)
+	return (port == uplinkVport || m.remotePortNumberValid(port) && packets) && m.multiportFDB != nil && p.multiportUplink.Epoch() != 0
 }
-func (m *Model) remoteDestinationEpoch(port uint32) uint64 {
-	if (port != uplinkVport || m.completeMultiportTransport()) && m.multiportUplink != nil {
-		return m.multiportUplink.Epoch()
+func (m *Model) remoteDestinationEpoch(port uint32, owners ...uint16) uint64 {
+	owner := m.multiportOwner
+	if len(owners) != 0 {
+		owner = owners[0]
+	}
+	p := m.multiportPeerFor(owner)
+	if p == nil {
+		return 0
+	}
+	if port != uplinkVport || m.completeMultiportTransport() {
+		return p.multiportUplink.Epoch()
 	}
 	return m.multiportGeneration
 }
-func (m *Model) transmitMultiportDestination(port uint32, match [512]byte, packet *flowPacket, hops byte) device.SendResult {
+func (m *Model) transmitMultiportDestination(owner uint16, port uint32, match [512]byte, packet *flowPacket, hops byte) device.SendResult {
+	peer := m.multiportPeerFor(owner)
+	if peer == nil {
+		return device.SendDisconnected
+	}
 	if port == uplinkVport {
-		if !m.remoteUplinkAvailable(m.multiportOwner) {
+		if !m.remoteUplinkAvailable(owner) {
 			return device.SendDisconnected
 		}
-		return m.multiportUplink.Transmit(packet.frame)
+		return peer.multiportUplink.Transmit(packet.frame)
 	}
-	link, ok := m.multiportUplink.(MultiportPackets)
+	link, ok := peer.multiportUplink.(MultiportPackets)
 	if !ok || !m.remotePortNumberValid(port) || hops >= multiport.MaxHops {
 		return device.SendInvalid
 	}
@@ -176,7 +258,15 @@ func (m *Model) transmitMultiportDestination(port uint32, match [512]byte, packe
 	return link.TransmitPacket(p)
 }
 func (m *Model) receiveMultiportPacket(p multiport.Packet) {
-	if !m.enabled || !m.initialized || !m.embedded || !m.eswitchManager || m.multiportUplink == nil || m.multiportUplink.Epoch() == 0 || (p.Kind != multiport.ManagerPacket && p.Kind != multiport.FDBPacket && p.Kind != multiport.VportPacket) || p.Hops == 0 || p.Hops > multiport.MaxHops {
+	m.receiveMultiportPacketFrom(m.multiportOwner, p)
+}
+func (m *Model) receiveMultiportPacketFrom(owner uint16, p multiport.Packet) {
+	peer := m.multiportPeerFor(owner)
+	if peer == nil {
+		m.stats.Add(statistics.SwitchUnavailable, 1)
+		return
+	}
+	if !m.enabled || !m.initialized || !m.embedded || !m.eswitchManager || peer.multiportUplink.Epoch() == 0 || (p.Kind != multiport.ManagerPacket && p.Kind != multiport.FDBPacket && p.Kind != multiport.VportPacket) || p.Hops == 0 || p.Hops > multiport.MaxHops {
 		m.stats.Add(statistics.SwitchUnavailable, 1)
 		return
 	}
@@ -185,7 +275,7 @@ func (m *Model) receiveMultiportPacket(p multiport.Packet) {
 	copy(match[208:240], p.Metadata[:])
 	packet := flowPacket{frame: p.Frame, flowTag: p.FlowTag, registerA: p.RegisterA, registerB: p.RegisterB, tagSet: p.TagSet, fdbRX: p.FDBRX, egressDone: true}
 	if p.Kind == multiport.FDBPacket {
-		if !m.peerRootPinned(p.Table) || p.RootToken != m.peerRootToken || !m.remoteUplinkAvailable(m.multiportOwner) {
+		if !m.peerRootPinnedFrom(peer, p.Table) || p.RootToken != peer.peerRootToken || !m.remoteUplinkAvailable(owner) {
 			m.stats.Add(statistics.SwitchUnavailable, 1)
 			return
 		}
@@ -214,7 +304,11 @@ type MultiportRoots interface {
 }
 
 func (m *Model) bindPeerRoot(table uint32, token uint64) byte {
-	if !m.remoteUplinkAvailable(m.multiportOwner) {
+	return m.bindPeerRootFrom(m.multiportOwner, table, token)
+}
+func (m *Model) bindPeerRootFrom(owner uint16, table uint32, token uint64) byte {
+	p := m.multiportPeerFor(owner)
+	if !m.remoteUplinkAvailable(owner) {
 		return 8
 	}
 	if table != 0 {
@@ -223,18 +317,35 @@ func (m *Model) bindPeerRoot(table uint32, token uint64) byte {
 			return 5
 		}
 	}
-	m.peerRoot, m.peerRootEpoch, m.peerRootToken = table, m.multiportUplink.Epoch(), token
+	p.peerRoot, p.peerRootEpoch, p.peerRootToken = table, p.multiportUplink.Epoch(), token
 	return 0
 }
+func (m *Model) peerRootPinnedFrom(p *multiportPeer, table uint32) bool {
+	return p != nil && table != 0 && p.peerRoot == table && p.peerRootEpoch != 0 && p.peerRootEpoch == p.multiportUplink.Epoch()
+}
 func (m *Model) peerRootPinned(table uint32) bool {
-	return table != 0 && m.peerRoot == table && m.multiportUplink != nil && m.peerRootEpoch != 0 && m.peerRootEpoch == m.multiportUplink.Epoch()
+	for _, p := range m.multiportPeers() {
+		if m.peerRootPinnedFrom(p, table) {
+			return true
+		}
+	}
+	return false
 }
 func (m *Model) setRemoteRoot(in, out []byte) error {
-	roots, ok := m.multiportUplink.(MultiportRoots)
 	owner := binary.BigEndian.Uint16(in[30:32])
-	if !ok || !m.embedded || !m.eswitchManager || m.sf != nil || m.connectX9 || len(in) != 64 ||
-		!allZero(in[2:16]) || in[16] != 4 || !allZero(in[17:21]) || !allZero(in[24:28]) || in[28] != 0x80 || in[29] != 0 || owner != m.multiportOwner || !allZero(in[32:]) {
+	peer := m.multiportPeerFor(owner)
+	if peer == nil {
 		m.resourceFailure(out, 3)
+		return nil
+	}
+	roots, ok := peer.multiportUplink.(MultiportRoots)
+	if !ok || !m.embedded || !m.eswitchManager || m.sf != nil || len(in) != 64 ||
+		!allZero(in[2:16]) || in[16] != 4 || !allZero(in[17:21]) || !allZero(in[24:28]) || in[28] != 0x80 || in[29] != 0 || !allZero(in[32:]) {
+		m.resourceFailure(out, 3)
+		return nil
+	}
+	if m.remoteRoot != 0 && m.remoteRootOwner != owner {
+		m.resourceFailure(out, 6)
 		return nil
 	}
 	table := binary.BigEndian.Uint32(in[20:24])
@@ -242,28 +353,35 @@ func (m *Model) setRemoteRoot(in, out []byte) error {
 		m.resourceFailure(out, 5)
 		return nil
 	}
-	epoch := m.multiportUplink.Epoch()
+	epoch := peer.multiportUplink.Epoch()
+	m.remoteRootPending = true
 	operation := roots.BindRoot(table)
 	return &command.Pending{Poll: func(output []byte) bool {
 		status, done := operation.Result()
 		if !done {
 			return false
 		}
-		if status == 0 && (epoch == 0 || epoch != m.multiportUplink.Epoch()) {
+		m.remoteRootPending = false
+		if status == 0 && (epoch == 0 || epoch != peer.multiportUplink.Epoch()) {
 			status = 8
 		}
 		if status != 0 {
 			m.resourceFailure(output, status)
 		} else {
-			m.remoteRoot, m.remoteRootEpoch, m.remoteRootToken = table, epoch, operation.Token()
+			m.remoteRoot, m.remoteRootEpoch, m.remoteRootToken, m.remoteRootOwner = table, epoch, operation.Token(), owner
 		}
 		return true
 	}}
 }
 
 func (m *Model) forwardRemoteRoot(match [512]byte, packet *flowPacket, hops byte) {
-	link, ok := m.multiportUplink.(MultiportPackets)
-	if !ok || m.remoteRootEpoch == 0 || m.remoteRootEpoch != m.multiportUplink.Epoch() || hops >= multiport.MaxHops {
+	peer := m.multiportPeerFor(m.remoteRootOwner)
+	if peer == nil {
+		m.stats.Add(statistics.SwitchUnavailable, 1)
+		return
+	}
+	link, ok := peer.multiportUplink.(MultiportPackets)
+	if !ok || m.remoteRootEpoch == 0 || m.remoteRootEpoch != peer.multiportUplink.Epoch() || hops >= multiport.MaxHops {
 		m.stats.Add(statistics.SwitchUnavailable, 1)
 		return
 	}
@@ -276,7 +394,12 @@ func (m *Model) forwardRemoteRoot(match [512]byte, packet *flowPacket, hops byte
 }
 
 func (m *Model) releaseRemoteRoot(in, out []byte) error {
-	roots, ok := m.multiportUplink.(MultiportRoots)
+	peer := m.multiportPeerFor(m.remoteRootOwner)
+	if peer == nil {
+		m.resourceFailure(out, 3)
+		return nil
+	}
+	roots, ok := peer.multiportUplink.(MultiportRoots)
 	if !ok {
 		m.resourceFailure(out, 3)
 		return nil
@@ -301,15 +424,17 @@ func (m *Model) releaseRemoteRoot(in, out []byte) error {
 		return nil
 	}
 	m.rootReplacement = replacement
+	m.remoteRootPending = true
 	operation := roots.BindRoot(0)
 	return &command.Pending{Poll: func(output []byte) bool {
 		status, done := operation.Result()
 		if !done {
 			return false
 		}
+		m.remoteRootPending = false
 		// A disconnected incarnation has no surviving table reference to release.
 		m.rootReplacement = nil
-		if status == 8 && m.remoteRootEpoch != m.multiportUplink.Epoch() {
+		if status == 8 && m.remoteRootEpoch != peer.multiportUplink.Epoch() {
 			status = 0
 		}
 		if status != 0 {
@@ -323,7 +448,7 @@ func (m *Model) releaseRemoteRoot(in, out []byte) error {
 				return true
 			}
 		}
-		m.remoteRoot, m.remoteRootEpoch = 0, 0
+		m.remoteRoot, m.remoteRootEpoch, m.remoteRootOwner = 0, 0, 0
 		m.fdbRoot = id
 		if mod == 1 {
 			m.fdbRoot = 0

@@ -21,7 +21,7 @@ import (
 type Endpoint struct {
 	statistics                 *statistics.Collection
 	stats                      *statistics.Counters
-	multiport                  *multiport.Wire
+	multiport                  [4]*multiport.Wire
 	connectX9                  bool
 	pcc                        [4]*pcccontrol.Endpoint
 	functions                  [64]*Function
@@ -45,8 +45,6 @@ type Endpoint struct {
 	packets                    [packetDepth][]byte
 	head, count                int
 	txWire                     []byte
-	planeWire                  []byte
-	planeReceiver              func([]byte)
 	receiveReady               func() bool
 	localVport                 functioncontrol.VportSnapshot
 	remoteVport                functioncontrol.VportSnapshot
@@ -109,8 +107,10 @@ func (e *Endpoint) challenge() {
 	e.pending = &m
 }
 func (e *Endpoint) Reset() {
-	if e.multiport != nil {
-		e.multiport.Reset()
+	for _, w := range e.multiport {
+		if w != nil {
+			w.Reset()
+		}
 	}
 	for _, pcc := range e.pcc {
 		if pcc != nil {
@@ -148,9 +148,7 @@ func (e *Endpoint) Poll() error {
 	role := e.peerPort(e.manager, e.plane)
 	e.members = device.AppendPeers(e.peers, e.members[:0])
 	e.multiportMembership()
-	if e.multiport != nil {
-		defer e.multiport.Poll(e.sendMultiport)
-	}
+	defer e.pollMultiport()
 	e.pccMembership()
 	defer e.pollPCC()
 	var id device.PeerID
@@ -192,15 +190,11 @@ func (e *Endpoint) Poll() error {
 			exhausted = false
 			break
 		}
-		if e.receivePlaneUplink(packet.From, packet.Data) {
-			device.ReleasePacketConsume(packet.Data)
-			continue
-		}
 		if e.receivePCC(string(packet.From), packet.Data) {
 			device.ReleasePacketConsume(packet.Data)
 			continue
 		}
-		if e.multiport != nil && e.multiport.Receive(string(packet.From), packet.Data) {
+		if e.receiveMultiport(string(packet.From), packet.Data) {
 			device.ReleasePacketConsume(packet.Data)
 			continue
 		}

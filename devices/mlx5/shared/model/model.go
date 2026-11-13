@@ -36,13 +36,22 @@ const (
 	maxCommandSize     = 64 << 10
 )
 
+type multiportPeer struct {
+	multiportUplink              MultiportUplink
+	multiportOwner               uint16
+	multiportEpoch               uint64
+	peerRoot                     uint32
+	peerRootToken, peerRootEpoch uint64
+}
+
 type Model struct {
+	multiportPeer
+	multiportOthers                          [4]*multiportPeer
+	remoteRootOwner                          uint16
+	remoteRootPending                        bool
 	multiportVportLag                        bool
 	multiportState                           multiport.State
 	multiportFDB                             multiport.Backend
-	multiportUplink                          MultiportUplink
-	multiportOwner                           uint16
-	multiportEpoch                           uint64
 	multiportGeneration                      uint64
 	preboot                                  prebootState
 	connectX9                                bool
@@ -87,10 +96,7 @@ type Model struct {
 	ingressRoots                             map[uint16]uint32
 	pendingPeerCommands                      map[uint64]*pendingPeerCommand
 	rootReplacement                          *flowTable
-	peerRoot                                 uint32
-	peerRootToken                            uint64
 	remoteRootToken                          uint64
-	peerRootEpoch                            uint64
 	remoteRoot                               uint32
 	remoteRootEpoch                          uint64
 	egressRoots                              map[uint16]uint32
@@ -140,7 +146,6 @@ type Model struct {
 	fdbRoot           uint32
 	managedHostLink   PacketLink
 	managedUplink     PacketLink
-	planeUplink       func(uint8, []byte) device.SendResult
 	notifier          device.Notifier
 	completionRetry   *time.Timer
 	dispatching       bool

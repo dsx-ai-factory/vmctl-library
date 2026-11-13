@@ -127,3 +127,62 @@ func TestSteeringTraceUDPRegistersAndRollingWindow(t *testing.T) {
 		}
 	}
 }
+
+func TestSteeringTraceARPBothDirections(t *testing.T) {
+	m := &Model{}
+	if err := m.ConfigureSteeringTrace("100.105.0.215,100.105.0.214,arp"); err != nil {
+		t.Fatal(err)
+	}
+	frame := make([]byte, 42)
+	binary.BigEndian.PutUint16(frame[12:14], 0x806)
+	copy(frame[14:22], []byte{0, 1, 8, 0, 6, 4, 0, 1})
+	copy(frame[28:32], []byte{100, 105, 0, 215})
+	copy(frame[38:42], []byte{100, 105, 0, 214})
+	for n := 0; n < len(frame); n++ {
+		if _, ok := traceICMP(frame[:n], m.steeringTrace); ok {
+			t.Fatalf("matched truncation %d", n)
+		}
+	}
+	for _, reply := range []bool{false, true} {
+		f := append([]byte(nil), frame...)
+		opcode := uint16(1)
+		if reply {
+			opcode = 2
+			copy(f[28:32], frame[38:42])
+			copy(f[38:42], frame[28:32])
+			binary.BigEndian.PutUint16(f[20:22], opcode)
+		}
+		for n := 0; n < 10; n++ {
+			p := &flowPacket{frame: f, registerA: 17, registerB: 29}
+			m.beginSteeringTrace(p)
+			if p.trace == nil || p.trace.Protocol != "arp" || p.trace.ARPOpcode != opcode {
+				t.Fatal("missing ARP trace")
+			}
+			var match [512]byte
+			binary.BigEndian.PutUint32(match[232:236], 0x12345678)
+			p.traceState("dispatch", 0, match, "")
+		}
+		wrong := append([]byte(nil), f...)
+		wrong[41] ^= 1
+		if _, ok := traceICMP(wrong, m.steeringTrace); ok {
+			t.Fatal("unrelated endpoint matched")
+		}
+		vlan := append([]byte(nil), f[:12]...)
+		vlan = append(vlan, 0x81, 0, 0, 1)
+		vlan = append(vlan, f[12:]...)
+		if op, ok := traceICMP(vlan, m.steeringTrace); !ok || op != opcode {
+			t.Fatal("VLAN ARP missing")
+		}
+	}
+	traces := m.packetTraceSnapshot()
+	if len(traces) != 8 || traces[0].ARPOpcode != 2 || traces[7].Events[0].RegistersC[1] != 0x12345678 || traces[7].Events[0].RegisterA != 17 || traces[7].Events[0].RegisterB != 29 {
+		t.Fatal("bad rolling register snapshot")
+	}
+	for _, offset := range []int{15, 17, 18, 19, 21} {
+		bad := append([]byte(nil), frame...)
+		bad[offset] = 255
+		if _, ok := traceICMP(bad, m.steeringTrace); ok {
+			t.Fatalf("invalid ARP field %d accepted", offset)
+		}
+	}
+}

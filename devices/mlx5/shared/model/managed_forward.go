@@ -4,8 +4,6 @@ package model
 
 import (
 	"bytes"
-	"encoding/binary"
-	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"time"
@@ -188,12 +186,12 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 	destination := hit.destination
 	if hit.destinationOwner != 0 {
 		if hit.kind != 0 || !m.validRemoteDestination(destination, hit.destinationOwner) ||
-			hit.destinationEpoch != m.remoteDestinationEpoch(destination) {
+			hit.destinationEpoch != m.remoteDestinationEpoch(destination, hit.destinationOwner) {
 			m.stats.Add(statistics.SwitchUnavailable, 1)
 			return
 		}
-		if destination != managerVport || !m.multiportVportLag || !m.remoteUplinkAvailable(m.multiportOwner) {
-			if m.transmitMultiportDestination(destination, match, packet, hops) != device.SendQueued {
+		if destination != managerVport || !m.multiportVportLag || !m.remoteUplinkAvailable(hit.destinationOwner) {
+			if m.transmitMultiportDestination(hit.destinationOwner, destination, match, packet, hops) != device.SendQueued {
 				m.stats.Add(statistics.SwitchUnavailable, 1)
 			}
 			return // A remote destination must never fall back to the local wire.
@@ -252,7 +250,7 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		rx := &flowPacket{frame: frame, registerB: packet.registerB, flowTag: packet.flowTag}
 		receiveHit, receiveMatch, _, err := m.walkPacketFlowResult(m.rootTable, match, nil, rx)
 		if err == nil && receiveHit != nil && receiveHit.destinationOwner != 0 {
-			if m.transmitMultiportDestination(managerVport, receiveMatch, rx, hops) != device.SendQueued {
+			if m.transmitMultiportDestination(receiveHit.destinationOwner, managerVport, receiveMatch, rx, hops) != device.SendQueued {
 				m.stats.Add(statistics.SwitchUnavailable, 1)
 			}
 			return
@@ -287,18 +285,6 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 		}
 		output = m.managedHostLink
 	case uplinkVport:
-		if m.connectX9 && hit.jumpUplink && m.planeUplink != nil {
-			// Experimental four-plane mapping observed in Weave captures:
-			// C1 bits 4..5 survive the rule chain and identify the output plane.
-			plane := uint8((binary.BigEndian.Uint32(match[232:236]) >> 4) & 3)
-			packet.traceState("uplink_plane", 0, match, fmt.Sprintf("C1 selects plane=%d", plane))
-			if plane != m.plane {
-				if m.planeUplink(plane, frame) != device.SendQueued {
-					m.stats.Add(statistics.SwitchUnavailable, 1)
-				}
-				return // Missing sibling must not fall back to the local wire.
-			}
-		}
 		if !m.uplinkAvailable() {
 			return
 		}

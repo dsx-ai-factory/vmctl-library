@@ -36,8 +36,28 @@ Values `"1"` and `"2"` retain their existing behavior and MAC identities.
 
 Plane zero owns board firmware and PCC state. The other ECPFs forward PCC
 requests through separate authenticated sessions; host functions cannot use
-that path. Planes retain separate forwarding domains, queue ownership, and
-host-enable policy.
+that path. Each function retains its queue ownership and host-enable policy.
+
+Four-plane ECPF devices also provide authenticated multiport sessions between
+every pair of managers. The shared-switch capabilities are advertised only when
+all three peer transports provide packet metadata and acknowledged root-table
+bindings. The driver must enable multiport mode; common switch IDs alone do not
+activate it. Rules can explicitly address another manager's VHCA owner, while
+root references and destination lifetimes remain scoped to each peer session.
+The four-plane model and transport have local regression coverage. In the
+Spark4 lab, the stock driver activated single-FDB MPESW and OVS used the same
+e-switch manager for all four uplinks and the host representor. A controlled
+plain-UDP test delivered 200/200 packets on each plane with DOCA offload. The
+Nico/Weave VXLAN regression then delivered 3,836/3,836 packets on rail 3 across
+four cases, starting each plane first before joining the other three flows;
+receiver DOCA offload was verified in every case. After deploying the same
+package to all 16 cards, all eight rails passed bidirectional HTTP and full-MTU
+ICMP, followed by 48/48 steady-state packets. RDMA WRITE passed 48 payload
+comparisons (256, 4,097, and 65,536 bytes in both directions on each rail; 3,072
+writes). These are retained-stack functional probes, not full upstream physical
+suite, isolation, throughput, or GPUDirect qualification. BF4 tenant HTTP/MTU
+and DPF operational health also passed after restoring VFs and HBN attachments;
+the run does not qualify persistent boot setup.
 
 A nested-KVM Ubuntu guest has probed eight four-plane cards (32 ECPF
 functions), with `mlx5_core` bound and unique physical MACs on every plane.
@@ -111,13 +131,25 @@ complete valid STC command; GTA is 128 bytes), with oversized rejected inputs
 marked `raw_truncated`. Snapshot copies are collected on the device event loop
 and served through the existing loopback state endpoint.
 
-### Experimental four-plane HWS uplink selection
+### Four-plane HWS uplink selection
 
-With `planes: "4"`, an HWS `JUMP_TO_UPLINK` action without an explicit
-VHCA-owner binding selects its output plane using C1 bits 4–5. This mapping
-comes from the captured Weave flows and is an experimental interpretation,
-not a verified hardware specification. Explicit owner bindings and ordinary
-vport destinations retain their existing behavior. Sibling output uses the
-native manager peer channel and does not re-enter the receiving plane's FDB.
-An unavailable selected plane drops the packet; it never falls back to the
-local wire. Steering tracing records the selection as `uplink_plane`.
+Shared-FDB forwarding uses explicit VHCA destination ownership to select a
+sibling function. An unqualified `JUMP_TO_UPLINK` uses the executing function's
+local wire. C0/C1 packet metadata does not select an implicit output plane.
+
+For ARP register diagnostics, `steering_trace: "100.105.0.215,100.105.0.214,arp"`
+records requests and replies between those endpoints in either direction. The
+latest eight evaluations include the ARP opcode, packet prefix, and A/B/C0–C7
+registers. It requires the existing opt-in `state_dump` and `profiling` settings.
+
+The November 13 retained-stack comparison on Spark4 bypassed both heuristics on
+all 16 CX9 boards. All four first-plane orders used their expected wires with
+DOCA offload present (3,871/3,872 packets; only the first cold packet was lost
+before the fabric). A plane-3-first repeat passed 963/963. All eight rails passed
+bidirectional HTTP, 48/48 steady full-MTU pings, and 48 RDMA payload comparisons
+covering 3,072 writes. ARP replication matched the previous baseline. These
+results support removing the heuristic from this shared-FDB configuration;
+they do not qualify non-multiport configurations or the full upstream suite.
+The register heuristics, experimental switches, and dedicated sibling-uplink
+channel have now been removed. The physical results above used the bypass build;
+the removal is additionally covered by model regression tests.

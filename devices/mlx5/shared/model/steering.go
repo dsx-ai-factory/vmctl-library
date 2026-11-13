@@ -41,7 +41,6 @@ type flowGroup struct {
 func significantWords(mask []byte) []int { return steering.SignificantWords(mask) }
 
 type flowEntry struct {
-	jumpUplink   bool // Preserve STC 0x86 separately from ordinary vport destinations.
 	meter        *meterAction
 	actionSTE    *actionSTEJump
 	fdbRX        bool
@@ -85,6 +84,10 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 	}
 	if !m.initialized {
 		m.resourceFailure(out, 4)
+		return nil
+	}
+	if op == 0x92f && in[16] == 4 && m.remoteRootPending {
+		m.resourceFailure(out, 6)
 		return nil
 	}
 	if op == 0x92f && len(in) >= 32 && in[28]&0x80 != 0 {
@@ -453,7 +456,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				entry.kind = dest[0]
 				entry.destination = binary.BigEndian.Uint32(dest[:4]) & 0xffffff
 				if foreign {
-					entry.destinationOwner, entry.destinationEpoch = owner, m.remoteDestinationEpoch(entry.destination)
+					entry.destinationOwner, entry.destinationEpoch = owner, m.remoteDestinationEpoch(entry.destination, owner)
 				}
 				switch entry.kind {
 				case 0:
@@ -587,12 +590,12 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 				return nil, match, flowInvalid, invalid("flow table missing or retired")
 			}
 			if ft.lagDemux {
-				if !m.multiportVportLag || !m.remoteUplinkAvailable(m.multiportOwner) {
+				if !m.multiportVportLag || !m.multiportState.Active() {
 					return nil, match, flowInvalid, invalid("vport LAG inactive")
 				}
 				owner := uint16(get(match[64:128], "fte_match_set_misc", "source_eswitch_owner_vhca_id"))
-				if owner == m.multiportOwner {
-					return &flowEntry{destination: managerVport, destinationOwner: owner, destinationEpoch: m.remoteDestinationEpoch(managerVport), action: 4}, match, flowHit, nil
+				if m.remoteUplinkAvailable(owner) {
+					return &flowEntry{destination: managerVport, destinationOwner: owner, destinationEpoch: m.remoteDestinationEpoch(managerVport, owner), action: 4}, match, flowHit, nil
 				}
 				if owner != 0 && owner != uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id")) {
 					return nil, match, flowInvalid, invalid("foreign LAG source")

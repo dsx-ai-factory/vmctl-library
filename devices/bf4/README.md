@@ -100,3 +100,8 @@ Capture is off by default. Each model retains the latest 1,024 submissions;
 complete valid STC command; GTA is 128 bytes), with oversized rejected inputs
 marked `raw_truncated`. Snapshot copies are collected on the device event loop
 and served through the existing loopback state endpoint.
+
+For ARP register diagnostics, `steering_trace: "100.105.0.215,100.105.0.214,arp"`
+records requests and replies between those endpoints in either direction. The
+latest eight evaluations include the ARP opcode, packet prefix, and A/B/C0–C7
+registers. It requires the existing opt-in `state_dump` and `profiling` settings.

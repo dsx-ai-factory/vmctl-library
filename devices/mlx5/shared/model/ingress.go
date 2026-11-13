@@ -8,7 +8,7 @@ import "encoding/binary"
 func (m *Model) flowVport(in []byte) (uint16, bool) {
 	if in[16] == 2 {
 		port, valid := m.eswContextVport(in)
-		return port, valid && m.eswitchManager && !m.connectX9 && m.sf == nil && port != uplinkVport
+		return port, valid && m.eswitchManager && (!m.connectX9 || m.multiportFDB != nil) && m.sf == nil && port != uplinkVport
 	}
 	if in[16] == 3 {
 		return m.eswContextVport(in)
