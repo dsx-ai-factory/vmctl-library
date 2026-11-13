@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Require observed injections, not just an enabled configuration flag."""
 import pathlib,re,sys
 root=pathlib.Path(sys.argv[1])

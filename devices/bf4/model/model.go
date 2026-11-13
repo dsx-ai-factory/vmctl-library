@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Package model selects the device profile of the shared mlx5 model.
 package model
 

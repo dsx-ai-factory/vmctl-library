@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package peerpacket encodes mlx5 Ethernet messages without SDK or DMA ownership.
 // Callers must authenticate peer membership independently of the wire function.

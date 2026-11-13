@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package dpa
 
 // PCCSlot retains one public probe configuration. Presence is distinct from a

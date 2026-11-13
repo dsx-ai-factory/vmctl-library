@@ -37,8 +37,9 @@ profiles, the staged helper files, the Scout package and its maintainer
 scripts, and the pre-start script. A host boots it and is discovered by NICo
 as a physical machine would be.
 
-The lab changes only the postinstall, through a checked-in patch,
-`boot-artifacts/scout-postinst.patch`. NVIDIA's GPU driver, DCGM, fabric
+The lab changes only the postinstall, through the MIT-authored transformation
+`boot-artifacts/prepare-scout.py`, which verifies the upstream file checksum
+before applying the lab additions. NVIDIA's GPU driver, DCGM, fabric
 manager and IMEX need physical GPUs. In their place the image carries the
 [simulated GB200 GPU's](../../devices/nvidia_gpu/) guest stack: its stub
 `nvidia` driver, Mokka's mock NVML, and NVIDIA's unmodified `nvidia-smi`. A

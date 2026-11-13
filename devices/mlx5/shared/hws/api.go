@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package hws implements mlx5 hardware-steering descriptor, selector, hash and
 // packet-action mechanisms. It owns no firmware resources, capability policy,

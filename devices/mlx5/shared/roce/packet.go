@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Package roce encodes the bounded IPv4 RoCEv2 RC, CNP and UD wire formats.
 package roce
 

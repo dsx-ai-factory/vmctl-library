@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 import pathlib,re,sys,struct,hashlib
 log=pathlib.Path(sys.argv[1]).read_text(); buffer=pathlib.Path(sys.argv[2]).read_bytes(); size=int(sys.argv[3]); source=pathlib.Path(sys.argv[4]).read_bytes()
 m=re.search(r'allocated mmap buffer of size (\d+) at (0x[0-9a-f]+)',log)

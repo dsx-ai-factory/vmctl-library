@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package functionpeer binds functioncontrol to authorized native attachments.
 // All methods run on the PCI frontend event thread. There are no DMA pointers

@@ -72,8 +72,8 @@ install -m 0644 /tmp/nico-local-scout-dhcp.network \
   /usr/share/nico-local/boot-artifacts/scout-dhcp.network
 install -m 0755 /tmp/nico-local-scout-loader-postinst \
   /usr/share/nico-local/boot-artifacts/scout-loader-postinst.chroot
-install -m 0644 /tmp/nico-local-scout-postinst.patch \
-  /usr/share/nico-local/boot-artifacts/scout-postinst.patch
+install -m 0644 /tmp/nico-local-prepare-scout.py \
+  /usr/share/nico-local/boot-artifacts/prepare-scout.py
 # The simulated GB200 GPU device's guest sources, for Scout.
 rm -rf /usr/share/nico-local/nvidia-gpu
 cp -a /tmp/nvidia-gpu /usr/share/nico-local/nvidia-gpu

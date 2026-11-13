@@ -136,8 +136,8 @@ build {
   }
 
   provisioner "file" {
-    source      = "boot-artifacts/scout-postinst.patch"
-    destination = "/tmp/nico-local-scout-postinst.patch"
+    source      = "boot-artifacts/prepare-scout.py"
+    destination = "/tmp/nico-local-prepare-scout.py"
   }
 
   provisioner "file" {

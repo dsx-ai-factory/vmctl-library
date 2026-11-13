@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package multiport implements the firmware command state for a shared e-switch.
 // Command layouts follow public Linux include/linux/mlx5/mlx5_ifc.h.

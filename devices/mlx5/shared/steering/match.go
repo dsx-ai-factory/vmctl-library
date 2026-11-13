@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Package steering implements matching primitives without owning flow tables,
 // capabilities, packet buffers or device resources. Callers validate firmware
 // layouts and retain responsibility for rule ownership and destination lifetime.

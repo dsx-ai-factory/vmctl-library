@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Package pcccontrol transports PPCC between authenticated card functions.
 // The native adapter supplies membership and queued, nonblocking delivery.
 package pcccontrol

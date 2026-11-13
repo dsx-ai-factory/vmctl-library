@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package mpesw implements the bounded multiport-eswitch LAG command lifecycle.
 // The wire layouts are mlx5_ifc_{create,query,destroy}_lag from Linux v7.0.
