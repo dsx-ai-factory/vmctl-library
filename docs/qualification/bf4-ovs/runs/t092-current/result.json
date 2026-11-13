@@ -1,0 +1,27 @@
+{
+  "fixturePreflightPassed": true,
+  "fixtureBaselineRevision": "representors-mkey-headroom-1",
+  "fixturePostHealthy": true,
+  "fixtureProfileRevision": "source-ct-1",
+  "ctProfileSize": 0,
+  "name": "test-ovs-dpdk-meter-two-esw.sh",
+  "status": "pass",
+  "acceptance": "pass",
+  "exitCode": 0,
+  "seconds": 72.4,
+  "resetExitCodes": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "observedOffload": {
+    "docaFlows": 6,
+    "positiveCounterFlows": 6
+  },
+  "errors": [],
+  "positiveRateSamples": [],
+  "deviceLibrary": "/home/vm/suite-state/device-packages/3ae3905df3cf6a32c21f449136931277ac15fa6146e2b41d5ea860751e4b3468/device.so",
+  "dpuCpus": 4,
+  "originalAssertionsPreserved": true
+}
