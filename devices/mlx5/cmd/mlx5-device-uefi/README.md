@@ -55,15 +55,15 @@ To verify the source transformation before building a ROM, run
 This reproduces the upstream failure, verifies the prepared driver and rejects
 unexpected or already-prepared sources.
 
-An additional patch preserves the upper 32 bits of the normal driver's command
+The same transformation preserves the upper 32 bits of the normal driver's command
 queue DMA address. The pinned source writes zero to that register, so firmware
 allocations above 4 GiB cannot initialize the NIC. `test-command-address.py`
 compiles the actual queue setup function and checks addresses below and above
-that boundary. Another patch applies big-endian conversions when updating the
+that boundary. It also applies big-endian conversions when updating the
 normal driver's checksum flags and QP limit; `test-capability-byteorder.py`
 checks the actual setter and verifies that unrelated capability bits survive.
-The final patch registers BF4 PCI ID `15b3:a2df` with the same driver.
-All patch hashes are recorded in the generated provenance.
+It registers BF4 PCI ID `15b3:a2df` with the same driver.
+The transformation hash is recorded in the generated provenance.
 
 The ROM build runs `test-driver-dispatch.py` with the host C compiler before
 cross-compiling. It compiles the actual iPXE probe/remove dispatch with mocked

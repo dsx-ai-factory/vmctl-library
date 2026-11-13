@@ -18,17 +18,12 @@ fi
 printf '%s  %s\n' "$archive_sha" "$work/ipxe.tar.gz" | sha256sum --check --status
 driver_transform="$directory/prepare-driver.py"
 transform_sha=$(sha256sum "$driver_transform" | cut -d ' ' -f 1)
-driver_patches=("$directory"/patches/*.patch)
-patch_sha=$(cat "${driver_patches[@]}" | sha256sum | cut -d ' ' -f 1)
-source_dir="$work/ipxe-$revision-$transform_sha-$patch_sha"
+source_dir="$work/ipxe-$revision-$transform_sha"
 if [[ ! -d "$source_dir" ]]; then
     staging=$(mktemp -d "$work/.ipxe-prepared.XXXXXX")
     trap 'rm -rf -- "$staging"' EXIT
     tar -xzf "$work/ipxe.tar.gz" --strip-components=1 -C "$staging"
     python3 "$driver_transform" "$staging/src/drivers/infiniband/golan.c"
-    for driver_patch in "${driver_patches[@]}"; do
-        patch --batch --forward -p1 -d "$staging" < "$driver_patch"
-    done
     mv "$staging" "$source_dir"
     trap - EXIT
 fi
@@ -42,17 +37,15 @@ make -C "$source_dir/src" -j "${IPXE_JOBS:-2}" \
     CONFIG=qemu DEBUG="${IPXE_DEBUG:-}" VERSION="mlx5-rom-${revision:0:12}"
 install -m 0644 "$source_dir/src/bin-arm64-efi/${pci_id}.efirom" "$rom_directory/${pci_id}.efirom"
 install -m 0644 "$source_dir/COPYING" "$rom_directory/COPYING.ipxe"
-python3 - "$rom_directory" "$url" "$revision" "$archive_sha" "${IPXE_DEBUG:-}" "$directory/patches" "$pci_id" "$transform_sha" <<'PY'
+python3 - "$rom_directory" "$url" "$revision" "$archive_sha" "${IPXE_DEBUG:-}" "$pci_id" "$transform_sha" <<'PY'
 import hashlib, json, pathlib, sys
 root = pathlib.Path(sys.argv[1])
-data = (root / (sys.argv[7] + '.efirom')).read_bytes()
+data = (root / (sys.argv[6] + '.efirom')).read_bytes()
 (root / 'SOURCE.json').write_text(json.dumps(dict(
     project='iPXE', source_url=sys.argv[2], revision=sys.argv[3],
     archive_sha256=sys.argv[4], debug=sys.argv[5],
-    transforms=[dict(name='prepare-driver.py', sha256=sys.argv[8])],
-    patches=[dict(name=p.name, sha256=hashlib.sha256(p.read_bytes()).hexdigest())
-             for p in sorted(pathlib.Path(sys.argv[6]).glob('*.patch'))],
-    target='bin-arm64-efi/' + sys.argv[7] + '.efirom', config='qemu',
+    transforms=[dict(name='prepare-driver.py', sha256=sys.argv[7])],
+    target='bin-arm64-efi/' + sys.argv[6] + '.efirom', config='qemu',
     rom_sha256=hashlib.sha256(data).hexdigest(),
     rom_bytes=len(data)), indent=2) + '\n')
 PY
