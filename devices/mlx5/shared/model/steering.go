@@ -598,9 +598,18 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 	for range 64 {
 		if packet != nil && packet.budget != nil {
 			if *packet.budget == 0 {
+				if packet.replication != nil {
+					packet.replication.visitsLeft = 0
+				}
 				return nil, match, flowInvalid, invalid("packet traversal budget exhausted")
 			}
 			*packet.budget--
+		}
+		if packet != nil && packet.replication != nil {
+			if packet.replication.visitsLeft == 0 {
+				return nil, match, flowInvalid, invalid("packet replication work budget exhausted")
+			}
+			packet.replication.visitsLeft--
 		}
 		var hit *flowEntry
 		var hashValid bool
@@ -827,6 +836,9 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			continue
 		}
 		return hit, match, flowHit, nil
+	}
+	if packet != nil && packet.replication != nil {
+		packet.replication.visitsLeft = 0
 	}
 	return nil, match, flowInvalid, invalid("flow traversal hop limit exceeded")
 }

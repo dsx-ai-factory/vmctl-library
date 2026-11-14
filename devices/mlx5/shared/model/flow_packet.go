@@ -18,7 +18,7 @@ type flowPacket struct {
 	egressHandled bool // Manager ACL has already run for this terminal delivery.
 	tagSet        bool
 	fdbRX         bool // Current FDB lookup direction after explicit RX jump; copied by fanout.
-	budget        *int // Shared table-visit bound for FDB replication.
+	budget        *int // Remaining hops on this path, including its common prefix.
 	flowTag       uint32
 	registerB     uint32
 	registerA     uint32
@@ -26,4 +26,12 @@ type flowPacket struct {
 	owned         bool
 	parsed        bool
 	etherTypeAt   int
+	replication   *replicationBudget
+}
+
+// A flat hardware destination list has at most16 paths. Nested lists also
+// share these work/branch bounds; they never reset the packet's path limit.
+type replicationBudget struct {
+	visitsLeft   int
+	branchesLeft int
 }

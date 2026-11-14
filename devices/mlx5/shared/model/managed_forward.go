@@ -160,8 +160,9 @@ func (m *Model) forwardManagedHops(source uint16, sqn uint32, frame []byte, meta
 	m.forwardManagedTable(m.fdbRoot, match, &packet, hops)
 }
 
-// Each replica keeps its own action context and shares one packet traversal
-// budget. Common actions execute once before replication; branch actions/counters
+// Each replica keeps its own action context and remaining path-hop allowance.
+// A separate shared budget bounds aggregate replication work. Common actions
+// execute once before replication; branch actions/counters
 // execute independently, with one synchronous transaction per branch.
 func (m *Model) forwardManagedTable(table uint32, match [512]byte, packet *flowPacket, hops byte) {
 	evaluation := flowEvaluation{octets: uint64(len(packet.frame)), now: time.Now()}
@@ -181,12 +182,23 @@ func (m *Model) forwardManagedTable(table uint32, match [512]byte, packet *flowP
 func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flowPacket, hops byte) {
 	packet.traceHit("dispatch", 0, match, hit)
 	if len(hit.branches) != 0 {
+		if packet.replication == nil {
+			packet.replication = &replicationBudget{visitsLeft: 16 * 64, branchesLeft: 64}
+		}
+		work := packet.replication
 		for _, table := range hit.branches {
-			if packet.budget != nil && *packet.budget == 0 {
+			if work.visitsLeft == 0 || work.branchesLeft == 0 || packet.budget != nil && *packet.budget == 0 {
+				work.visitsLeft = 0
 				m.stats.Add(statistics.SwitchNoMatch, 1)
 				return
 			}
+			remaining := 64
+			if packet.budget != nil {
+				remaining = *packet.budget
+			}
+			work.branchesLeft--
 			child := *packet
+			child.budget = &remaining
 			child.owned = false // A structural edit must not alter another replica's input.
 			m.forwardManagedTable(table, match, &child, hops)
 		}
