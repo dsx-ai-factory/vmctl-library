@@ -42,9 +42,9 @@ func TestCapturedVXLANInnerProtocolSelector(t *testing.T) {
 			}
 		}
 	}
-	// Support is limited to the captured protocol byte. Neighboring unsupported
+	// Neighboring unsupported
 	// parser selections must retain their diagnostics.
-	for _, src := range []byte{78, 80} {
+	for _, src := range []byte{76, 80} {
 		var bad [128]byte
 		bad[51], bad[127] = src, 0xff
 		var match [512]byte
