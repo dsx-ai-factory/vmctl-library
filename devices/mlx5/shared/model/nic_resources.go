@@ -158,7 +158,7 @@ func (m *Model) cqCommand(op uint16, in, out []byte) {
 				return
 			}
 			for _, qp := range m.rdmaQPs {
-				if qp.dpaOwner != 0 && (qp.dpaSendCQ == id || qp.dpaReceiveCQ == id) {
+				if (qp.dpaOwner != 0 && (qp.dpaSendCQ == id || qp.dpaReceiveCQ == id)) || (qp.ud != nil && (qpGet(qp.context[:], 0x3e8, 24) == uint64(id) || qpGet(qp.context[:], 0x4e8, 24) == uint64(id))) {
 					m.resourceFailure(out, 6)
 					return
 				}

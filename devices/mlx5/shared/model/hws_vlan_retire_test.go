@@ -8,46 +8,62 @@ import (
 	"testing"
 )
 
-func TestHWSLiveVLANRemovalRetirement(t *testing.T) {
+func TestHWSLiveInlineVLANInsertRetirement(t *testing.T) {
 	m, mem, link, sqn, rtc, table := gtaFixture(t)
-	stc := binary.BigEndian.Uint32(m.hwsLeaves[resourceKey{hwsRTC, rtc}].context[32:36])
-	pop := stcModify(0, stc, 2, 8, 5, 0x70020002)
-	mustCommand(t, m, 0xa01, pop)
-	plain := ethernetFrame()
-	tagged := append(bytes.Clone(plain[:12]), 0x81, 0, 0, 5)
-	tagged = append(tagged, plain[12:]...)
-	postGTA(t, m, mem, sqn, gtaWQE(sqn, rtc, 0, false, tagged))
-	root := make([]byte, 64)
-	root[16] = 4
-	binary.BigEndian.PutUint32(root[20:], table)
-	mustCommand(t, m, 0x92f, root)
-	forward := func(want int) {
+	post := func(w []byte) {
 		t.Helper()
-		if _, err := m.forwardHWSForTest(hostVport, tagged); err != nil {
+		cq := get32(m.objects[resourceKey{0x904, sqn}].context, "sqc", "cqn")
+		binary.BigEndian.PutUint32(mem.data[0x30000:], m.cqs[cq].producer)
+		postGTA(t, m, mem, sqn, w)
+	}
+	stc := binary.BigEndian.Uint32(m.hwsLeaves[resourceKey{hwsRTC, rtc}].context[32:36])
+	insert := stcModify(0, stc, 3, 0x0b, 6, 0x44000602)
+	mustCommand(t, m, 0xa01, insert)
+	counter := mustCommand(t, m, 0x939, make([]byte, 16))
+	mustCommand(t, m, 0xa01, stcModify(0, stc, 0, 0x14, 0, counter))
+	frame := patternUDP(t)
+	want := append(bytes.Clone(frame[:12]), 0x81, 0, 0, 7)
+	want = append(want, frame[12:]...)
+	install := func(index uint16) {
+		w := gtaWQE(sqn, rtc, index, false, frame)
+		binary.BigEndian.PutUint32(w[20:], 3<<29)
+		clear(w[36:40])
+		binary.BigEndian.PutUint32(w[92:], 0x81000007)
+		post(w)
+	}
+	install(0)
+	gtaRoot(t, m, table)
+	forward := func(n int) {
+		t.Helper()
+		if _, err := m.forwardHWSForTest(hostVport, frame); err != nil {
 			t.Fatal(err)
 		}
-		if len(link.tx) != want {
-			t.Fatalf("packets%d want%d", len(link.tx), want)
+		if len(link.tx) != n {
+			t.Fatalf("sent%d want%d", len(link.tx), n)
 		}
 	}
 	forward(1)
-	if !bytes.Equal(link.tx[0], plain) {
-		t.Fatal("VLAN action did not execute before retirement")
+	if !bytes.Equal(link.tx[0], want) {
+		t.Fatal("VLAN insertion bytes")
 	}
-	// Captured vendor cleanup replaces live REMOVE_WORDS/DW5 by DROP/DW3.
-	mustCommand(t, m, 0xa01, stcModify(0, stc, 2, 0x83, 3, 0))
+	mustCommand(t, m, 0xa01, stcModify(0, stc, 3, 0x83, 3, 0))
 	forward(1)
-	// Updates to another shared terminal must not revive a retired edit.
+	if m.flowCounters[counter].packets != 2 {
+		t.Fatal("retired rule lost counter")
+	}
+	// A terminal slot can be restored independently, but cannot revive a
+	// retired packet edit. Its inline slot remains pinned by the stale rule.
 	mustCommand(t, m, 0xa01, stcModify(0, stc, 1, 0x83, 3, 0))
 	mustCommand(t, m, 0xa01, stcModify(0, stc, 1, 0x86, 3, 0))
 	forward(1)
-	ownerStatus(t, m, 0xa01, pop, 16, 6)
-	// Once the old rule is removed, the slot is free for ordinary reuse.
-	postGTA(t, m, mem, sqn, gtaWQE(sqn, rtc, 2, true, tagged))
-	mustCommand(t, m, 0xa01, pop)
-	postGTA(t, m, mem, sqn, gtaWQE(sqn, rtc, 4, false, tagged))
+	ownerStatus(t, m, 0xa01, insert, 16, 6)
+	post(gtaWQE(sqn, rtc, 2, true, frame))
+	mustCommand(t, m, 0xa01, insert)
+	install(4)
 	forward(2)
-	if !bytes.Equal(link.tx[1], plain) {
-		t.Fatal("reused VLAN action did not execute")
+	if !bytes.Equal(link.tx[1], want) {
+		t.Fatal("safe VLAN insertion reuse")
 	}
+	post(gtaWQE(sqn, rtc, 6, true, frame))
+	mustCommand(t, m, 0xa01, stcModify(0, stc, 3, 0, 6, 0))
 }

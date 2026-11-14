@@ -186,7 +186,7 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 			packet.replication = &replicationBudget{visitsLeft: 16 * 64, branchesLeft: 64}
 		}
 		work := packet.replication
-		for _, table := range hit.branches {
+		for i, table := range hit.branches {
 			if work.visitsLeft == 0 || work.branchesLeft == 0 || packet.budget != nil && *packet.budget == 0 {
 				work.visitsLeft = 0
 				m.stats.Add(statistics.SwitchNoMatch, 1)
@@ -198,6 +198,10 @@ func (m *Model) deliverManagedFlow(hit *flowEntry, match [512]byte, packet *flow
 			}
 			work.branchesLeft--
 			child := *packet
+			// Firmware FDB replication runs nonfinal destinations in RX and
+			// the final destination in TX, independently of packet source.
+			child.fdbRX = i < len(hit.branches)-1
+			child.fdbTX = !child.fdbRX
 			child.budget = &remaining
 			child.owned = false // A structural edit must not alter another replica's input.
 			m.forwardManagedTable(table, match, &child, hops)

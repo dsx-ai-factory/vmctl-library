@@ -206,7 +206,7 @@ func (m *Model) general2Caps() [256]byte {
 		// Owned priority queues and PCC_CONFIG option52 implement this path.
 		caps[0x2e] |= 0x80
 	}
-	caps[20] = maxHeaderInsertSize // Bounded VXLAN/plain Geneve/tagged headers or one Geneve TLV.
+	caps[20] = maxHeaderInsertSize // Bounded IPv4/IPv6 VXLAN, IPv4 Geneve/tagged headers or one Geneve TLV.
 	set(caps[:], "cmd_hca_cap_2", "flow_counter_bulk_log_max_alloc", flowCounterMaxLog)
 	return caps
 }

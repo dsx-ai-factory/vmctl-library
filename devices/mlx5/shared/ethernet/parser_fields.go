@@ -7,6 +7,9 @@ import wire "github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
 
 // Resolve fixed parser fields once; packet processing does not hash field names.
 var (
+	parserMiscGreProtocol          = wire.Lookup("fte_match_set_misc", "gre_protocol")
+	parserMiscGreKPresent          = wire.Lookup("fte_match_set_misc", "gre_k_present")
+	parserMiscGreKey               = wire.Lookup("fte_match_set_misc", "gre_key")
 	parserL2CvlanTag               = wire.Lookup("fte_match_set_lyr_2_4", "cvlan_tag")
 	parserL2Dmac150                = wire.Lookup("fte_match_set_lyr_2_4", "dmac_15_0")
 	parserL2Dmac4716               = wire.Lookup("fte_match_set_lyr_2_4", "dmac_47_16")

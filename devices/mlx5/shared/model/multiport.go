@@ -248,7 +248,7 @@ func (m *Model) transmitMultiportDestination(owner uint16, port uint32, match [5
 	if !ok || !m.remotePortNumberValid(port) || hops >= multiport.MaxHops {
 		return device.SendInvalid
 	}
-	p := multiport.Packet{Kind: multiport.ManagerPacket, Hops: hops + 1, FlowTag: packet.flowTag, RegisterA: packet.registerA, RegisterB: packet.registerB, TagSet: packet.tagSet, FDBRX: packet.fdbRX, Frame: packet.frame}
+	p := multiport.Packet{Kind: multiport.ManagerPacket, Hops: hops + 1, FlowTag: packet.flowTag, RegisterA: packet.registerA, RegisterB: packet.registerB, TagSet: packet.tagSet, FDBRX: packet.fdbRX, FDBTX: packet.fdbTX, Frame: packet.frame}
 	if port != managerVport {
 		p.Kind = multiport.VportPacket
 		p.Destination = uint16(port)
@@ -273,7 +273,7 @@ func (m *Model) receiveMultiportPacketFrom(owner uint16, p multiport.Packet) {
 	match := packetMatch(p.Frame)
 	copy(match[64:128], p.Misc[:])
 	copy(match[208:240], p.Metadata[:])
-	packet := flowPacket{frame: p.Frame, flowTag: p.FlowTag, registerA: p.RegisterA, registerB: p.RegisterB, tagSet: p.TagSet, fdbRX: p.FDBRX, egressHandled: true}
+	packet := flowPacket{frame: p.Frame, flowTag: p.FlowTag, registerA: p.RegisterA, registerB: p.RegisterB, tagSet: p.TagSet, fdbRX: p.FDBRX, fdbTX: p.FDBTX, egressHandled: true}
 	if p.Kind == multiport.FDBPacket {
 		if !m.peerRootPinnedFrom(peer, p.Table) || p.RootToken != peer.peerRootToken || !m.remoteUplinkAvailable(owner) {
 			m.stats.Add(statistics.SwitchUnavailable, 1)
@@ -385,7 +385,7 @@ func (m *Model) forwardRemoteRoot(match [512]byte, packet *flowPacket, hops byte
 		m.stats.Add(statistics.SwitchUnavailable, 1)
 		return
 	}
-	p := multiport.Packet{Kind: multiport.FDBPacket, Hops: hops + 1, Table: m.remoteRoot, RootToken: m.remoteRootToken, FlowTag: packet.flowTag, RegisterA: packet.registerA, RegisterB: packet.registerB, TagSet: packet.tagSet, FDBRX: packet.fdbRX, Frame: packet.frame}
+	p := multiport.Packet{Kind: multiport.FDBPacket, Hops: hops + 1, Table: m.remoteRoot, RootToken: m.remoteRootToken, FlowTag: packet.flowTag, RegisterA: packet.registerA, RegisterB: packet.registerB, TagSet: packet.tagSet, FDBRX: packet.fdbRX, FDBTX: packet.fdbTX, Frame: packet.frame}
 	copy(p.Misc[:], match[64:128])
 	copy(p.Metadata[:], match[208:240])
 	if link.TransmitPacket(p) != device.SendQueued {

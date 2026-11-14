@@ -143,12 +143,14 @@ func (m *Model) prepareRDMA(id uint32, q *rdmaQP) (*rdmaSend, error) {
 		return s, nil
 	}
 	source := m.roceAddresses[sourceIndex]
-	p := roce.Packet{QPN: uint32(qpGet(q.context[:], 0xa8, 24)), Address: address, Key: key, Length: uint32(len(data)), AckRequest: true}
+	p := roce.Packet{Version1: roceAddressVersion1(source), QPN: uint32(qpGet(q.context[:], 0xa8, 24)), Address: address, Key: key, Length: uint32(len(data)), AckRequest: true}
 	p.DSCP, p.ECN = rdmaTrafficClass(q)
 	p.SourcePort = uint16(qpGet(q.context[:], 0x1d0, 16))
 	copy(p.SourceMAC[:], m.port.mac[:])
 	copy(p.DestinationMAC[:], q.context[62:68])
 	copy(p.SourceIP[:], source[12:16])
+	copy(p.SourceGID[:], source[:16])
+	copy(p.DestinationGID[:], q.context[40:56])
 	copy(p.DestinationIP[:], q.context[52:56])
 	// A send owns its complete wire image until ACK/retry retirement. Allocate
 	// one backing buffer for all segments rather than one buffer per packet;
@@ -156,7 +158,7 @@ func (m *Model) prepareRDMA(id uint32, q *rdmaQP) (*rdmaSend, error) {
 	frameCount := max(1, (len(data)+int(chunk)-1)/int(chunk))
 	s.frames = make([][]byte, 0, frameCount)
 	// Bound each frame by Ethernet, IPv4, UDP, BTH, RETH, padding and ICRC.
-	const writeOverhead = 14 + 20 + 8 + 12 + 16 + 3 + 4
+	const writeOverhead = 14 + 40 + 12 + 16 + 3 + 4
 	wire := make([]byte, 0, len(data)+frameCount*writeOverhead)
 	for offset := 0; offset < len(data) || offset == 0; {
 		n := min(int(chunk), len(data)-offset)
@@ -242,6 +244,14 @@ func (m *Model) pumpRDMAAt(now time.Time) error {
 		waiting = waiting || binding.probes.Pending() != 0
 	}
 	for id, q := range m.rdmaQPs {
+		if q.ud != nil {
+			busy, err := m.pumpUD(id, q)
+			if err != nil {
+				return err
+			}
+			waiting = waiting || busy
+			continue
+		}
 		if q.dpaOwner != 0 && q.hostRingUMEM != 0 && q.localPeer == id && q.state == 3 && !q.retired {
 			if err := m.pumpHostCopy(id, q); err != nil {
 				if err == queue.ErrReceive {
@@ -430,6 +440,14 @@ func (m *Model) receiveRDMAAt(frame []byte, now time.Time) error {
 	// UD management traffic needs separate PCC dispatch and must never enter
 	// an RC QP merely because its destination QPN matches.
 	if p.Opcode == roce.UDSendOnly {
+		if p.DestinationMAC == m.port.mac {
+			if q := m.rdmaQPs[p.QPN]; q != nil && q.ud != nil {
+				return m.receiveUD(q, p, frame)
+			}
+		}
+		if p.Version1 {
+			return nil
+		} // Public PCC probe management is IPv4/UDP only.
 		return m.receivePCCProbe(p, now)
 	}
 	if p.DestinationMAC != m.port.mac {
@@ -443,7 +461,15 @@ func (m *Model) receiveRDMAAt(frame []byte, now time.Time) error {
 	if !allZero(q.context[62:68]) && !bytes.Equal(p.SourceMAC[:], q.context[62:68]) {
 		return nil
 	}
-	if !allZero(q.context[52:56]) && !bytes.Equal(p.SourceIP[:], q.context[52:56]) {
+	sourceIndex := int(q.context[33])
+	if p.Version1 {
+		if sourceIndex >= len(m.roceAddresses) || !roceAddressVersion1(m.roceAddresses[sourceIndex]) || p.DestinationGID != [16]byte(m.roceAddresses[sourceIndex][:16]) || !bytes.Equal(p.SourceGID[:], q.context[40:56]) {
+			return nil
+		}
+	} else if sourceIndex < len(m.roceAddresses) && roceAddressVersion1(m.roceAddresses[sourceIndex]) {
+		return nil
+	}
+	if !p.Version1 && !allZero(q.context[52:56]) && !bytes.Equal(p.SourceIP[:], q.context[52:56]) {
 		return nil
 	}
 	if p.Opcode == roce.CNP {
@@ -531,7 +557,7 @@ func (m *Model) receiveRDMAAt(frame []byte, now time.Time) error {
 	if syndrome != 0x1f {
 		psn = q.window.Next
 	}
-	ack := roce.Packet{Opcode: roce.Ack, QPN: uint32(qpGet(q.context[:], 0xa8, 24)), PSN: psn, SourceMAC: p.DestinationMAC, DestinationMAC: p.SourceMAC, SourceIP: p.DestinationIP, DestinationIP: p.SourceIP, Syndrome: syndrome, MSN: q.msn}
+	ack := roce.Packet{Version1: p.Version1, SourceGID: p.DestinationGID, DestinationGID: p.SourceGID, Opcode: roce.Ack, QPN: uint32(qpGet(q.context[:], 0xa8, 24)), PSN: psn, SourceMAC: p.DestinationMAC, DestinationMAC: p.SourceMAC, SourceIP: p.DestinationIP, DestinationIP: p.SourceIP, Syndrome: syndrome, MSN: q.msn}
 	b, err := roce.Encode(ack)
 	if err != nil {
 		return err

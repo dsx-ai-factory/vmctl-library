@@ -5,6 +5,7 @@ package model
 
 import (
 	"errors"
+	"math/rand/v2"
 
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
@@ -108,4 +109,17 @@ func (m *Model) selectTagFormat(def *hwsLeaf, match [512]byte, format byte) ([44
 		classified.Related = append(classified.Related, err)
 	}
 	return tag, converted
+}
+
+// Parser random metadata is independent of packet bytes. Initialize once per
+// packet context so chained lookups and replicated paths see the same value.
+func (p *flowPacket) prepareRandomNumber(match *[512]byte) {
+	if p == nil {
+		return
+	}
+	if !p.randomReady {
+		p.randomNumber = uint16(rand.Uint32())
+		p.randomReady = true
+	}
+	hws.SetRandomNumber(match, p.randomNumber)
 }

@@ -652,7 +652,9 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			if ft.rtc {
 				var next uint32
 				var err error
-				hit, next, hash, err = m.rtcMatchHashDirection(ft, match, packet != nil && packet.fdbRX)
+				lookupMatch := match
+				packet.prepareRandomNumber(&lookupMatch)
+				hit, next, hash, err = m.rtcMatchHashDirection(ft, lookupMatch, packet != nil && packet.fdbRX, packet != nil && packet.fdbTX)
 				if err != nil {
 					return nil, match, flowInvalid, fmt.Errorf("flow table=%d: %w", table, err)
 				}
@@ -819,6 +821,7 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 				return nil, match, flowInvalid, invalid("FDB RX action requires packet context")
 			}
 			packet.fdbRX = true
+			packet.fdbTX = false
 		}
 		packet.traceHit("after_actions", table, match, hit)
 		if hit.action&2 != 0 {

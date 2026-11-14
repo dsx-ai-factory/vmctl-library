@@ -10,7 +10,7 @@ import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
 )
 
-// DecapVXLAN removes one validated VXLAN or option-free Geneve tunnel and copies its declared
+// DecapVXLAN removes one bounded VXLAN, option-free Geneve or GREv0 tunnel and copies its declared
 // inner Ethernet frame. Invalid bounds/flags/fragmentation leave state intact.
 func (p *Packet) DecapVXLAN(reparse bool, match *[512]byte) bool {
 	if len(p.Frame) > p.MaxFrame || p.MaxFrame < 14 {
@@ -117,7 +117,10 @@ func (p *Packet) Refresh(match *[512]byte) bool {
 	parsed := packetMatch(p.Frame)
 	copy(match[:64], parsed[:64])
 	copy(match[128:192], parsed[128:192])
-	copy(match[400:408], parsed[400:408])
+	copy(match[400:412], parsed[400:412])
+	for _, f := range []wireField{parserMiscGreProtocol, parserMiscGreKPresent, parserMiscGreKey} {
+		setField(match[64:], f, getField(parsed[64:], f))
+	}
 	setField(match[64:], parserMiscVxlanVni, getField(parsed[64:], parserMiscVxlanVni))
 	for _, f := range parserRefreshMisc3 {
 		setField(match[256:], f, getField(parsed[256:], f))

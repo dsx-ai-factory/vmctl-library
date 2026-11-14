@@ -5,6 +5,9 @@ package hws
 
 // Resolve fixed parser fields once; packet processing does not hash field names.
 var (
+	parserMiscGreProtocol     = field("fte_match_set_misc", "gre_protocol")
+	parserMiscGreKPresent     = field("fte_match_set_misc", "gre_k_present")
+	parserMiscGreKey          = field("fte_match_set_misc", "gre_key")
 	parserL2FirstVid          = field("fte_match_set_lyr_2_4", "first_vid")
 	parserL2FirstCfi          = field("fte_match_set_lyr_2_4", "first_cfi")
 	parserL2FirstPrio         = field("fte_match_set_lyr_2_4", "first_prio")

@@ -29,6 +29,7 @@ func TestPCCResponderAdmissionAndReset(t *testing.T) {
 		t.Fatal("unconfigured IP responded", err)
 	}
 	copy(m.roceAddresses[0][12:16], path.DestinationIP[:])
+	m.roceAddresses[0][27] = 2
 	if err := m.receiveRDMAAt(frame, now); err != nil || m.pccResponder.Pending() != 1 {
 		t.Fatal("local request not queued", err)
 	}
