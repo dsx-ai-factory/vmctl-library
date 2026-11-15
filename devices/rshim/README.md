@@ -255,6 +255,16 @@ The 68 fixture regression tests, six report-helper regressions, and two launcher
 environment regressions passed on Linux ARM64 after these corrections, including
 the bridge regression and the two upgrade-input regressions.
 
+## Stack checkpoints
+
+Checkpoint support requires the vmctl checkpoint SDK (NVIDIA/vmctl#327).
+Freeze stops the transport worker and saves board registers, FIFO ordering,
+frontend state, and partial TMFIFO frames. Restore reconnects without resetting
+the board. The attachment retains its network handle across freeze/resume,
+including an unbound network. Capture refuses an active installation.
+Live network traffic is not guaranteed to survive a checkpoint.
+
+
 ## Current implementation
 
 - `model/`: bounded boot (512 words) and TMFIFO (256 words per direction)

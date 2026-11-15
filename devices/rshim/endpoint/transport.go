@@ -9,6 +9,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"sync/atomic"
 	"time"
 
 	"github.com/NVIDIA/vmctl/devices/rshim/model"
@@ -24,12 +25,23 @@ func failure(summary string, cause error) error {
 // Transport preserves Ethernet/control frames under backpressure. Serial
 // output retains the newest bounded backlog: an absent host reader must not
 // block QEMU's UART and thereby freeze the guest and its power-control monitor.
+// StreamState preserves framing across a stopped transport. Access it only
+// after Control has returned; its receive and send workers own disjoint fields.
+type StreamState struct {
+	Session   uint64
+	Decoder   tmfifo.Decoder
+	Pending   []uint64
+	Reconnect bool
+}
+
 type Transport struct {
-	Board   *model.Board
-	Network device.PacketNetwork
-	MAC     [6]byte
-	Warn    func(error)
-	FS      device.FileSystem
+	BootActive *atomic.Bool
+	State      *StreamState
+	Board      *model.Board
+	Network    device.PacketNetwork
+	MAC        [6]byte
+	Warn       func(error)
+	FS         device.FileSystem
 }
 
 func (t Transport) Run(ctx context.Context, console io.ReadWriteCloser, session uint64) (returnErr error) {
@@ -37,6 +49,12 @@ func (t Transport) Run(ctx context.Context, console io.ReadWriteCloser, session 
 }
 
 func (t Transport) run(ctx context.Context, console io.ReadWriteCloser, session uint64, installerLogs bool) (returnErr error) {
+	if t.State == nil {
+		t.State = &StreamState{}
+	}
+	if t.State.Session != session {
+		*t.State = StreamState{Session: session}
+	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	closed := make(chan error, 1)
@@ -113,7 +131,10 @@ func (t Transport) run(ctx context.Context, console io.ReadWriteCloser, session 
 }
 
 func (t Transport) receiveHost(ctx context.Context, console io.Writer, session uint64, frames chan<- tmfifo.Frame) error {
-	var decoder tmfifo.Decoder
+	if t.State == nil {
+		t.State = &StreamState{}
+	}
+	decoder := &t.State.Decoder
 	tick := time.NewTicker(time.Millisecond)
 	defer tick.Stop()
 	var word [1]uint64
@@ -207,18 +228,17 @@ func (t Transport) sendHost(ctx context.Context, session uint64, frames <-chan t
 	if t.Network != nil {
 		networkErrors = t.Network.Errors()
 	}
-	send := func(frame tmfifo.Frame) error {
-		words, err := tmfifo.Encode(frame)
-		if err != nil {
-			return err
-		}
-		for len(words) > 0 {
-			n, err := t.Board.SendDPU(session, words)
-			words = words[n:]
+	if t.State == nil {
+		t.State = &StreamState{}
+	}
+	drain := func() error {
+		for len(t.State.Pending) > 0 {
+			n, err := t.Board.SendDPU(session, t.State.Pending)
+			t.State.Pending = t.State.Pending[n:]
 			if err != nil && !errors.Is(err, model.ErrFull) {
 				return err
 			}
-			if len(words) > 0 {
+			if len(t.State.Pending) > 0 {
 				select {
 				case <-tick.C:
 				case <-ctx.Done():
@@ -227,6 +247,17 @@ func (t Transport) sendHost(ctx context.Context, session uint64, frames <-chan t
 			}
 		}
 		return nil
+	}
+	if err := drain(); err != nil {
+		return err
+	}
+	send := func(frame tmfifo.Frame) error {
+		words, err := tmfifo.Encode(frame)
+		if err != nil {
+			return err
+		}
+		t.State.Pending = words
+		return drain()
 	}
 	for {
 		select {

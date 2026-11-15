@@ -77,6 +77,10 @@ func setupClient(s *native.Setup, withControl bool) error {
 	var uplink device.PacketNetwork
 	var timing *eventTiming
 	var boot firmware.Boot
+	checkpoint := &nicCheckpoint{model: m, boot: &boot}
+	if err := s.Checkpoint(checkpoint); err != nil {
+		return err
+	}
 	if err := profilingLifecycle(s, func() error {
 		if withControl {
 			filesystem, err := s.VMD().FS()
@@ -178,6 +182,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 		var controlPeers, managementPeers device.Peers
 		if s.Port() == "dpu" {
 			authority = &firmware.Authority{BootParameters: &parameters}
+			checkpoint.authority = authority
 			authority.SetNotifier(notifier)
 			m.RegisterAccess = authorityRegisterAccess(authority)
 			authorityRouter, controlRouter, err = firmware.LocalAuthority(router, s.Peers(), notifier)
@@ -248,6 +253,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 		if err != nil {
 			return err
 		}
+		checkpoint.mailbox = mailbox
 		if err := s.BAR(control.BARSize, mailbox.Read, mailbox.Write); err != nil {
 			return err
 		}
@@ -269,6 +275,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 			}
 		}
 		gateway := management.NewGateway(managementPeers)
+		checkpoint.gateway = gateway
 		if s.Port() == "host" {
 			gateway.PrebootRead, gateway.PrebootWrite = m.ReadPreboot, m.WritePreboot
 		}
@@ -310,6 +317,16 @@ func setupClient(s *native.Setup, withControl bool) error {
 				functions.SetNotifier(function+1, notifier)
 			}
 		}
+		checkpoint.rebind = func() {
+			if c, ready := boot.Available(); ready {
+				applied = c
+				vpd = c.VPD()
+			}
+			m.RebindHostFunctions(router.HostFunctions())
+			for function, client := range hostClients {
+				m.SetHostFunctionLink(uint16(function), client)
+			}
+		}
 		reset = func() {
 			if uplink != nil {
 				uplink.Reset()
@@ -339,6 +356,9 @@ func setupClient(s *native.Setup, withControl bool) error {
 				}
 				child, err := m.NewVF(index, memory)
 				if err != nil {
+					return err
+				}
+				if err := vf.Checkpoint(child); err != nil {
 					return err
 				}
 				var client *packet.Client

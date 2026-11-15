@@ -15,6 +15,11 @@ import (
 
 func (t Transport) Control(ctx context.Context, chip device.ChipControl) (returnErr error) {
 	t.Board.EnableReset()
+	if t.State == nil {
+		t.State = &StreamState{}
+	}
+	reconnect := t.State.Reconnect
+	t.State.Reconnect = false
 	var stop context.CancelFunc
 	var ended <-chan error
 	var stopBoot context.CancelFunc
@@ -26,6 +31,9 @@ func (t Transport) Control(ctx context.Context, chip device.ChipControl) (return
 		stopBoot()
 		err := <-bootEnded
 		stopBoot, bootEnded = nil, nil
+		if t.BootActive != nil {
+			t.BootActive.Store(false)
+		}
 		if errors.Is(err, context.Canceled) || errors.Is(err, model.ErrStale) || errors.Is(err, model.ErrResetPending) {
 			return nil
 		}
@@ -68,6 +76,9 @@ func (t Transport) Control(ctx context.Context, chip device.ChipControl) (return
 			bootChip, canBoot := chip.(device.ChipBootController)
 			switch reset.BootMode {
 			case 0:
+				if t.BootActive != nil {
+					t.BootActive.Store(true)
+				}
 				if !canBoot || t.FS == nil {
 					err = failure("RShim boot-stream reset requires managed boot and storage", model.ErrUnsupported)
 				} else {
@@ -109,6 +120,12 @@ func (t Transport) Control(ctx context.Context, chip device.ChipControl) (return
 				return err
 			}
 			stateWarned = false
+			// The whole stack may have fresh daemon generations after restore. The
+			// first live observation rebinds the saved stream without a synthetic reset.
+			if reconnect && (state.Power == "on" || state.Power == "paused") {
+				previous = state
+				reconnect = false
+			}
 			if state.Generation != previous.Generation || state.Power == "off" {
 				if err := closeSession(); err != nil {
 					t.warn(err)
@@ -160,6 +177,9 @@ func (t Transport) Control(ctx context.Context, chip device.ChipControl) (return
 		case err := <-bootEnded:
 			stopBoot()
 			stopBoot, bootEnded = nil, nil
+			if t.BootActive != nil {
+				t.BootActive.Store(false)
+			}
 			if err != nil && !errors.Is(err, model.ErrStale) && !errors.Is(err, model.ErrResetPending) {
 				if d := diagnostic.Primary(err); d == nil || d.Code != diagnostic.CodeInvalidInput {
 					return err

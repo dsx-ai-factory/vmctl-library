@@ -25,6 +25,9 @@ type Boot struct {
 }
 
 func (b *Boot) Start(filesystem device.FileSystem, parameters control.BootParameters, port string, notifier device.Notifier) error {
+	if b.current.Load() != nil {
+		return nil
+	}
 	if b.done != nil {
 		return &diagnostic.Error{Code: diagnostic.CodeConflict, Summary: "mlx5 boot configuration is already loading"}
 	}
