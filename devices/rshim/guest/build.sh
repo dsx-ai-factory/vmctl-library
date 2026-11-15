@@ -31,7 +31,7 @@ printf '%s  %s\n' "$RSHIM_SOURCE_SHA256" "$archive" | sha256sum --check --status
 mkdir "$work/source"
 tar -xzf "$archive" --strip-components=1 -C "$work/source"
 cd "$work/source"
-patch --batch --forward --fuzz=0 -p1 < "$here/rshim-vmctl-dma.patch"
+python3 "$here/prepare-source.py" "$work/source"
 cp "$here/src/rshim_dma.c" "$here/src/rshim_dma.h" \
    "$here/src/rshim_dma_vfio.c" "$here/src/rshim_dma_vfio.h" src/
 bash bootstrap.sh

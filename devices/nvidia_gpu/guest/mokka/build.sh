@@ -4,10 +4,10 @@
 #
 # Builds the guest NVML stack into OUTPUT for this machine's architecture:
 #   OUTPUT/usr/bin/nvidia-smi                       NVIDIA's, unmodified
-#   OUTPUT/usr/lib/<multiarch>/libnvidia-ml.so.*    Mokka's mock NVML, patched
+#   OUTPUT/usr/lib/<multiarch>/libnvidia-ml.so.*    Mokka's mock NVML, unmodified
 #   OUTPUT/usr/share/nvml-mock/profiles/gb200.yaml  Mokka's GB200 tray profile
 # Downloads are verified against sources.env. Requires Go, gcc, make, curl,
-# patch and dpkg-deb.
+# and dpkg-deb.
 #
 #   build.sh OUTPUT
 set -euo pipefail
@@ -36,9 +36,6 @@ fetch() {
 fetch "$MOKKA_ARCHIVE_URL" "$work/mokka.tar.gz" "$MOKKA_ARCHIVE_SHA256"
 mkdir "$work/mokka"
 tar -C "$work/mokka" --strip-components=1 -xzf "$work/mokka.tar.gz"
-for p in "$here"/*.patch; do
-  patch -d "$work/mokka" -p1 --forward --quiet <"$p"
-done
 # Name the library after the driver version nvidia-smi and the profile report.
 lib_version=${NVIDIA_UTILS_VERSION%%-*}
 # go-nvml declares deprecated NVML calls that the mock still implements.

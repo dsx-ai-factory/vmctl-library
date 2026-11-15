@@ -7,15 +7,15 @@ SPDX-License-Identifier: MIT
 
 This directory is a self-contained build input for an optional virtual RShim
 transport. `build.sh` verifies the upstream archive identified by `source.env`,
-applies `rshim-vmctl-dma.patch`, adds `src/`, and builds the daemon with upstream
-Autotools. It installs only `rshim`; the owning image retains its `bfb-install`,
+runs `prepare-source.py` against checksum-pinned upstream files, adds `src/`,
+and builds the daemon with upstream Autotools. It installs only `rshim`; the owning image retains its `bfb-install`,
 service definitions, configuration and package notices. The upstream revision is
 `3635c268efac78e2d62e0e874fb8c9ef3f5bfc0d` (2.10.0), independent of the released
 2.7.3 package supplying the existing installer scripts.
 
 Stage this complete directory inside the image build context before cache
 lookup. On Ubuntu, the build needs `build-essential autoconf automake pkg-config
-libpci-dev libusb-1.0-0-dev libfuse3-dev curl ca-certificates patch`.
+libpci-dev libusb-1.0-0-dev libfuse3-dev curl ca-certificates python3`.
 
 ```sh
 bash guest/build.sh --prefix /usr/local --destdir /

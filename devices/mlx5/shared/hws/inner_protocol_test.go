@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package hws
 
 import (
@@ -42,8 +42,8 @@ func TestCapturedVXLANInnerProtocolSelector(t *testing.T) {
 			}
 		}
 	}
-	// Neighboring unsupported
-	// parser selections must retain their diagnostics.
+	// Protocol and TTL are supported. Other neighboring parser selections
+	// must retain their diagnostics.
 	for _, src := range []byte{76, 80} {
 		var bad [128]byte
 		bad[51], bad[127] = src, 0xff

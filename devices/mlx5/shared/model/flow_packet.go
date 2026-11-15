@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package model
 
@@ -14,11 +14,14 @@ type etherTypeEdit struct {
 // Each packet evaluation owns its first edited copy. Caller buffers and
 // other packets sharing a programmed rule are never changed in place.
 type flowPacket struct {
+	randomReady   bool
+	randomNumber  uint16
 	trace         *PacketSteeringTrace
 	egressHandled bool // Manager ACL has already run for this terminal delivery.
 	tagSet        bool
-	fdbRX         bool // Current FDB lookup direction after explicit RX jump; copied by fanout.
-	budget        *int // Shared table-visit bound for FDB replication.
+	fdbRX         bool // Explicit RX continuation, including nonfinal firmware replicas.
+	fdbTX         bool // Explicit TX continuation for the final firmware replica.
+	budget        *int // Remaining hops on this path, including its common prefix.
 	flowTag       uint32
 	registerB     uint32
 	registerA     uint32
@@ -26,4 +29,12 @@ type flowPacket struct {
 	owned         bool
 	parsed        bool
 	etherTypeAt   int
+	replication   *replicationBudget
+}
+
+// A flat hardware destination list has at most16 paths. Nested lists also
+// share these work/branch bounds; they never reset the packet's path limit.
+type replicationBudget struct {
+	visitsLeft   int
+	branchesLeft int
 }

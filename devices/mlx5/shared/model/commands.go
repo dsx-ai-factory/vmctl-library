@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package model
 
@@ -431,7 +431,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			copy(output[16:], caps[:])
 		case 4:
 			output[16+17] = 0x06 // IPv4 and IPv6
-			output[16+19] = 4    // RoCE v2
+			output[16+19] = 5    // Version encodings 0 (v1) and 2 (v2): capability bits 1 and 4.
 			binary.BigEndian.PutUint16(output[16+22:], 4791)
 			binary.BigEndian.PutUint16(output[16+30:], 128)
 		case 1:
@@ -697,7 +697,7 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 		}
 		if kind == 0x802 {
 			for _, qp := range m.rdmaQPs {
-				if qp.hostRingUMEM != 0 && qp.dpaUAR == id {
+				if (qp.hostRingUMEM != 0 && qp.dpaUAR == id) || (qp.ud != nil && qpGet(qp.context[:], 0x68, 24) == uint64(id)) {
 					m.resourceFailure(out, 6)
 					return
 				}
@@ -711,7 +711,7 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 		}
 		if kind == 0x800 {
 			for _, qp := range m.rdmaQPs {
-				if qp.dpaOwner != 0 && qpGet(qp.context[:], 0x28, 24) == uint64(id) {
+				if (qp.dpaOwner != 0 || qp.ud != nil) && qpGet(qp.context[:], 0x28, 24) == uint64(id) {
 					m.resourceFailure(out, 6)
 					return
 				}

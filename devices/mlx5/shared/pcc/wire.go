@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Package pcc connects the emulated adapters' probe transport and PCC runtime.
 package pcc
 

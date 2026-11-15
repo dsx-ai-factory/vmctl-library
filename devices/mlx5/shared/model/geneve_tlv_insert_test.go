@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package model
 
@@ -7,8 +7,8 @@ import "testing"
 
 func TestGeneveTLVAdvertisedBoundAndBinding(t *testing.T) {
 	m, _ := newTestModel(t)
-	if got := m.general2Caps()[20]; got != 58 {
-		t.Fatalf("insertion limit%d, want58", got)
+	if got := m.general2Caps()[20]; got != 70 {
+		t.Fatalf("insertion limit%d, want70", got)
 	}
 	base, ok := m.hwsArguments.Allocate(0)
 	if !ok {

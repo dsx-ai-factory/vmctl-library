@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package ethernet
 
@@ -26,20 +26,71 @@ func ValidRSSSelectors(ctx []byte) bool {
 
 func PacketMatch(frame []byte) [512]byte {
 	match := PacketMatchOuter(frame)
-	if TunnelEthernet(frame) != nil {
+	gre := GREEthernet(frame)
+	if gre != nil {
+		_, _, at, _, _ := BoundedIP(frame)
+		// HWS canonical GRE layout reserves DW1 for the optional checksum;
+		// the key is always exposed in tunnel_header_2, even without checksum.
+		copy(match[400:404], frame[at:at+4])
+		wire.SetField(match[64:], parserMiscGreProtocol, 0x6558)
+		if frame[at]&0x20 != 0 {
+			copy(match[408:412], frame[at+4:at+8])
+			wire.SetField(match[64:], parserMiscGreKPresent, 1)
+			key := binary.BigEndian.Uint32(frame[at+4:])
+			wire.SetField(match[64:], parserMiscGreKey, uint64(key))
+		}
+	} else if TunnelEthernet(frame) != nil {
 		_, _, udp, _, _ := BoundedIP(frame)
-		// misc5 tunnel_header_0/1 preserve the validated base tunnel header.
 		copy(match[400:408], frame[udp+8:udp+16])
 		if VxlanEthernet(frame) != nil {
 			wire.SetField(match[64:], parserMiscVxlanVni, uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
 		}
 	}
-	if inner := validatedInnerIP(TunnelEthernet(frame)); inner != nil {
-		parsed := PacketMatchOuter(inner) // Exactly one tunnel layer; no recursion.
+	inner := validatedInnerIP(TunnelEthernet(frame))
+	// ARP has no inner IP tuple, but its complete Ethernet header can match
+	// GRE bridge rules. Keep malformed IP from exposing a guessed inner tuple.
+	if inner == nil && gre != nil && len(gre) >= 42 && binary.BigEndian.Uint16(gre[12:]) == 0x806 {
+		arp := gre[14:]
+		if binary.BigEndian.Uint16(arp) == 1 && binary.BigEndian.Uint16(arp[2:]) == 0x800 && arp[4] == 6 && arp[5] == 4 && (binary.BigEndian.Uint16(arp[6:]) == 1 || binary.BigEndian.Uint16(arp[6:]) == 2) {
+			inner = gre
+		}
+	}
+	if inner != nil {
+		parsed := PacketMatchOuter(inner)
 		copy(match[128:192], parsed[:64])
 		wire.SetField(match[64:], parserMiscInnerEspSpi, wire.GetField(parsed[64:], parserMiscOuterEspSpi))
 	}
 	return match
+}
+
+// GREEthernet bounds GREv0 transparent Ethernet with an optional key. Routing,
+// checksum, sequence, version and reserved bits remain unsupported. The inner
+// packet is opaque; consumers separately validate any inner IP tuple.
+func GREEthernet(frame []byte) []byte {
+	_, end, at, proto, ok := BoundedIP(frame)
+	if !ok || proto != 47 || end-at < 4 {
+		return nil
+	}
+	flags := binary.BigEndian.Uint16(frame[at:])
+	header := 4
+	if flags&0x2000 != 0 {
+		header += 4
+	}
+	if flags&^uint16(0x2000) != 0 || binary.BigEndian.Uint16(frame[at+2:]) != 0x6558 || end-at < header+14 {
+		return nil
+	}
+	inner := frame[at+header : end]
+	ether := binary.BigEndian.Uint16(inner[12:])
+	if ether == 0x8100 || ether == 0x88a8 {
+		if len(inner) < 18 {
+			return nil
+		}
+		ether = binary.BigEndian.Uint16(inner[16:])
+		if ether == 0x8100 || ether == 0x88a8 {
+			return nil
+		}
+	}
+	return inner
 }
 
 func BoundedIP(frame []byte) (ip, end, l4 int, proto byte, ok bool) {
@@ -118,9 +169,12 @@ func VxlanInner(frame []byte) []byte {
 	return validatedInnerIP(VxlanEthernet(frame))
 }
 
-// TunnelEthernet recognizes exactly the supported VXLAN and option-free
-// Geneve forms. Unsupported options never expose a guessed inner offset.
+// TunnelEthernet recognizes bounded VXLAN, option-free Geneve and GREv0
+// Ethernet forms. Unsupported options never expose a guessed inner offset.
 func TunnelEthernet(frame []byte) []byte {
+	if inner := GREEthernet(frame); inner != nil {
+		return inner
+	}
 	if inner := VxlanEthernet(frame); inner != nil {
 		return inner
 	}

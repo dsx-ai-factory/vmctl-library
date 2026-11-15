@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package mpesw
 
 import (
@@ -27,7 +27,7 @@ type Packet struct {
 	SourceOwner               uint16
 	TargetLease               uint64
 	Budget                    byte
-	FDBRX, TagSet             bool
+	FDBRX, FDBTX, TagSet      bool
 	NIC                       bool
 	SourceVport               uint16
 	SourceSQN                 uint32
@@ -230,10 +230,10 @@ func (p *Peer) Receive(from string, wire []byte) bool {
 		return true
 	}
 	b := wire[peerHeader:packetHeader]
-	if b[0] > 1 || b[1] > 8 || !zero(b[76:]) || b[50] > 64 || b[51]&^byte(7) != 0 || int(binary.BigEndian.Uint16(b[48:])) != len(wire)-packetHeader {
+	if b[0] > 1 || b[1] > 8 || !zero(b[76:]) || b[50] > 64 || b[51]&^byte(15) != 0 || int(binary.BigEndian.Uint16(b[48:])) != len(wire)-packetHeader {
 		return true
 	}
-	packet := Packet{NICGeneration: binary.BigEndian.Uint64(b[68:]), NIC: b[51]&4 != 0, SourceOwner: binary.BigEndian.Uint16(b[66:]), TargetLease: binary.BigEndian.Uint64(b[56:]), Budget: b[50], FDBRX: b[51]&1 != 0, TagSet: b[51]&2 != 0, SourceVport: binary.BigEndian.Uint16(b[64:]), SourceSQN: binary.BigEndian.Uint32(b[52:]), Deliver: b[0] == 1, Hops: b[1], Vport: binary.BigEndian.Uint16(b[2:]), Table: binary.BigEndian.Uint32(b[4:]), RegisterB: binary.BigEndian.Uint32(b[8:]), FlowTag: binary.BigEndian.Uint32(b[12:]), Frame: wire[packetHeader:]}
+	packet := Packet{NICGeneration: binary.BigEndian.Uint64(b[68:]), NIC: b[51]&4 != 0, SourceOwner: binary.BigEndian.Uint16(b[66:]), TargetLease: binary.BigEndian.Uint64(b[56:]), Budget: b[50], FDBRX: b[51]&1 != 0, FDBTX: b[51]&8 != 0, TagSet: b[51]&2 != 0, SourceVport: binary.BigEndian.Uint16(b[64:]), SourceSQN: binary.BigEndian.Uint32(b[52:]), Deliver: b[0] == 1, Hops: b[1], Vport: binary.BigEndian.Uint16(b[2:]), Table: binary.BigEndian.Uint32(b[4:]), RegisterB: binary.BigEndian.Uint32(b[8:]), FlowTag: binary.BigEndian.Uint32(b[12:]), Frame: wire[packetHeader:]}
 	if !validPacket(packet) {
 		return true
 	}
@@ -274,6 +274,9 @@ func (p *Peer) Send(packet Packet, send func(string, []byte) bool) bool {
 	if packet.FDBRX {
 		b[83] |= 1
 	}
+	if packet.FDBTX {
+		b[83] |= 8
+	}
 	if packet.TagSet {
 		b[83] |= 2
 	}
@@ -298,7 +301,7 @@ func (p *Peer) Session() (uint64, uint64) {
 }
 
 func validPacket(p Packet) bool {
-	if p.Budget > 64 || p.Hops > 8 || len(p.Frame) < 14 || len(p.Frame) > peerpacket.MaxFrame || p.FlowTag > 0xffffff || p.SourceSQN > 0xffffff || p.TargetLease == 0 || p.SourceOwner != 2 && p.SourceOwner != 4 {
+	if p.FDBRX && p.FDBTX || p.Budget > 64 || p.Hops > 8 || len(p.Frame) < 14 || len(p.Frame) > peerpacket.MaxFrame || p.FlowTag > 0xffffff || p.SourceSQN > 0xffffff || p.TargetLease == 0 || p.SourceOwner != 2 && p.SourceOwner != 4 {
 		return false
 	}
 	if p.NIC != (p.NICGeneration != 0) || p.NIC && (!p.Deliver || p.Vport != 0xfffe) {

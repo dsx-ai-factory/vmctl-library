@@ -173,20 +173,17 @@ the rule in a udev rules directory. NICo's lab Scout image installs all three
 - `usr/share/nvml-mock/profiles/gb200.yaml`, Mokka's GB200 tray profile.
 
 `sources.env` pins every download by SHA-256. The build needs Go, gcc, make,
-curl, patch and `dpkg-deb`. The mock reads its profile from
+curl and `dpkg-deb`. The mock reads its profile from
 `/etc/nvml-mock/config.yaml` unless `MOCK_NVML_CONFIG` names another, so
 programs that run `nvidia-smi` need no environment.
 
-### Patches
+### GPU fabric GUID
 
-`0001-mocknvml-report-the-PDI-as-the-GPU-fabric-GUID.patch`: `nvidia-smi`
-reports the GPU fabric GUID (`platform.gpu_fabric_guid`) from the first eight
-bytes of NVML platform info's `ibGuid`, little-endian. Mokka left that field
-zero. The patch fills it with the GPU's PDI, which is what Grace-Blackwell
-reports and what Mokka already derives as the FNV-64a hash of the GPU's UUID.
-NVLink fabric managers identify GPUs by this GUID, so the switch's GPU
-inventory uses the same values. The patch includes a Mokka unit test. Drop it
-once Mokka carries the change.
+The pinned upstream Mokka revision includes
+[PR #1187](https://github.com/NVIDIA/k8s-test-infra/pull/1187). Its GB200 profile
+sets `platform.gpu_fabric_guid: "pdi"`, so `nvidia-smi` reports each GPU's PDI
+as its fabric GUID. This matches the switch's GPU inventory without a local
+source patch. The upstream revision requires Go 1.27 or newer.
 
 ## Tests
 

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package model
 
@@ -443,11 +443,11 @@ func (m *Model) rtcMatch(ft *flowTable, match [512]byte) (*flowEntry, uint32, er
 	return hit, miss, err
 }
 func (m *Model) rtcMatchHash(ft *flowTable, match [512]byte) (*flowEntry, uint32, uint32, error) {
-	return m.rtcMatchHashDirection(ft, match, false)
+	return m.rtcMatchHashDirection(ft, match, false, false)
 }
-func (m *Model) rtcMatchHashDirection(ft *flowTable, match [512]byte, forceRX bool) (*flowEntry, uint32, uint32, error) {
+func (m *Model) rtcMatchHashDirection(ft *flowTable, match [512]byte, forceRX, forceTX bool) (*flowEntry, uint32, uint32, error) {
 	slot := 1
-	if forceRX || ft.kind == 0 || ft.kind == 1 || get(match[64:], "fte_match_set_misc", "source_port") == 0xffff {
+	if ft.kind == 0 || ft.kind == 1 || !forceTX && (forceRX || get(match[64:], "fte_match_set_misc", "source_port") == 0xffff) {
 		slot = 0
 	}
 	id := ft.rtcs[slot]

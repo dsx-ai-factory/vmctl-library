@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package model
 
@@ -598,9 +598,18 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 	for range 64 {
 		if packet != nil && packet.budget != nil {
 			if *packet.budget == 0 {
+				if packet.replication != nil {
+					packet.replication.visitsLeft = 0
+				}
 				return nil, match, flowInvalid, invalid("packet traversal budget exhausted")
 			}
 			*packet.budget--
+		}
+		if packet != nil && packet.replication != nil {
+			if packet.replication.visitsLeft == 0 {
+				return nil, match, flowInvalid, invalid("packet replication work budget exhausted")
+			}
+			packet.replication.visitsLeft--
 		}
 		var hit *flowEntry
 		var hashValid bool
@@ -643,7 +652,9 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			if ft.rtc {
 				var next uint32
 				var err error
-				hit, next, hash, err = m.rtcMatchHashDirection(ft, match, packet != nil && packet.fdbRX)
+				lookupMatch := match
+				packet.prepareRandomNumber(&lookupMatch)
+				hit, next, hash, err = m.rtcMatchHashDirection(ft, lookupMatch, packet != nil && packet.fdbRX, packet != nil && packet.fdbTX)
 				if err != nil {
 					return nil, match, flowInvalid, fmt.Errorf("flow table=%d: %w", table, err)
 				}
@@ -810,6 +821,7 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 				return nil, match, flowInvalid, invalid("FDB RX action requires packet context")
 			}
 			packet.fdbRX = true
+			packet.fdbTX = false
 		}
 		packet.traceHit("after_actions", table, match, hit)
 		if hit.action&2 != 0 {
@@ -827,6 +839,9 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 			continue
 		}
 		return hit, match, flowHit, nil
+	}
+	if packet != nil && packet.replication != nil {
+		packet.replication.visitsLeft = 0
 	}
 	return nil, match, flowInvalid, invalid("flow traversal hop limit exceeded")
 }

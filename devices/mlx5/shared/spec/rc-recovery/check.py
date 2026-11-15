@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 """Run finite safety/liveness checks and require known-bad models to fail."""
 import argparse
 import hashlib

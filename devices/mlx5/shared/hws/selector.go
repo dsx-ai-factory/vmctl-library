@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package hws
 
@@ -31,7 +31,8 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 		hl[78] = byte(getField(match[128:], parserL2TtlHoplimit))
 		hl[79] = byte(getField(match[128:], parserL2IpProtocol)) // eth_l3_inner.protocol_next_header
 	}
-	copy(hl[388:396], match[400:408])
+	copy(hl[388:400], match[400:412])
+	copy(hl[476:478], match[randomNumberOffset:randomNumberOffset+2])
 	copy(hl[624:627], match[504:507]) // Passive PLB classification metadata.
 
 	// OFED definer.h: registers.register_c_0 is byte592; source_gvmi
@@ -79,6 +80,15 @@ func selectTagFormatLegacy(context *[128]byte, match [512]byte, format byte, sou
 		}
 	case 17:
 		copy(hl[96:100], match[28:32])
+	}
+	innerFamily := getField(match[128:], parserL2IpVersion)
+	if innerFamily == 4 || innerFamily == 6 {
+		switch getField(match[128:], parserL2IpProtocol) {
+		case 6:
+			copy(hl[104:108], match[148:152])
+		case 17:
+			copy(hl[104:108], match[156:160])
+		}
 	}
 	// OFED definer.h overlays TCP sequence with ICMP DW1 at byte 376.
 	// Only type/code (the high two sequence bytes for TCP) are supported.
@@ -179,7 +189,7 @@ func selectorMask(src int) byte {
 		return 0xff // eth_l4_outer.tcp_flags; neighboring integrity bits stay unsupported.
 	}
 	switch {
-	case src >= 388 && src < 396 || src >= 624 && src < 627:
+	case src >= 476 && src < 478 || src >= 104 && src < 108 || src >= 388 && src < 400 || src >= 624 && src < 627:
 		return 0xff
 	case src == 8 || src == 24:
 		return 0x10

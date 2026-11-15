@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
-// Package roce encodes the bounded IPv4 RoCEv2 RC, CNP and UD wire formats.
+// SPDX-License-Identifier: MIT
+// Package roce encodes the bounded RoCEv1 and IPv4 RoCEv2 RC and UD wire formats, plus RoCEv2 CNP.
 package roce
 
 import (
@@ -22,6 +22,11 @@ const (
 )
 
 type Packet struct {
+	// Version1 selects Ethernet/GRH framing. The zero value retains IPv4/UDP.
+	Version1                  bool
+	SourceGID, DestinationGID [16]byte
+	FlowLabel                 uint32
+	HopLimit                  byte
 	SourceMAC, DestinationMAC [6]byte
 	SourceIP, DestinationIP   [4]byte
 	Opcode                    byte
@@ -96,7 +101,7 @@ func Encode(p Packet) ([]byte, error) { return AppendEncode(nil, p) }
 // AppendEncode appends a wire frame to dst. Payload must not overlap the
 // destination region being appended. Validation errors leave dst unchanged.
 func AppendEncode(dst []byte, p Packet) ([]byte, error) {
-	if p.DSCP > 63 || p.ECN > 3 {
+	if p.DSCP > 63 || p.ECN > 3 || p.FlowLabel > 0xfffff {
 		return nil, fmt.Errorf("RoCE traffic class exceeds DSCP or ECN bounds")
 	}
 	extension := 0
@@ -114,38 +119,56 @@ func AppendEncode(dst []byte, p Packet) ([]byte, error) {
 	if p.SourceQPN > 0xffffff || p.QPN > 0xffffff || p.PSN > 0xffffff || len(p.Payload) > 4096 {
 		return nil, fmt.Errorf("RoCE packet exceeds QPN, PSN, or payload bounds")
 	}
-	if p.Opcode == CNP && (p.PSN != 0 || p.AckRequest || p.Solicited || len(p.Payload) != 0) {
+	if p.Opcode == CNP && (p.Version1 || p.PSN != 0 || p.AckRequest || p.Solicited || len(p.Payload) != 0) {
 		return nil, fmt.Errorf("CNP has no PSN, ACK request, or payload")
 	}
 	pad := (-len(p.Payload)) & 3
 	start := len(dst)
-	size := 14 + 20 + 8 + 12 + extension + len(p.Payload) + pad + 4
+	transport := 42
+	if p.Version1 {
+		transport = 54
+	}
+	size := transport + 12 + extension + len(p.Payload) + pad + 4
 	dst = slices.Grow(dst, size)
 	dst = dst[:start+size]
 	clear(dst[start:])
 	b := dst[start:]
 	copy(b, p.DestinationMAC[:])
 	copy(b[6:], p.SourceMAC[:])
-	binary.BigEndian.PutUint16(b[12:], 0x800)
-	ip := b[14:34]
-	ip[0] = 0x45
-	ip[1] = p.DSCP<<2 | p.ECN
-	binary.BigEndian.PutUint16(ip[2:], uint16(len(b)-14))
-	ip[6] = 0x40
-	ip[8] = 64
-	ip[9] = 17
-	copy(ip[12:], p.SourceIP[:])
-	copy(ip[16:], p.DestinationIP[:])
-	binary.BigEndian.PutUint16(ip[10:], checksum(ip))
-	udp := b[34:42]
-	sourcePort := p.SourcePort
-	if sourcePort == 0 {
-		sourcePort = 49152
+	if p.Version1 {
+		binary.BigEndian.PutUint16(b[12:], 0x8915)
+		g := b[14:54]
+		binary.BigEndian.PutUint32(g, 6<<28|uint32(p.DSCP<<2|p.ECN)<<20|p.FlowLabel)
+		binary.BigEndian.PutUint16(g[4:], uint16(len(b)-54))
+		g[6] = 0x1b
+		g[7] = p.HopLimit
+		if g[7] == 0 {
+			g[7] = 64
+		}
+		copy(g[8:24], p.SourceGID[:])
+		copy(g[24:40], p.DestinationGID[:])
+	} else {
+		binary.BigEndian.PutUint16(b[12:], 0x800)
+		ip := b[14:34]
+		ip[0] = 0x45
+		ip[1] = p.DSCP<<2 | p.ECN
+		binary.BigEndian.PutUint16(ip[2:], uint16(len(b)-14))
+		ip[6] = 0x40
+		ip[8] = 64
+		ip[9] = 17
+		copy(ip[12:], p.SourceIP[:])
+		copy(ip[16:], p.DestinationIP[:])
+		binary.BigEndian.PutUint16(ip[10:], checksum(ip))
+		udp := b[34:42]
+		sourcePort := p.SourcePort
+		if sourcePort == 0 {
+			sourcePort = 49152
+		}
+		binary.BigEndian.PutUint16(udp, sourcePort)
+		binary.BigEndian.PutUint16(udp[2:], 4791)
+		binary.BigEndian.PutUint16(udp[4:], uint16(len(b)-34))
 	}
-	binary.BigEndian.PutUint16(udp, sourcePort)
-	binary.BigEndian.PutUint16(udp[2:], 4791)
-	binary.BigEndian.PutUint16(udp[4:], uint16(len(b)-34))
-	h := b[42:54]
+	h := b[transport : transport+12]
 	h[0] = p.Opcode
 	h[1] = byte(pad << 4)
 	if p.Solicited {
@@ -162,49 +185,37 @@ func AppendEncode(dst []byte, p Packet) ([]byte, error) {
 		h[8] |= 128
 	}
 	if p.Opcode == WriteFirst || p.Opcode == WriteOnly {
-		binary.BigEndian.PutUint64(b[54:], p.Address)
-		binary.BigEndian.PutUint32(b[62:], p.Key)
-		binary.BigEndian.PutUint32(b[66:], p.Length)
+		binary.BigEndian.PutUint64(b[transport+12:], p.Address)
+		binary.BigEndian.PutUint32(b[transport+20:], p.Key)
+		binary.BigEndian.PutUint32(b[transport+24:], p.Length)
 	}
 	if p.Opcode == UDSendOnly {
-		binary.BigEndian.PutUint32(b[54:], p.QKey)
-		binary.BigEndian.PutUint32(b[58:], p.SourceQPN)
+		binary.BigEndian.PutUint32(b[transport+12:], p.QKey)
+		binary.BigEndian.PutUint32(b[transport+16:], p.SourceQPN)
 	}
 	if p.Opcode == Ack {
-		binary.BigEndian.PutUint32(b[54:], p.MSN&0xffffff)
-		b[54] = p.Syndrome
+		binary.BigEndian.PutUint32(b[transport+12:], p.MSN&0xffffff)
+		b[transport+12] = p.Syndrome
 	}
-	copy(b[54+extension:], p.Payload)
-	binary.LittleEndian.PutUint32(b[len(b)-4:], icrc(b[14:len(b)-4]))
+	copy(b[transport+12+extension:], p.Payload)
+	binary.LittleEndian.PutUint32(b[len(b)-4:], packetICRC(b[14:len(b)-4], p.Version1))
 	return dst, nil
 }
 func IsPacket(b []byte) bool {
-	return len(b) >= 42 && binary.BigEndian.Uint16(b[12:]) == 0x800 && b[14] == 0x45 && b[23] == 17 && binary.BigEndian.Uint16(b[36:]) == 4791
+	return len(b) >= 14 && binary.BigEndian.Uint16(b[12:]) == 0x8915 || len(b) >= 42 && binary.BigEndian.Uint16(b[12:]) == 0x800 && b[14] == 0x45 && b[23] == 17 && binary.BigEndian.Uint16(b[36:]) == 4791
 }
 func Decode(b []byte) (Packet, error) {
-	p := Packet{}
-	if !IsPacket(b) || len(b) < 58 {
-		return p, fmt.Errorf("invalid IPv4 RoCEv2 frame")
-	}
-	n := int(binary.BigEndian.Uint16(b[16:])) + 14
-	if n > len(b) || n < 58 || int(binary.BigEndian.Uint16(b[38:])) != n-34 || binary.BigEndian.Uint16(b[20:])&0x3fff != 0 {
-		return p, fmt.Errorf("invalid RoCE lengths or fragmentation")
+	p, n, transport, err := decodeNetwork(b)
+	if err != nil {
+		return p, err
 	}
 	b = b[:n]
-	if checksum(b[14:34]) != 0 || binary.LittleEndian.Uint32(b[n-4:]) != icrc(b[14:n-4]) {
-		return p, fmt.Errorf("invalid RoCE checksum")
-	}
-	copy(p.DestinationMAC[:], b[:6])
-	copy(p.SourceMAC[:], b[6:12])
-	copy(p.SourceIP[:], b[26:30])
-	copy(p.DestinationIP[:], b[30:34])
-	p.Opcode = b[42]
-	p.DSCP, p.ECN = b[15]>>2, b[15]&3
-	p.QPN = binary.BigEndian.Uint32(b[46:50]) & 0xffffff
-	p.PSN = binary.BigEndian.Uint32(b[50:54]) & 0xffffff
-	p.AckRequest = b[50]&128 != 0
-	p.Solicited = b[43]&0x40 != 0
-	p.SourcePort = binary.BigEndian.Uint16(b[34:])
+	h := b[transport : transport+12]
+	p.Opcode = h[0]
+	p.QPN = binary.BigEndian.Uint32(h[4:8]) & 0xffffff
+	p.PSN = binary.BigEndian.Uint32(h[8:12]) & 0xffffff
+	p.AckRequest = h[8]&128 != 0
+	p.Solicited = h[1]&0x40 != 0
 	extension := 0
 	switch p.Opcode {
 	case WriteFirst, WriteOnly, CNP:
@@ -217,28 +228,28 @@ func Decode(b []byte) (Packet, error) {
 	default:
 		return p, fmt.Errorf("unsupported RoCE opcode %#x", p.Opcode)
 	}
-	end := n - 4 - int((b[43]>>4)&3)
-	start := 54 + extension
+	end := n - 4 - int((h[1]>>4)&3)
+	start := transport + 12 + extension
 	if end < start {
 		return p, fmt.Errorf("truncated RoCE transport header")
 	}
 	if p.Opcode == WriteFirst || p.Opcode == WriteOnly {
-		p.Address = binary.BigEndian.Uint64(b[54:])
-		p.Key = binary.BigEndian.Uint32(b[62:])
-		p.Length = binary.BigEndian.Uint32(b[66:])
+		p.Address = binary.BigEndian.Uint64(b[transport+12:])
+		p.Key = binary.BigEndian.Uint32(b[transport+20:])
+		p.Length = binary.BigEndian.Uint32(b[transport+24:])
 	}
 	if p.Opcode == UDSendOnly {
-		if b[58] != 0 {
+		if b[transport+16] != 0 {
 			return p, fmt.Errorf("invalid UD source QPN reserved bits")
 		}
-		p.QKey = binary.BigEndian.Uint32(b[54:])
-		p.SourceQPN = binary.BigEndian.Uint32(b[58:])
+		p.QKey = binary.BigEndian.Uint32(b[transport+12:])
+		p.SourceQPN = binary.BigEndian.Uint32(b[transport+16:])
 	}
 	if p.Opcode == Ack {
-		p.Syndrome = b[54]
-		p.MSN = binary.BigEndian.Uint32(b[54:]) & 0xffffff
+		p.Syndrome = b[transport+12]
+		p.MSN = binary.BigEndian.Uint32(b[transport+12:]) & 0xffffff
 	}
-	if p.Opcode == CNP && (end != start || b[43] != 0 || p.PSN != 0 || p.AckRequest) {
+	if p.Opcode == CNP && (p.Version1 || end != start || h[1] != 0 || p.PSN != 0 || p.AckRequest) {
 		return p, fmt.Errorf("invalid CNP framing")
 	}
 	// Reserved CNP bytes are ignored on receive.

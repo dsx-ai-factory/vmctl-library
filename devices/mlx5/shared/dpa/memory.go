@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package dpa supplies device-process resources, ELF loading and bounded integer
 // execution. It does not yet implement the complete FlexIO/DPA runtime interface.

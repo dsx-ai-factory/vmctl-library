@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package dpa
 
 // PCCFlowTags allocates software flow identities for one PCC table. The public

@@ -32,9 +32,7 @@ with tempfile.TemporaryDirectory() as directory:
         source_archive.extractall(work, filter="data")
     source = work / ("rshim-user-space-" + pins["RSHIM_REVISION"])
     if not os.environ.get("RSHIM_TEST_PRISTINE"):
-        subprocess.run(["patch", "--batch", "--forward", "--fuzz=0", "-p1"],
-                       cwd=source, stdin=(here / "rshim-vmctl-dma.patch").open(),
-                       stdout=subprocess.DEVNULL, check=True)
+        subprocess.run(["python3", str(here / "prepare-source.py"), str(source)], check=True)
     code = (source / "src/rshim.c").read_text()
     functions = "\n\n".join(function(code, name) for name in
                             ("int rshim_boot_write(", "void rshim_boot_release("))

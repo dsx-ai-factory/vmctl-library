@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package model
 
 import (
@@ -350,6 +350,7 @@ func TestPCCEventCQPublicationAndWake(t *testing.T) {
 		t.Fatal("rejected update changed rate", after, err)
 	}
 	copy(m.roceAddresses[0][12:16], []byte{192, 0, 2, 1})
+	m.roceAddresses[0][27] = 2
 	copy(q.context[52:56], []byte{192, 0, 2, 2})
 	// Select the configured UAR and execute the actual interpreted CC MMIO
 	// store. This also catches accidental runtime-lock reentry in queueProbe.

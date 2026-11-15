@@ -29,12 +29,32 @@ model or the device SDK:
   leave `HeaderInsert.Size` zero to infer either supported shape. Execution
   preserves the tag and inner frame, updates outer lengths/checksums and UDP
   entropy, and rejects truncated arguments, unsupported sizes and frame overflow.
-- VXLAN decapsulation through `HEADER_REMOVE` STC 0x09 at DW5:
+- Miss delivery can wrap an existing GREv0 transparent-Ethernet packet with an
+  optional key. Entropy uses the outer IP addresses and protocol 47 with zero
+  transport ports; the GRE key and inner packet remain opaque and unchanged.
+  Routing, checksum, sequence and nonzero version fields are rejected, as are
+  truncated GRE or inner Ethernet headers. This does not enable GRE tunnel
+  insertion, decapsulation or matching capabilities by itself.
+- IPv6 VXLAN and plain Geneve insertion accept a 70-byte Ethernet/IPv6/UDP/tunnel
+  header, spanning two ARG slots. They update IPv6 payload and UDP lengths,
+  predicts UDP source-port entropy and computes the mandatory IPv6 UDP checksum.
+  The inner packet, DSCP, flow label, tunnel ID and borrowed input remain intact.
+  IPv6 extensions, outer VLAN tags, jumbograms and IPv6 Geneve options are unsupported.
+- Keyed GREv0 insertion uses an explicit 42-byte Ethernet/IPv4/GRE ARG.
+  Execution updates IPv4 length/checksum while preserving the key and inner
+  packet. GRE parsing exposes the canonical key and bounded inner Ethernet/IP
+  tuple to selectors; reparse clears stale GRE fields. Checksum, routing,
+  sequence and nonzero GRE versions remain unsupported. Inner IPv4 TTL and
+  IPv6 hop limit are available at parser byte 78 in both cached and reference
+  selectors; non-IP inner frames expose zero. Inner TCP/UDP source and
+  destination ports occupy bytes 104–107. Cached and reference selectors use
+  the inner protocol and family and expose zero for other inner protocols.
+- Tunnel decapsulation through `HEADER_REMOVE` STC 0x09 at DW5:
   packet-start to inner-MAC, with decapsulation enabled. Execution removes
-  one bounded standard UDP/4789 VXLAN envelope (IPv4/IPv6 outer IP), validates
+  one bounded VXLAN, plain Geneve or GREv0 Ethernet envelope, validates
   lengths, fragmentation, flags and inner Ethernet/VLAN header bounds, and
   preserves the opaque inner payload, including ARP. Other anchor-removal
-  forms and tunnel protocols remain rejected. The common Ethernet parser
+  forms and unsupported tunnel formats remain rejected. The common Ethernet parser
   separates structural VXLAN validation from RSS's stricter inner-IP checks.
 
 These mechanisms implement bounded wire formats. Captured versus
@@ -99,3 +119,18 @@ domain isolation. This accommodates a 64 MiB core action pool plus the runtime's
 512 reserved slots. Model tests cover allocation exhaustion/reuse, last-slot GTA
 writes and packet execution, and completion-failure atomicity. Full Weave traffic
 qualification remains pending.
+
+Single-tag keyed GRE insertion accepts an explicit 46-byte ARG alongside the
+42-byte untagged form. TPIDs 0x8100 and 0x88a8 are supported with IPv4/GREv0,
+an optional DF bit, and exactly the key-present flag and Ethernet payload.
+VLAN TCI, GRE key and the complete inner frame are preserved. Length, IPv4
+checksum and existing ECN normalization follow the untagged form. Zero-sized
+API requests retain the existing UDP-tunnel inference; tagged GRE uses its
+explicit size. Other GRE flags, IP options, nested outer tags and fragments
+remain rejected.
+
+The native action lifecycle also permits exact 42/46-byte ARG-backed GRE
+insertions in DW6 to retire to DW3 DROP. Counters remain attached, the
+retired slot stays pinned until rule deletion, and a terminal edit cannot
+revive the retired insertion. Other insertion shapes retain their existing
+lifecycle rules.

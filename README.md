@@ -53,9 +53,7 @@ required by the selected recipe.
 
 ## Licensing and contributions
 
-First-party source is licensed under [MIT](LICENSE), except the imported BF4/CX9
-and `devices/mlx5/shared` snapshot sources, which retain their
-Apache-2.0 headers and module-local LICENSE files. This project is currently
+First-party source is licensed under [MIT](LICENSE). This project is currently
 not accepting contributions; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Source dependencies are separate projects and retain their own licenses:

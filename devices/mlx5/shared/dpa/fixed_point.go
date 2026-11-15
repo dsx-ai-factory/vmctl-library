@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package dpa
 
 // reciprocalQ16 models signed Q16.16 division with truncation toward zero.

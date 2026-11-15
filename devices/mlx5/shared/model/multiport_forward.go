@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package model
 
 import (
@@ -249,7 +249,7 @@ func (m *Model) sendMultiportKind(entry *flowEntry, match [512]byte, packet *flo
 	if budget < 0 || budget > 64 || !deliver && budget == 0 {
 		return
 	}
-	p := mpesw.Packet{NIC: nic, SourceOwner: uint16(get(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id")), Deliver: deliver, Vport: uint16(entry.destination), TargetLease: entry.targetLease, Budget: byte(budget), Hops: hops + 1, Frame: packet.frame, RegisterB: packet.registerB, FlowTag: packet.flowTag, FDBRX: packet.fdbRX, TagSet: packet.tagSet, SourceVport: uint16(get(match[64:], "fte_match_set_misc", "source_port")), SourceSQN: uint32(get(match[64:], "fte_match_set_misc", "source_sqn"))}
+	p := mpesw.Packet{NIC: nic, SourceOwner: uint16(get(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id")), Deliver: deliver, Vport: uint16(entry.destination), TargetLease: entry.targetLease, Budget: byte(budget), Hops: hops + 1, Frame: packet.frame, RegisterB: packet.registerB, FlowTag: packet.flowTag, FDBRX: packet.fdbRX, FDBTX: packet.fdbTX, TagSet: packet.tagSet, SourceVport: uint16(get(match[64:], "fte_match_set_misc", "source_port")), SourceSQN: uint32(get(match[64:], "fte_match_set_misc", "source_sqn"))}
 	if nic {
 		p.NICGeneration = m.multiportForward.vportGeneration
 	}
@@ -289,7 +289,7 @@ func (m *Model) ReceiveMultiport(p mpesw.Packet) {
 	set(match[64:], "fte_match_set_misc", "source_sqn", uint64(p.SourceSQN))
 	set(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", uint64(p.SourceOwner))
 	budget := int(p.Budget)
-	packet := flowPacket{frame: p.Frame, registerB: p.RegisterB, flowTag: p.FlowTag, fdbRX: p.FDBRX, tagSet: p.TagSet, budget: &budget}
+	packet := flowPacket{frame: p.Frame, registerB: p.RegisterB, flowTag: p.FlowTag, fdbRX: p.FDBRX, fdbTX: p.FDBTX, tagSet: p.TagSet, budget: &budget}
 	if p.NIC != (p.NICGeneration != 0) {
 		return
 	}

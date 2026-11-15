@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 // Package vpd encodes bounded read-only PCI Vital Product Data records.
 // Devices own identity selection and lifetime; this package owns no resources.

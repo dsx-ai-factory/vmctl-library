@@ -1,6 +1,6 @@
 //go:build connectx9
 
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package functionpeer
 
 import (

@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package model
 
@@ -134,13 +134,32 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) (resultE
 		var err error
 		old := leaf.actions[offset]
 		var retireSlots uint8
-		if old[19] == 8 && old[18] == 5 {
+		if old[19] == 0x80 && old[18] == 3 {
+			// An indexed action-table jump can be retired only to DROP.
+			// Clear the cached jump and pin its slot until rule deletion.
+			retireSlots = 1 << 1
+		} else if old[19] == 8 && old[18] == 5 {
 			retireSlots = 1 << 2
+		} else if old[19] == 0x0b && old[18] == 6 && old[32] == 0x48 && old[33] == 0 && old[34] == 0 && (old[35] == hws.GREHeaderInsertSize/2 || old[35] == hws.GRETaggedHeaderInsertSize/2) && allZero(old[40:48]) {
+			// Captured 42/46-byte keyed GRE insertion retirement. Keep other
+			// insertion shapes and arbitrary live replacements pinned.
+			retireSlots = 1 << 3
+		} else if old[19] == 9 && old[18] == 5 && old[32] == 0x58 && old[33] == 0 && old[34] == 0x13 && allZero(old[35:48]) {
+			// DOCA retires packet-start -> inner-MAC decapsulation before
+			// deleting every referencing rule. Retire DW5 users to DROP,
+			// preserving counters and pinning the slot until rule deletion.
+			retireSlots = 1 << 2
+		} else if old[19] == 0x0b && old[18] == 6 && binary.BigEndian.Uint32(old[32:36]) == 0x44000602 && allZero(old[36:48]) {
+			// Inline packet-start +12-byte VLAN insertion occupies DW6.
+			// DOCA retires it to DROP before deleting all referencing rules.
+			retireSlots = 1 << 3
 		} else if old[19] == 6 && old[18] == 6 {
-			// Captured inline IPv4 address SET retirement. Metadata SET,
+			// Captured inline IPv4, TTL and UDP port SET retirement. Metadata SET,
 			// other packet fields and arbitrary live edits remain pinned.
 			field := binary.BigEndian.Uint16(old[32:34])
-			if field == 0x1015 || field == 0x1016 {
+			word := binary.BigEndian.Uint32(old[32:36])
+			udpPort := (word == 0x100b0010 || word == 0x100c0010) && binary.BigEndian.Uint32(old[36:40]) == 0xffff && allZero(old[40:48])
+			if udpPort || field == 0x1015 || field == 0x1016 || binary.BigEndian.Uint32(old[32:36]) == 0x100a0008 && binary.BigEndian.Uint32(old[36:40]) == 0xff && allZero(old[40:48]) {
 				retireSlots = 1 << 3
 			}
 		}
@@ -271,7 +290,7 @@ func (m *Model) stcReferencesVport(port uint16) bool {
 	return false
 }
 
-// DOCA retires shared VLAN-removal and inline IPv4 address SET actions before
+// DOCA retires indexed action jumps, VLAN edits, decapsulation and IPv4 SET actions before
 // all referencing rules are removed. Replace these validated FDB packet edits by DROP
 // and preserving counters. The slot remains pinned until those rules disappear.
 func (m *Model) retireActivePacketEditSTC(leaf *hwsLeaf, offset uint32, slots uint8) error {

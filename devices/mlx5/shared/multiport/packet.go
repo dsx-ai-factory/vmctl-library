@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 
 package multiport
 
@@ -22,7 +22,7 @@ type Packet struct {
 	Destination                          uint16
 	RootToken                            uint64
 	Kind, Hops                           byte
-	TagSet, FDBRX                        bool
+	TagSet, FDBRX, FDBTX                 bool
 	Table, FlowTag, RegisterA, RegisterB uint32
 	Misc                                 [64]byte
 	Metadata                             [32]byte
@@ -30,7 +30,7 @@ type Packet struct {
 }
 
 func (p Packet) Encode(dst []byte) ([]byte, bool) {
-	if p.Kind != ManagerPacket && p.Kind != FDBPacket && p.Kind != VportPacket || p.Hops == 0 || p.Hops > MaxHops || len(p.Frame) < 14 || len(p.Frame) > maxFrame || !p.validDestination() {
+	if p.FDBRX && p.FDBTX || p.Kind != ManagerPacket && p.Kind != FDBPacket && p.Kind != VportPacket || p.Hops == 0 || p.Hops > MaxHops || len(p.Frame) < 14 || len(p.Frame) > maxFrame || !p.validDestination() {
 		return nil, false
 	}
 	n := PacketHeader + len(p.Frame)
@@ -47,6 +47,9 @@ func (p Packet) Encode(dst []byte) ([]byte, bool) {
 	if p.FDBRX {
 		dst[2] |= 2
 	}
+	if p.FDBTX {
+		dst[2] |= 4
+	}
 	binary.BigEndian.PutUint32(dst[4:8], p.Table)
 	binary.BigEndian.PutUint32(dst[8:12], p.FlowTag)
 	binary.BigEndian.PutUint32(dst[12:16], p.RegisterA)
@@ -61,10 +64,14 @@ func (p Packet) Encode(dst []byte) ([]byte, bool) {
 
 func DecodePacket(src []byte) (Packet, bool) {
 	var p Packet
-	if len(src) < PacketHeader+14 || len(src) > PacketHeader+maxFrame || src[0] != ManagerPacket && src[0] != FDBPacket && src[0] != VportPacket || src[1] == 0 || src[1] > MaxHops || src[2]&^byte(3) != 0 || src[3] != 0 || !zero(src[30:32]) {
+	if len(src) < PacketHeader+14 || len(src) > PacketHeader+maxFrame || src[0] != ManagerPacket && src[0] != FDBPacket && src[0] != VportPacket || src[1] == 0 || src[1] > MaxHops || src[2]&^byte(7) != 0 || src[3] != 0 || !zero(src[30:32]) {
 		return p, false
 	}
 	p.Kind, p.Hops, p.TagSet, p.FDBRX = src[0], src[1], src[2]&1 != 0, src[2]&2 != 0
+	p.FDBTX = src[2]&4 != 0
+	if p.FDBRX && p.FDBTX {
+		return Packet{}, false
+	}
 	p.RootToken = binary.BigEndian.Uint64(src[20:28])
 	p.Table = binary.BigEndian.Uint32(src[4:8])
 	p.Destination = binary.BigEndian.Uint16(src[28:30])

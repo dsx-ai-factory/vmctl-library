@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 package model
 
 import (
@@ -13,6 +13,7 @@ import (
 )
 
 type rdmaQP struct {
+	ud                                        *udQP
 	control                                   *dpa.ControlChannel
 	hostEndpoint                              bool
 	localRQ                                   *dmaRing
@@ -81,6 +82,9 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 		}
 		c := in[24:256]
 		transport := qpGet(c, 8, 8)
+		if transport == 2 {
+			return m.createUDQP(in, out)
+		}
 		if transport != 0 && transport != 7 && transport != 4 {
 			m.resourceFailure(out, 3)
 			return nil
@@ -127,6 +131,9 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 	if qp == nil {
 		m.resourceFailure(out, 5)
 		return nil
+	}
+	if qp.ud != nil {
+		return m.udQPCommand(qp, op, in, out)
 	}
 	if qp.dpaOwner != 0 {
 		if binary.BigEndian.Uint16(in[2:]) != qp.dpaOwner || !m.userContexts[qp.dpaOwner] {

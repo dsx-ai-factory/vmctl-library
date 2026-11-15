@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: MIT
 // Package virtualfunction supplies the PF/VF lifecycle checks shared by models.
 // Callers retain children, DMA, resource maps, identity and packet ownership.
 package virtualfunction
