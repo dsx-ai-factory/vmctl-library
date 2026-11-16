@@ -186,7 +186,7 @@ struct ComputeNodeEntry {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct GpuEntry {
-    /// The GPU fabric GUID, as `nvidia-smi` reports `platform.gpu_fabric_guid`:
+    /// The GPU fabric GUID, as `GPU inventory` reports `platform.gpu_fabric_guid`:
     /// a `0x`-prefixed hexadecimal string or a plain number.
     #[serde(deserialize_with = "fabric_guid")]
     uid: u64,

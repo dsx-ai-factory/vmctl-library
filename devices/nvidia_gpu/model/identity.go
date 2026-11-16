@@ -19,8 +19,7 @@ const (
 	ParamHostID        = "host_id"
 )
 
-// Defaults for a tray without parameters. The chassis serial is as long as a
-// real one, so nvidia-smi reports it whole.
+// Defaults for a tray without parameters, within the device identity limits.
 const (
 	DefaultChassisSerial = "NVSIMCHASSIS0"
 	DefaultSlotNumber    = 1
@@ -28,15 +27,10 @@ const (
 	DefaultHostID        = 1
 )
 
-// ChassisSerialMax is the longest chassis serial nvidia-smi reports. NVML on
-// Blackwell fills only the first 13 bytes of platform info's 16-byte chassis
-// serial, the length of a real rack serial such as 1822725100200; nvidia-smi
-// renders a longer serial cut to 13 characters, which NICo would then fail to
-// match against the NVLink switch's inventory.
+// ChassisSerialMax bounds the shared compute-tray and switch inventory identity.
 const ChassisSerialMax = 13
 
-// Tray is a compute tray's place in its rack, as NVML platform info and the
-// NVLink switch's compute node inventory report it.
+// Tray is a compute tray's place in the NVLink switch inventory.
 type Tray struct {
 	ChassisSerial string
 	SlotNumber    uint8
@@ -49,7 +43,7 @@ type GPU struct {
 	Index    uint32
 	ModuleID uint8
 	UUID     string
-	// FabricGUID is the GUID nvidia-smi reports as platform.gpu_fabric_guid
+	// FabricGUID is the GUID GPU inventory reports as platform.gpu_fabric_guid
 	// and the NVLink switch reports as the GPU's uid.
 	FabricGUID uint64
 }
@@ -117,7 +111,7 @@ func (t Tray) GPU(index uint32) (GPU, error) {
 }
 
 // FabricGUID is the fabric GUID of the GPU with uuid. Grace-Blackwell reports
-// its PDI there, and the guest's mock NVML derives the PDI as the FNV-64a hash
+// its PDI there, and the guest's device identity derives the PDI as the FNV-64a hash
 // of the UUID.
 func FabricGUID(uuid string) uint64 {
 	h := fnv.New64a()

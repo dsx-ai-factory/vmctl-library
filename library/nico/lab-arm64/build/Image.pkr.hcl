@@ -141,11 +141,6 @@ build {
   }
 
   provisioner "file" {
-    source      = "inputs/nvidia-gpu"
-    destination = "/tmp/"
-  }
-
-  provisioner "file" {
     source      = "boot-artifacts/disk-imaging.sh"
     destination = "/tmp/nico-local-pxe-disk-imaging"
   }

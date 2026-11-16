@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: MIT
 //
-// Counts GPUs the way NICo's Scout decides whether to run nvidia-smi
+// Counts GPUs the way NICo's Scout decides whether to run GPU inventory
 // (crates/host-support/src/hardware_enumeration.rs at infra-controller
 // 5bd234db): a libudev enumeration matching sysattr vendor=0x10de and
 // driver=nvidia. Prints the count and each matching syspath.

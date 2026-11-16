@@ -1,22 +1,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: MIT
 
-// Command nvidia-gpu-tray connects a simulated GB200 tray's identity to the
-// software that reports it.
-//
-//	nvidia-gpu-tray profile --base BASE --output OUTPUT [--sysfs ROOT]
-//
-// writes a mock NVML profile for the GPUs the stub driver bound, in a guest.
-//
-//	nvidia-gpu-tray overrides --output OUTPUT [--sysfs ROOT]
-//
-// writes the mock NVML's runtime overrides with each bound GPU's fabric
-// state, as the NVLink switch reported it, in a guest.
-//
-//	nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N]
-//	    [--tray-index N] [--host-id N] [--link-macs MAC,MAC,MAC,MAC]
-//
-// prints the tray's compute node entry for the NVLink switch's inventory.
+// Command nvidia-gpu-tray prints compute-tray inventory for a simulated NVLink switch.
 package main
 
 import (
@@ -47,9 +32,7 @@ type usageError struct{ message string }
 
 func (e usageError) Error() string { return e.message }
 
-const usage = "usage: nvidia-gpu-tray profile --base BASE --output OUTPUT [--sysfs ROOT]\n" +
-	"       nvidia-gpu-tray overrides --output OUTPUT [--sysfs ROOT]\n" +
-	"       nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N] [--tray-index N] [--host-id N] [--link-macs MAC,MAC,MAC,MAC]"
+const usage = "usage: nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N] [--tray-index N] [--host-id N] [--link-macs MAC,MAC,MAC,MAC]"
 
 func run(args []string, stdout io.Writer) error {
 	if len(args) == 0 {
@@ -58,21 +41,6 @@ func run(args []string, stdout io.Writer) error {
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	switch args[0] {
-	case "profile":
-		base := flags.String("base", "", "mock NVML profile to start from")
-		output := flags.String("output", "", "profile to write")
-		sysfs := flags.String("sysfs", "/sys", "sysfs root")
-		if err := flags.Parse(args[1:]); err != nil || *base == "" || *output == "" || flags.NArg() != 0 {
-			return usageError{usage}
-		}
-		return writeProfile(*base, *output, *sysfs)
-	case "overrides":
-		output := flags.String("output", "", "overrides file to write")
-		sysfs := flags.String("sysfs", "/sys", "sysfs root")
-		if err := flags.Parse(args[1:]); err != nil || *output == "" || flags.NArg() != 0 {
-			return usageError{usage}
-		}
-		return writeOverrides(*output, *sysfs)
 	case "inventory":
 		values := map[string]*string{}
 		for _, name := range []string{model.ParamChassisSerial, model.ParamSlotNumber, model.ParamTrayIndex, model.ParamHostID} {

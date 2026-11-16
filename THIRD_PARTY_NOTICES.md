@@ -5,12 +5,7 @@ SPDX-License-Identifier: MIT
 
 # Source dependency scope
 
-Build recipes fetch pinned external sources on the customer's machine. The
-Mokka implementation and production GB200 profile come from the revision in
-`devices/nvidia_gpu/guest/mokka/sources.env` and retain Apache-2.0. The tool's
-committed `testdata/profile.yaml` is a separate NVIDIA-authored synthetic input.
-Mokka is built unmodified: the pinned revision includes upstream PR #1187,
-which supplies the GB200 GPU fabric GUID behavior previously patched locally.
+Build recipes fetch pinned external sources on the customer's machine.
 
 The RShim guest build fetches the revision in
 `devices/rshim/guest/source.env`. Upstream offers GPL-2.0 or BSD-3-Clause;
