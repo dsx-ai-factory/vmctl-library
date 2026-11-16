@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 import pathlib,re,sys,struct,hashlib
 log=pathlib.Path(sys.argv[1]).read_text(); buffer=pathlib.Path(sys.argv[2]).read_bytes(); size=int(sys.argv[3]); source=pathlib.Path(sys.argv[4]).read_bytes()

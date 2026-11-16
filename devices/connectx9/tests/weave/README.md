@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # Stock Weave/Xplane functional probe
 
 This disposable BF4/CX9 fixture runs the public Weave `v26.8.0` and Xplane

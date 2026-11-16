@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # Port QoS configuration
 
 `Port` owns one Ethernet port's configuration, shared by the BF4 and ConnectX-9

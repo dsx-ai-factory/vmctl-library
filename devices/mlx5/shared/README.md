@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # Shared mlx5 mechanisms
 
 This independent Go module serves the separate BF3, BF4 and ConnectX-9 models.

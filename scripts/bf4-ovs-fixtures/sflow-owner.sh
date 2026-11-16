@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 # Preserve CLI arguments and run the loopback collector on the OVS owner.
 __vmctl_sflow_case() { [[ ${TESTNAME:-} == test-ovs-dpdk-sflow.sh ]] && __vmctl_host_role; }
