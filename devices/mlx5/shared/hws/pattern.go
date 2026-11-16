@@ -120,6 +120,9 @@ func (p *Packet) ApplyPattern(edit *PatternEdit, match *[512]byte) bool {
 		return false
 	}
 	args := append([]byte(nil), edit.Arguments[start:end]...)
+	if isIPv6CTRewrite(ops) {
+		return p.applyIPv6CTRewrite(ops, args, match)
+	}
 	if patternHasMetadataCopy(ops) {
 		return p.copyMetadataToHeaders(ops, match)
 	}
@@ -304,6 +307,9 @@ func patternHasStructure(ops [][8]byte) bool {
 }
 
 func validPatternSequence(ops [][8]byte) bool {
+	if isIPv6CTRewrite(ops) {
+		return true
+	}
 	if patternHasMetadataCopy(ops) {
 		return validMetadataCopySequence(ops)
 	}

@@ -42,14 +42,18 @@ type HeaderInsert struct {
 	Size      uint32 // Zero infers the bounded Ethernet or VLAN/Ethernet template.
 }
 
+const GREHeaderInsertSize = 42
+const GRETaggedHeaderInsertSize = GREHeaderInsertSize + 4
 const HeaderInsertSize = 50
 const headerInsertSize = HeaderInsertSize
 const TaggedHeaderInsertSize = HeaderInsertSize + 4
 const GeneveTLVHeaderInsertSize = HeaderInsertSize + 8
-const MaxHeaderInsertSize = GeneveTLVHeaderInsertSize
+const IPv6VXLANHeaderInsertSize = HeaderInsertSize + 20
+const IPv6GeneveHeaderInsertSize = IPv6VXLANHeaderInsertSize
+const MaxHeaderInsertSize = IPv6VXLANHeaderInsertSize
 
 func ValidHeaderInsertSize(size uint32) bool {
-	return size == HeaderInsertSize || size == TaggedHeaderInsertSize || size == GeneveTLVHeaderInsertSize
+	return size == GREHeaderInsertSize || size == GRETaggedHeaderInsertSize || size == HeaderInsertSize || size == TaggedHeaderInsertSize || size == GeneveTLVHeaderInsertSize || size == IPv6VXLANHeaderInsertSize
 }
 
 func (p *Packet) acquire(n int) []byte {

@@ -24,6 +24,7 @@ const (
 	tagLegacy
 	tagInnerIPv4
 	tagInnerIPv6
+	tagInnerPorts
 )
 
 // Translate the definer's virtual header offsets into match-buffer offsets.
@@ -98,11 +99,15 @@ func compileTagPlan(ctx [128]byte, format byte) *TagPlan {
 		case src >= 96 && src < 100:
 			op.kind = tagPorts
 			op.src = 20 + src - 96
+		case src >= 104 && src < 108:
+			op.kind, op.src = tagInnerPorts, 148+src-104
 		case src >= 117 && src < 120:
 			op.kind = tagCopy
 			op.src = 65 + src - 117
-		case src >= 388 && src < 396:
+		case src >= 388 && src < 400:
 			op.kind, op.src = tagCopy, 400+src-388
+		case src >= 476 && src < 478:
+			op.kind, op.src = tagCopy, randomNumberOffset+src-476
 		case src >= 624 && src < 627:
 			op.kind = tagCopy
 			op.src = 504 + src - 624
@@ -164,6 +169,18 @@ func selectTagFormat(context *[128]byte, match [512]byte, format byte, sourceGVM
 			if getField(match[128:], tagFields.family) != 6 {
 				continue
 			}
+		case tagInnerPorts:
+			inner := match[128:192]
+			if f := getField(inner, tagFields.family); f != 4 && f != 6 {
+				continue
+			}
+			switch getField(inner, tagFields.proto) {
+			case 17:
+				src += 8
+			case 6:
+			default:
+				continue
+			}
 		case tagIPv4:
 			if family != 4 {
 				continue
@@ -196,6 +213,11 @@ func selectTagFormat(context *[128]byte, match [512]byte, format byte, sourceGVM
 				inner := match[128:192]
 				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
 					v = byte(getField(inner, tagFields.dscp)<<2 | getField(inner, tagFields.ecn))
+				}
+			case 78:
+				inner := match[128:192]
+				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
+					v = byte(getField(inner, parserL2TtlHoplimit))
 				}
 			case 79:
 				inner := match[128:192]

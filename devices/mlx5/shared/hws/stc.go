@@ -46,8 +46,8 @@ func DecodeSTC(direction byte, ctx []byte) (STCDescriptor, error) {
 	switch action {
 	case 9:
 		// HEADER_REMOVE, decap=1, packet-start -> inner-MAC. Packet
-		// execution is bounded to VXLAN and option-free Ethernet Geneve, not arbitrary
-		// anchor removal, Geneve options, GRE or nested tunnel traversal.
+		// execution is bounded to VXLAN, option-free Ethernet Geneve and GREv0;
+		// arbitrary anchors, other options and nested traversal stay unsupported.
 		if position != 5 || param[0] != 0x58 || param[1] != 0 || param[2] != 0x13 || !allZero(param[3:]) {
 			return reject(3, "VXLAN decapsulation anchors, position or reserved fields")
 		}

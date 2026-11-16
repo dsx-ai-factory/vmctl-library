@@ -26,10 +26,14 @@ func TestCX9HWSFDBReplicasIsolatePacketEdits(t *testing.T) {
 		index += 2
 	}
 	for i := range branches {
-		in := rtcRequest(t, m, uid, 0xb)
+		direction := byte(0xa)
+		if i == len(branches)-1 {
+			direction = 0xb
+		}
+		in := rtcRequest(t, m, uid, direction)
 		binary.BigEndian.PutUint32(in[32:], pd)
 		si := hwsRequest(uid, hwsSTC, 0, 144)
-		si[12], si[33] = 3, 0xb
+		si[12], si[33] = 3, direction
 		sid := mustCommand(t, m, 0xa00, si)
 		binary.BigEndian.PutUint32(in[48:], sid)
 		for j, pos := range []byte{0, 3, 5, 6, 7} {
@@ -44,7 +48,11 @@ func TestCX9HWSFDBReplicasIsolatePacketEdits(t *testing.T) {
 		}
 		childRTC := mustCommand(t, m, 0xa00, in)
 		branches[i] = graphTable(t, m, uid, 254, true)
-		mustCommand(t, m, 0x93c, rtcBind(uid, branches[i], 0, childRTC))
+		rx, tx := childRTC, uint32(0)
+		if direction == 0xb {
+			rx, tx = 0, childRTC
+		}
+		mustCommand(t, m, 0x93c, rtcBind(uid, branches[i], rx, tx))
 		w := gtaWQE(sq, childRTC, 0, false, ethernetFrame())
 		if i == 0 {
 			binary.BigEndian.PutUint32(w[20:], 3<<29)
@@ -91,6 +99,22 @@ func TestCX9HWSFDBReplicasIsolatePacketEdits(t *testing.T) {
 	}
 	if !bytes.Equal(original, ethernetFrame()) {
 		t.Fatal("replication changed borrowed input")
+	}
+	// Direct VF-origin lookup must not acquire a replication RX override.
+	match := packetMatch(original)
+	set(match[64:], "fte_match_set_misc", "source_port", uint64(hostVport))
+	packet := flowPacket{frame: original}
+	m.forwardManagedTable(branches[0], match, &packet, 0)
+	if len(link.tx) != 16 {
+		t.Fatal("ordinary TX lookup used an RX-only replica rule")
+	}
+	// The final destination remains TX even for wire-origin input. Earlier
+	// destinations receive an independent RX continuation in list order.
+	set(match[64:], "fte_match_set_misc", "source_port", 0xffff)
+	packet = flowPacket{frame: original, fdbRX: true}
+	m.forwardManagedTable(island, match, &packet, 0)
+	if len(link.tx) != 32 {
+		t.Fatalf("wire-origin replicas=%d, want 16", len(link.tx)-16)
 	}
 	before := m.tables[island].entries[0]
 	bad := bytes.Clone(rule)

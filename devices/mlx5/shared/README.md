@@ -22,7 +22,7 @@ and no product-mode flag.
 | `ethernet` | Packet parsing, checksums, segmentation and RSS hashing |
 | `steering` | Masked firmware match comparison and cached nonzero mask spans |
 | `hws` | HWS object/STC wire decoding, regular/jumbo tag plans and hashing, metadata operands, and bounded packet-action execution |
-| `roce` | Bounded IPv4 RoCEv2 RC WRITE/ACK framing and invariant CRC |
+| `roce` | Bounded RoCEv1 GRH and IPv4 RoCEv2 RC WRITE/ACK and UD framing with invariant CRC |
 | `rc` | Bounded receive-window and cumulative-ACK sequencing, plus adaptive software retry with loss backoff, ACK progress and a separate progress deadline |
 | `asynclog`, `commandcapture`, `statistics`, `usage` | Common instrumentation |
 | `testdma` | Native DMA test support |
@@ -127,3 +127,37 @@ board identity. Forwarding resources remain plane-local, and explicit destinatio
 VHCA owners are validated independently of the reported switch identity.
 `TestPlaneSwitchDomainIdentity` checks manager, host, SF, reset and firmware
 inventory behavior; the FDB and HWS destination-owner tests check plane isolation.
+
+RoCE capabilities advertise v1 and v2. Linux owns GID allocation; no device
+GID index is aliased or prefilled. Programmed address metadata selects v1
+Ethernet/GRH framing or the existing IPv4/UDP v2 framing for RC and UD. UD
+receive buffers contain the full v1 GRH or the IPv4 header at offset 20 in
+the reserved 40-byte area. IPv6/UDP v2 and multicast remain outside the
+bounded transport implementation; unsupported UD address vectors are rejected.
+
+## Parser random metadata
+
+HWS random-number selectors expose the 16-bit parser field at virtual header
+bytes 476 and 477. The model generates a value once per packet context,
+independent of the frame contents, and preserves it across chained lookups
+and copied replication contexts. A private lookup copy carries the value;
+returned FTE match state and packet bytes remain unchanged. Both selector
+executors apply the programmed mask and reject adjacent reserved fields.
+
+T107 passes its original sampling, offload, ping and representor re-add checks
+when parser random support is combined with ordered firmware replication.
+Random metadata alone clears the rejected sampling entry but does not repair
+the destination-list direction error.
+
+## Firmware replication direction
+
+For an FDB firmware list of FLOW_TABLE destinations, nonfinal copies continue
+in RX and the final copy continues in TX. Each branch owns its direction,
+packet edits and remaining path allowance. Source-vport match metadata is
+preserved; rule population never selects a direction. An explicit FDB RX jump
+replaces a prior TX continuation. Sibling transport carries both explicit
+directions and rejects contradictory RX/TX flags.
+
+The Linux mlx5 driver documents this ordering in
+[`mlx5dr_action_create_mult_dest_tbl`](https://github.com/torvalds/linux/blob/v6.18/drivers/net/ethernet/mellanox/mlx5/core/steering/sws/dr_action.c).
+Selecting RX for every copy would incorrectly redirect the final continuation.

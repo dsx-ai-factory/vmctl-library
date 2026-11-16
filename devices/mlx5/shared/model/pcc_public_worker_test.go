@@ -258,6 +258,7 @@ func testPublicPCCEmptyWorker(t *testing.T, m *Model, mem *memory, owner uint16,
 	// Exercise both adapters' real request/response paths over captured link
 	// frames, with a controlled independent peer clock and link backpressure.
 	copy(m.roceAddresses[0][12:16], []byte{192, 0, 2, 1})
+	m.roceAddresses[0][27] = 2
 	copy(q.context[52:56], []byte{192, 0, 2, 2})
 	probeTime := time.Now()
 	beforeRTT := q.pccTX.sequence
@@ -285,6 +286,7 @@ func testPublicPCCEmptyWorker(t *testing.T, m *Model, mem *memory, owner uint16,
 	remote.port.mac = request.DestinationMAC
 	remote.started = probeTime.Add(-100 * time.Microsecond)
 	copy(remote.roceAddresses[0][12:16], request.DestinationIP[:])
+	remote.roceAddresses[0][27] = 2
 	remoteLink := &testLink{blocked: true}
 	remote.link = remoteLink
 	if err := remote.receiveRDMAAt(link.tx[3], probeTime.Add(2*time.Microsecond)); err != nil {
