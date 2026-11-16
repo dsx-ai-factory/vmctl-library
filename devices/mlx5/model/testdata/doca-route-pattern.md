@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # DOCA routing pattern fixture
 
 `doca-route-pattern.bin` is a 560-byte CREATE_GENERAL_OBJECT / MODIFY_HDR_PATTERN

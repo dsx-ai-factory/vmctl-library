@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 # Split host/DPU lab setup for the original tunnel flow-split tests.
 __vmctl_flow_split_tunnel_ip() {

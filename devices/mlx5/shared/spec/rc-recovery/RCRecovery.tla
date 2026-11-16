@@ -1,3 +1,6 @@
+\* SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+\* SPDX-License-Identifier: MIT
+
 ---------------------------- MODULE RCRecovery ----------------------------
 EXTENDS Naturals, Integers, Sequences, FiniteSets
 CONSTANTS Count, Window, Modulus, Start, MaxRetries, BadAck, BadReplay

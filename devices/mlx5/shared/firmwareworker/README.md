@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # Persistent modeled firmware adapter
 
 This Go module binds the device SDK's `pkg/device/firmware.Store` to BF4 and

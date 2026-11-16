@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 # Lab setup: provision two receive queues for the original two-PMD test.
 __vmctl_two_rxq_install() {

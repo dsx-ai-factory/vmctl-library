@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # Stock switchdev representor RDMA fixture
 
 Run `bash devices/connectx9/tests/switchdev/run.sh /absolute/evidence/path` on

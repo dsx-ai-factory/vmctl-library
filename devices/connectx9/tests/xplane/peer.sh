@@ -1,4 +1,7 @@
 #!/bin/bash
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
 set -euo pipefail
 for pair in ens18np0:0 ens19np0:1; do
  iface=${pair%:*}; plane=${pair#*:}

@@ -1,3 +1,4 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: MIT
 // Package pcccontrol transports PPCC between authenticated card functions.
 // The native adapter supplies membership and queued, nonblocking delivery.

@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # Stock-driver host PF / ECPF fixture
 
 Run on an ARM64 KVM host with AAVMF and the installed `vm` client:

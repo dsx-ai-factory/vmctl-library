@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # Context decoding
 
 BF3, BF4 and CX9 share bounded CREATE_UCTX and DESTROY_UCTX decoding. Models

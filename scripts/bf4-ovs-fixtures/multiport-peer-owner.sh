@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 # Extend the existing bond dispatcher rather than layering on_remote wrappers.
 # The split lab's peer wire ports belong to its DPU, including their bond.

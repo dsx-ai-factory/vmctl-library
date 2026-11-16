@@ -1,3 +1,8 @@
+<!--
+SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+SPDX-License-Identifier: MIT
+-->
+
 # mlx5 SF lifecycle mechanisms
 
 Extracted from the legacy mlx5 SF implementation through the independent BF3
