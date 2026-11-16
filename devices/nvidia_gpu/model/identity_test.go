@@ -50,9 +50,8 @@ func TestParseTrayRejectsInvalidParameters(t *testing.T) {
 			"invalid GPU tray parameter\n  parameter: tray_index\n  expected: an integer from 0 to 255\n  actual: \"one\""},
 		{"empty chassis serial", map[string]string{"chassis_serial": ""},
 			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: 1 to 13 characters\n  actual: \"\""},
-		// nvidia-smi reports a 14-character serial cut to 13, so NICo would
-		// see a different chassis than the switch inventory names.
-		{"chassis serial longer than nvidia-smi reports", map[string]string{"chassis_serial": "NVLOCAL-RACK-1"},
+		// Both sides of the fabric retain the same bounded chassis identity.
+		{"chassis serial exceeds the device identity limit", map[string]string{"chassis_serial": "NVLOCAL-RACK-1"},
 			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: 1 to 13 characters\n  actual: \"NVLOCAL-RACK-1\""},
 		{"chassis serial with a space", map[string]string{"chassis_serial": "RACK 1"},
 			"invalid GPU tray parameter\n  parameter: chassis_serial\n  expected: printable ASCII without spaces\n  actual: \"RACK 1\""},
@@ -95,9 +94,8 @@ func TestTrayGPUIdentity(t *testing.T) {
 	}
 }
 
-// The fabric GUID must equal what the guest's mock NVML reports for the same
-// UUID; this value was read back from nvidia-smi in a VM.
-func TestFabricGUIDMatchesMockNVML(t *testing.T) {
+// A known FNV-64a reference vector pins the fabric identity hash.
+func TestFabricGUIDMatchesKnownVector(t *testing.T) {
 	if got := FabricGUID("GPU-b200b200-0000-0000-0000-000000000000"); got != 0x617befaae11e6abc {
 		t.Fatalf("FabricGUID() = %#x, want 0x617befaae11e6abc", got)
 	}

@@ -41,10 +41,6 @@ artifact_image=${NICO_LOCAL_PXE_STATIC_ARTIFACT_IMAGE:-localhost:32000/nico/nvme
 builder_base_image=${NICO_LOCAL_PXE_BUILDER_BASE_IMAGE:-ubuntu:26.04}
 builder_image=${NICO_LOCAL_PXE_BUILDER_IMAGE:-nico-local-pxe-builder:nico-local}
 artifact_base_image=${NICO_LOCAL_PXE_ARTIFACT_BASE_IMAGE:-localhost:32000/nico/nvmetal-carbide:nico-local}
-# Builds the simulated GPU's guest userspace for ARM64 Scout, under binfmt on
-# x86 lab hosts. golang:1.27.0-bookworm.
-gpu_builder_image=golang@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452
-nvidia_gpu_source=/usr/share/nico-local/nvidia-gpu
 scout_pkg_version=0.0.0-vm
 mkosi_cache=/var/cache/nico-local-mkosi
 qemu_aarch64_binfmt=${NICO_LOCAL_QEMU_AARCH64_BINFMT:-/proc/sys/fs/binfmt_misc/qemu-aarch64}
@@ -58,11 +54,6 @@ for required in \
   "$vendor_source/crates/scout/misc/forge-scout.service" \
   "$vendor_source/crates/scout/misc/DEBIAN/postinst" \
   "$vendor_source/scripts/check-aarch64-pagesize.sh" \
-  "$nvidia_gpu_source/guest/mokka/build.sh" \
-  "$nvidia_gpu_source/guest/kmod/nvidia.c" \
-  "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile.service" \
-  "$nvidia_gpu_source/guest/udev/70-vmctl-nvidia-gpu.rules" \
-  "$nvidia_gpu_source/tool/go.mod" \
   "$vendor_source/pxe/mkosi/bin/mkosi" \
   "$asset_root/disk-imaging.sh" \
   "$asset_root/host-disk-imaging.sh" \
@@ -151,8 +142,7 @@ fi
 # pxe/Makefile.toml does: its mkosi configuration, top-level extra tree,
 # profiles and staged build-output files, and its Scout package and
 # postinstall. The lab changes the postinstall only through
-# prepare-scout.py, which replaces physical NVIDIA GPU enablement with the
-# simulated GPU's stack, and adds its DHCP network.
+# prepare-scout.py, which omits physical GPU enablement and adds DHCP networking.
 cp -a "$vendor_source/pxe/mkosi.conf" "$work_dir/scout-source/mkosi.conf"
 cp -a "$vendor_source/pxe/mkosi.extra" "$work_dir/scout-source/mkosi.extra"
 for profile in scout-oss-aarch64 scout-loader-aarch64; do
@@ -214,57 +204,6 @@ install -m 0755 "$vendor_source/pxe/common_files/forge-scout-network.sh" \
 install -m 0755 "$asset_root/scout-loader-postinst.chroot" \
   "$loader_profile/mkosi.postinst.chroot"
 
-# The simulated GPU's guest stack, which the patched postinstall installs:
-# the stub driver's source, built there for each Scout kernel, and Mokka's
-# mock NVML, NVIDIA's nvidia-smi, the profile tool and its unit.
-gpu_output=$build_output/vmctl-nvidia-gpu
-install -d -m 0755 "$gpu_output/root/usr/local/bin" "$gpu_output/root/usr/local/libexec" \
-  "$gpu_output/root/etc/systemd/system"
-cp -a "$nvidia_gpu_source/guest/kmod" "$gpu_output/kmod"
-# Scout runs a 64K-page kernel; NICo checks its binaries' segment alignment
-# with check-aarch64-pagesize.sh before packaging, and the lab checks Scout's
-# and the GPU stack's the same way.
-docker run --rm --platform linux/arm64 \
-  --volume "$nvidia_gpu_source:/nvidia-gpu:ro" \
-  --volume "$vendor_source/scripts/check-aarch64-pagesize.sh:/check-aarch64-pagesize.sh:ro" \
-  --volume /usr/share/nico/forge-scout:/forge-scout/forge-scout:ro \
-  --volume "$gpu_output/root:/out" \
-  --env GOFLAGS=-buildvcs=false \
-  --entrypoint bash \
-  "$gpu_builder_image" \
-  -ec '
-    apt-get update -qq
-    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends patch >/dev/null
-    bash /nvidia-gpu/guest/mokka/build.sh /out
-    cd /nvidia-gpu/tool
-    go build -o /out/usr/local/bin/nvidia-gpu-tray .
-    bash /check-aarch64-pagesize.sh /forge-scout
-    bash /check-aarch64-pagesize.sh /out
-  '
-install -m 0755 "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile" \
-  "$gpu_output/root/usr/local/libexec/vmctl-nvidia-gpu-profile"
-install -m 0644 "$nvidia_gpu_source/guest/systemd/vmctl-nvidia-gpu-profile.service" \
-  "$gpu_output/root/etc/systemd/system/vmctl-nvidia-gpu-profile.service"
-# udev rewrites the profile as each simulated GPU binds; Scout's pre-start
-# script re-triggers PCI events and settles before Scout runs nvidia-smi. The
-# profile lives under /run, and the mock NVML finds it through /etc.
-install -d -m 0755 "$gpu_output/root/usr/lib/udev/rules.d" "$gpu_output/root/etc/nvml-mock"
-install -m 0644 "$nvidia_gpu_source/guest/udev/70-vmctl-nvidia-gpu.rules" \
-  "$gpu_output/root/usr/lib/udev/rules.d/70-vmctl-nvidia-gpu.rules"
-ln -sfn /run/nvml-mock/config.yaml "$gpu_output/root/etc/nvml-mock/config.yaml"
-ln -sfn /run/nvml-mock/overrides.yaml "$gpu_output/root/etc/nvml-mock/overrides.yaml"
-
-cp -a "$vendor_source/pxe/ipxe" "$work_dir/ipxe"
-
-builder_ready=false
-if docker image inspect "$builder_image" >/dev/null 2>&1 &&
-   docker run --rm --entrypoint sh "$builder_image" -ec '
-     command -v aarch64-linux-gnu-gcc >/dev/null
-     command -v make >/dev/null
-     command -v patch >/dev/null
-   ' >/dev/null 2>&1; then
-  builder_ready=true
-fi
 if [[ "$builder_ready" == false ]]; then
   if [[ -n ${NICO_LOCAL_PXE_BUILDER_IMAGE:-} ]] &&
      docker pull "$builder_image" >/dev/null 2>&1; then

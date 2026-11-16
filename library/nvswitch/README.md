@@ -77,8 +77,7 @@ Identity defaults live in `/etc/vm/nvswitch-defaults`. Deployment values in
 | `NVOS_MGMT_GATEWAY` | none | Default gateway for a static address. |
 
 The inventory lists each compute tray's location and GPUs. A GPU's `uid` is
-its fabric GUID, as the compute host's `nvidia-smi` reports
-`platform.gpu_fabric_guid`; NICo joins partitions to machines by it.
+its fabric GUID; clients join partitions to compute nodes by that identity.
 
 ```json
 {
@@ -108,8 +107,8 @@ domain UUID as cluster UUID, and its partition's ID as clique ID. It sends this
 whenever partitions change, in answer to the GPU's hello, and every 10
 seconds. The protocol is in
 [`devices/nvidia_gpu/FABRIC.md`](../../devices/nvidia_gpu/FABRIC.md); the
-simulated GB200 GPU device speaks it, and its guest `nvidia-smi` reports the
-result.
+simulated GB200 GPU device speaks it and exposes the result through its
+guest driver's sysfs attributes.
 
 A tray with no inventory serves an NVLink domain without GPUs. That is enough
 for NICo to enroll the switch and stamp the domain UUID on it.

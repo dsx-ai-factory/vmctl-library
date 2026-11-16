@@ -75,8 +75,6 @@ install -m 0755 /tmp/nico-local-scout-loader-postinst \
 install -m 0644 /tmp/nico-local-prepare-scout.py \
   /usr/share/nico-local/boot-artifacts/prepare-scout.py
 # The simulated GB200 GPU device's guest sources, for Scout.
-rm -rf /usr/share/nico-local/nvidia-gpu
-cp -a /tmp/nvidia-gpu /usr/share/nico-local/nvidia-gpu
 install -m 0755 /tmp/nico-local-pxe-disk-imaging \
   /usr/share/nico-local/boot-artifacts/disk-imaging.sh
 install -m 0755 /tmp/nico-local-pxe-host-disk-imaging \
