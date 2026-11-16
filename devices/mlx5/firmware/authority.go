@@ -20,6 +20,9 @@ import (
 )
 
 type Authority struct {
+	resume         bool
+	filesystem     device.FileSystem
+	router         *packet.Router
 	FactoryMAC     [6]byte
 	BootParameters *control.BootParameters
 	current        atomic.Pointer[control.Configuration]
@@ -55,6 +58,7 @@ func (a *Authority) Start(filesystem device.FileSystem, router *packet.Router) e
 	if a.done != nil {
 		return storageError("Device authority is already started", nil)
 	}
+	a.filesystem, a.router = filesystem, router
 	subscription, err := router.Subscribe()
 	if err != nil {
 		return err
@@ -161,8 +165,10 @@ func (a *Authority) run(ctx context.Context, filesystem device.FileSystem, route
 	}
 	// Starting the primary DPU's firmware is the device's firmware reset:
 	// saved NV configuration takes effect and becomes the current one.
-	if err := store.ApplyNVConfig(ctx); err != nil {
-		return err
+	if !a.resume {
+		if err := store.ApplyNVConfig(ctx); err != nil {
+			return err
+		}
 	}
 	err = a.serve(ctx, store, router, changes)
 	if errors.Is(err, context.Canceled) && ctx.Err() != nil {

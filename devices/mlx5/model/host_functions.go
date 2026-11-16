@@ -28,6 +28,7 @@ type hostFunctions struct {
 	subscribeAttempted bool
 	peer               device.PeerID
 	connected          bool
+	restorePending     bool // Preserve restored topology until the first host state frame.
 	dirty              bool
 	hello              bool
 	total              uint16
@@ -264,11 +265,13 @@ func (m *Model) handleHostFunctions() error {
 			h.peer, h.connected, h.hello, h.dirty = peer, connected, true, true
 			h.pending = nil
 			if m.embedded {
-				for function := range h.ports {
-					h.ports[function].enabled = false
-					m.discardHostFunction(uint16(function))
+				if !h.restorePending {
+					for function := range h.ports {
+						h.ports[function].enabled = false
+						m.discardHostFunction(uint16(function))
+					}
+					result = errors.Join(result, m.setHostFunctionCount(0))
 				}
-				result = errors.Join(result, m.setHostFunctionCount(0))
 				for i, mask := range h.policy {
 					h.policyDirty[i] = mask != 0
 				}
@@ -298,6 +301,7 @@ func (m *Model) handleHostFunctions() error {
 			}
 		case 1:
 			if m.embedded && len(b) == 16 && uint16(b[9]) <= h.total && allZero(b[10:]) {
+				h.restorePending = false
 				result = errors.Join(result, m.setHostFunctionCount(uint16(b[9])))
 			}
 		case 2:

@@ -9,6 +9,7 @@ import (
 	"log"
 	"net"
 	"os"
+	"sync/atomic"
 
 	"github.com/NVIDIA/vmctl/devices/rshim/endpoint"
 	"github.com/NVIDIA/vmctl/devices/rshim/frontend"
@@ -71,27 +72,30 @@ func setup(d *native.Setup) error {
 	if err := d.UseFilesystem(); err != nil {
 		return err
 	}
+	stream := &endpoint.StreamState{}
+	activeBoot := &atomic.Bool{}
 	var cancel context.CancelFunc
 	var done chan struct{}
-	if err := d.OnClose(func() error {
+	stop := func() {
 		if cancel != nil {
 			cancel()
 			<-done
+			cancel = nil
 		}
-		return nil
-	}); err != nil {
+	}
+	if err := d.OnClose(func() error { stop(); return nil }); err != nil {
 		return err
 	}
-	if err := d.OnAttach(func() error {
+	openNetwork := attachmentNetwork(d.VMD(), notifier)
+	start := func() error {
+		if cancel != nil {
+			return nil
+		}
 		storage, err := d.VMD().FS()
 		if err != nil {
 			return err
 		}
-		network, ok := d.VMD().(device.NetworkProvider)
-		if !ok {
-			return &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "RShim network services are unavailable"}
-		}
-		uplink, err := network.Network(notifier)
+		uplink, err := openNetwork()
 		if err != nil {
 			return err
 		}
@@ -116,7 +120,7 @@ func setup(d *native.Setup) error {
 				if !ok {
 					err = &diagnostic.Error{Code: diagnostic.CodeUnavailable, Summary: "RShim chip lifecycle services are unavailable"}
 				} else {
-					transport := endpoint.Transport{Board: board, Network: uplink, MAC: peerMAC, FS: storage, Warn: func(err error) { log.Printf("rshim: %v", err) }}
+					transport := endpoint.Transport{BootActive: activeBoot, State: stream, Board: board, Network: uplink, MAC: peerMAC, FS: storage, Warn: func(err error) { log.Printf("rshim: %v", err) }}
 					err = transport.Control(ctx, chip)
 				}
 			}
@@ -125,7 +129,11 @@ func setup(d *native.Setup) error {
 			}
 		}()
 		return nil
-	}); err != nil {
+	}
+	if err := d.Checkpoint(&rshimCheckpoint{activeBoot: activeBoot, board: board, frontend: f, stream: stream, start: start, stop: stop}); err != nil {
+		return err
+	}
+	if err := d.OnAttach(start); err != nil {
 		return err
 	}
 	// A PCI function reset must not fabricate a DPU reboot or erase the

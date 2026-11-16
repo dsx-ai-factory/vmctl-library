@@ -24,6 +24,17 @@ each DPU function connects its uplink through vmctl's managed network capability
 See the [topology](TOPOLOGY.md), [control protocol](CONTROL.md), and
 [standalone workflows](standalone/README.md).
 
+## Stack checkpoints
+
+Checkpoint support requires the vmctl checkpoint SDK (NVIDIA/vmctl#327).
+Ethernet runtime checkpoints retain hardware steering, SR-IOV and subfunction
+state, mailbox results, management registers, and activated boot configuration.
+The field selection in `model/checkpoint_fields.json` defines saved model state;
+`model/tools/checkpointgen/generate.py` generates its codec. Runtime handles and
+callbacks are rebound after restore. InfiniBand and active preboot mode are not
+supported. Live traffic is not guaranteed to survive a checkpoint.
+
+
 ## Build and topology
 
 The HWS rewrite adapter is shared with BF4/CX9 in `devices/mlx5/shared/hws` and uses

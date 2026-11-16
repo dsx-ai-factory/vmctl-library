@@ -64,3 +64,42 @@ func TestBootFailureReportedOnce(t *testing.T) {
 		t.Fatalf("shutdown repeated terminal failure: %v", err)
 	}
 }
+
+func TestCheckpointBootRetainsIdentityWithoutColdBoot(t *testing.T) {
+	parameters, err := control.ParseBootParameters(func(string) (string, bool) { return "", false })
+	if err != nil {
+		t.Fatal(err)
+	}
+	var original Boot
+	if err := original.Start(testfs.New(t), parameters, "host", nil); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := original.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	if err := original.Freeze(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	before, ready := original.Available()
+	if !ready {
+		t.Fatal("not ready")
+	}
+	snapshot, err := original.Serialize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var restored Boot
+	if err := restored.Deserialize(snapshot); err != nil {
+		t.Fatal(err)
+	}
+	// A resumed function uses the saved activated configuration, not new defaults.
+	if err := restored.Start(nil, control.BootParameters{}, "host", nil); err != nil {
+		t.Fatal(err)
+	}
+	after, ready := restored.Available()
+	if !ready || *before != *after {
+		t.Fatal("boot identity changed on restore")
+	}
+}

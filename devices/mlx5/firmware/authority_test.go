@@ -463,3 +463,29 @@ func mnvda(ctx context.Context, t *testing.T, a *Authority, mode uint32, value [
 	}
 	return data[12:]
 }
+
+func TestCheckpointAuthorityReopensStoreWithoutReset(t *testing.T) {
+	n := testNetwork()
+	a := startTestAuthority(t, testfs.New(t), packet.NewRouter(n["dpu"]))
+	defer func() {
+		if err := a.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	until(t, func() bool { return a.current.Load() != nil })
+	before := *a.current.Load()
+	if err := a.Freeze(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if a.cancel != nil {
+		t.Fatal("worker still running")
+	}
+	if err := a.Resume(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	send(t, n["host"], control.Request{Operation: control.QueryMode, ID: 55})
+	response := waitResponse(t, n["host"])
+	if response.Generation != before.Generation || response.Mode != before.Mode {
+		t.Fatalf("configuration changed: %+v", response)
+	}
+}
