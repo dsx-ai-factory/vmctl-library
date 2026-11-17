@@ -28,11 +28,20 @@ logical rule leases survive that handoff. Guest CREATE commands are not replayed
 Normal later resets/disconnects still revoke authority. Source capture/resume
 leaves existing sessions intact. A second capture waits for reconnect to finish.
 
+RC and UD queues preserve allocation IDs and contexts, DMA ring programming,
+producer/consumer indices, pending sends and completion progress, out-of-order
+receive packets, PSNs and retry cursors. Adaptive retry budgets and pacing debt
+exclude the interval from native freeze to explicit resume, on both the source
+and destination. Queue contents are restored into new process memory; guest
+DMA addresses resolve through the destination frontend. A completed UD send
+waiting for CQ capacity is not emitted twice. This does not add delivery
+acknowledgements to UD or promise delivery of packets outside the saved device.
+
 Capture rejects unsupported execution engines instead of silently dropping
 state. The current limits are:
 
 - Active preboot/NODNIC mode or pending firmware commands/reset/transfer.
-- Allocated RDMA queue pairs or DPA/PCC resources.
+- DPA/PCC execution resources and their host/control/local queue pairs.
 - Incomplete multiport mode/root transitions or disconnected active siblings.
 
 Enabling RDMA/PCC capabilities does not itself prohibit capture: the guard
@@ -45,6 +54,10 @@ active multiport, tenant SF retention and new SF creation after restore. Core's
 `integration/stack-freeze-sriov` checks enabled PF/VF topology, independent
 function register state, boot ID and guest RAM. These tests do not qualify the
 complete Nico orchestration or S-VPC tenant workload.
+`devices/mlx5/shared/tests/checkpoint-rdma` runs continuous stock perftest RC
+writes across capture, explicit source resume, teardown and restore; it checks
+continued completions, payload bytes, boot IDs and a RAM marker. Model tests
+also exercise lost/out-of-order packets, completion backpressure, UD and SFs.
 
 The GPU model uses an explicit **reset-to-blank** restore policy. Capture and
 source resume leave its existing fabric observations intact. Restore clears
@@ -55,7 +68,8 @@ frozen and resumes it without changing the daemon-owned power state.
 
 Use the normal `vm stack snapshot` and `vm stack restore` commands. Snapshots
 require stack-owned supported networks and the exact image/device identities.
-Snapshots contain guest memory and credentials; retain them privately.
+Capture leaves the source frozen; use `vm unpause` for each captured VM when
+ready to resume it. Snapshots contain guest memory and credentials; retain them privately.
 
 ## Maintaining the shared model codec
 

@@ -97,7 +97,8 @@
     "remoteRoot",
     "remoteRootOwner",
     "multiportVportLag",
-    "multiportForward"
+    "multiportForward",
+    "rdmaQPs"
   ],
   "managedWireQueue": [
     "frames",
@@ -421,5 +422,63 @@
     "child",
     "nonce",
     "serial"
+  ],
+  "rdmaQP": [
+    "ud",
+    "hostEndpoint",
+    "pacer",
+    "retryPending",
+    "localProducer",
+    "localPeer",
+    "hostRingUMEM",
+    "hostDoorbellUMEM",
+    "hostRingOffset",
+    "hostDoorbellOffset",
+    "dpaOwner",
+    "dpaDUMEM",
+    "dpaUAR",
+    "dpaSendCQ",
+    "dpaReceiveCQ",
+    "dpaDoorbell",
+    "retired",
+    "send",
+    "issued",
+    "last",
+    "retries",
+    "adaptive",
+    "txWindow",
+    "window",
+    "receive",
+    "msn",
+    "context",
+    "ring",
+    "sendOffset",
+    "consumer",
+    "state"
+  ],
+  "udQP": [
+    "owner",
+    "receive",
+    "consumer"
+  ],
+  "rdmaSend": [
+    "retryNext",
+    "retryEnd",
+    "next",
+    "sent",
+    "counter",
+    "frames",
+    "index",
+    "psn",
+    "blocks",
+    "control",
+    "acknowledged",
+    "failure"
+  ],
+  "rdmaReceive": [
+    "address",
+    "key",
+    "remaining",
+    "active"
   ]
 }

@@ -7,6 +7,8 @@ base=pathlib.Path(__file__).resolve().parents[2]
 T=json.loads(subprocess.check_output(['go','run',str(pathlib.Path(__file__).with_name('types.go')),str(base)]))
 selection=json.loads((base/'checkpoint_fields.json').read_text())
 used=set();serial=0
+external={'rc.AdaptiveRetry':('rc.RetryCheckpoint','rc.RestoreRetry'),'rc.TransmitWindow':('rc.TransmitCheckpoint','rc.RestoreTransmit'),'rc.Window[roce.Packet]':('rc.WindowCheckpoint[roce.Packet]','rc.RestoreWindow[roce.Packet]'),'*rc.Pacer':('*rc.PacerCheckpoint','rc.RestorePacer')}
+
 
 def split(t):
  if t.startswith('*'):return 'ptr',t[1:]
@@ -25,6 +27,7 @@ def fields(n):
  indexed={f['name']:f for f in T[n]['fields']}
  return [indexed[name] for name in selection[n]]
 def dt(t):
+ if t in external:return external[t][0]
  p=split(t);kind=p[0]
  if kind=='ptr':
   v=p[1]
@@ -49,6 +52,8 @@ print('types',len(used), sorted(used))
 # table to preserve sharing and cycles; only the explicit fields enter JSON.
 def convert(t,x,decode=False):
  global serial
+ if t in external:
+  return external[t][1]+'('+x+')' if decode else 'func() ('+external[t][0]+',error){return '+x+'.Checkpoint('+('g.now' if t in ('rc.AdaptiveRetry','*rc.Pacer') else '')+'),nil}()'
  p=split(t);k=p[0];dest=t if decode else dt(t);src=dt(t) if decode else t
  if k=='named':
   if p[1] in used:return ('decode' if decode else 'encode')+p[1]+'(g,'+x+')'
@@ -68,10 +73,10 @@ def convert(t,x,decode=False):
    body+=f'{r}:=make({dest},0,len({v}));for key,value:=range {v}{{ k,err:={convert(key,"key")};if err!=nil{{return nil,err}};val,err:={convert(val,"value")};if err!=nil{{return nil,err}};{r}=append({r},struct{{Key {dt(key)};Value {dt(val)}}}{{k,val}}) }};return {r},nil'
  return f'func({v} {src}) ({dest},error){{{body}}}({x})'
 
-out=['// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n// SPDX-License-Identifier: MIT\n\n// Code generated from the reviewed checkpoint field selection; DO NOT EDIT.\npackage model\nimport("encoding/json";"fmt";"time"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"; sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol")\n', '''
+out=['// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n// SPDX-License-Identifier: MIT\n\n// Code generated from the reviewed checkpoint field selection; DO NOT EDIT.\npackage model\nimport("github.com/NVIDIA/vmctl/devices/mlx5/shared/rc";"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce";"encoding/json";"fmt";"time"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"; sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol")\n', '''
 type checkpointNode struct { Kind string; Data json.RawMessage }
 type checkpointGraph struct { Root int; Nodes []checkpointNode }
-type checkpointEncoder struct { nodes []checkpointNode; ids map[any]int }
+type checkpointEncoder struct { nodes []checkpointNode; ids map[any]int; now time.Time }
 type checkpointDecoder struct { nodes []checkpointNode; values map[int]any }
 ''']
 for n in sorted(used):
@@ -82,6 +87,7 @@ for n in sorted(used):
   out.append(f'func {fn}{n}(g *{ctx},v {src}) ({dst},error) {{ {initial}; var err error;')
   for f in fields(n):
    name=f['name'];exported=name[0].upper()+name[1:];rhs='v.'+(exported if decode else name);lhs='r.'+(name if decode else exported)
+   if n=='rdmaQP' and name=='last' and not decode:rhs='checkpointTimestamp('+rhs+',g.now)'
    out.append(f'{lhs},err={convert(f["type"],rhs,decode)};if err!=nil{{return r,err}}')
   out.append('return r,nil }')
  encarg='v' if n in ('meterObject','Model') else '*v'

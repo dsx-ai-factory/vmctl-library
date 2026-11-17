@@ -41,6 +41,7 @@ func (c *NIC) Freeze(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return failure(err)
 	}
+	c.Model.BeginCheckpointFreeze()
 	if err := c.Model.CheckpointReady(); err != nil {
 		return err
 	}

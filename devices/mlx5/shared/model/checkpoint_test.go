@@ -180,7 +180,7 @@ func TestCheckpointUnsupportedExecutionIsExplicit(t *testing.T) {
 		prepare      func(*Model)
 	}{
 		{"preboot", "checkpoint requires Ethernet runtime mode", func(m *Model) { m.preboot.Active = true }},
-		{"rdma", "checkpoint does not support allocated RDMA queue pairs", func(m *Model) { m.rdmaQPs[1] = &rdmaQP{} }},
+		{"rdma DPA", "checkpoint does not support DPA/PCC queue 1", func(m *Model) { m.rdmaQPs[1] = &rdmaQP{dpaOwner: 1} }},
 		{"dpa", "checkpoint does not support allocated DPA or PCC resources", func(m *Model) { m.dpaProcessIDs = map[uint32]dpa.Handle{1: 1} }},
 		{"pcc responder", "checkpoint does not support allocated DPA or PCC resources", func(m *Model) { m.pccResponder, _ = pcc.NewResponder(256, time.Second) }},
 		{"pending command", "checkpoint requires completed firmware commands", func(m *Model) { m.pendingCommand = &pendingCommand{} }},

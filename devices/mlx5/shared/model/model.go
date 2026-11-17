@@ -127,6 +127,7 @@ type Model struct {
 	dpaProcessEvents                         map[uint32]*dpaProcessEvent
 	rdmaRetry                                *time.Timer
 	roceAddresses                            [128][32]byte
+	checkpointFrozenAt                       time.Time
 	rdmaQPs                                  map[uint32]*rdmaQP
 	nextRDMAQP                               uint32
 	// Mailbox storage is owned by this frontend and reused between commands.

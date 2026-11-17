@@ -35,7 +35,6 @@
     "hostGate": "Bound to the new process or configured by the pinned attachment setup",
     "dpaProcessEvents": "Execution state is rejected by CheckpointReady until its codec exists",
     "rdmaRetry": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
-    "rdmaQPs": "Execution state is rejected by CheckpointReady until its codec exists",
     "commandTransport": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
     "pendingCommand": "Execution state is rejected by CheckpointReady until its codec exists",
     "multiportDriver": "Bound to the new process or configured by the pinned attachment setup",
@@ -66,7 +65,8 @@
     "ResourceTraceAll": "Bound to the new process or configured by the pinned attachment setup",
     "CaptureAttachment": "Bound to the new process or configured by the pinned attachment setup",
     "Trace": "Bound to the new process or configured by the pinned attachment setup",
-    "memory": "Bound to the new process or configured by the pinned attachment setup"
+    "memory": "Bound to the new process or configured by the pinned attachment setup",
+    "checkpointFrozenAt": "Runtime checkpoint clock origin; saved in CapturedAt and rebased on Resume"
   },
   "managedWireQueue": {},
   "vfVport": {
@@ -119,5 +119,17 @@
     "link": "Retain the configured process-local transport; restore logical session and target leases from the graph."
   },
   "multiportTargetKey": {},
-  "multiportTargetLease": {}
+  "multiportTargetLease": {},
+  "rdmaQP": {
+    "control": "Rejected until the associated DPA/PCC execution state has a codec",
+    "localRQ": "Rejected until the associated DPA/PCC execution state has a codec",
+    "pccTX": "Rejected until the associated DPA/PCC execution state has a codec",
+    "localOutbox": "Rejected until the associated DPA/PCC execution state has a codec",
+    "localCopy": "Rejected until the associated DPA/PCC execution state has a codec",
+    "localSend": "Rejected until the associated DPA/PCC execution state has a codec",
+    "localReceive": "Rejected until the associated DPA/PCC execution state has a codec"
+  },
+  "udQP": {},
+  "rdmaSend": {},
+  "rdmaReceive": {}
 }

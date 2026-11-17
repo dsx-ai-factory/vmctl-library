@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
+	"time"
 
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
 
@@ -28,12 +29,13 @@ func (m *Model) CheckpointReady() error {
 		return checkpointFailure(fmt.Errorf("checkpoint requires Ethernet runtime mode"))
 	case m.pendingCommand != nil || len(m.pendingPeerCommands) != 0 || m.rootReplacement != nil:
 		return checkpointFailure(fmt.Errorf("checkpoint requires completed firmware commands"))
-	case len(m.rdmaQPs) != 0:
-		return checkpointFailure(fmt.Errorf("checkpoint does not support allocated RDMA queue pairs"))
 	case m.pccResponder != nil || len(m.dpaProcessEvents) != 0 || len(m.dpaProcessIDs) != 0 || len(m.dpaThreads) != 0 || len(m.dpaUARs) != 0 || len(m.dpaOutboxes) != 0 || len(m.dpaWindows) != 0 || len(m.pccConfigs) != 0:
 		return checkpointFailure(fmt.Errorf("checkpoint does not support allocated DPA or PCC resources"))
 	case m.multiportForward != nil && m.multiportForward.enabled && !m.multiportForwardingActive():
 		return checkpointFailure(fmt.Errorf("checkpoint requires connected multiport siblings"))
+	}
+	if err := m.validateCheckpointRDMA(); err != nil {
+		return checkpointFailure(err)
 	}
 	if m.multiportState.Active() {
 		peers := m.multiportPeers()
@@ -71,6 +73,7 @@ func (m *Model) Freeze(ctx context.Context) error {
 	if err := m.CheckpointReady(); err != nil {
 		return err
 	}
+	m.freezeCheckpointClock(time.Now())
 	m.stopCheckpointTimers()
 	return nil
 }
@@ -95,6 +98,7 @@ func (m *Model) stopCheckpointTimers() {
 }
 
 type modelCheckpoint struct {
+	CapturedAt                       time.Time
 	Controller                       *mpesw.ControllerCheckpoint
 	NativeActive                     bool
 	NativePeers                      []nativePeerCheckpoint
@@ -130,12 +134,16 @@ func (m *Model) Serialize() (json.RawMessage, error) {
 	if err := m.CheckpointReady(); err != nil {
 		return nil, err
 	}
-	g := &checkpointEncoder{ids: map[any]int{}}
+	capturedAt := m.checkpointFrozenAt
+	if capturedAt.IsZero() {
+		capturedAt = time.Now()
+	}
+	g := &checkpointEncoder{ids: map[any]int{}, now: capturedAt}
 	root, err := saveModel(g, m)
 	if err != nil {
 		return nil, checkpointFailure(err)
 	}
-	state := modelCheckpoint{Version: 1, NativeActive: m.multiportState.Active(), NativePeers: m.nativePeerCheckpoint(), Graph: checkpointGraph{Root: root, Nodes: g.nodes}, FirmwareStatus: m.firmwareStatus.Load(), Firmware: saveFirmwareIdentity(m.firmware.Load()), Burned: saveFirmwareIdentity(m.burnedFirmware.Load()), QoS: m.portQoS}
+	state := modelCheckpoint{Version: 2, CapturedAt: capturedAt, NativeActive: m.multiportState.Active(), NativePeers: m.nativePeerCheckpoint(), Graph: checkpointGraph{Root: root, Nodes: g.nodes}, FirmwareStatus: m.firmwareStatus.Load(), Firmware: saveFirmwareIdentity(m.firmware.Load()), Burned: saveFirmwareIdentity(m.burnedFirmware.Load()), QoS: m.portQoS}
 	if m.multiport != nil {
 		v := m.multiport.Snapshot()
 		state.Controller = &v
@@ -173,7 +181,7 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 		return nil, checkpointFailure(fmt.Errorf("checkpoint multiport configuration differs"))
 	}
 	snapshot := state.Graph
-	if state.Version != 1 || snapshot.Root < 1 || snapshot.Root > len(snapshot.Nodes) || len(snapshot.Nodes) > 100000 || snapshot.Nodes[snapshot.Root-1].Kind != "Model" {
+	if (state.Version != 1 && state.Version != 2) || state.Version == 2 && state.CapturedAt.IsZero() || snapshot.Root < 1 || snapshot.Root > len(snapshot.Nodes) || len(snapshot.Nodes) > 100000 || snapshot.Nodes[snapshot.Root-1].Kind != "Model" {
 		return nil, checkpointFailure(fmt.Errorf("invalid checkpoint version or root model"))
 	}
 	// References to the root retain the existing DMA domain. No selected live
@@ -247,6 +255,8 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 	}
 	return func() {
 		applyCheckpointModel(m, restored)
+		m.checkpointFrozenAt = time.Time{}
+		m.freezeCheckpointClock(state.CapturedAt)
 		if state.Controller != nil {
 			m.multiport.RestoreCheckpoint(*state.Controller)
 		}
@@ -316,6 +326,9 @@ func (m *Model) rebindCheckpointChildren() {
 }
 
 func (m *Model) rebuildCheckpointIndexes() error {
+	if err := m.validateCheckpointRDMA(); err != nil {
+		return err
+	}
 	m.activeRQT, m.activeSTCUsage = nil, nil
 	m.hwsArguments.Reset()
 	seen := map[*hwsEntry]bool{}
@@ -353,6 +366,7 @@ func (m *Model) Resume(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return checkpointFailure(err)
 	}
+	m.resumeCheckpointClock(time.Now())
 	if m.notifier != nil {
 		m.notifier.Notify()
 	}
