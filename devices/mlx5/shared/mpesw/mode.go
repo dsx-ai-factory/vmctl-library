@@ -130,7 +130,7 @@ func (m *Mode) poll(send func(string, []byte) bool) {
 }
 func (m *Mode) receive(wire []byte) {
 	m.sync()
-	if len(wire) != peerHeader+16 || wire[9] != 0 || m.session[0] == 0 || m.session[1] == 0 || binary.BigEndian.Uint64(wire[16:]) != m.session[1] || binary.BigEndian.Uint64(wire[24:]) != m.session[0] || !zero(wire[42:]) {
+	if len(wire) != peerHeader+16 || wire[9] != 0 || m.session[0] == 0 || m.session[1] == 0 || binary.BigEndian.Uint64(wire[16:]) != m.peer.remoteEpoch || binary.BigEndian.Uint64(wire[24:]) != m.peer.epoch || !zero(wire[42:]) {
 		return
 	}
 	token, flags, status := binary.BigEndian.Uint64(wire[32:]), wire[40], wire[41]

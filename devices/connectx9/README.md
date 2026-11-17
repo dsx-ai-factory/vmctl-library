@@ -153,3 +153,8 @@ they do not qualify non-multiport configurations or the full upstream suite.
 The register heuristics, experimental switches, and dedicated sibling-uplink
 channel have now been removed. The physical results above used the bypass build;
 the removal is additionally covered by model regression tests.
+
+## Execution checkpoints
+
+See [BF4/CX9 checkpoint support and GPU blank-state policy](../../docs/weave-checkpoints.md)
+for preserved state, required Core support, and current execution-mode limits.

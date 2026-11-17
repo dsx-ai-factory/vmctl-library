@@ -7,7 +7,9 @@ import (
 	"encoding/binary"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/bf4/model"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpoint"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	firmwareworker "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmwareworker"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functionpeer"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
@@ -413,6 +415,28 @@ func setup(s *native.Setup) error {
 		}
 	}
 
+	cp := &checkpoint.NIC{Model: m, Gateway: gateway, Control: control}
+	if manager && control != nil {
+		m.RebindCheckpointVFLinks(func(number uint16) model.PacketLink { return control.Function(number) })
+	}
+	cp.StopWorker = func() {
+		if firmwareCancel != nil {
+			firmwareCancel()
+			<-firmwareDone
+			firmwareCancel = nil
+			firmwareDone = nil
+		}
+	}
+	cp.StartWorker = func(resume bool) {
+		if psid != "" && firmwareCancel == nil {
+			options := firmwareworker.Options{}
+			options.Resume = resume && m.RunningFirmwareLoaded()
+			firmwareCancel, firmwareDone = startFirmware(s.VMD(), m, psid, firmwareRefresh, &firmwareReady, notifier, options)
+		}
+	}
+	if err := s.Checkpoint(cp); err != nil {
+		return err
+	}
 	if err := s.OnReset(func() {
 		if psid != "" {
 			m.BeginFirmwareReset()
@@ -440,10 +464,7 @@ func setup(s *native.Setup) error {
 		return err
 	}
 	if err := s.OnClose(func() error {
-		if firmwareCancel != nil {
-			firmwareCancel()
-			<-firmwareDone
-		}
+		cp.StopWorker()
 		m.Close()
 		if control != nil {
 			control.Reset()
@@ -465,22 +486,26 @@ func setup(s *native.Setup) error {
 			profileLease.ObserveState(stateReader)
 			log.Printf("bf4 pprof pid=%d port=%s url=%s", os.Getpid(), s.Port(), profileLease.URL())
 		}
-		if err := configureLinkRate(s, m); err != nil {
-			return err
+		if !cp.Restored() {
+			if err := configureLinkRate(s, m); err != nil {
+				return err
+			}
 		}
 		if err := configureDPALibraries(s, m); err != nil {
 			return err
 		}
-		if err := configurePCCReactionPoint(s, m); err != nil {
-			return err
+		if !cp.Restored() {
+			if err := configurePCCReactionPoint(s, m); err != nil {
+				return err
+			}
 		}
 		if planeConfigErr != nil {
 			return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "invalid BlueField-4 plane attachment", Cause: planeConfigErr}
 		}
-		if psid != "" {
-			firmwareCancel, firmwareDone = startFirmware(s.VMD(), m, psid, firmwareRefresh, &firmwareReady, notifier)
+		if !cp.Restored() {
+			cp.StartWorker(false)
 		}
-		if control != nil {
+		if control != nil && !cp.Restored() {
 			control.Reset()
 			notifier.Notify()
 		}
@@ -503,7 +528,11 @@ func setup(s *native.Setup) error {
 			return err
 		}
 		if manager {
-			m.SetManagedLinks(control, m.PhysicalPacketLink(network))
+			if cp.Restored() {
+				m.RebindManagedLinks(control, m.PhysicalPacketLink(network))
+			} else {
+				m.SetManagedLinks(control, m.PhysicalPacketLink(network))
+			}
 			return nil
 		}
 		if faultMode != "" {

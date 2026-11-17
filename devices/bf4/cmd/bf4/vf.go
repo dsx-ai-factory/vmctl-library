@@ -124,6 +124,9 @@ func declareVFs(s *native.Setup, parent *model.Model, control *functionpeer.Endp
 		if err := vf.OnReset(func() { child.Reset(); link.Discard(); link.SetLocalVport(child.LocalVport()) }); err != nil {
 			return err
 		}
+		if err := vf.Checkpoint(child); err != nil {
+			return err
+		}
 		return vf.Attach()
 	}); err != nil {
 		return err

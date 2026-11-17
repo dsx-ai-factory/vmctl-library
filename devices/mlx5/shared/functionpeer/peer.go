@@ -20,6 +20,9 @@ import (
 )
 
 type Endpoint struct {
+	checkpointPending          bool
+	checkpointVFWaiting        uint64
+	checkpointPFWaiting        bool
 	coordinatedPeer            *mpesw.Peer
 	statistics                 *statistics.Collection
 	stats                      *statistics.Counters
@@ -109,6 +112,7 @@ func (e *Endpoint) challenge() {
 	e.pending = &m
 }
 func (e *Endpoint) Reset() {
+	e.checkpointPending, e.checkpointPFWaiting, e.checkpointVFWaiting = false, false, 0
 	if e.coordinatedPeer != nil {
 		e.coordinatedPeer.Reset()
 	}
@@ -178,7 +182,9 @@ func (e *Endpoint) Poll() error {
 		e.host.Revoke()
 		e.Discard()
 		e.request = 0
-		e.vportValid = false
+		if !e.checkpointPending {
+			e.vportValid = false
+		}
 		e.vportDirty = true
 		e.pending = nil
 		if connected {
@@ -244,6 +250,8 @@ func (e *Endpoint) Poll() error {
 		if v, valid := functioncontrol.DecodeVport(packet.Data); valid {
 			if e.manager && connected && packet.From == id && v.Nonce == e.request {
 				e.remoteVport, e.vportValid = v, true
+				e.checkpointPFWaiting = false
+				e.finishCheckpointReconnect()
 			}
 			device.ReleasePacketConsume(packet.Data)
 			continue
@@ -257,7 +265,9 @@ func (e *Endpoint) Poll() error {
 			if m.Kind == functioncontrol.Request {
 				if e.request != m.Nonce {
 					e.resetVFChannels()
-					e.vportValid = false
+					if !e.checkpointPending {
+						e.vportValid = false
+					}
 				}
 				e.request = m.Nonce
 				e.SetEnabled(e.gate)

@@ -111,3 +111,8 @@ select the tray, and `--link-macs` for its four switch-facing links.
 Run `go test ./...` in this device directory and in `tool/` for device-model,
 identity, and switch-inventory coverage. The explicit `tests/udev/test.sh`
 workflow checks PCI binding in a disposable guest.
+
+## Execution checkpoints
+
+See [BF4/CX9 checkpoint support and GPU blank-state policy](../../docs/weave-checkpoints.md)
+for preserved state, required Core support, and current execution-mode limits.

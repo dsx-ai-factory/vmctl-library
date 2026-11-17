@@ -28,7 +28,7 @@ func TestMetadataUsesNativeSetupWithoutStartingPolicy(t *testing.T) {
 	}
 	want := domain.DeviceDescriptor{ABI: 2, Name: "power_reset_controller", Ports: map[string]device.PCIInterface{
 		"chip": {Chip: true},
-		"host": {PCI: device.PCIIdentity{VendorID: 0x1234, DeviceID: 0x11f1, ClassID: 0x0880, Revision: 0xff}, BARs: []uint64{4096}, NoINTx: true},
+		"host": {Checkpoint: true, PCI: device.PCIIdentity{VendorID: 0x1234, DeviceID: 0x11f1, ClassID: 0x0880, Revision: 0xff}, BARs: []uint64{4096}, NoINTx: true},
 	}}
 	if !reflect.DeepEqual(want, got) {
 		t.Fatalf("native declaration differs: %s", generated.Bytes())

@@ -22,6 +22,7 @@ func TestBF4NativeRolesAndSFApertures(t *testing.T) {
 			BARs        []uint64          `json:"bars"`
 			DMA         bool              `json:"dma"`
 			MSIXVectors uint32            `json:"msix_vectors"`
+			Checkpoint  bool              `json:"checkpoint"`
 			PCIROMBytes uint64            `json:"pci_rom_bytes"`
 		} `json:"ports"`
 	}
@@ -35,6 +36,9 @@ func TestBF4NativeRolesAndSFApertures(t *testing.T) {
 		p, ok := d.Ports[name]
 		if !ok || p.PCI["vendor_id"] != 0x15b3 || p.PCI["device_id"] != model.PCIDeviceID || !p.DMA || p.MSIXVectors != model.MSIXVectors {
 			t.Fatalf("bad role %s: %+v", name, p)
+		}
+		if !p.Checkpoint {
+			t.Fatalf("checkpoint support missing on %s", name)
 		}
 		if (p.PCIROMBytes != 0) != (name == "host") {
 			t.Fatalf("ROM must be present on primary host only: %s: %+v", name, p)

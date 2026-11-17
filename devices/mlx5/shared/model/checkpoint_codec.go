@@ -1,0 +1,9290 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: MIT
+
+// Code generated from the reviewed checkpoint field selection; DO NOT EDIT.
+package model
+
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
+	sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"
+	"time"
+)
+
+type checkpointNode struct {
+	Kind string
+	Data json.RawMessage
+}
+type checkpointGraph struct {
+	Root  int
+	Nodes []checkpointNode
+}
+type checkpointEncoder struct {
+	nodes []checkpointNode
+	ids   map[any]int
+}
+type checkpointDecoder struct {
+	nodes  []checkpointNode
+	values map[int]any
+}
+
+type checkpointModel struct {
+	ConnectX9        bool                                 `json:"connectX9"`
+	NvSRIOV          bool                                 `json:"nvSRIOV"`
+	HostVFMax        uint16                               `json:"hostVFMax"`
+	RemoteVFCount    uint16                               `json:"remoteVFCount"`
+	VfDefaultMAC     [MaxVFs][6]byte                      `json:"vfDefaultMAC"`
+	VfDefaultGUID    [MaxVFs]functioncontrol.VFGUIDPolicy `json:"vfDefaultGUID"`
+	VfCount          uint16                               `json:"vfCount"`
+	VfLimit          uint16                               `json:"vfLimit"`
+	VfEnabled        [MaxVFs]bool                         `json:"vfEnabled"`
+	VfVports         [MaxVFs + 1]int                      `json:"vfVports"`
+	PccReactionPoint bool                                 `json:"pccReactionPoint"`
+	GivenPages       []uint64                             `json:"givenPages"`
+	Counters         checkpointethernetCounters           `json:"counters"`
+	VportCounterBase checkpointethernetCounters           `json:"vportCounterBase"`
+	Function         uint16                               `json:"function"`
+	SfSupported      bool                                 `json:"sfSupported"`
+	SfCount          uint16                               `json:"sfCount"`
+	SfLogSizeKiB     uint8                                `json:"sfLogSizeKiB"`
+	Sfs              [MaxSFs]checkpointsubfunction        `json:"sfs"`
+	SfEvents         []struct {
+		Key   uint16
+		Value []struct {
+			Key   byte
+			Value int
+		}
+	} `json:"sfEvents"`
+	SfC0Pass []struct {
+		Key   uint16
+		Value bool
+	} `json:"sfC0Pass"`
+	PendingSFs uint64 `json:"pendingSFs"`
+	HwsLeaves  []struct {
+		Key   checkpointresourceKey
+		Value int
+	} `json:"hwsLeaves"`
+	ResourceLife []struct {
+		Key   checkpointresourceKey
+		Value int
+	} `json:"resourceLife"`
+	RetiredSlots []struct {
+		Key   checkpointresourceKey
+		Value bool
+	} `json:"retiredSlots"`
+	FlowCounters []struct {
+		Key   uint32
+		Value int
+	} `json:"flowCounters"`
+	Meters []struct {
+		Key   uint32
+		Value int
+	} `json:"meters"`
+	Tables []struct {
+		Key   uint32
+		Value int
+	} `json:"tables"`
+	ModifyHeaders []struct {
+		Key   uint32
+		Value int
+	} `json:"modifyHeaders"`
+	IngressRoots []struct {
+		Key   uint16
+		Value uint32
+	} `json:"ingressRoots"`
+	EgressRoots []struct {
+		Key   uint16
+		Value uint32
+	} `json:"egressRoots"`
+	ManagerC0Pass bool                   `json:"managerC0Pass"`
+	RootTable     uint32                 `json:"rootTable"`
+	TxRoot        uint32                 `json:"txRoot"`
+	FdbRoot       uint32                 `json:"fdbRoot"`
+	Ready         []checkpointpacketWork `json:"ready"`
+	Queued        []struct {
+		Key   checkpointpacketWork
+		Value bool
+	} `json:"queued"`
+	Blocked []struct {
+		Key   checkpointpacketWork
+		Value waitReason
+	} `json:"blocked"`
+	Mkeys []struct {
+		Key   uint32
+		Value []byte
+	} `json:"mkeys"`
+	MkeyPages []struct {
+		Key   uint32
+		Value []uint64
+	} `json:"mkeyPages"`
+	RegisteredKeys []struct {
+		Key   uint32
+		Value int
+	} `json:"registeredKeys"`
+	Cqs []struct {
+		Key   uint32
+		Value int
+	} `json:"cqs"`
+	Objects []struct {
+		Key   checkpointresourceKey
+		Value int
+	} `json:"objects"`
+	NextNICIDs []struct {
+		Key   uint16
+		Value uint32
+	} `json:"nextNICIDs"`
+	Started         time.Time `json:"started"`
+	Queue           uint64    `json:"queue"`
+	Enabled         bool      `json:"enabled"`
+	Issi            uint16    `json:"issi"`
+	Initialized     bool      `json:"initialized"`
+	HostEndian      byte      `json:"hostEndian"`
+	Caps            [256]byte `json:"caps"`
+	NodeDescription [64]byte  `json:"nodeDescription"`
+	Resources       []struct {
+		Key   checkpointresourceKey
+		Value bool
+	} `json:"resources"`
+	ResourceOwners []struct {
+		Key   checkpointresourceKey
+		Value uint16
+	} `json:"resourceOwners"`
+	QCounters []struct {
+		Key   uint32
+		Value bool
+	} `json:"qCounters"`
+	QCounterOutOfBuffer []struct {
+		Key   uint32
+		Value uint64
+	} `json:"qCounterOutOfBuffer"`
+	Eqs []struct {
+		Key   byte
+		Value int
+	} `json:"eqs"`
+	Pending      uint64    `json:"pending"`
+	PendingHigh  [3]uint64 `json:"pendingHigh"`
+	UserContexts []struct {
+		Key   uint16
+		Value bool
+	} `json:"userContexts"`
+	ToolsContexts []struct {
+		Key   uint16
+		Value bool
+	} `json:"toolsContexts"`
+	UserMemory []struct {
+		Key   uint32
+		Value int
+	} `json:"userMemory"`
+	PortChangePending []struct {
+		Key   byte
+		Value int
+	} `json:"portChangePending"`
+	LinkRateMbps       uint32                        `json:"linkRateMbps"`
+	Port               checkpointportState           `json:"port"`
+	Embedded           bool                          `json:"embedded"`
+	Plane              uint8                         `json:"plane"`
+	EswitchManager     bool                          `json:"eswitchManager"`
+	ManagedHost        bool                          `json:"managedHost"`
+	HostEnabled        bool                          `json:"hostEnabled"`
+	HostAdmin          byte                          `json:"hostAdmin"`
+	RemoteAdmin        byte                          `json:"remoteAdmin"`
+	HostCVLAN          checkpointcvlanPolicy         `json:"hostCVLAN"`
+	DeviceGUID         uint64                        `json:"deviceGUID"`
+	HostFactoryMAC     [6]byte                       `json:"hostFactoryMAC"`
+	RemoteVport        functioncontrol.VportSnapshot `json:"remoteVport"`
+	RemoteVportPresent bool                          `json:"remoteVportPresent"`
+	RemoteVportEvents  [256]byte                     `json:"remoteVportEvents"`
+	RemoteVportPending []struct {
+		Key   byte
+		Value int
+	} `json:"remoteVportPending"`
+	FunctionChangePending []struct {
+		Key   byte
+		Value int
+	} `json:"functionChangePending"`
+	WireUp              bool          `json:"wireUp"`
+	ManagedWireQueue    int           `json:"managedWireQueue"`
+	RoceAddresses       [128][32]byte `json:"roceAddresses"`
+	NextRDMAQP          uint32        `json:"nextRDMAQP"`
+	NextPCCConfigID     uint32        `json:"nextPCCConfigID"`
+	NextDPAUARID        uint32        `json:"nextDPAUARID"`
+	NextDPAOutboxID     uint32        `json:"nextDPAOutboxID"`
+	NextDPAThreadID     uint32        `json:"nextDPAThreadID"`
+	NextDPAWindowID     uint32        `json:"nextDPAWindowID"`
+	NextDPAProcessID    uint32        `json:"nextDPAProcessID"`
+	Preboot             prebootState  `json:"preboot"`
+	MultiportGeneration uint64        `json:"multiportGeneration"`
+	RemoteRootToken     uint64        `json:"remoteRootToken"`
+	RemoteRootEpoch     uint64        `json:"remoteRootEpoch"`
+	RemoteRoot          uint32        `json:"remoteRoot"`
+	RemoteRootOwner     uint16        `json:"remoteRootOwner"`
+	MultiportVportLag   bool          `json:"multiportVportLag"`
+	MultiportForward    int           `json:"multiportForward"`
+}
+
+func encodeModel(g *checkpointEncoder, v *Model) (checkpointModel, error) {
+	var r checkpointModel
+	var err error
+	r.ConnectX9, err = func() (bool, error) { return v.connectX9, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NvSRIOV, err = func() (bool, error) { return v.nvSRIOV, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HostVFMax, err = func() (uint16, error) { return v.hostVFMax, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteVFCount, err = func() (uint16, error) { return v.remoteVFCount, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.VfDefaultMAC, err = func(v1 [MaxVFs][6]byte) ([MaxVFs][6]byte, error) {
+		var r1 [MaxVFs][6]byte
+		for i := range v1 {
+			item, err := func(v2 [6]byte) ([6]byte, error) {
+				var r2 [6]byte
+				for i := range v2 {
+					item, err := func() (byte, error) { return v2[i], nil }()
+					if err != nil {
+						return r2, err
+					}
+					r2[i] = item
+				}
+				return r2, nil
+			}(v1[i])
+			if err != nil {
+				return r1, err
+			}
+			r1[i] = item
+		}
+		return r1, nil
+	}(v.vfDefaultMAC)
+	if err != nil {
+		return r, err
+	}
+	r.VfDefaultGUID, err = func(v3 [MaxVFs]functioncontrol.VFGUIDPolicy) ([MaxVFs]functioncontrol.VFGUIDPolicy, error) {
+		var r3 [MaxVFs]functioncontrol.VFGUIDPolicy
+		for i := range v3 {
+			item, err := func() (functioncontrol.VFGUIDPolicy, error) { return v3[i], nil }()
+			if err != nil {
+				return r3, err
+			}
+			r3[i] = item
+		}
+		return r3, nil
+	}(v.vfDefaultGUID)
+	if err != nil {
+		return r, err
+	}
+	r.VfCount, err = func() (uint16, error) { return v.vfCount, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.VfLimit, err = func() (uint16, error) { return v.vfLimit, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.VfEnabled, err = func(v4 [MaxVFs]bool) ([MaxVFs]bool, error) {
+		var r4 [MaxVFs]bool
+		for i := range v4 {
+			item, err := func() (bool, error) { return v4[i], nil }()
+			if err != nil {
+				return r4, err
+			}
+			r4[i] = item
+		}
+		return r4, nil
+	}(v.vfEnabled)
+	if err != nil {
+		return r, err
+	}
+	r.VfVports, err = func(v5 [MaxVFs + 1]*vfVport) ([MaxVFs + 1]int, error) {
+		var r5 [MaxVFs + 1]int
+		for i := range v5 {
+			item, err := savevfVport(g, v5[i])
+			if err != nil {
+				return r5, err
+			}
+			r5[i] = item
+		}
+		return r5, nil
+	}(v.vfVports)
+	if err != nil {
+		return r, err
+	}
+	r.PccReactionPoint, err = func() (bool, error) { return v.pccReactionPoint, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.GivenPages, err = func(v6 []uint64) ([]uint64, error) {
+		if v6 == nil {
+			return nil, nil
+		}
+		r6 := make([]uint64, len(v6))
+		for i := range v6 {
+			item, err := func() (uint64, error) { return v6[i], nil }()
+			if err != nil {
+				return r6, err
+			}
+			r6[i] = item
+		}
+		return r6, nil
+	}(v.givenPages)
+	if err != nil {
+		return r, err
+	}
+	r.Counters, err = encodeethernetCounters(g, v.counters)
+	if err != nil {
+		return r, err
+	}
+	r.VportCounterBase, err = encodeethernetCounters(g, v.vportCounterBase)
+	if err != nil {
+		return r, err
+	}
+	r.Function, err = func() (uint16, error) { return v.function, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.SfSupported, err = func() (bool, error) { return v.sfSupported, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.SfCount, err = func() (uint16, error) { return v.sfCount, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.SfLogSizeKiB, err = func() (uint8, error) { return v.sfLogSizeKiB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Sfs, err = func(v7 [MaxSFs]subfunction) ([MaxSFs]checkpointsubfunction, error) {
+		var r7 [MaxSFs]checkpointsubfunction
+		for i := range v7 {
+			item, err := encodesubfunction(g, v7[i])
+			if err != nil {
+				return r7, err
+			}
+			r7[i] = item
+		}
+		return r7, nil
+	}(v.sfs)
+	if err != nil {
+		return r, err
+	}
+	r.SfEvents, err = func(v8 map[uint16]map[byte]*eventQueue) ([]struct {
+		Key   uint16
+		Value []struct {
+			Key   byte
+			Value int
+		}
+	}, error) { if v8 == nil {
+		return nil, nil
+	}; r8 := make([]struct {
+		Key   uint16
+		Value []struct {
+			Key   byte
+			Value int
+		}
+	}, 0, len(v8)); for key, value := range v8 {
+		k, err := func() (uint16, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func(v9 map[byte]*eventQueue) ([]struct {
+			Key   byte
+			Value int
+		}, error) { if v9 == nil {
+			return nil, nil
+		}; r9 := make([]struct {
+			Key   byte
+			Value int
+		}, 0, len(v9)); for key, value := range v9 {
+			k, err := func() (byte, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveeventQueue(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r9 = append(r9, struct {
+				Key   byte
+				Value int
+			}{k, val})
+		}; return r9, nil }(value)
+		if err != nil {
+			return nil, err
+		}
+		r8 = append(r8, struct {
+			Key   uint16
+			Value []struct {
+				Key   byte
+				Value int
+			}
+		}{k, val})
+	}; return r8, nil }(v.sfEvents)
+	if err != nil {
+		return r, err
+	}
+	r.SfC0Pass, err = func(v10 map[uint16]bool) ([]struct {
+		Key   uint16
+		Value bool
+	}, error) { if v10 == nil {
+		return nil, nil
+	}; r10 := make([]struct {
+		Key   uint16
+		Value bool
+	}, 0, len(v10)); for key, value := range v10 {
+		k, err := func() (uint16, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (bool, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r10 = append(r10, struct {
+			Key   uint16
+			Value bool
+		}{k, val})
+	}; return r10, nil }(v.sfC0Pass)
+	if err != nil {
+		return r, err
+	}
+	r.PendingSFs, err = func() (uint64, error) { return v.pendingSFs, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HwsLeaves, err = func(v11 map[resourceKey]*hwsLeaf) ([]struct {
+		Key   checkpointresourceKey
+		Value int
+	}, error) { if v11 == nil {
+		return nil, nil
+	}; r11 := make([]struct {
+		Key   checkpointresourceKey
+		Value int
+	}, 0, len(v11)); for key, value := range v11 {
+		k, err := encoderesourceKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := savehwsLeaf(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r11 = append(r11, struct {
+			Key   checkpointresourceKey
+			Value int
+		}{k, val})
+	}; return r11, nil }(v.hwsLeaves)
+	if err != nil {
+		return r, err
+	}
+	r.ResourceLife, err = func(v12 map[resourceKey]*resourceLifetime) ([]struct {
+		Key   checkpointresourceKey
+		Value int
+	}, error) { if v12 == nil {
+		return nil, nil
+	}; r12 := make([]struct {
+		Key   checkpointresourceKey
+		Value int
+	}, 0, len(v12)); for key, value := range v12 {
+		k, err := encoderesourceKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveresourceLifetime(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r12 = append(r12, struct {
+			Key   checkpointresourceKey
+			Value int
+		}{k, val})
+	}; return r12, nil }(v.resourceLife)
+	if err != nil {
+		return r, err
+	}
+	r.RetiredSlots, err = func(v13 map[resourceKey]bool) ([]struct {
+		Key   checkpointresourceKey
+		Value bool
+	}, error) { if v13 == nil {
+		return nil, nil
+	}; r13 := make([]struct {
+		Key   checkpointresourceKey
+		Value bool
+	}, 0, len(v13)); for key, value := range v13 {
+		k, err := encoderesourceKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (bool, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r13 = append(r13, struct {
+			Key   checkpointresourceKey
+			Value bool
+		}{k, val})
+	}; return r13, nil }(v.retiredSlots)
+	if err != nil {
+		return r, err
+	}
+	r.FlowCounters, err = func(v14 map[uint32]*flowCounter) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v14 == nil {
+		return nil, nil
+	}; r14 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v14)); for key, value := range v14 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveflowCounter(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r14 = append(r14, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r14, nil }(v.flowCounters)
+	if err != nil {
+		return r, err
+	}
+	r.Meters, err = func(v15 map[uint32]*meterObject) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v15 == nil {
+		return nil, nil
+	}; r15 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v15)); for key, value := range v15 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := savemeterObject(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r15 = append(r15, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r15, nil }(v.meters)
+	if err != nil {
+		return r, err
+	}
+	r.Tables, err = func(v16 map[uint32]*flowTable) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v16 == nil {
+		return nil, nil
+	}; r16 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v16)); for key, value := range v16 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveflowTable(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r16 = append(r16, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r16, nil }(v.tables)
+	if err != nil {
+		return r, err
+	}
+	r.ModifyHeaders, err = func(v17 map[uint32]*modifyHeader) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v17 == nil {
+		return nil, nil
+	}; r17 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v17)); for key, value := range v17 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := savemodifyHeader(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r17 = append(r17, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r17, nil }(v.modifyHeaders)
+	if err != nil {
+		return r, err
+	}
+	r.IngressRoots, err = func(v18 map[uint16]uint32) ([]struct {
+		Key   uint16
+		Value uint32
+	}, error) { if v18 == nil {
+		return nil, nil
+	}; r18 := make([]struct {
+		Key   uint16
+		Value uint32
+	}, 0, len(v18)); for key, value := range v18 {
+		k, err := func() (uint16, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (uint32, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r18 = append(r18, struct {
+			Key   uint16
+			Value uint32
+		}{k, val})
+	}; return r18, nil }(v.ingressRoots)
+	if err != nil {
+		return r, err
+	}
+	r.EgressRoots, err = func(v19 map[uint16]uint32) ([]struct {
+		Key   uint16
+		Value uint32
+	}, error) { if v19 == nil {
+		return nil, nil
+	}; r19 := make([]struct {
+		Key   uint16
+		Value uint32
+	}, 0, len(v19)); for key, value := range v19 {
+		k, err := func() (uint16, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (uint32, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r19 = append(r19, struct {
+			Key   uint16
+			Value uint32
+		}{k, val})
+	}; return r19, nil }(v.egressRoots)
+	if err != nil {
+		return r, err
+	}
+	r.ManagerC0Pass, err = func() (bool, error) { return v.managerC0Pass, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RootTable, err = func() (uint32, error) { return v.rootTable, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.TxRoot, err = func() (uint32, error) { return v.txRoot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.FdbRoot, err = func() (uint32, error) { return v.fdbRoot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Ready, err = func(v20 []packetWork) ([]checkpointpacketWork, error) {
+		if v20 == nil {
+			return nil, nil
+		}
+		r20 := make([]checkpointpacketWork, len(v20))
+		for i := range v20 {
+			item, err := encodepacketWork(g, v20[i])
+			if err != nil {
+				return r20, err
+			}
+			r20[i] = item
+		}
+		return r20, nil
+	}(v.ready)
+	if err != nil {
+		return r, err
+	}
+	r.Queued, err = func(v21 map[packetWork]bool) ([]struct {
+		Key   checkpointpacketWork
+		Value bool
+	}, error) { if v21 == nil {
+		return nil, nil
+	}; r21 := make([]struct {
+		Key   checkpointpacketWork
+		Value bool
+	}, 0, len(v21)); for key, value := range v21 {
+		k, err := encodepacketWork(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (bool, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r21 = append(r21, struct {
+			Key   checkpointpacketWork
+			Value bool
+		}{k, val})
+	}; return r21, nil }(v.queued)
+	if err != nil {
+		return r, err
+	}
+	r.Blocked, err = func(v22 map[packetWork]waitReason) ([]struct {
+		Key   checkpointpacketWork
+		Value waitReason
+	}, error) { if v22 == nil {
+		return nil, nil
+	}; r22 := make([]struct {
+		Key   checkpointpacketWork
+		Value waitReason
+	}, 0, len(v22)); for key, value := range v22 {
+		k, err := encodepacketWork(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (waitReason, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r22 = append(r22, struct {
+			Key   checkpointpacketWork
+			Value waitReason
+		}{k, val})
+	}; return r22, nil }(v.blocked)
+	if err != nil {
+		return r, err
+	}
+	r.Mkeys, err = func(v23 map[uint32][]byte) ([]struct {
+		Key   uint32
+		Value []byte
+	}, error) { if v23 == nil {
+		return nil, nil
+	}; r23 := make([]struct {
+		Key   uint32
+		Value []byte
+	}, 0, len(v23)); for key, value := range v23 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func(v24 []byte) ([]byte, error) {
+			if v24 == nil {
+				return nil, nil
+			}
+			r24 := make([]byte, len(v24))
+			for i := range v24 {
+				item, err := func() (byte, error) { return v24[i], nil }()
+				if err != nil {
+					return r24, err
+				}
+				r24[i] = item
+			}
+			return r24, nil
+		}(value)
+		if err != nil {
+			return nil, err
+		}
+		r23 = append(r23, struct {
+			Key   uint32
+			Value []byte
+		}{k, val})
+	}; return r23, nil }(v.mkeys)
+	if err != nil {
+		return r, err
+	}
+	r.MkeyPages, err = func(v25 map[uint32][]uint64) ([]struct {
+		Key   uint32
+		Value []uint64
+	}, error) { if v25 == nil {
+		return nil, nil
+	}; r25 := make([]struct {
+		Key   uint32
+		Value []uint64
+	}, 0, len(v25)); for key, value := range v25 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func(v26 []uint64) ([]uint64, error) {
+			if v26 == nil {
+				return nil, nil
+			}
+			r26 := make([]uint64, len(v26))
+			for i := range v26 {
+				item, err := func() (uint64, error) { return v26[i], nil }()
+				if err != nil {
+					return r26, err
+				}
+				r26[i] = item
+			}
+			return r26, nil
+		}(value)
+		if err != nil {
+			return nil, err
+		}
+		r25 = append(r25, struct {
+			Key   uint32
+			Value []uint64
+		}{k, val})
+	}; return r25, nil }(v.mkeyPages)
+	if err != nil {
+		return r, err
+	}
+	r.RegisteredKeys, err = func(v27 map[uint32]*registeredKey) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v27 == nil {
+		return nil, nil
+	}; r27 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v27)); for key, value := range v27 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveregisteredKey(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r27 = append(r27, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r27, nil }(v.registeredKeys)
+	if err != nil {
+		return r, err
+	}
+	r.Cqs, err = func(v28 map[uint32]*completionQueue) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v28 == nil {
+		return nil, nil
+	}; r28 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v28)); for key, value := range v28 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := savecompletionQueue(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r28 = append(r28, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r28, nil }(v.cqs)
+	if err != nil {
+		return r, err
+	}
+	r.Objects, err = func(v29 map[resourceKey]*nicObject) ([]struct {
+		Key   checkpointresourceKey
+		Value int
+	}, error) { if v29 == nil {
+		return nil, nil
+	}; r29 := make([]struct {
+		Key   checkpointresourceKey
+		Value int
+	}, 0, len(v29)); for key, value := range v29 {
+		k, err := encoderesourceKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := savenicObject(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r29 = append(r29, struct {
+			Key   checkpointresourceKey
+			Value int
+		}{k, val})
+	}; return r29, nil }(v.objects)
+	if err != nil {
+		return r, err
+	}
+	r.NextNICIDs, err = func(v30 map[uint16]uint32) ([]struct {
+		Key   uint16
+		Value uint32
+	}, error) { if v30 == nil {
+		return nil, nil
+	}; r30 := make([]struct {
+		Key   uint16
+		Value uint32
+	}, 0, len(v30)); for key, value := range v30 {
+		k, err := func() (uint16, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (uint32, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r30 = append(r30, struct {
+			Key   uint16
+			Value uint32
+		}{k, val})
+	}; return r30, nil }(v.nextNICIDs)
+	if err != nil {
+		return r, err
+	}
+	r.Started, err = func() (time.Time, error) { return v.started, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Queue, err = func() (uint64, error) { return v.queue, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Enabled, err = func() (bool, error) { return v.enabled, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Issi, err = func() (uint16, error) { return v.issi, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Initialized, err = func() (bool, error) { return v.initialized, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HostEndian, err = func() (byte, error) { return v.hostEndian, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Caps, err = func(v31 [256]byte) ([256]byte, error) {
+		var r31 [256]byte
+		for i := range v31 {
+			item, err := func() (byte, error) { return v31[i], nil }()
+			if err != nil {
+				return r31, err
+			}
+			r31[i] = item
+		}
+		return r31, nil
+	}(v.caps)
+	if err != nil {
+		return r, err
+	}
+	r.NodeDescription, err = func(v32 [64]byte) ([64]byte, error) {
+		var r32 [64]byte
+		for i := range v32 {
+			item, err := func() (byte, error) { return v32[i], nil }()
+			if err != nil {
+				return r32, err
+			}
+			r32[i] = item
+		}
+		return r32, nil
+	}(v.nodeDescription)
+	if err != nil {
+		return r, err
+	}
+	r.Resources, err = func(v33 map[resourceKey]bool) ([]struct {
+		Key   checkpointresourceKey
+		Value bool
+	}, error) { if v33 == nil {
+		return nil, nil
+	}; r33 := make([]struct {
+		Key   checkpointresourceKey
+		Value bool
+	}, 0, len(v33)); for key, value := range v33 {
+		k, err := encoderesourceKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (bool, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r33 = append(r33, struct {
+			Key   checkpointresourceKey
+			Value bool
+		}{k, val})
+	}; return r33, nil }(v.resources)
+	if err != nil {
+		return r, err
+	}
+	r.ResourceOwners, err = func(v34 map[resourceKey]uint16) ([]struct {
+		Key   checkpointresourceKey
+		Value uint16
+	}, error) { if v34 == nil {
+		return nil, nil
+	}; r34 := make([]struct {
+		Key   checkpointresourceKey
+		Value uint16
+	}, 0, len(v34)); for key, value := range v34 {
+		k, err := encoderesourceKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (uint16, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r34 = append(r34, struct {
+			Key   checkpointresourceKey
+			Value uint16
+		}{k, val})
+	}; return r34, nil }(v.resourceOwners)
+	if err != nil {
+		return r, err
+	}
+	r.QCounters, err = func(v35 map[uint32]bool) ([]struct {
+		Key   uint32
+		Value bool
+	}, error) { if v35 == nil {
+		return nil, nil
+	}; r35 := make([]struct {
+		Key   uint32
+		Value bool
+	}, 0, len(v35)); for key, value := range v35 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (bool, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r35 = append(r35, struct {
+			Key   uint32
+			Value bool
+		}{k, val})
+	}; return r35, nil }(v.qCounters)
+	if err != nil {
+		return r, err
+	}
+	r.QCounterOutOfBuffer, err = func(v36 map[uint32]uint64) ([]struct {
+		Key   uint32
+		Value uint64
+	}, error) { if v36 == nil {
+		return nil, nil
+	}; r36 := make([]struct {
+		Key   uint32
+		Value uint64
+	}, 0, len(v36)); for key, value := range v36 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (uint64, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r36 = append(r36, struct {
+			Key   uint32
+			Value uint64
+		}{k, val})
+	}; return r36, nil }(v.qCounterOutOfBuffer)
+	if err != nil {
+		return r, err
+	}
+	r.Eqs, err = func(v37 map[byte]*eventQueue) ([]struct {
+		Key   byte
+		Value int
+	}, error) { if v37 == nil {
+		return nil, nil
+	}; r37 := make([]struct {
+		Key   byte
+		Value int
+	}, 0, len(v37)); for key, value := range v37 {
+		k, err := func() (byte, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveeventQueue(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r37 = append(r37, struct {
+			Key   byte
+			Value int
+		}{k, val})
+	}; return r37, nil }(v.eqs)
+	if err != nil {
+		return r, err
+	}
+	r.Pending, err = func() (uint64, error) { return v.pending, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.PendingHigh, err = func(v38 [3]uint64) ([3]uint64, error) {
+		var r38 [3]uint64
+		for i := range v38 {
+			item, err := func() (uint64, error) { return v38[i], nil }()
+			if err != nil {
+				return r38, err
+			}
+			r38[i] = item
+		}
+		return r38, nil
+	}(v.pendingHigh)
+	if err != nil {
+		return r, err
+	}
+	r.UserContexts, err = func(v39 map[uint16]bool) ([]struct {
+		Key   uint16
+		Value bool
+	}, error) { if v39 == nil {
+		return nil, nil
+	}; r39 := make([]struct {
+		Key   uint16
+		Value bool
+	}, 0, len(v39)); for key, value := range v39 {
+		k, err := func() (uint16, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (bool, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r39 = append(r39, struct {
+			Key   uint16
+			Value bool
+		}{k, val})
+	}; return r39, nil }(v.userContexts)
+	if err != nil {
+		return r, err
+	}
+	r.ToolsContexts, err = func(v40 map[uint16]bool) ([]struct {
+		Key   uint16
+		Value bool
+	}, error) { if v40 == nil {
+		return nil, nil
+	}; r40 := make([]struct {
+		Key   uint16
+		Value bool
+	}, 0, len(v40)); for key, value := range v40 {
+		k, err := func() (uint16, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (bool, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r40 = append(r40, struct {
+			Key   uint16
+			Value bool
+		}{k, val})
+	}; return r40, nil }(v.toolsContexts)
+	if err != nil {
+		return r, err
+	}
+	r.UserMemory, err = func(v41 map[uint32]*userMemory) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v41 == nil {
+		return nil, nil
+	}; r41 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v41)); for key, value := range v41 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveuserMemory(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r41 = append(r41, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r41, nil }(v.userMemory)
+	if err != nil {
+		return r, err
+	}
+	r.PortChangePending, err = func(v42 map[byte]*portChange) ([]struct {
+		Key   byte
+		Value int
+	}, error) { if v42 == nil {
+		return nil, nil
+	}; r42 := make([]struct {
+		Key   byte
+		Value int
+	}, 0, len(v42)); for key, value := range v42 {
+		k, err := func() (byte, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveportChange(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r42 = append(r42, struct {
+			Key   byte
+			Value int
+		}{k, val})
+	}; return r42, nil }(v.portChangePending)
+	if err != nil {
+		return r, err
+	}
+	r.LinkRateMbps, err = func() (uint32, error) { return v.linkRateMbps, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Port, err = encodeportState(g, v.port)
+	if err != nil {
+		return r, err
+	}
+	r.Embedded, err = func() (bool, error) { return v.embedded, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Plane, err = func() (uint8, error) { return v.plane, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.EswitchManager, err = func() (bool, error) { return v.eswitchManager, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ManagedHost, err = func() (bool, error) { return v.managedHost, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HostEnabled, err = func() (bool, error) { return v.hostEnabled, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HostAdmin, err = func() (byte, error) { return v.hostAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteAdmin, err = func() (byte, error) { return v.remoteAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HostCVLAN, err = encodecvlanPolicy(g, v.hostCVLAN)
+	if err != nil {
+		return r, err
+	}
+	r.DeviceGUID, err = func() (uint64, error) { return v.deviceGUID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HostFactoryMAC, err = func(v43 [6]byte) ([6]byte, error) {
+		var r43 [6]byte
+		for i := range v43 {
+			item, err := func() (byte, error) { return v43[i], nil }()
+			if err != nil {
+				return r43, err
+			}
+			r43[i] = item
+		}
+		return r43, nil
+	}(v.hostFactoryMAC)
+	if err != nil {
+		return r, err
+	}
+	r.RemoteVport, err = func() (functioncontrol.VportSnapshot, error) { return v.remoteVport, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteVportPresent, err = func() (bool, error) { return v.remoteVportPresent, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteVportEvents, err = func(v44 [256]byte) ([256]byte, error) {
+		var r44 [256]byte
+		for i := range v44 {
+			item, err := func() (byte, error) { return v44[i], nil }()
+			if err != nil {
+				return r44, err
+			}
+			r44[i] = item
+		}
+		return r44, nil
+	}(v.remoteVportEvents)
+	if err != nil {
+		return r, err
+	}
+	r.RemoteVportPending, err = func(v45 map[byte]*eventQueue) ([]struct {
+		Key   byte
+		Value int
+	}, error) { if v45 == nil {
+		return nil, nil
+	}; r45 := make([]struct {
+		Key   byte
+		Value int
+	}, 0, len(v45)); for key, value := range v45 {
+		k, err := func() (byte, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveeventQueue(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r45 = append(r45, struct {
+			Key   byte
+			Value int
+		}{k, val})
+	}; return r45, nil }(v.remoteVportPending)
+	if err != nil {
+		return r, err
+	}
+	r.FunctionChangePending, err = func(v46 map[byte]*eventQueue) ([]struct {
+		Key   byte
+		Value int
+	}, error) { if v46 == nil {
+		return nil, nil
+	}; r46 := make([]struct {
+		Key   byte
+		Value int
+	}, 0, len(v46)); for key, value := range v46 {
+		k, err := func() (byte, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveeventQueue(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r46 = append(r46, struct {
+			Key   byte
+			Value int
+		}{k, val})
+	}; return r46, nil }(v.functionChangePending)
+	if err != nil {
+		return r, err
+	}
+	r.WireUp, err = func() (bool, error) { return v.wireUp, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ManagedWireQueue, err = savemanagedWireQueue(g, v.managedWireQueue)
+	if err != nil {
+		return r, err
+	}
+	r.RoceAddresses, err = func(v47 [128][32]byte) ([128][32]byte, error) {
+		var r47 [128][32]byte
+		for i := range v47 {
+			item, err := func(v48 [32]byte) ([32]byte, error) {
+				var r48 [32]byte
+				for i := range v48 {
+					item, err := func() (byte, error) { return v48[i], nil }()
+					if err != nil {
+						return r48, err
+					}
+					r48[i] = item
+				}
+				return r48, nil
+			}(v47[i])
+			if err != nil {
+				return r47, err
+			}
+			r47[i] = item
+		}
+		return r47, nil
+	}(v.roceAddresses)
+	if err != nil {
+		return r, err
+	}
+	r.NextRDMAQP, err = func() (uint32, error) { return v.nextRDMAQP, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NextPCCConfigID, err = func() (uint32, error) { return v.nextPCCConfigID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NextDPAUARID, err = func() (uint32, error) { return v.nextDPAUARID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NextDPAOutboxID, err = func() (uint32, error) { return v.nextDPAOutboxID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NextDPAThreadID, err = func() (uint32, error) { return v.nextDPAThreadID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NextDPAWindowID, err = func() (uint32, error) { return v.nextDPAWindowID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NextDPAProcessID, err = func() (uint32, error) { return v.nextDPAProcessID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Preboot, err = func() (prebootState, error) { return v.preboot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.MultiportGeneration, err = func() (uint64, error) { return v.multiportGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteRootToken, err = func() (uint64, error) { return v.remoteRootToken, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteRootEpoch, err = func() (uint64, error) { return v.remoteRootEpoch, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteRoot, err = func() (uint32, error) { return v.remoteRoot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoteRootOwner, err = func() (uint16, error) { return v.remoteRootOwner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.MultiportVportLag, err = func() (bool, error) { return v.multiportVportLag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.MultiportForward, err = savemultiportForwarding(g, v.multiportForward)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeModel(g *checkpointDecoder, v checkpointModel) (*Model, error) {
+	r := new(Model)
+	var err error
+	r.connectX9, err = func() (bool, error) { return v.ConnectX9, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nvSRIOV, err = func() (bool, error) { return v.NvSRIOV, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hostVFMax, err = func() (uint16, error) { return v.HostVFMax, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteVFCount, err = func() (uint16, error) { return v.RemoteVFCount, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vfDefaultMAC, err = func(v49 [MaxVFs][6]byte) ([MaxVFs][6]byte, error) {
+		var r49 [MaxVFs][6]byte
+		for i := range v49 {
+			item, err := func(v50 [6]byte) ([6]byte, error) {
+				var r50 [6]byte
+				for i := range v50 {
+					item, err := func() (byte, error) { return v50[i], nil }()
+					if err != nil {
+						return r50, err
+					}
+					r50[i] = item
+				}
+				return r50, nil
+			}(v49[i])
+			if err != nil {
+				return r49, err
+			}
+			r49[i] = item
+		}
+		return r49, nil
+	}(v.VfDefaultMAC)
+	if err != nil {
+		return r, err
+	}
+	r.vfDefaultGUID, err = func(v51 [MaxVFs]functioncontrol.VFGUIDPolicy) ([MaxVFs]functioncontrol.VFGUIDPolicy, error) {
+		var r51 [MaxVFs]functioncontrol.VFGUIDPolicy
+		for i := range v51 {
+			item, err := func() (functioncontrol.VFGUIDPolicy, error) { return v51[i], nil }()
+			if err != nil {
+				return r51, err
+			}
+			r51[i] = item
+		}
+		return r51, nil
+	}(v.VfDefaultGUID)
+	if err != nil {
+		return r, err
+	}
+	r.vfCount, err = func() (uint16, error) { return v.VfCount, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vfLimit, err = func() (uint16, error) { return v.VfLimit, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vfEnabled, err = func(v52 [MaxVFs]bool) ([MaxVFs]bool, error) {
+		var r52 [MaxVFs]bool
+		for i := range v52 {
+			item, err := func() (bool, error) { return v52[i], nil }()
+			if err != nil {
+				return r52, err
+			}
+			r52[i] = item
+		}
+		return r52, nil
+	}(v.VfEnabled)
+	if err != nil {
+		return r, err
+	}
+	r.vfVports, err = func(v53 [MaxVFs + 1]int) ([MaxVFs + 1]*vfVport, error) {
+		var r53 [MaxVFs + 1]*vfVport
+		for i := range v53 {
+			item, err := loadvfVport(g, v53[i])
+			if err != nil {
+				return r53, err
+			}
+			r53[i] = item
+		}
+		return r53, nil
+	}(v.VfVports)
+	if err != nil {
+		return r, err
+	}
+	r.pccReactionPoint, err = func() (bool, error) { return v.PccReactionPoint, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.givenPages, err = func(v54 []uint64) ([]uint64, error) {
+		if v54 == nil {
+			return nil, nil
+		}
+		r54 := make([]uint64, len(v54))
+		for i := range v54 {
+			item, err := func() (uint64, error) { return v54[i], nil }()
+			if err != nil {
+				return r54, err
+			}
+			r54[i] = item
+		}
+		return r54, nil
+	}(v.GivenPages)
+	if err != nil {
+		return r, err
+	}
+	r.counters, err = decodeethernetCounters(g, v.Counters)
+	if err != nil {
+		return r, err
+	}
+	r.vportCounterBase, err = decodeethernetCounters(g, v.VportCounterBase)
+	if err != nil {
+		return r, err
+	}
+	r.function, err = func() (uint16, error) { return v.Function, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.sfSupported, err = func() (bool, error) { return v.SfSupported, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.sfCount, err = func() (uint16, error) { return v.SfCount, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.sfLogSizeKiB, err = func() (uint8, error) { return v.SfLogSizeKiB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.sfs, err = func(v55 [MaxSFs]checkpointsubfunction) ([MaxSFs]subfunction, error) {
+		var r55 [MaxSFs]subfunction
+		for i := range v55 {
+			item, err := decodesubfunction(g, v55[i])
+			if err != nil {
+				return r55, err
+			}
+			r55[i] = item
+		}
+		return r55, nil
+	}(v.Sfs)
+	if err != nil {
+		return r, err
+	}
+	r.sfEvents, err = func(v56 []struct {
+		Key   uint16
+		Value []struct {
+			Key   byte
+			Value int
+		}
+	}) (map[uint16]map[byte]*eventQueue, error) {
+		if v56 == nil {
+			return nil, nil
+		}
+		r56 := make(map[uint16]map[byte]*eventQueue, len(v56))
+		for _, pair := range v56 {
+			k, err := func() (uint16, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func(v57 []struct {
+				Key   byte
+				Value int
+			}) (map[byte]*eventQueue, error) {
+				if v57 == nil {
+					return nil, nil
+				}
+				r57 := make(map[byte]*eventQueue, len(v57))
+				for _, pair := range v57 {
+					k, err := func() (byte, error) { return pair.Key, nil }()
+					if err != nil {
+						return nil, err
+					}
+					value, err := loadeventQueue(g, pair.Value)
+					if err != nil {
+						return nil, err
+					}
+					if _, exists := r57[k]; exists {
+						return nil, fmt.Errorf("duplicate checkpoint map key")
+					}
+					r57[k] = value
+				}
+				return r57, nil
+			}(pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r56[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r56[k] = value
+		}
+		return r56, nil
+	}(v.SfEvents)
+	if err != nil {
+		return r, err
+	}
+	r.sfC0Pass, err = func(v58 []struct {
+		Key   uint16
+		Value bool
+	}) (map[uint16]bool, error) {
+		if v58 == nil {
+			return nil, nil
+		}
+		r58 := make(map[uint16]bool, len(v58))
+		for _, pair := range v58 {
+			k, err := func() (uint16, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (bool, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r58[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r58[k] = value
+		}
+		return r58, nil
+	}(v.SfC0Pass)
+	if err != nil {
+		return r, err
+	}
+	r.pendingSFs, err = func() (uint64, error) { return v.PendingSFs, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hwsLeaves, err = func(v59 []struct {
+		Key   checkpointresourceKey
+		Value int
+	}) (map[resourceKey]*hwsLeaf, error) {
+		if v59 == nil {
+			return nil, nil
+		}
+		r59 := make(map[resourceKey]*hwsLeaf, len(v59))
+		for _, pair := range v59 {
+			k, err := decoderesourceKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadhwsLeaf(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r59[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r59[k] = value
+		}
+		return r59, nil
+	}(v.HwsLeaves)
+	if err != nil {
+		return r, err
+	}
+	r.resourceLife, err = func(v60 []struct {
+		Key   checkpointresourceKey
+		Value int
+	}) (map[resourceKey]*resourceLifetime, error) {
+		if v60 == nil {
+			return nil, nil
+		}
+		r60 := make(map[resourceKey]*resourceLifetime, len(v60))
+		for _, pair := range v60 {
+			k, err := decoderesourceKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadresourceLifetime(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r60[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r60[k] = value
+		}
+		return r60, nil
+	}(v.ResourceLife)
+	if err != nil {
+		return r, err
+	}
+	r.retiredSlots, err = func(v61 []struct {
+		Key   checkpointresourceKey
+		Value bool
+	}) (map[resourceKey]bool, error) {
+		if v61 == nil {
+			return nil, nil
+		}
+		r61 := make(map[resourceKey]bool, len(v61))
+		for _, pair := range v61 {
+			k, err := decoderesourceKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (bool, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r61[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r61[k] = value
+		}
+		return r61, nil
+	}(v.RetiredSlots)
+	if err != nil {
+		return r, err
+	}
+	r.flowCounters, err = func(v62 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*flowCounter, error) {
+		if v62 == nil {
+			return nil, nil
+		}
+		r62 := make(map[uint32]*flowCounter, len(v62))
+		for _, pair := range v62 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadflowCounter(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r62[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r62[k] = value
+		}
+		return r62, nil
+	}(v.FlowCounters)
+	if err != nil {
+		return r, err
+	}
+	r.meters, err = func(v63 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*meterObject, error) {
+		if v63 == nil {
+			return nil, nil
+		}
+		r63 := make(map[uint32]*meterObject, len(v63))
+		for _, pair := range v63 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadmeterObject(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r63[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r63[k] = value
+		}
+		return r63, nil
+	}(v.Meters)
+	if err != nil {
+		return r, err
+	}
+	r.tables, err = func(v64 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*flowTable, error) {
+		if v64 == nil {
+			return nil, nil
+		}
+		r64 := make(map[uint32]*flowTable, len(v64))
+		for _, pair := range v64 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadflowTable(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r64[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r64[k] = value
+		}
+		return r64, nil
+	}(v.Tables)
+	if err != nil {
+		return r, err
+	}
+	r.modifyHeaders, err = func(v65 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*modifyHeader, error) {
+		if v65 == nil {
+			return nil, nil
+		}
+		r65 := make(map[uint32]*modifyHeader, len(v65))
+		for _, pair := range v65 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadmodifyHeader(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r65[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r65[k] = value
+		}
+		return r65, nil
+	}(v.ModifyHeaders)
+	if err != nil {
+		return r, err
+	}
+	r.ingressRoots, err = func(v66 []struct {
+		Key   uint16
+		Value uint32
+	}) (map[uint16]uint32, error) {
+		if v66 == nil {
+			return nil, nil
+		}
+		r66 := make(map[uint16]uint32, len(v66))
+		for _, pair := range v66 {
+			k, err := func() (uint16, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (uint32, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r66[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r66[k] = value
+		}
+		return r66, nil
+	}(v.IngressRoots)
+	if err != nil {
+		return r, err
+	}
+	r.egressRoots, err = func(v67 []struct {
+		Key   uint16
+		Value uint32
+	}) (map[uint16]uint32, error) {
+		if v67 == nil {
+			return nil, nil
+		}
+		r67 := make(map[uint16]uint32, len(v67))
+		for _, pair := range v67 {
+			k, err := func() (uint16, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (uint32, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r67[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r67[k] = value
+		}
+		return r67, nil
+	}(v.EgressRoots)
+	if err != nil {
+		return r, err
+	}
+	r.managerC0Pass, err = func() (bool, error) { return v.ManagerC0Pass, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.rootTable, err = func() (uint32, error) { return v.RootTable, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.txRoot, err = func() (uint32, error) { return v.TxRoot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.fdbRoot, err = func() (uint32, error) { return v.FdbRoot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ready, err = func(v68 []checkpointpacketWork) ([]packetWork, error) {
+		if v68 == nil {
+			return nil, nil
+		}
+		r68 := make([]packetWork, len(v68))
+		for i := range v68 {
+			item, err := decodepacketWork(g, v68[i])
+			if err != nil {
+				return r68, err
+			}
+			r68[i] = item
+		}
+		return r68, nil
+	}(v.Ready)
+	if err != nil {
+		return r, err
+	}
+	r.queued, err = func(v69 []struct {
+		Key   checkpointpacketWork
+		Value bool
+	}) (map[packetWork]bool, error) {
+		if v69 == nil {
+			return nil, nil
+		}
+		r69 := make(map[packetWork]bool, len(v69))
+		for _, pair := range v69 {
+			k, err := decodepacketWork(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (bool, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r69[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r69[k] = value
+		}
+		return r69, nil
+	}(v.Queued)
+	if err != nil {
+		return r, err
+	}
+	r.blocked, err = func(v70 []struct {
+		Key   checkpointpacketWork
+		Value waitReason
+	}) (map[packetWork]waitReason, error) {
+		if v70 == nil {
+			return nil, nil
+		}
+		r70 := make(map[packetWork]waitReason, len(v70))
+		for _, pair := range v70 {
+			k, err := decodepacketWork(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (waitReason, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r70[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r70[k] = value
+		}
+		return r70, nil
+	}(v.Blocked)
+	if err != nil {
+		return r, err
+	}
+	r.mkeys, err = func(v71 []struct {
+		Key   uint32
+		Value []byte
+	}) (map[uint32][]byte, error) {
+		if v71 == nil {
+			return nil, nil
+		}
+		r71 := make(map[uint32][]byte, len(v71))
+		for _, pair := range v71 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func(v72 []byte) ([]byte, error) {
+				if v72 == nil {
+					return nil, nil
+				}
+				r72 := make([]byte, len(v72))
+				for i := range v72 {
+					item, err := func() (byte, error) { return v72[i], nil }()
+					if err != nil {
+						return r72, err
+					}
+					r72[i] = item
+				}
+				return r72, nil
+			}(pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r71[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r71[k] = value
+		}
+		return r71, nil
+	}(v.Mkeys)
+	if err != nil {
+		return r, err
+	}
+	r.mkeyPages, err = func(v73 []struct {
+		Key   uint32
+		Value []uint64
+	}) (map[uint32][]uint64, error) {
+		if v73 == nil {
+			return nil, nil
+		}
+		r73 := make(map[uint32][]uint64, len(v73))
+		for _, pair := range v73 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func(v74 []uint64) ([]uint64, error) {
+				if v74 == nil {
+					return nil, nil
+				}
+				r74 := make([]uint64, len(v74))
+				for i := range v74 {
+					item, err := func() (uint64, error) { return v74[i], nil }()
+					if err != nil {
+						return r74, err
+					}
+					r74[i] = item
+				}
+				return r74, nil
+			}(pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r73[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r73[k] = value
+		}
+		return r73, nil
+	}(v.MkeyPages)
+	if err != nil {
+		return r, err
+	}
+	r.registeredKeys, err = func(v75 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*registeredKey, error) {
+		if v75 == nil {
+			return nil, nil
+		}
+		r75 := make(map[uint32]*registeredKey, len(v75))
+		for _, pair := range v75 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadregisteredKey(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r75[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r75[k] = value
+		}
+		return r75, nil
+	}(v.RegisteredKeys)
+	if err != nil {
+		return r, err
+	}
+	r.cqs, err = func(v76 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*completionQueue, error) {
+		if v76 == nil {
+			return nil, nil
+		}
+		r76 := make(map[uint32]*completionQueue, len(v76))
+		for _, pair := range v76 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadcompletionQueue(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r76[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r76[k] = value
+		}
+		return r76, nil
+	}(v.Cqs)
+	if err != nil {
+		return r, err
+	}
+	r.objects, err = func(v77 []struct {
+		Key   checkpointresourceKey
+		Value int
+	}) (map[resourceKey]*nicObject, error) {
+		if v77 == nil {
+			return nil, nil
+		}
+		r77 := make(map[resourceKey]*nicObject, len(v77))
+		for _, pair := range v77 {
+			k, err := decoderesourceKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadnicObject(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r77[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r77[k] = value
+		}
+		return r77, nil
+	}(v.Objects)
+	if err != nil {
+		return r, err
+	}
+	r.nextNICIDs, err = func(v78 []struct {
+		Key   uint16
+		Value uint32
+	}) (map[uint16]uint32, error) {
+		if v78 == nil {
+			return nil, nil
+		}
+		r78 := make(map[uint16]uint32, len(v78))
+		for _, pair := range v78 {
+			k, err := func() (uint16, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (uint32, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r78[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r78[k] = value
+		}
+		return r78, nil
+	}(v.NextNICIDs)
+	if err != nil {
+		return r, err
+	}
+	r.started, err = func() (time.Time, error) { return v.Started, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.queue, err = func() (uint64, error) { return v.Queue, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.enabled, err = func() (bool, error) { return v.Enabled, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.issi, err = func() (uint16, error) { return v.Issi, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.initialized, err = func() (bool, error) { return v.Initialized, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hostEndian, err = func() (byte, error) { return v.HostEndian, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.caps, err = func(v79 [256]byte) ([256]byte, error) {
+		var r79 [256]byte
+		for i := range v79 {
+			item, err := func() (byte, error) { return v79[i], nil }()
+			if err != nil {
+				return r79, err
+			}
+			r79[i] = item
+		}
+		return r79, nil
+	}(v.Caps)
+	if err != nil {
+		return r, err
+	}
+	r.nodeDescription, err = func(v80 [64]byte) ([64]byte, error) {
+		var r80 [64]byte
+		for i := range v80 {
+			item, err := func() (byte, error) { return v80[i], nil }()
+			if err != nil {
+				return r80, err
+			}
+			r80[i] = item
+		}
+		return r80, nil
+	}(v.NodeDescription)
+	if err != nil {
+		return r, err
+	}
+	r.resources, err = func(v81 []struct {
+		Key   checkpointresourceKey
+		Value bool
+	}) (map[resourceKey]bool, error) {
+		if v81 == nil {
+			return nil, nil
+		}
+		r81 := make(map[resourceKey]bool, len(v81))
+		for _, pair := range v81 {
+			k, err := decoderesourceKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (bool, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r81[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r81[k] = value
+		}
+		return r81, nil
+	}(v.Resources)
+	if err != nil {
+		return r, err
+	}
+	r.resourceOwners, err = func(v82 []struct {
+		Key   checkpointresourceKey
+		Value uint16
+	}) (map[resourceKey]uint16, error) {
+		if v82 == nil {
+			return nil, nil
+		}
+		r82 := make(map[resourceKey]uint16, len(v82))
+		for _, pair := range v82 {
+			k, err := decoderesourceKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (uint16, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r82[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r82[k] = value
+		}
+		return r82, nil
+	}(v.ResourceOwners)
+	if err != nil {
+		return r, err
+	}
+	r.qCounters, err = func(v83 []struct {
+		Key   uint32
+		Value bool
+	}) (map[uint32]bool, error) {
+		if v83 == nil {
+			return nil, nil
+		}
+		r83 := make(map[uint32]bool, len(v83))
+		for _, pair := range v83 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (bool, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r83[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r83[k] = value
+		}
+		return r83, nil
+	}(v.QCounters)
+	if err != nil {
+		return r, err
+	}
+	r.qCounterOutOfBuffer, err = func(v84 []struct {
+		Key   uint32
+		Value uint64
+	}) (map[uint32]uint64, error) {
+		if v84 == nil {
+			return nil, nil
+		}
+		r84 := make(map[uint32]uint64, len(v84))
+		for _, pair := range v84 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (uint64, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r84[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r84[k] = value
+		}
+		return r84, nil
+	}(v.QCounterOutOfBuffer)
+	if err != nil {
+		return r, err
+	}
+	r.eqs, err = func(v85 []struct {
+		Key   byte
+		Value int
+	}) (map[byte]*eventQueue, error) {
+		if v85 == nil {
+			return nil, nil
+		}
+		r85 := make(map[byte]*eventQueue, len(v85))
+		for _, pair := range v85 {
+			k, err := func() (byte, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadeventQueue(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r85[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r85[k] = value
+		}
+		return r85, nil
+	}(v.Eqs)
+	if err != nil {
+		return r, err
+	}
+	r.pending, err = func() (uint64, error) { return v.Pending, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pendingHigh, err = func(v86 [3]uint64) ([3]uint64, error) {
+		var r86 [3]uint64
+		for i := range v86 {
+			item, err := func() (uint64, error) { return v86[i], nil }()
+			if err != nil {
+				return r86, err
+			}
+			r86[i] = item
+		}
+		return r86, nil
+	}(v.PendingHigh)
+	if err != nil {
+		return r, err
+	}
+	r.userContexts, err = func(v87 []struct {
+		Key   uint16
+		Value bool
+	}) (map[uint16]bool, error) {
+		if v87 == nil {
+			return nil, nil
+		}
+		r87 := make(map[uint16]bool, len(v87))
+		for _, pair := range v87 {
+			k, err := func() (uint16, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (bool, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r87[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r87[k] = value
+		}
+		return r87, nil
+	}(v.UserContexts)
+	if err != nil {
+		return r, err
+	}
+	r.toolsContexts, err = func(v88 []struct {
+		Key   uint16
+		Value bool
+	}) (map[uint16]bool, error) {
+		if v88 == nil {
+			return nil, nil
+		}
+		r88 := make(map[uint16]bool, len(v88))
+		for _, pair := range v88 {
+			k, err := func() (uint16, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (bool, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r88[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r88[k] = value
+		}
+		return r88, nil
+	}(v.ToolsContexts)
+	if err != nil {
+		return r, err
+	}
+	r.userMemory, err = func(v89 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*userMemory, error) {
+		if v89 == nil {
+			return nil, nil
+		}
+		r89 := make(map[uint32]*userMemory, len(v89))
+		for _, pair := range v89 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loaduserMemory(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r89[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r89[k] = value
+		}
+		return r89, nil
+	}(v.UserMemory)
+	if err != nil {
+		return r, err
+	}
+	r.portChangePending, err = func(v90 []struct {
+		Key   byte
+		Value int
+	}) (map[byte]*portChange, error) {
+		if v90 == nil {
+			return nil, nil
+		}
+		r90 := make(map[byte]*portChange, len(v90))
+		for _, pair := range v90 {
+			k, err := func() (byte, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadportChange(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r90[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r90[k] = value
+		}
+		return r90, nil
+	}(v.PortChangePending)
+	if err != nil {
+		return r, err
+	}
+	r.linkRateMbps, err = func() (uint32, error) { return v.LinkRateMbps, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.port, err = decodeportState(g, v.Port)
+	if err != nil {
+		return r, err
+	}
+	r.embedded, err = func() (bool, error) { return v.Embedded, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.plane, err = func() (uint8, error) { return v.Plane, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.eswitchManager, err = func() (bool, error) { return v.EswitchManager, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.managedHost, err = func() (bool, error) { return v.ManagedHost, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hostEnabled, err = func() (bool, error) { return v.HostEnabled, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hostAdmin, err = func() (byte, error) { return v.HostAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteAdmin, err = func() (byte, error) { return v.RemoteAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hostCVLAN, err = decodecvlanPolicy(g, v.HostCVLAN)
+	if err != nil {
+		return r, err
+	}
+	r.deviceGUID, err = func() (uint64, error) { return v.DeviceGUID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hostFactoryMAC, err = func(v91 [6]byte) ([6]byte, error) {
+		var r91 [6]byte
+		for i := range v91 {
+			item, err := func() (byte, error) { return v91[i], nil }()
+			if err != nil {
+				return r91, err
+			}
+			r91[i] = item
+		}
+		return r91, nil
+	}(v.HostFactoryMAC)
+	if err != nil {
+		return r, err
+	}
+	r.remoteVport, err = func() (functioncontrol.VportSnapshot, error) { return v.RemoteVport, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteVportPresent, err = func() (bool, error) { return v.RemoteVportPresent, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteVportEvents, err = func(v92 [256]byte) ([256]byte, error) {
+		var r92 [256]byte
+		for i := range v92 {
+			item, err := func() (byte, error) { return v92[i], nil }()
+			if err != nil {
+				return r92, err
+			}
+			r92[i] = item
+		}
+		return r92, nil
+	}(v.RemoteVportEvents)
+	if err != nil {
+		return r, err
+	}
+	r.remoteVportPending, err = func(v93 []struct {
+		Key   byte
+		Value int
+	}) (map[byte]*eventQueue, error) {
+		if v93 == nil {
+			return nil, nil
+		}
+		r93 := make(map[byte]*eventQueue, len(v93))
+		for _, pair := range v93 {
+			k, err := func() (byte, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadeventQueue(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r93[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r93[k] = value
+		}
+		return r93, nil
+	}(v.RemoteVportPending)
+	if err != nil {
+		return r, err
+	}
+	r.functionChangePending, err = func(v94 []struct {
+		Key   byte
+		Value int
+	}) (map[byte]*eventQueue, error) {
+		if v94 == nil {
+			return nil, nil
+		}
+		r94 := make(map[byte]*eventQueue, len(v94))
+		for _, pair := range v94 {
+			k, err := func() (byte, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadeventQueue(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r94[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r94[k] = value
+		}
+		return r94, nil
+	}(v.FunctionChangePending)
+	if err != nil {
+		return r, err
+	}
+	r.wireUp, err = func() (bool, error) { return v.WireUp, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.managedWireQueue, err = loadmanagedWireQueue(g, v.ManagedWireQueue)
+	if err != nil {
+		return r, err
+	}
+	r.roceAddresses, err = func(v95 [128][32]byte) ([128][32]byte, error) {
+		var r95 [128][32]byte
+		for i := range v95 {
+			item, err := func(v96 [32]byte) ([32]byte, error) {
+				var r96 [32]byte
+				for i := range v96 {
+					item, err := func() (byte, error) { return v96[i], nil }()
+					if err != nil {
+						return r96, err
+					}
+					r96[i] = item
+				}
+				return r96, nil
+			}(v95[i])
+			if err != nil {
+				return r95, err
+			}
+			r95[i] = item
+		}
+		return r95, nil
+	}(v.RoceAddresses)
+	if err != nil {
+		return r, err
+	}
+	r.nextRDMAQP, err = func() (uint32, error) { return v.NextRDMAQP, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nextPCCConfigID, err = func() (uint32, error) { return v.NextPCCConfigID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nextDPAUARID, err = func() (uint32, error) { return v.NextDPAUARID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nextDPAOutboxID, err = func() (uint32, error) { return v.NextDPAOutboxID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nextDPAThreadID, err = func() (uint32, error) { return v.NextDPAThreadID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nextDPAWindowID, err = func() (uint32, error) { return v.NextDPAWindowID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nextDPAProcessID, err = func() (uint32, error) { return v.NextDPAProcessID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.preboot, err = func() (prebootState, error) { return v.Preboot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.multiportGeneration, err = func() (uint64, error) { return v.MultiportGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteRootToken, err = func() (uint64, error) { return v.RemoteRootToken, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteRootEpoch, err = func() (uint64, error) { return v.RemoteRootEpoch, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteRoot, err = func() (uint32, error) { return v.RemoteRoot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.remoteRootOwner, err = func() (uint16, error) { return v.RemoteRootOwner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.multiportVportLag, err = func() (bool, error) { return v.MultiportVportLag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.multiportForward, err = loadmultiportForwarding(g, v.MultiportForward)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveModel(g *checkpointEncoder, v *Model) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "Model"})
+	data, err := encodeModel(g, v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadModel(g *checkpointDecoder, id int) (*Model, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "Model" {
+		return nil, fmt.Errorf("invalid Model checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*Model)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(Model)
+	g.values[id] = v
+	var data checkpointModel
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeModel(g, data)
+	if err != nil {
+		return nil, err
+	}
+	v.connectX9 = value.connectX9
+	v.nvSRIOV = value.nvSRIOV
+	v.hostVFMax = value.hostVFMax
+	v.remoteVFCount = value.remoteVFCount
+	v.vfDefaultMAC = value.vfDefaultMAC
+	v.vfDefaultGUID = value.vfDefaultGUID
+	v.vfCount = value.vfCount
+	v.vfLimit = value.vfLimit
+	v.vfEnabled = value.vfEnabled
+	v.vfVports = value.vfVports
+	v.pccReactionPoint = value.pccReactionPoint
+	v.givenPages = value.givenPages
+	v.counters = value.counters
+	v.vportCounterBase = value.vportCounterBase
+	v.function = value.function
+	v.sfSupported = value.sfSupported
+	v.sfCount = value.sfCount
+	v.sfLogSizeKiB = value.sfLogSizeKiB
+	v.sfs = value.sfs
+	v.sfEvents = value.sfEvents
+	v.sfC0Pass = value.sfC0Pass
+	v.pendingSFs = value.pendingSFs
+	v.hwsLeaves = value.hwsLeaves
+	v.resourceLife = value.resourceLife
+	v.retiredSlots = value.retiredSlots
+	v.flowCounters = value.flowCounters
+	v.meters = value.meters
+	v.tables = value.tables
+	v.modifyHeaders = value.modifyHeaders
+	v.ingressRoots = value.ingressRoots
+	v.egressRoots = value.egressRoots
+	v.managerC0Pass = value.managerC0Pass
+	v.rootTable = value.rootTable
+	v.txRoot = value.txRoot
+	v.fdbRoot = value.fdbRoot
+	v.ready = value.ready
+	v.queued = value.queued
+	v.blocked = value.blocked
+	v.mkeys = value.mkeys
+	v.mkeyPages = value.mkeyPages
+	v.registeredKeys = value.registeredKeys
+	v.cqs = value.cqs
+	v.objects = value.objects
+	v.nextNICIDs = value.nextNICIDs
+	v.started = value.started
+	v.queue = value.queue
+	v.enabled = value.enabled
+	v.issi = value.issi
+	v.initialized = value.initialized
+	v.hostEndian = value.hostEndian
+	v.caps = value.caps
+	v.nodeDescription = value.nodeDescription
+	v.resources = value.resources
+	v.resourceOwners = value.resourceOwners
+	v.qCounters = value.qCounters
+	v.qCounterOutOfBuffer = value.qCounterOutOfBuffer
+	v.eqs = value.eqs
+	v.pending = value.pending
+	v.pendingHigh = value.pendingHigh
+	v.userContexts = value.userContexts
+	v.toolsContexts = value.toolsContexts
+	v.userMemory = value.userMemory
+	v.portChangePending = value.portChangePending
+	v.linkRateMbps = value.linkRateMbps
+	v.port = value.port
+	v.embedded = value.embedded
+	v.plane = value.plane
+	v.eswitchManager = value.eswitchManager
+	v.managedHost = value.managedHost
+	v.hostEnabled = value.hostEnabled
+	v.hostAdmin = value.hostAdmin
+	v.remoteAdmin = value.remoteAdmin
+	v.hostCVLAN = value.hostCVLAN
+	v.deviceGUID = value.deviceGUID
+	v.hostFactoryMAC = value.hostFactoryMAC
+	v.remoteVport = value.remoteVport
+	v.remoteVportPresent = value.remoteVportPresent
+	v.remoteVportEvents = value.remoteVportEvents
+	v.remoteVportPending = value.remoteVportPending
+	v.functionChangePending = value.functionChangePending
+	v.wireUp = value.wireUp
+	v.managedWireQueue = value.managedWireQueue
+	v.roceAddresses = value.roceAddresses
+	v.nextRDMAQP = value.nextRDMAQP
+	v.nextPCCConfigID = value.nextPCCConfigID
+	v.nextDPAUARID = value.nextDPAUARID
+	v.nextDPAOutboxID = value.nextDPAOutboxID
+	v.nextDPAThreadID = value.nextDPAThreadID
+	v.nextDPAWindowID = value.nextDPAWindowID
+	v.nextDPAProcessID = value.nextDPAProcessID
+	v.preboot = value.preboot
+	v.multiportGeneration = value.multiportGeneration
+	v.remoteRootToken = value.remoteRootToken
+	v.remoteRootEpoch = value.remoteRootEpoch
+	v.remoteRoot = value.remoteRoot
+	v.remoteRootOwner = value.remoteRootOwner
+	v.multiportVportLag = value.multiportVportLag
+	v.multiportForward = value.multiportForward
+	return v, nil
+}
+
+type checkpointactionSTEJump struct {
+	Base  uint32 `json:"base"`
+	Index uint32 `json:"index"`
+	Pd    uint32 `json:"pd"`
+	Pool  int    `json:"pool"`
+}
+
+func encodeactionSTEJump(g *checkpointEncoder, v actionSTEJump) (checkpointactionSTEJump, error) {
+	var r checkpointactionSTEJump
+	var err error
+	r.Base, err = func() (uint32, error) { return v.base, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Index, err = func() (uint32, error) { return v.index, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Pd, err = func() (uint32, error) { return v.pd, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Pool, err = savehwsLeaf(g, v.pool)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeactionSTEJump(g *checkpointDecoder, v checkpointactionSTEJump) (actionSTEJump, error) {
+	var r actionSTEJump
+	var err error
+	r.base, err = func() (uint32, error) { return v.Base, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.index, err = func() (uint32, error) { return v.Index, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pd, err = func() (uint32, error) { return v.Pd, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pool, err = loadhwsLeaf(g, v.Pool)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveactionSTEJump(g *checkpointEncoder, v *actionSTEJump) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "actionSTEJump"})
+	data, err := encodeactionSTEJump(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadactionSTEJump(g *checkpointDecoder, id int) (*actionSTEJump, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "actionSTEJump" {
+		return nil, fmt.Errorf("invalid actionSTEJump checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*actionSTEJump)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(actionSTEJump)
+	g.values[id] = v
+	var data checkpointactionSTEJump
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeactionSTEJump(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointcompletionQueue struct {
+	PendingArmConsumer  uint32   `json:"pendingArmConsumer"`
+	PendingNotification bool     `json:"pendingNotification"`
+	Dumem               uint32   `json:"dumem"`
+	DpaThread           uint32   `json:"dpaThread"`
+	DpaUAR              uint32   `json:"dpaUAR"`
+	Umem                uint32   `json:"umem"`
+	DoorbellUMEM        uint32   `json:"doorbellUMEM"`
+	Doorbell            uint64   `json:"doorbell"`
+	Owner               uint16   `json:"owner"`
+	Context             [64]byte `json:"context"`
+	Ring                dmaRing  `json:"ring"`
+	Producer            uint32   `json:"producer"`
+	Armed               bool     `json:"armed"`
+	ArmConsumer         uint32   `json:"armConsumer"`
+}
+
+func encodecompletionQueue(g *checkpointEncoder, v completionQueue) (checkpointcompletionQueue, error) {
+	var r checkpointcompletionQueue
+	var err error
+	r.PendingArmConsumer, err = func() (uint32, error) { return v.pendingArmConsumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.PendingNotification, err = func() (bool, error) { return v.pendingNotification, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Dumem, err = func() (uint32, error) { return v.dumem, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DpaThread, err = func() (uint32, error) { return v.dpaThread, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DpaUAR, err = func() (uint32, error) { return v.dpaUAR, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Umem, err = func() (uint32, error) { return v.umem, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DoorbellUMEM, err = func() (uint32, error) { return v.doorbellUMEM, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Doorbell, err = func() (uint64, error) { return v.doorbell, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Context, err = func(v97 [64]byte) ([64]byte, error) {
+		var r97 [64]byte
+		for i := range v97 {
+			item, err := func() (byte, error) { return v97[i], nil }()
+			if err != nil {
+				return r97, err
+			}
+			r97[i] = item
+		}
+		return r97, nil
+	}(v.context)
+	if err != nil {
+		return r, err
+	}
+	r.Ring, err = func() (dmaRing, error) { return v.ring, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Producer, err = func() (uint32, error) { return v.producer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Armed, err = func() (bool, error) { return v.armed, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ArmConsumer, err = func() (uint32, error) { return v.armConsumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodecompletionQueue(g *checkpointDecoder, v checkpointcompletionQueue) (completionQueue, error) {
+	var r completionQueue
+	var err error
+	r.pendingArmConsumer, err = func() (uint32, error) { return v.PendingArmConsumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pendingNotification, err = func() (bool, error) { return v.PendingNotification, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.dumem, err = func() (uint32, error) { return v.Dumem, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.dpaThread, err = func() (uint32, error) { return v.DpaThread, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.dpaUAR, err = func() (uint32, error) { return v.DpaUAR, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.umem, err = func() (uint32, error) { return v.Umem, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.doorbellUMEM, err = func() (uint32, error) { return v.DoorbellUMEM, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.doorbell, err = func() (uint64, error) { return v.Doorbell, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.context, err = func(v98 [64]byte) ([64]byte, error) {
+		var r98 [64]byte
+		for i := range v98 {
+			item, err := func() (byte, error) { return v98[i], nil }()
+			if err != nil {
+				return r98, err
+			}
+			r98[i] = item
+		}
+		return r98, nil
+	}(v.Context)
+	if err != nil {
+		return r, err
+	}
+	r.ring, err = func() (dmaRing, error) { return v.Ring, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.producer, err = func() (uint32, error) { return v.Producer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.armed, err = func() (bool, error) { return v.Armed, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.armConsumer, err = func() (uint32, error) { return v.ArmConsumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savecompletionQueue(g *checkpointEncoder, v *completionQueue) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "completionQueue"})
+	data, err := encodecompletionQueue(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadcompletionQueue(g *checkpointDecoder, id int) (*completionQueue, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "completionQueue" {
+		return nil, fmt.Errorf("invalid completionQueue checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*completionQueue)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(completionQueue)
+	g.values[id] = v
+	var data checkpointcompletionQueue
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodecompletionQueue(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointcvlanPolicy struct {
+	Insert bool   `json:"insert"`
+	Strip  bool   `json:"strip"`
+	Tci    uint16 `json:"tci"`
+}
+
+func encodecvlanPolicy(g *checkpointEncoder, v cvlanPolicy) (checkpointcvlanPolicy, error) {
+	var r checkpointcvlanPolicy
+	var err error
+	r.Insert, err = func() (bool, error) { return v.insert, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Strip, err = func() (bool, error) { return v.strip, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Tci, err = func() (uint16, error) { return v.tci, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodecvlanPolicy(g *checkpointDecoder, v checkpointcvlanPolicy) (cvlanPolicy, error) {
+	var r cvlanPolicy
+	var err error
+	r.insert, err = func() (bool, error) { return v.Insert, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.strip, err = func() (bool, error) { return v.Strip, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.tci, err = func() (uint16, error) { return v.Tci, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savecvlanPolicy(g *checkpointEncoder, v *cvlanPolicy) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "cvlanPolicy"})
+	data, err := encodecvlanPolicy(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadcvlanPolicy(g *checkpointDecoder, id int) (*cvlanPolicy, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "cvlanPolicy" {
+		return nil, fmt.Errorf("invalid cvlanPolicy checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*cvlanPolicy)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(cvlanPolicy)
+	g.values[id] = v
+	var data checkpointcvlanPolicy
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodecvlanPolicy(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointdirectionCounters struct {
+	Total    checkpointtrafficCount    `json:"total"`
+	Class    [3]checkpointtrafficCount `json:"class"`
+	Priority [8]checkpointtrafficCount `json:"priority"`
+	Sizes    [10]uint64                `json:"sizes"`
+}
+
+func encodedirectionCounters(g *checkpointEncoder, v directionCounters) (checkpointdirectionCounters, error) {
+	var r checkpointdirectionCounters
+	var err error
+	r.Total, err = encodetrafficCount(g, v.total)
+	if err != nil {
+		return r, err
+	}
+	r.Class, err = func(v99 [3]trafficCount) ([3]checkpointtrafficCount, error) {
+		var r99 [3]checkpointtrafficCount
+		for i := range v99 {
+			item, err := encodetrafficCount(g, v99[i])
+			if err != nil {
+				return r99, err
+			}
+			r99[i] = item
+		}
+		return r99, nil
+	}(v.class)
+	if err != nil {
+		return r, err
+	}
+	r.Priority, err = func(v100 [8]trafficCount) ([8]checkpointtrafficCount, error) {
+		var r100 [8]checkpointtrafficCount
+		for i := range v100 {
+			item, err := encodetrafficCount(g, v100[i])
+			if err != nil {
+				return r100, err
+			}
+			r100[i] = item
+		}
+		return r100, nil
+	}(v.priority)
+	if err != nil {
+		return r, err
+	}
+	r.Sizes, err = func(v101 [10]uint64) ([10]uint64, error) {
+		var r101 [10]uint64
+		for i := range v101 {
+			item, err := func() (uint64, error) { return v101[i], nil }()
+			if err != nil {
+				return r101, err
+			}
+			r101[i] = item
+		}
+		return r101, nil
+	}(v.sizes)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodedirectionCounters(g *checkpointDecoder, v checkpointdirectionCounters) (directionCounters, error) {
+	var r directionCounters
+	var err error
+	r.total, err = decodetrafficCount(g, v.Total)
+	if err != nil {
+		return r, err
+	}
+	r.class, err = func(v102 [3]checkpointtrafficCount) ([3]trafficCount, error) {
+		var r102 [3]trafficCount
+		for i := range v102 {
+			item, err := decodetrafficCount(g, v102[i])
+			if err != nil {
+				return r102, err
+			}
+			r102[i] = item
+		}
+		return r102, nil
+	}(v.Class)
+	if err != nil {
+		return r, err
+	}
+	r.priority, err = func(v103 [8]checkpointtrafficCount) ([8]trafficCount, error) {
+		var r103 [8]trafficCount
+		for i := range v103 {
+			item, err := decodetrafficCount(g, v103[i])
+			if err != nil {
+				return r103, err
+			}
+			r103[i] = item
+		}
+		return r103, nil
+	}(v.Priority)
+	if err != nil {
+		return r, err
+	}
+	r.sizes, err = func(v104 [10]uint64) ([10]uint64, error) {
+		var r104 [10]uint64
+		for i := range v104 {
+			item, err := func() (uint64, error) { return v104[i], nil }()
+			if err != nil {
+				return r104, err
+			}
+			r104[i] = item
+		}
+		return r104, nil
+	}(v.Sizes)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savedirectionCounters(g *checkpointEncoder, v *directionCounters) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "directionCounters"})
+	data, err := encodedirectionCounters(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loaddirectionCounters(g *checkpointDecoder, id int) (*directionCounters, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "directionCounters" {
+		return nil, fmt.Errorf("invalid directionCounters checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*directionCounters)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(directionCounters)
+	g.values[id] = v
+	var data checkpointdirectionCounters
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodedirectionCounters(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointetherTypeEdit struct {
+	Value   uint16 `json:"value"`
+	Reparse bool   `json:"reparse"`
+}
+
+func encodeetherTypeEdit(g *checkpointEncoder, v etherTypeEdit) (checkpointetherTypeEdit, error) {
+	var r checkpointetherTypeEdit
+	var err error
+	r.Value, err = func() (uint16, error) { return v.value, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Reparse, err = func() (bool, error) { return v.reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeetherTypeEdit(g *checkpointDecoder, v checkpointetherTypeEdit) (etherTypeEdit, error) {
+	var r etherTypeEdit
+	var err error
+	r.value, err = func() (uint16, error) { return v.Value, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.reparse, err = func() (bool, error) { return v.Reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveetherTypeEdit(g *checkpointEncoder, v *etherTypeEdit) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "etherTypeEdit"})
+	data, err := encodeetherTypeEdit(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadetherTypeEdit(g *checkpointDecoder, id int) (*etherTypeEdit, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "etherTypeEdit" {
+		return nil, fmt.Errorf("invalid etherTypeEdit checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*etherTypeEdit)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(etherTypeEdit)
+	g.values[id] = v
+	var data checkpointetherTypeEdit
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeetherTypeEdit(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointethernetCounters struct {
+	Rx checkpointdirectionCounters `json:"rx"`
+	Tx checkpointdirectionCounters `json:"tx"`
+}
+
+func encodeethernetCounters(g *checkpointEncoder, v ethernetCounters) (checkpointethernetCounters, error) {
+	var r checkpointethernetCounters
+	var err error
+	r.Rx, err = encodedirectionCounters(g, v.rx)
+	if err != nil {
+		return r, err
+	}
+	r.Tx, err = encodedirectionCounters(g, v.tx)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeethernetCounters(g *checkpointDecoder, v checkpointethernetCounters) (ethernetCounters, error) {
+	var r ethernetCounters
+	var err error
+	r.rx, err = decodedirectionCounters(g, v.Rx)
+	if err != nil {
+		return r, err
+	}
+	r.tx, err = decodedirectionCounters(g, v.Tx)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveethernetCounters(g *checkpointEncoder, v *ethernetCounters) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "ethernetCounters"})
+	data, err := encodeethernetCounters(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadethernetCounters(g *checkpointDecoder, id int) (*ethernetCounters, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "ethernetCounters" {
+		return nil, fmt.Errorf("invalid ethernetCounters checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*ethernetCounters)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(ethernetCounters)
+	g.values[id] = v
+	var data checkpointethernetCounters
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeethernetCounters(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointeventQueue struct {
+	Context   [64]byte  `json:"context"`
+	Pages     []uint64  `json:"Pages"`
+	PageShift uint      `json:"PageShift"`
+	LogSize   uint      `json:"LogSize"`
+	Uar       uint32    `json:"uar"`
+	Vector    uint      `json:"vector"`
+	Mask      [4]uint64 `json:"mask"`
+	Producer  uint32    `json:"producer"`
+	Consumer  uint32    `json:"consumer"`
+	Armed     bool      `json:"armed"`
+}
+
+func encodeeventQueue(g *checkpointEncoder, v eventQueue) (checkpointeventQueue, error) {
+	var r checkpointeventQueue
+	var err error
+	r.Context, err = func(v105 [64]byte) ([64]byte, error) {
+		var r105 [64]byte
+		for i := range v105 {
+			item, err := func() (byte, error) { return v105[i], nil }()
+			if err != nil {
+				return r105, err
+			}
+			r105[i] = item
+		}
+		return r105, nil
+	}(v.context)
+	if err != nil {
+		return r, err
+	}
+	r.Pages, err = func(v106 []uint64) ([]uint64, error) {
+		if v106 == nil {
+			return nil, nil
+		}
+		r106 := make([]uint64, len(v106))
+		for i := range v106 {
+			item, err := func() (uint64, error) { return v106[i], nil }()
+			if err != nil {
+				return r106, err
+			}
+			r106[i] = item
+		}
+		return r106, nil
+	}(v.Pages)
+	if err != nil {
+		return r, err
+	}
+	r.PageShift, err = func() (uint, error) { return v.PageShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.LogSize, err = func() (uint, error) { return v.LogSize, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Uar, err = func() (uint32, error) { return v.uar, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Vector, err = func() (uint, error) { return v.vector, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Mask, err = func(v107 [4]uint64) ([4]uint64, error) {
+		var r107 [4]uint64
+		for i := range v107 {
+			item, err := func() (uint64, error) { return v107[i], nil }()
+			if err != nil {
+				return r107, err
+			}
+			r107[i] = item
+		}
+		return r107, nil
+	}(v.mask)
+	if err != nil {
+		return r, err
+	}
+	r.Producer, err = func() (uint32, error) { return v.producer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Consumer, err = func() (uint32, error) { return v.consumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Armed, err = func() (bool, error) { return v.armed, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeeventQueue(g *checkpointDecoder, v checkpointeventQueue) (eventQueue, error) {
+	var r eventQueue
+	var err error
+	r.context, err = func(v108 [64]byte) ([64]byte, error) {
+		var r108 [64]byte
+		for i := range v108 {
+			item, err := func() (byte, error) { return v108[i], nil }()
+			if err != nil {
+				return r108, err
+			}
+			r108[i] = item
+		}
+		return r108, nil
+	}(v.Context)
+	if err != nil {
+		return r, err
+	}
+	r.Pages, err = func(v109 []uint64) ([]uint64, error) {
+		if v109 == nil {
+			return nil, nil
+		}
+		r109 := make([]uint64, len(v109))
+		for i := range v109 {
+			item, err := func() (uint64, error) { return v109[i], nil }()
+			if err != nil {
+				return r109, err
+			}
+			r109[i] = item
+		}
+		return r109, nil
+	}(v.Pages)
+	if err != nil {
+		return r, err
+	}
+	r.PageShift, err = func() (uint, error) { return v.PageShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.LogSize, err = func() (uint, error) { return v.LogSize, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.uar, err = func() (uint32, error) { return v.Uar, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vector, err = func() (uint, error) { return v.Vector, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.mask, err = func(v110 [4]uint64) ([4]uint64, error) {
+		var r110 [4]uint64
+		for i := range v110 {
+			item, err := func() (uint64, error) { return v110[i], nil }()
+			if err != nil {
+				return r110, err
+			}
+			r110[i] = item
+		}
+		return r110, nil
+	}(v.Mask)
+	if err != nil {
+		return r, err
+	}
+	r.producer, err = func() (uint32, error) { return v.Producer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.consumer, err = func() (uint32, error) { return v.Consumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.armed, err = func() (bool, error) { return v.Armed, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveeventQueue(g *checkpointEncoder, v *eventQueue) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "eventQueue"})
+	data, err := encodeeventQueue(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadeventQueue(g *checkpointDecoder, id int) (*eventQueue, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "eventQueue" {
+		return nil, fmt.Errorf("invalid eventQueue checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*eventQueue)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(eventQueue)
+	g.values[id] = v
+	var data checkpointeventQueue
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeeventQueue(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointflowCounter struct {
+	Owner   uint16 `json:"owner"`
+	Pd      uint32 `json:"pd"`
+	Packets uint64 `json:"packets"`
+	Octets  uint64 `json:"octets"`
+	Base    uint32 `json:"base"`
+	Count   uint32 `json:"count"`
+}
+
+func encodeflowCounter(g *checkpointEncoder, v flowCounter) (checkpointflowCounter, error) {
+	var r checkpointflowCounter
+	var err error
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Pd, err = func() (uint32, error) { return v.pd, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Packets, err = func() (uint64, error) { return v.packets, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Octets, err = func() (uint64, error) { return v.octets, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Base, err = func() (uint32, error) { return v.base, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Count, err = func() (uint32, error) { return v.count, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeflowCounter(g *checkpointDecoder, v checkpointflowCounter) (flowCounter, error) {
+	var r flowCounter
+	var err error
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pd, err = func() (uint32, error) { return v.Pd, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.packets, err = func() (uint64, error) { return v.Packets, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.octets, err = func() (uint64, error) { return v.Octets, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.base, err = func() (uint32, error) { return v.Base, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.count, err = func() (uint32, error) { return v.Count, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveflowCounter(g *checkpointEncoder, v *flowCounter) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "flowCounter"})
+	data, err := encodeflowCounter(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadflowCounter(g *checkpointDecoder, id int) (*flowCounter, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "flowCounter" {
+		return nil, fmt.Errorf("invalid flowCounter checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*flowCounter)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(flowCounter)
+	g.values[id] = v
+	var data checkpointflowCounter
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeflowCounter(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointflowEntry struct {
+	MultiportSetupSession [2]uint64 `json:"multiportSetupSession"`
+	KernelMultiportSetup  bool      `json:"kernelMultiportSetup"`
+	DestinationOwner      uint16    `json:"destinationOwner"`
+	TargetLease           uint64    `json:"targetLease"`
+	ForeignGeneration     uint64    `json:"foreignGeneration"`
+	Meter                 int       `json:"meter"`
+	ActionSTE             int       `json:"actionSTE"`
+	FdbRX                 bool      `json:"fdbRX"`
+	Tag                   *uint32   `json:"tag"`
+	VxlanDecap            int       `json:"vxlanDecap"`
+	VlanPushHWS           int       `json:"vlanPushHWS"`
+	VlanPop               int       `json:"vlanPop"`
+	EtherType             int       `json:"etherType"`
+	Metadata              int       `json:"metadata"`
+	Pattern               int       `json:"pattern"`
+	HeaderInsert          int       `json:"headerInsert"`
+	Reparse               bool      `json:"reparse"`
+	Branches              []uint32  `json:"branches"`
+	VlanPush              uint32    `json:"vlanPush"`
+	VlanPush2             uint32    `json:"vlanPush2"`
+	ModifyHeader          uint32    `json:"modifyHeader"`
+	Counter               uint32    `json:"counter"`
+	Group                 uint32    `json:"group"`
+	Value                 []byte    `json:"value"`
+	Action                uint64    `json:"action"`
+	Destination           uint32    `json:"destination"`
+	DestinationEpoch      uint64    `json:"destinationEpoch"`
+	FlowTag               uint32    `json:"flowTag"`
+	Kind                  byte      `json:"kind"`
+}
+
+func encodeflowEntry(g *checkpointEncoder, v flowEntry) (checkpointflowEntry, error) {
+	var r checkpointflowEntry
+	var err error
+	r.MultiportSetupSession, err = func(v111 [2]uint64) ([2]uint64, error) {
+		var r111 [2]uint64
+		for i := range v111 {
+			item, err := func() (uint64, error) { return v111[i], nil }()
+			if err != nil {
+				return r111, err
+			}
+			r111[i] = item
+		}
+		return r111, nil
+	}(v.multiportSetupSession)
+	if err != nil {
+		return r, err
+	}
+	r.KernelMultiportSetup, err = func() (bool, error) { return v.kernelMultiportSetup, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DestinationOwner, err = func() (uint16, error) { return v.destinationOwner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.TargetLease, err = func() (uint64, error) { return v.targetLease, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ForeignGeneration, err = func() (uint64, error) { return v.foreignGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Meter, err = savemeterAction(g, v.meter)
+	if err != nil {
+		return r, err
+	}
+	r.ActionSTE, err = saveactionSTEJump(g, v.actionSTE)
+	if err != nil {
+		return r, err
+	}
+	r.FdbRX, err = func() (bool, error) { return v.fdbRX, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Tag, err = func(v112 *uint32) (*uint32, error) {
+		if v112 == nil {
+			return nil, nil
+		}
+		item, err := func() (uint32, error) { return *v112, nil }()
+		if err != nil {
+			return nil, err
+		}
+		return &item, nil
+	}(v.tag)
+	if err != nil {
+		return r, err
+	}
+	r.VxlanDecap, err = savevxlanDecapEdit(g, v.vxlanDecap)
+	if err != nil {
+		return r, err
+	}
+	r.VlanPushHWS, err = savevlanPushEdit(g, v.vlanPushHWS)
+	if err != nil {
+		return r, err
+	}
+	r.VlanPop, err = savevlanPopEdit(g, v.vlanPop)
+	if err != nil {
+		return r, err
+	}
+	r.EtherType, err = saveetherTypeEdit(g, v.etherType)
+	if err != nil {
+		return r, err
+	}
+	r.Metadata, err = savemetadataSet(g, v.metadata)
+	if err != nil {
+		return r, err
+	}
+	r.Pattern, err = savepatternEdit(g, v.pattern)
+	if err != nil {
+		return r, err
+	}
+	r.HeaderInsert, err = saveheaderInsertEdit(g, v.headerInsert)
+	if err != nil {
+		return r, err
+	}
+	r.Reparse, err = func() (bool, error) { return v.reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Branches, err = func(v113 []uint32) ([]uint32, error) {
+		if v113 == nil {
+			return nil, nil
+		}
+		r113 := make([]uint32, len(v113))
+		for i := range v113 {
+			item, err := func() (uint32, error) { return v113[i], nil }()
+			if err != nil {
+				return r113, err
+			}
+			r113[i] = item
+		}
+		return r113, nil
+	}(v.branches)
+	if err != nil {
+		return r, err
+	}
+	r.VlanPush, err = func() (uint32, error) { return v.vlanPush, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.VlanPush2, err = func() (uint32, error) { return v.vlanPush2, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ModifyHeader, err = func() (uint32, error) { return v.modifyHeader, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Counter, err = func() (uint32, error) { return v.counter, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Group, err = func() (uint32, error) { return v.group, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Value, err = func(v114 []byte) ([]byte, error) {
+		if v114 == nil {
+			return nil, nil
+		}
+		r114 := make([]byte, len(v114))
+		for i := range v114 {
+			item, err := func() (byte, error) { return v114[i], nil }()
+			if err != nil {
+				return r114, err
+			}
+			r114[i] = item
+		}
+		return r114, nil
+	}(v.value)
+	if err != nil {
+		return r, err
+	}
+	r.Action, err = func() (uint64, error) { return v.action, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Destination, err = func() (uint32, error) { return v.destination, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DestinationEpoch, err = func() (uint64, error) { return v.destinationEpoch, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.FlowTag, err = func() (uint32, error) { return v.flowTag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Kind, err = func() (byte, error) { return v.kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeflowEntry(g *checkpointDecoder, v checkpointflowEntry) (flowEntry, error) {
+	var r flowEntry
+	var err error
+	r.multiportSetupSession, err = func(v115 [2]uint64) ([2]uint64, error) {
+		var r115 [2]uint64
+		for i := range v115 {
+			item, err := func() (uint64, error) { return v115[i], nil }()
+			if err != nil {
+				return r115, err
+			}
+			r115[i] = item
+		}
+		return r115, nil
+	}(v.MultiportSetupSession)
+	if err != nil {
+		return r, err
+	}
+	r.kernelMultiportSetup, err = func() (bool, error) { return v.KernelMultiportSetup, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.destinationOwner, err = func() (uint16, error) { return v.DestinationOwner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.targetLease, err = func() (uint64, error) { return v.TargetLease, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.foreignGeneration, err = func() (uint64, error) { return v.ForeignGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.meter, err = loadmeterAction(g, v.Meter)
+	if err != nil {
+		return r, err
+	}
+	r.actionSTE, err = loadactionSTEJump(g, v.ActionSTE)
+	if err != nil {
+		return r, err
+	}
+	r.fdbRX, err = func() (bool, error) { return v.FdbRX, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.tag, err = func(v116 *uint32) (*uint32, error) {
+		if v116 == nil {
+			return nil, nil
+		}
+		item, err := func() (uint32, error) { return *v116, nil }()
+		if err != nil {
+			return nil, err
+		}
+		return &item, nil
+	}(v.Tag)
+	if err != nil {
+		return r, err
+	}
+	r.vxlanDecap, err = loadvxlanDecapEdit(g, v.VxlanDecap)
+	if err != nil {
+		return r, err
+	}
+	r.vlanPushHWS, err = loadvlanPushEdit(g, v.VlanPushHWS)
+	if err != nil {
+		return r, err
+	}
+	r.vlanPop, err = loadvlanPopEdit(g, v.VlanPop)
+	if err != nil {
+		return r, err
+	}
+	r.etherType, err = loadetherTypeEdit(g, v.EtherType)
+	if err != nil {
+		return r, err
+	}
+	r.metadata, err = loadmetadataSet(g, v.Metadata)
+	if err != nil {
+		return r, err
+	}
+	r.pattern, err = loadpatternEdit(g, v.Pattern)
+	if err != nil {
+		return r, err
+	}
+	r.headerInsert, err = loadheaderInsertEdit(g, v.HeaderInsert)
+	if err != nil {
+		return r, err
+	}
+	r.reparse, err = func() (bool, error) { return v.Reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.branches, err = func(v117 []uint32) ([]uint32, error) {
+		if v117 == nil {
+			return nil, nil
+		}
+		r117 := make([]uint32, len(v117))
+		for i := range v117 {
+			item, err := func() (uint32, error) { return v117[i], nil }()
+			if err != nil {
+				return r117, err
+			}
+			r117[i] = item
+		}
+		return r117, nil
+	}(v.Branches)
+	if err != nil {
+		return r, err
+	}
+	r.vlanPush, err = func() (uint32, error) { return v.VlanPush, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vlanPush2, err = func() (uint32, error) { return v.VlanPush2, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.modifyHeader, err = func() (uint32, error) { return v.ModifyHeader, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.counter, err = func() (uint32, error) { return v.Counter, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.group, err = func() (uint32, error) { return v.Group, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.value, err = func(v118 []byte) ([]byte, error) {
+		if v118 == nil {
+			return nil, nil
+		}
+		r118 := make([]byte, len(v118))
+		for i := range v118 {
+			item, err := func() (byte, error) { return v118[i], nil }()
+			if err != nil {
+				return r118, err
+			}
+			r118[i] = item
+		}
+		return r118, nil
+	}(v.Value)
+	if err != nil {
+		return r, err
+	}
+	r.action, err = func() (uint64, error) { return v.Action, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.destination, err = func() (uint32, error) { return v.Destination, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.destinationEpoch, err = func() (uint64, error) { return v.DestinationEpoch, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.flowTag, err = func() (uint32, error) { return v.FlowTag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.kind, err = func() (byte, error) { return v.Kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveflowEntry(g *checkpointEncoder, v *flowEntry) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "flowEntry"})
+	data, err := encodeflowEntry(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadflowEntry(g *checkpointDecoder, id int) (*flowEntry, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "flowEntry" {
+		return nil, fmt.Errorf("invalid flowEntry checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*flowEntry)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(flowEntry)
+	g.values[id] = v
+	var data checkpointflowEntry
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeflowEntry(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointflowEvaluation struct {
+	Now    time.Time `json:"now"`
+	Meters []struct {
+		Key   int
+		Value [2]checkpointmeterCredit
+	} `json:"meters"`
+	Metadata     [32]byte `json:"metadata"`
+	RegisterB    uint32   `json:"registerB"`
+	FlowTag      uint32   `json:"flowTag"`
+	FirstCounter int      `json:"firstCounter"`
+	Counters     []int    `json:"counters"`
+	Octets       uint64   `json:"octets"`
+}
+
+func encodeflowEvaluation(g *checkpointEncoder, v flowEvaluation) (checkpointflowEvaluation, error) {
+	var r checkpointflowEvaluation
+	var err error
+	r.Now, err = func() (time.Time, error) { return v.now, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Meters, err = func(v119 map[*meterObject][2]meterCredit) ([]struct {
+		Key   int
+		Value [2]checkpointmeterCredit
+	}, error) { if v119 == nil {
+		return nil, nil
+	}; r119 := make([]struct {
+		Key   int
+		Value [2]checkpointmeterCredit
+	}, 0, len(v119)); for key, value := range v119 {
+		k, err := savemeterObject(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := func(v120 [2]meterCredit) ([2]checkpointmeterCredit, error) {
+			var r120 [2]checkpointmeterCredit
+			for i := range v120 {
+				item, err := encodemeterCredit(g, v120[i])
+				if err != nil {
+					return r120, err
+				}
+				r120[i] = item
+			}
+			return r120, nil
+		}(value)
+		if err != nil {
+			return nil, err
+		}
+		r119 = append(r119, struct {
+			Key   int
+			Value [2]checkpointmeterCredit
+		}{k, val})
+	}; return r119, nil }(v.meters)
+	if err != nil {
+		return r, err
+	}
+	r.Metadata, err = func(v121 [32]byte) ([32]byte, error) {
+		var r121 [32]byte
+		for i := range v121 {
+			item, err := func() (byte, error) { return v121[i], nil }()
+			if err != nil {
+				return r121, err
+			}
+			r121[i] = item
+		}
+		return r121, nil
+	}(v.metadata)
+	if err != nil {
+		return r, err
+	}
+	r.RegisterB, err = func() (uint32, error) { return v.registerB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.FlowTag, err = func() (uint32, error) { return v.flowTag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.FirstCounter, err = saveflowCounter(g, v.firstCounter)
+	if err != nil {
+		return r, err
+	}
+	r.Counters, err = func(v122 []*flowCounter) ([]int, error) {
+		if v122 == nil {
+			return nil, nil
+		}
+		r122 := make([]int, len(v122))
+		for i := range v122 {
+			item, err := saveflowCounter(g, v122[i])
+			if err != nil {
+				return r122, err
+			}
+			r122[i] = item
+		}
+		return r122, nil
+	}(v.counters)
+	if err != nil {
+		return r, err
+	}
+	r.Octets, err = func() (uint64, error) { return v.octets, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeflowEvaluation(g *checkpointDecoder, v checkpointflowEvaluation) (flowEvaluation, error) {
+	var r flowEvaluation
+	var err error
+	r.now, err = func() (time.Time, error) { return v.Now, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.meters, err = func(v123 []struct {
+		Key   int
+		Value [2]checkpointmeterCredit
+	}) (map[*meterObject][2]meterCredit, error) {
+		if v123 == nil {
+			return nil, nil
+		}
+		r123 := make(map[*meterObject][2]meterCredit, len(v123))
+		for _, pair := range v123 {
+			k, err := loadmeterObject(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := func(v124 [2]checkpointmeterCredit) ([2]meterCredit, error) {
+				var r124 [2]meterCredit
+				for i := range v124 {
+					item, err := decodemeterCredit(g, v124[i])
+					if err != nil {
+						return r124, err
+					}
+					r124[i] = item
+				}
+				return r124, nil
+			}(pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r123[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r123[k] = value
+		}
+		return r123, nil
+	}(v.Meters)
+	if err != nil {
+		return r, err
+	}
+	r.metadata, err = func(v125 [32]byte) ([32]byte, error) {
+		var r125 [32]byte
+		for i := range v125 {
+			item, err := func() (byte, error) { return v125[i], nil }()
+			if err != nil {
+				return r125, err
+			}
+			r125[i] = item
+		}
+		return r125, nil
+	}(v.Metadata)
+	if err != nil {
+		return r, err
+	}
+	r.registerB, err = func() (uint32, error) { return v.RegisterB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.flowTag, err = func() (uint32, error) { return v.FlowTag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.firstCounter, err = loadflowCounter(g, v.FirstCounter)
+	if err != nil {
+		return r, err
+	}
+	r.counters, err = func(v126 []int) ([]*flowCounter, error) {
+		if v126 == nil {
+			return nil, nil
+		}
+		r126 := make([]*flowCounter, len(v126))
+		for i := range v126 {
+			item, err := loadflowCounter(g, v126[i])
+			if err != nil {
+				return r126, err
+			}
+			r126[i] = item
+		}
+		return r126, nil
+	}(v.Counters)
+	if err != nil {
+		return r, err
+	}
+	r.octets, err = func() (uint64, error) { return v.Octets, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveflowEvaluation(g *checkpointEncoder, v *flowEvaluation) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "flowEvaluation"})
+	data, err := encodeflowEvaluation(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadflowEvaluation(g *checkpointDecoder, id int) (*flowEvaluation, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "flowEvaluation" {
+		return nil, fmt.Errorf("invalid flowEvaluation checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*flowEvaluation)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(flowEvaluation)
+	g.values[id] = v
+	var data checkpointflowEvaluation
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeflowEvaluation(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointflowGroup struct {
+	Start uint32 `json:"start"`
+	End   uint32 `json:"end"`
+	Mask  []byte `json:"mask"`
+	Words []int  `json:"words"`
+}
+
+func encodeflowGroup(g *checkpointEncoder, v flowGroup) (checkpointflowGroup, error) {
+	var r checkpointflowGroup
+	var err error
+	r.Start, err = func() (uint32, error) { return v.start, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.End, err = func() (uint32, error) { return v.end, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Mask, err = func(v127 []byte) ([]byte, error) {
+		if v127 == nil {
+			return nil, nil
+		}
+		r127 := make([]byte, len(v127))
+		for i := range v127 {
+			item, err := func() (byte, error) { return v127[i], nil }()
+			if err != nil {
+				return r127, err
+			}
+			r127[i] = item
+		}
+		return r127, nil
+	}(v.mask)
+	if err != nil {
+		return r, err
+	}
+	r.Words, err = func(v128 []int) ([]int, error) {
+		if v128 == nil {
+			return nil, nil
+		}
+		r128 := make([]int, len(v128))
+		for i := range v128 {
+			item, err := func() (int, error) { return v128[i], nil }()
+			if err != nil {
+				return r128, err
+			}
+			r128[i] = item
+		}
+		return r128, nil
+	}(v.words)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeflowGroup(g *checkpointDecoder, v checkpointflowGroup) (flowGroup, error) {
+	var r flowGroup
+	var err error
+	r.start, err = func() (uint32, error) { return v.Start, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.end, err = func() (uint32, error) { return v.End, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.mask, err = func(v129 []byte) ([]byte, error) {
+		if v129 == nil {
+			return nil, nil
+		}
+		r129 := make([]byte, len(v129))
+		for i := range v129 {
+			item, err := func() (byte, error) { return v129[i], nil }()
+			if err != nil {
+				return r129, err
+			}
+			r129[i] = item
+		}
+		return r129, nil
+	}(v.Mask)
+	if err != nil {
+		return r, err
+	}
+	r.words, err = func(v130 []int) ([]int, error) {
+		if v130 == nil {
+			return nil, nil
+		}
+		r130 := make([]int, len(v130))
+		for i := range v130 {
+			item, err := func() (int, error) { return v130[i], nil }()
+			if err != nil {
+				return r130, err
+			}
+			r130[i] = item
+		}
+		return r130, nil
+	}(v.Words)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveflowGroup(g *checkpointEncoder, v *flowGroup) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "flowGroup"})
+	data, err := encodeflowGroup(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadflowGroup(g *checkpointDecoder, id int) (*flowGroup, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "flowGroup" {
+		return nil, fmt.Errorf("invalid flowGroup checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*flowGroup)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(flowGroup)
+	g.values[id] = v
+	var data checkpointflowGroup
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeflowGroup(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointflowTable struct {
+	LagDemuxGeneration uint64    `json:"lagDemuxGeneration"`
+	LagDemux           bool      `json:"lagDemux"`
+	Rtc                bool      `json:"rtc"`
+	Rtcs               [2]uint32 `json:"rtcs"`
+	Owner              uint16    `json:"owner"`
+	Kind               byte      `json:"kind"`
+	Vport              uint16    `json:"vport"`
+	Context            []byte    `json:"context"`
+	Groups             []struct {
+		Key   uint32
+		Value int
+	} `json:"groups"`
+	Entries []struct {
+		Key   uint32
+		Value int
+	} `json:"entries"`
+	Indices []uint32 `json:"indices"`
+}
+
+func encodeflowTable(g *checkpointEncoder, v flowTable) (checkpointflowTable, error) {
+	var r checkpointflowTable
+	var err error
+	r.LagDemuxGeneration, err = func() (uint64, error) { return v.lagDemuxGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.LagDemux, err = func() (bool, error) { return v.lagDemux, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Rtc, err = func() (bool, error) { return v.rtc, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Rtcs, err = func(v131 [2]uint32) ([2]uint32, error) {
+		var r131 [2]uint32
+		for i := range v131 {
+			item, err := func() (uint32, error) { return v131[i], nil }()
+			if err != nil {
+				return r131, err
+			}
+			r131[i] = item
+		}
+		return r131, nil
+	}(v.rtcs)
+	if err != nil {
+		return r, err
+	}
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Kind, err = func() (byte, error) { return v.kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Vport, err = func() (uint16, error) { return v.vport, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Context, err = func(v132 []byte) ([]byte, error) {
+		if v132 == nil {
+			return nil, nil
+		}
+		r132 := make([]byte, len(v132))
+		for i := range v132 {
+			item, err := func() (byte, error) { return v132[i], nil }()
+			if err != nil {
+				return r132, err
+			}
+			r132[i] = item
+		}
+		return r132, nil
+	}(v.context)
+	if err != nil {
+		return r, err
+	}
+	r.Groups, err = func(v133 map[uint32]*flowGroup) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v133 == nil {
+		return nil, nil
+	}; r133 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v133)); for key, value := range v133 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveflowGroup(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r133 = append(r133, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r133, nil }(v.groups)
+	if err != nil {
+		return r, err
+	}
+	r.Entries, err = func(v134 map[uint32]*flowEntry) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v134 == nil {
+		return nil, nil
+	}; r134 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v134)); for key, value := range v134 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveflowEntry(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r134 = append(r134, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r134, nil }(v.entries)
+	if err != nil {
+		return r, err
+	}
+	r.Indices, err = func(v135 []uint32) ([]uint32, error) {
+		if v135 == nil {
+			return nil, nil
+		}
+		r135 := make([]uint32, len(v135))
+		for i := range v135 {
+			item, err := func() (uint32, error) { return v135[i], nil }()
+			if err != nil {
+				return r135, err
+			}
+			r135[i] = item
+		}
+		return r135, nil
+	}(v.indices)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeflowTable(g *checkpointDecoder, v checkpointflowTable) (flowTable, error) {
+	var r flowTable
+	var err error
+	r.lagDemuxGeneration, err = func() (uint64, error) { return v.LagDemuxGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.lagDemux, err = func() (bool, error) { return v.LagDemux, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.rtc, err = func() (bool, error) { return v.Rtc, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.rtcs, err = func(v136 [2]uint32) ([2]uint32, error) {
+		var r136 [2]uint32
+		for i := range v136 {
+			item, err := func() (uint32, error) { return v136[i], nil }()
+			if err != nil {
+				return r136, err
+			}
+			r136[i] = item
+		}
+		return r136, nil
+	}(v.Rtcs)
+	if err != nil {
+		return r, err
+	}
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.kind, err = func() (byte, error) { return v.Kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vport, err = func() (uint16, error) { return v.Vport, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.context, err = func(v137 []byte) ([]byte, error) {
+		if v137 == nil {
+			return nil, nil
+		}
+		r137 := make([]byte, len(v137))
+		for i := range v137 {
+			item, err := func() (byte, error) { return v137[i], nil }()
+			if err != nil {
+				return r137, err
+			}
+			r137[i] = item
+		}
+		return r137, nil
+	}(v.Context)
+	if err != nil {
+		return r, err
+	}
+	r.groups, err = func(v138 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*flowGroup, error) {
+		if v138 == nil {
+			return nil, nil
+		}
+		r138 := make(map[uint32]*flowGroup, len(v138))
+		for _, pair := range v138 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadflowGroup(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r138[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r138[k] = value
+		}
+		return r138, nil
+	}(v.Groups)
+	if err != nil {
+		return r, err
+	}
+	r.entries, err = func(v139 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*flowEntry, error) {
+		if v139 == nil {
+			return nil, nil
+		}
+		r139 := make(map[uint32]*flowEntry, len(v139))
+		for _, pair := range v139 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadflowEntry(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r139[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r139[k] = value
+		}
+		return r139, nil
+	}(v.Entries)
+	if err != nil {
+		return r, err
+	}
+	r.indices, err = func(v140 []uint32) ([]uint32, error) {
+		if v140 == nil {
+			return nil, nil
+		}
+		r140 := make([]uint32, len(v140))
+		for i := range v140 {
+			item, err := func() (uint32, error) { return v140[i], nil }()
+			if err != nil {
+				return r140, err
+			}
+			r140[i] = item
+		}
+		return r140, nil
+	}(v.Indices)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveflowTable(g *checkpointEncoder, v *flowTable) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "flowTable"})
+	data, err := encodeflowTable(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadflowTable(g *checkpointDecoder, id int) (*flowTable, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "flowTable" {
+		return nil, fmt.Errorf("invalid flowTable checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*flowTable)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(flowTable)
+	g.values[id] = v
+	var data checkpointflowTable
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeflowTable(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointhairpinPacket struct {
+	FlowTag   uint32    `json:"flowTag"`
+	Frame     []byte    `json:"frame"`
+	Match     [512]byte `json:"match"`
+	RegisterB uint32    `json:"registerB"`
+	Hops      byte      `json:"hops"`
+}
+
+func encodehairpinPacket(g *checkpointEncoder, v hairpinPacket) (checkpointhairpinPacket, error) {
+	var r checkpointhairpinPacket
+	var err error
+	r.FlowTag, err = func() (uint32, error) { return v.flowTag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Frame, err = func(v141 []byte) ([]byte, error) {
+		if v141 == nil {
+			return nil, nil
+		}
+		r141 := make([]byte, len(v141))
+		for i := range v141 {
+			item, err := func() (byte, error) { return v141[i], nil }()
+			if err != nil {
+				return r141, err
+			}
+			r141[i] = item
+		}
+		return r141, nil
+	}(v.frame)
+	if err != nil {
+		return r, err
+	}
+	r.Match, err = func(v142 [512]byte) ([512]byte, error) {
+		var r142 [512]byte
+		for i := range v142 {
+			item, err := func() (byte, error) { return v142[i], nil }()
+			if err != nil {
+				return r142, err
+			}
+			r142[i] = item
+		}
+		return r142, nil
+	}(v.match)
+	if err != nil {
+		return r, err
+	}
+	r.RegisterB, err = func() (uint32, error) { return v.registerB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Hops, err = func() (byte, error) { return v.hops, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodehairpinPacket(g *checkpointDecoder, v checkpointhairpinPacket) (hairpinPacket, error) {
+	var r hairpinPacket
+	var err error
+	r.flowTag, err = func() (uint32, error) { return v.FlowTag, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.frame, err = func(v143 []byte) ([]byte, error) {
+		if v143 == nil {
+			return nil, nil
+		}
+		r143 := make([]byte, len(v143))
+		for i := range v143 {
+			item, err := func() (byte, error) { return v143[i], nil }()
+			if err != nil {
+				return r143, err
+			}
+			r143[i] = item
+		}
+		return r143, nil
+	}(v.Frame)
+	if err != nil {
+		return r, err
+	}
+	r.match, err = func(v144 [512]byte) ([512]byte, error) {
+		var r144 [512]byte
+		for i := range v144 {
+			item, err := func() (byte, error) { return v144[i], nil }()
+			if err != nil {
+				return r144, err
+			}
+			r144[i] = item
+		}
+		return r144, nil
+	}(v.Match)
+	if err != nil {
+		return r, err
+	}
+	r.registerB, err = func() (uint32, error) { return v.RegisterB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hops, err = func() (byte, error) { return v.Hops, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savehairpinPacket(g *checkpointEncoder, v *hairpinPacket) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "hairpinPacket"})
+	data, err := encodehairpinPacket(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadhairpinPacket(g *checkpointDecoder, id int) (*hairpinPacket, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "hairpinPacket" {
+		return nil, fmt.Errorf("invalid hairpinPacket checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*hairpinPacket)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(hairpinPacket)
+	g.values[id] = v
+	var data checkpointhairpinPacket
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodehairpinPacket(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointheaderInsertEdit struct {
+	Argument int    `json:"argument"`
+	Offset   uint32 `json:"offset"`
+	Size     uint32 `json:"size"`
+}
+
+func encodeheaderInsertEdit(g *checkpointEncoder, v headerInsertEdit) (checkpointheaderInsertEdit, error) {
+	var r checkpointheaderInsertEdit
+	var err error
+	r.Argument, err = savehwsLeaf(g, v.argument)
+	if err != nil {
+		return r, err
+	}
+	r.Offset, err = func() (uint32, error) { return v.offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Size, err = func() (uint32, error) { return v.size, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeheaderInsertEdit(g *checkpointDecoder, v checkpointheaderInsertEdit) (headerInsertEdit, error) {
+	var r headerInsertEdit
+	var err error
+	r.argument, err = loadhwsLeaf(g, v.Argument)
+	if err != nil {
+		return r, err
+	}
+	r.offset, err = func() (uint32, error) { return v.Offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.size, err = func() (uint32, error) { return v.Size, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveheaderInsertEdit(g *checkpointEncoder, v *headerInsertEdit) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "headerInsertEdit"})
+	data, err := encodeheaderInsertEdit(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadheaderInsertEdit(g *checkpointDecoder, id int) (*headerInsertEdit, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "headerInsertEdit" {
+		return nil, fmt.Errorf("invalid headerInsertEdit checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*headerInsertEdit)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(headerInsertEdit)
+	g.values[id] = v
+	var data checkpointheaderInsertEdit
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeheaderInsertEdit(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointhwsEntry struct {
+	Rtc     int                 `json:"rtc"`
+	RtcID   uint32              `json:"rtcID"`
+	Slot    uint32              `json:"slot"`
+	Stc     int                 `json:"stc"`
+	Offsets [5]uint32           `json:"offsets"`
+	Used    uint8               `json:"used"`
+	Retired bool                `json:"retired"`
+	Flow    checkpointflowEntry `json:"flow"`
+}
+
+func encodehwsEntry(g *checkpointEncoder, v hwsEntry) (checkpointhwsEntry, error) {
+	var r checkpointhwsEntry
+	var err error
+	r.Rtc, err = savehwsLeaf(g, v.rtc)
+	if err != nil {
+		return r, err
+	}
+	r.RtcID, err = func() (uint32, error) { return v.rtcID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Slot, err = func() (uint32, error) { return v.slot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Stc, err = savehwsLeaf(g, v.stc)
+	if err != nil {
+		return r, err
+	}
+	r.Offsets, err = func(v145 [5]uint32) ([5]uint32, error) {
+		var r145 [5]uint32
+		for i := range v145 {
+			item, err := func() (uint32, error) { return v145[i], nil }()
+			if err != nil {
+				return r145, err
+			}
+			r145[i] = item
+		}
+		return r145, nil
+	}(v.offsets)
+	if err != nil {
+		return r, err
+	}
+	r.Used, err = func() (uint8, error) { return v.used, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Retired, err = func() (bool, error) { return v.retired, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Flow, err = encodeflowEntry(g, v.flow)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodehwsEntry(g *checkpointDecoder, v checkpointhwsEntry) (hwsEntry, error) {
+	var r hwsEntry
+	var err error
+	r.rtc, err = loadhwsLeaf(g, v.Rtc)
+	if err != nil {
+		return r, err
+	}
+	r.rtcID, err = func() (uint32, error) { return v.RtcID, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.slot, err = func() (uint32, error) { return v.Slot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.stc, err = loadhwsLeaf(g, v.Stc)
+	if err != nil {
+		return r, err
+	}
+	r.offsets, err = func(v146 [5]uint32) ([5]uint32, error) {
+		var r146 [5]uint32
+		for i := range v146 {
+			item, err := func() (uint32, error) { return v146[i], nil }()
+			if err != nil {
+				return r146, err
+			}
+			r146[i] = item
+		}
+		return r146, nil
+	}(v.Offsets)
+	if err != nil {
+		return r, err
+	}
+	r.used, err = func() (uint8, error) { return v.Used, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.retired, err = func() (bool, error) { return v.Retired, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.flow, err = decodeflowEntry(g, v.Flow)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savehwsEntry(g *checkpointEncoder, v *hwsEntry) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "hwsEntry"})
+	data, err := encodehwsEntry(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadhwsEntry(g *checkpointDecoder, id int) (*hwsEntry, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "hwsEntry" {
+		return nil, fmt.Errorf("invalid hwsEntry checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*hwsEntry)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(hwsEntry)
+	g.values[id] = v
+	var data checkpointhwsEntry
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodehwsEntry(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointhwsLeaf struct {
+	Owner   uint16    `json:"owner"`
+	Count   uint32    `json:"count"`
+	Context [128]byte `json:"context"`
+	ArgData []byte    `json:"argData"`
+	Pattern [][8]byte `json:"pattern"`
+	Actions []struct {
+		Key   uint32
+		Value [128]byte
+	} `json:"actions"`
+	Entries []struct {
+		Key   [44]byte
+		Value int
+	} `json:"entries"`
+	Indexed []struct {
+		Key   uint32
+		Value int
+	} `json:"indexed"`
+	Slots []struct {
+		Key   uint32
+		Value int
+	} `json:"slots"`
+}
+
+func encodehwsLeaf(g *checkpointEncoder, v hwsLeaf) (checkpointhwsLeaf, error) {
+	var r checkpointhwsLeaf
+	var err error
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Count, err = func() (uint32, error) { return v.count, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Context, err = func(v147 [128]byte) ([128]byte, error) {
+		var r147 [128]byte
+		for i := range v147 {
+			item, err := func() (byte, error) { return v147[i], nil }()
+			if err != nil {
+				return r147, err
+			}
+			r147[i] = item
+		}
+		return r147, nil
+	}(v.context)
+	if err != nil {
+		return r, err
+	}
+	r.ArgData, err = func(v148 []byte) ([]byte, error) {
+		if v148 == nil {
+			return nil, nil
+		}
+		r148 := make([]byte, len(v148))
+		for i := range v148 {
+			item, err := func() (byte, error) { return v148[i], nil }()
+			if err != nil {
+				return r148, err
+			}
+			r148[i] = item
+		}
+		return r148, nil
+	}(v.argData)
+	if err != nil {
+		return r, err
+	}
+	r.Pattern, err = func(v149 [][8]byte) ([][8]byte, error) {
+		if v149 == nil {
+			return nil, nil
+		}
+		r149 := make([][8]byte, len(v149))
+		for i := range v149 {
+			item, err := func(v150 [8]byte) ([8]byte, error) {
+				var r150 [8]byte
+				for i := range v150 {
+					item, err := func() (byte, error) { return v150[i], nil }()
+					if err != nil {
+						return r150, err
+					}
+					r150[i] = item
+				}
+				return r150, nil
+			}(v149[i])
+			if err != nil {
+				return r149, err
+			}
+			r149[i] = item
+		}
+		return r149, nil
+	}(v.pattern)
+	if err != nil {
+		return r, err
+	}
+	r.Actions, err = func(v151 map[uint32][128]byte) ([]struct {
+		Key   uint32
+		Value [128]byte
+	}, error) { if v151 == nil {
+		return nil, nil
+	}; r151 := make([]struct {
+		Key   uint32
+		Value [128]byte
+	}, 0, len(v151)); for key, value := range v151 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := func(v152 [128]byte) ([128]byte, error) {
+			var r152 [128]byte
+			for i := range v152 {
+				item, err := func() (byte, error) { return v152[i], nil }()
+				if err != nil {
+					return r152, err
+				}
+				r152[i] = item
+			}
+			return r152, nil
+		}(value)
+		if err != nil {
+			return nil, err
+		}
+		r151 = append(r151, struct {
+			Key   uint32
+			Value [128]byte
+		}{k, val})
+	}; return r151, nil }(v.actions)
+	if err != nil {
+		return r, err
+	}
+	r.Entries, err = func(v153 map[[44]byte]*hwsEntry) ([]struct {
+		Key   [44]byte
+		Value int
+	}, error) { if v153 == nil {
+		return nil, nil
+	}; r153 := make([]struct {
+		Key   [44]byte
+		Value int
+	}, 0, len(v153)); for key, value := range v153 {
+		k, err := func(v154 [44]byte) ([44]byte, error) {
+			var r154 [44]byte
+			for i := range v154 {
+				item, err := func() (byte, error) { return v154[i], nil }()
+				if err != nil {
+					return r154, err
+				}
+				r154[i] = item
+			}
+			return r154, nil
+		}(key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := savehwsEntry(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r153 = append(r153, struct {
+			Key   [44]byte
+			Value int
+		}{k, val})
+	}; return r153, nil }(v.entries)
+	if err != nil {
+		return r, err
+	}
+	r.Indexed, err = func(v155 map[uint32]*hwsEntry) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v155 == nil {
+		return nil, nil
+	}; r155 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v155)); for key, value := range v155 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := savehwsEntry(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r155 = append(r155, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r155, nil }(v.indexed)
+	if err != nil {
+		return r, err
+	}
+	r.Slots, err = func(v156 map[uint32]*hwsEntry) ([]struct {
+		Key   uint32
+		Value int
+	}, error) { if v156 == nil {
+		return nil, nil
+	}; r156 := make([]struct {
+		Key   uint32
+		Value int
+	}, 0, len(v156)); for key, value := range v156 {
+		k, err := func() (uint32, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := savehwsEntry(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r156 = append(r156, struct {
+			Key   uint32
+			Value int
+		}{k, val})
+	}; return r156, nil }(v.slots)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodehwsLeaf(g *checkpointDecoder, v checkpointhwsLeaf) (hwsLeaf, error) {
+	var r hwsLeaf
+	var err error
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.count, err = func() (uint32, error) { return v.Count, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.context, err = func(v157 [128]byte) ([128]byte, error) {
+		var r157 [128]byte
+		for i := range v157 {
+			item, err := func() (byte, error) { return v157[i], nil }()
+			if err != nil {
+				return r157, err
+			}
+			r157[i] = item
+		}
+		return r157, nil
+	}(v.Context)
+	if err != nil {
+		return r, err
+	}
+	r.argData, err = func(v158 []byte) ([]byte, error) {
+		if v158 == nil {
+			return nil, nil
+		}
+		r158 := make([]byte, len(v158))
+		for i := range v158 {
+			item, err := func() (byte, error) { return v158[i], nil }()
+			if err != nil {
+				return r158, err
+			}
+			r158[i] = item
+		}
+		return r158, nil
+	}(v.ArgData)
+	if err != nil {
+		return r, err
+	}
+	r.pattern, err = func(v159 [][8]byte) ([][8]byte, error) {
+		if v159 == nil {
+			return nil, nil
+		}
+		r159 := make([][8]byte, len(v159))
+		for i := range v159 {
+			item, err := func(v160 [8]byte) ([8]byte, error) {
+				var r160 [8]byte
+				for i := range v160 {
+					item, err := func() (byte, error) { return v160[i], nil }()
+					if err != nil {
+						return r160, err
+					}
+					r160[i] = item
+				}
+				return r160, nil
+			}(v159[i])
+			if err != nil {
+				return r159, err
+			}
+			r159[i] = item
+		}
+		return r159, nil
+	}(v.Pattern)
+	if err != nil {
+		return r, err
+	}
+	r.actions, err = func(v161 []struct {
+		Key   uint32
+		Value [128]byte
+	}) (map[uint32][128]byte, error) {
+		if v161 == nil {
+			return nil, nil
+		}
+		r161 := make(map[uint32][128]byte, len(v161))
+		for _, pair := range v161 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := func(v162 [128]byte) ([128]byte, error) {
+				var r162 [128]byte
+				for i := range v162 {
+					item, err := func() (byte, error) { return v162[i], nil }()
+					if err != nil {
+						return r162, err
+					}
+					r162[i] = item
+				}
+				return r162, nil
+			}(pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r161[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r161[k] = value
+		}
+		return r161, nil
+	}(v.Actions)
+	if err != nil {
+		return r, err
+	}
+	r.entries, err = func(v163 []struct {
+		Key   [44]byte
+		Value int
+	}) (map[[44]byte]*hwsEntry, error) {
+		if v163 == nil {
+			return nil, nil
+		}
+		r163 := make(map[[44]byte]*hwsEntry, len(v163))
+		for _, pair := range v163 {
+			k, err := func(v164 [44]byte) ([44]byte, error) {
+				var r164 [44]byte
+				for i := range v164 {
+					item, err := func() (byte, error) { return v164[i], nil }()
+					if err != nil {
+						return r164, err
+					}
+					r164[i] = item
+				}
+				return r164, nil
+			}(pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadhwsEntry(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r163[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r163[k] = value
+		}
+		return r163, nil
+	}(v.Entries)
+	if err != nil {
+		return r, err
+	}
+	r.indexed, err = func(v165 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*hwsEntry, error) {
+		if v165 == nil {
+			return nil, nil
+		}
+		r165 := make(map[uint32]*hwsEntry, len(v165))
+		for _, pair := range v165 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadhwsEntry(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r165[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r165[k] = value
+		}
+		return r165, nil
+	}(v.Indexed)
+	if err != nil {
+		return r, err
+	}
+	r.slots, err = func(v166 []struct {
+		Key   uint32
+		Value int
+	}) (map[uint32]*hwsEntry, error) {
+		if v166 == nil {
+			return nil, nil
+		}
+		r166 := make(map[uint32]*hwsEntry, len(v166))
+		for _, pair := range v166 {
+			k, err := func() (uint32, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadhwsEntry(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r166[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r166[k] = value
+		}
+		return r166, nil
+	}(v.Slots)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savehwsLeaf(g *checkpointEncoder, v *hwsLeaf) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "hwsLeaf"})
+	data, err := encodehwsLeaf(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadhwsLeaf(g *checkpointDecoder, id int) (*hwsLeaf, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "hwsLeaf" {
+		return nil, fmt.Errorf("invalid hwsLeaf checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*hwsLeaf)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(hwsLeaf)
+	g.values[id] = v
+	var data checkpointhwsLeaf
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodehwsLeaf(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmanagedWireQueue struct {
+	Frames [limits.SoftwareQueueDepth][]byte `json:"frames"`
+	Head   int                               `json:"head"`
+	Count  int                               `json:"count"`
+}
+
+func encodemanagedWireQueue(g *checkpointEncoder, v managedWireQueue) (checkpointmanagedWireQueue, error) {
+	var r checkpointmanagedWireQueue
+	var err error
+	r.Frames, err = func(v167 [limits.SoftwareQueueDepth][]byte) ([limits.SoftwareQueueDepth][]byte, error) {
+		var r167 [limits.SoftwareQueueDepth][]byte
+		for i := range v167 {
+			item, err := func(v168 []byte) ([]byte, error) {
+				if v168 == nil {
+					return nil, nil
+				}
+				r168 := make([]byte, len(v168))
+				for i := range v168 {
+					item, err := func() (byte, error) { return v168[i], nil }()
+					if err != nil {
+						return r168, err
+					}
+					r168[i] = item
+				}
+				return r168, nil
+			}(v167[i])
+			if err != nil {
+				return r167, err
+			}
+			r167[i] = item
+		}
+		return r167, nil
+	}(v.frames)
+	if err != nil {
+		return r, err
+	}
+	r.Head, err = func() (int, error) { return v.head, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Count, err = func() (int, error) { return v.count, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemanagedWireQueue(g *checkpointDecoder, v checkpointmanagedWireQueue) (managedWireQueue, error) {
+	var r managedWireQueue
+	var err error
+	r.frames, err = func(v169 [limits.SoftwareQueueDepth][]byte) ([limits.SoftwareQueueDepth][]byte, error) {
+		var r169 [limits.SoftwareQueueDepth][]byte
+		for i := range v169 {
+			item, err := func(v170 []byte) ([]byte, error) {
+				if v170 == nil {
+					return nil, nil
+				}
+				r170 := make([]byte, len(v170))
+				for i := range v170 {
+					item, err := func() (byte, error) { return v170[i], nil }()
+					if err != nil {
+						return r170, err
+					}
+					r170[i] = item
+				}
+				return r170, nil
+			}(v169[i])
+			if err != nil {
+				return r169, err
+			}
+			r169[i] = item
+		}
+		return r169, nil
+	}(v.Frames)
+	if err != nil {
+		return r, err
+	}
+	r.head, err = func() (int, error) { return v.Head, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.count, err = func() (int, error) { return v.Count, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemanagedWireQueue(g *checkpointEncoder, v *managedWireQueue) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "managedWireQueue"})
+	data, err := encodemanagedWireQueue(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmanagedWireQueue(g *checkpointDecoder, id int) (*managedWireQueue, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "managedWireQueue" {
+		return nil, fmt.Errorf("invalid managedWireQueue checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*managedWireQueue)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(managedWireQueue)
+	g.values[id] = v
+	var data checkpointmanagedWireQueue
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemanagedWireQueue(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmetadataSet struct {
+	Mask           uint32 `json:"mask"`
+	Value          uint32 `json:"value"`
+	Dst            int    `json:"dst"`
+	Src            int    `json:"src"`
+	SrcShift       uint32 `json:"srcShift"`
+	DstShift       uint32 `json:"dstShift"`
+	Copy           bool   `json:"copy"`
+	ToRegisterB    bool   `json:"toRegisterB"`
+	FromRegisterA  bool   `json:"fromRegisterA"`
+	FromHashResult bool   `json:"fromHashResult"`
+}
+
+func encodemetadataSet(g *checkpointEncoder, v metadataSet) (checkpointmetadataSet, error) {
+	var r checkpointmetadataSet
+	var err error
+	r.Mask, err = func() (uint32, error) { return v.mask, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Value, err = func() (uint32, error) { return v.value, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Dst, err = func() (int, error) { return v.dst, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Src, err = func() (int, error) { return v.src, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.SrcShift, err = func() (uint32, error) { return v.srcShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DstShift, err = func() (uint32, error) { return v.dstShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Copy, err = func() (bool, error) { return v.copy, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ToRegisterB, err = func() (bool, error) { return v.toRegisterB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.FromRegisterA, err = func() (bool, error) { return v.fromRegisterA, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.FromHashResult, err = func() (bool, error) { return v.fromHashResult, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemetadataSet(g *checkpointDecoder, v checkpointmetadataSet) (metadataSet, error) {
+	var r metadataSet
+	var err error
+	r.mask, err = func() (uint32, error) { return v.Mask, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.value, err = func() (uint32, error) { return v.Value, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.dst, err = func() (int, error) { return v.Dst, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.src, err = func() (int, error) { return v.Src, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.srcShift, err = func() (uint32, error) { return v.SrcShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.dstShift, err = func() (uint32, error) { return v.DstShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.copy, err = func() (bool, error) { return v.Copy, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.toRegisterB, err = func() (bool, error) { return v.ToRegisterB, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.fromRegisterA, err = func() (bool, error) { return v.FromRegisterA, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.fromHashResult, err = func() (bool, error) { return v.FromHashResult, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemetadataSet(g *checkpointEncoder, v *metadataSet) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "metadataSet"})
+	data, err := encodemetadataSet(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmetadataSet(g *checkpointDecoder, id int) (*metadataSet, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "metadataSet" {
+		return nil, fmt.Errorf("invalid metadataSet checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*metadataSet)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(metadataSet)
+	g.values[id] = v
+	var data checkpointmetadataSet
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemetadataSet(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmeterAction struct {
+	Id        uint32 `json:"id"`
+	ColorMask uint32 `json:"colorMask"`
+	Index     byte   `json:"index"`
+	Register  byte   `json:"register"`
+}
+
+func encodemeterAction(g *checkpointEncoder, v meterAction) (checkpointmeterAction, error) {
+	var r checkpointmeterAction
+	var err error
+	r.Id, err = func() (uint32, error) { return v.id, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ColorMask, err = func() (uint32, error) { return v.colorMask, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Index, err = func() (byte, error) { return v.index, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Register, err = func() (byte, error) { return v.register, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemeterAction(g *checkpointDecoder, v checkpointmeterAction) (meterAction, error) {
+	var r meterAction
+	var err error
+	r.id, err = func() (uint32, error) { return v.Id, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.colorMask, err = func() (uint32, error) { return v.ColorMask, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.index, err = func() (byte, error) { return v.Index, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.register, err = func() (byte, error) { return v.Register, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemeterAction(g *checkpointEncoder, v *meterAction) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "meterAction"})
+	data, err := encodemeterAction(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmeterAction(g *checkpointDecoder, id int) (*meterAction, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "meterAction" {
+		return nil, fmt.Errorf("invalid meterAction checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*meterAction)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(meterAction)
+	g.values[id] = v
+	var data checkpointmeterAction
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemeterAction(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmeterCredit struct {
+	Tokens  float64   `json:"tokens"`
+	Updated time.Time `json:"updated"`
+}
+
+func encodemeterCredit(g *checkpointEncoder, v meterCredit) (checkpointmeterCredit, error) {
+	var r checkpointmeterCredit
+	var err error
+	r.Tokens, err = func() (float64, error) { return v.tokens, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Updated, err = func() (time.Time, error) { return v.updated, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemeterCredit(g *checkpointDecoder, v checkpointmeterCredit) (meterCredit, error) {
+	var r meterCredit
+	var err error
+	r.tokens, err = func() (float64, error) { return v.Tokens, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.updated, err = func() (time.Time, error) { return v.Updated, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemeterCredit(g *checkpointEncoder, v *meterCredit) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "meterCredit"})
+	data, err := encodemeterCredit(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmeterCredit(g *checkpointDecoder, id int) (*meterCredit, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "meterCredit" {
+		return nil, fmt.Errorf("invalid meterCredit checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*meterCredit)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(meterCredit)
+	g.values[id] = v
+	var data checkpointmeterCredit
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemeterCredit(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmeterObject struct {
+	Owner  uint16                   `json:"owner"`
+	Base   uint32                   `json:"base"`
+	Count  uint32                   `json:"count"`
+	Pd     uint32                   `json:"pd"`
+	Credit [2]checkpointmeterCredit `json:"credit"`
+	Data   [64]byte                 `json:"data"`
+}
+
+func encodemeterObject(g *checkpointEncoder, v *meterObject) (checkpointmeterObject, error) {
+	var r checkpointmeterObject
+	var err error
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Base, err = func() (uint32, error) { return v.base, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Count, err = func() (uint32, error) { return v.count, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Pd, err = func() (uint32, error) { return v.pd, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Credit, err = func(v171 [2]meterCredit) ([2]checkpointmeterCredit, error) {
+		var r171 [2]checkpointmeterCredit
+		for i := range v171 {
+			item, err := encodemeterCredit(g, v171[i])
+			if err != nil {
+				return r171, err
+			}
+			r171[i] = item
+		}
+		return r171, nil
+	}(v.credit)
+	if err != nil {
+		return r, err
+	}
+	r.Data, err = func(v172 [64]byte) ([64]byte, error) {
+		var r172 [64]byte
+		for i := range v172 {
+			item, err := func() (byte, error) { return v172[i], nil }()
+			if err != nil {
+				return r172, err
+			}
+			r172[i] = item
+		}
+		return r172, nil
+	}(v.data)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemeterObject(g *checkpointDecoder, v checkpointmeterObject) (*meterObject, error) {
+	r := new(meterObject)
+	var err error
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.base, err = func() (uint32, error) { return v.Base, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.count, err = func() (uint32, error) { return v.Count, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pd, err = func() (uint32, error) { return v.Pd, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.credit, err = func(v173 [2]checkpointmeterCredit) ([2]meterCredit, error) {
+		var r173 [2]meterCredit
+		for i := range v173 {
+			item, err := decodemeterCredit(g, v173[i])
+			if err != nil {
+				return r173, err
+			}
+			r173[i] = item
+		}
+		return r173, nil
+	}(v.Credit)
+	if err != nil {
+		return r, err
+	}
+	r.data, err = func(v174 [64]byte) ([64]byte, error) {
+		var r174 [64]byte
+		for i := range v174 {
+			item, err := func() (byte, error) { return v174[i], nil }()
+			if err != nil {
+				return r174, err
+			}
+			r174[i] = item
+		}
+		return r174, nil
+	}(v.Data)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemeterObject(g *checkpointEncoder, v *meterObject) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "meterObject"})
+	data, err := encodemeterObject(g, v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmeterObject(g *checkpointDecoder, id int) (*meterObject, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "meterObject" {
+		return nil, fmt.Errorf("invalid meterObject checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*meterObject)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(meterObject)
+	g.values[id] = v
+	var data checkpointmeterObject
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemeterObject(g, data)
+	if err != nil {
+		return nil, err
+	}
+	v.owner = value.owner
+	v.base = value.base
+	v.count = value.count
+	v.pd = value.pd
+	v.credit = value.credit
+	v.data = value.data
+	return v, nil
+}
+
+type checkpointmodifyHeader struct {
+	Owner   uint16                  `json:"owner"`
+	Kind    byte                    `json:"kind"`
+	Actions []checkpointmetadataSet `json:"actions"`
+}
+
+func encodemodifyHeader(g *checkpointEncoder, v modifyHeader) (checkpointmodifyHeader, error) {
+	var r checkpointmodifyHeader
+	var err error
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Kind, err = func() (byte, error) { return v.kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Actions, err = func(v175 []metadataSet) ([]checkpointmetadataSet, error) {
+		if v175 == nil {
+			return nil, nil
+		}
+		r175 := make([]checkpointmetadataSet, len(v175))
+		for i := range v175 {
+			item, err := encodemetadataSet(g, v175[i])
+			if err != nil {
+				return r175, err
+			}
+			r175[i] = item
+		}
+		return r175, nil
+	}(v.actions)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemodifyHeader(g *checkpointDecoder, v checkpointmodifyHeader) (modifyHeader, error) {
+	var r modifyHeader
+	var err error
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.kind, err = func() (byte, error) { return v.Kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.actions, err = func(v176 []checkpointmetadataSet) ([]metadataSet, error) {
+		if v176 == nil {
+			return nil, nil
+		}
+		r176 := make([]metadataSet, len(v176))
+		for i := range v176 {
+			item, err := decodemetadataSet(g, v176[i])
+			if err != nil {
+				return r176, err
+			}
+			r176[i] = item
+		}
+		return r176, nil
+	}(v.Actions)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemodifyHeader(g *checkpointEncoder, v *modifyHeader) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "modifyHeader"})
+	data, err := encodemodifyHeader(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmodifyHeader(g *checkpointDecoder, id int) (*modifyHeader, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "modifyHeader" {
+		return nil, fmt.Errorf("invalid modifyHeader checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*modifyHeader)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(modifyHeader)
+	g.values[id] = v
+	var data checkpointmodifyHeader
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemodifyHeader(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmultiportForwarding struct {
+	VportLAG        bool      `json:"vportLAG"`
+	VportGeneration uint64    `json:"vportGeneration"`
+	Plane           uint8     `json:"plane"`
+	Session         [2]uint64 `json:"session"`
+	Generation      uint64    `json:"generation"`
+	Serial          uint64    `json:"serial"`
+	Enabled         bool      `json:"enabled"`
+	Targets         []struct {
+		Key   checkpointmultiportTargetKey
+		Value checkpointmultiportTargetLease
+	} `json:"targets"`
+	Root int `json:"root"`
+}
+
+func encodemultiportForwarding(g *checkpointEncoder, v multiportForwarding) (checkpointmultiportForwarding, error) {
+	var r checkpointmultiportForwarding
+	var err error
+	r.VportLAG, err = func() (bool, error) { return v.vportLAG, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.VportGeneration, err = func() (uint64, error) { return v.vportGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Plane, err = func() (uint8, error) { return v.plane, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Session, err = func(v177 [2]uint64) ([2]uint64, error) {
+		var r177 [2]uint64
+		for i := range v177 {
+			item, err := func() (uint64, error) { return v177[i], nil }()
+			if err != nil {
+				return r177, err
+			}
+			r177[i] = item
+		}
+		return r177, nil
+	}(v.session)
+	if err != nil {
+		return r, err
+	}
+	r.Generation, err = func() (uint64, error) { return v.generation, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Serial, err = func() (uint64, error) { return v.serial, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Enabled, err = func() (bool, error) { return v.enabled, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Targets, err = func(v178 map[multiportTargetKey]multiportTargetLease) ([]struct {
+		Key   checkpointmultiportTargetKey
+		Value checkpointmultiportTargetLease
+	}, error) { if v178 == nil {
+		return nil, nil
+	}; r178 := make([]struct {
+		Key   checkpointmultiportTargetKey
+		Value checkpointmultiportTargetLease
+	}, 0, len(v178)); for key, value := range v178 {
+		k, err := encodemultiportTargetKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := encodemultiportTargetLease(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r178 = append(r178, struct {
+			Key   checkpointmultiportTargetKey
+			Value checkpointmultiportTargetLease
+		}{k, val})
+	}; return r178, nil }(v.targets)
+	if err != nil {
+		return r, err
+	}
+	r.Root, err = saveflowEntry(g, v.root)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemultiportForwarding(g *checkpointDecoder, v checkpointmultiportForwarding) (multiportForwarding, error) {
+	var r multiportForwarding
+	var err error
+	r.vportLAG, err = func() (bool, error) { return v.VportLAG, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vportGeneration, err = func() (uint64, error) { return v.VportGeneration, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.plane, err = func() (uint8, error) { return v.Plane, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.session, err = func(v179 [2]uint64) ([2]uint64, error) {
+		var r179 [2]uint64
+		for i := range v179 {
+			item, err := func() (uint64, error) { return v179[i], nil }()
+			if err != nil {
+				return r179, err
+			}
+			r179[i] = item
+		}
+		return r179, nil
+	}(v.Session)
+	if err != nil {
+		return r, err
+	}
+	r.generation, err = func() (uint64, error) { return v.Generation, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.serial, err = func() (uint64, error) { return v.Serial, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.enabled, err = func() (bool, error) { return v.Enabled, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.targets, err = func(v180 []struct {
+		Key   checkpointmultiportTargetKey
+		Value checkpointmultiportTargetLease
+	}) (map[multiportTargetKey]multiportTargetLease, error) {
+		if v180 == nil {
+			return nil, nil
+		}
+		r180 := make(map[multiportTargetKey]multiportTargetLease, len(v180))
+		for _, pair := range v180 {
+			k, err := decodemultiportTargetKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := decodemultiportTargetLease(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r180[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r180[k] = value
+		}
+		return r180, nil
+	}(v.Targets)
+	if err != nil {
+		return r, err
+	}
+	r.root, err = loadflowEntry(g, v.Root)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemultiportForwarding(g *checkpointEncoder, v *multiportForwarding) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "multiportForwarding"})
+	data, err := encodemultiportForwarding(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmultiportForwarding(g *checkpointDecoder, id int) (*multiportForwarding, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "multiportForwarding" {
+		return nil, fmt.Errorf("invalid multiportForwarding checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*multiportForwarding)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(multiportForwarding)
+	g.values[id] = v
+	var data checkpointmultiportForwarding
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemultiportForwarding(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmultiportTargetKey struct {
+	Deliver bool   `json:"deliver"`
+	Id      uint32 `json:"id"`
+}
+
+func encodemultiportTargetKey(g *checkpointEncoder, v multiportTargetKey) (checkpointmultiportTargetKey, error) {
+	var r checkpointmultiportTargetKey
+	var err error
+	r.Deliver, err = func() (bool, error) { return v.deliver, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Id, err = func() (uint32, error) { return v.id, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemultiportTargetKey(g *checkpointDecoder, v checkpointmultiportTargetKey) (multiportTargetKey, error) {
+	var r multiportTargetKey
+	var err error
+	r.deliver, err = func() (bool, error) { return v.Deliver, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.id, err = func() (uint32, error) { return v.Id, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemultiportTargetKey(g *checkpointEncoder, v *multiportTargetKey) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "multiportTargetKey"})
+	data, err := encodemultiportTargetKey(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmultiportTargetKey(g *checkpointDecoder, id int) (*multiportTargetKey, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "multiportTargetKey" {
+		return nil, fmt.Errorf("invalid multiportTargetKey checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*multiportTargetKey)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(multiportTargetKey)
+	g.values[id] = v
+	var data checkpointmultiportTargetKey
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemultiportTargetKey(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointmultiportTargetLease struct {
+	Table  int    `json:"table"`
+	Child  int    `json:"child"`
+	Nonce  uint64 `json:"nonce"`
+	Serial uint64 `json:"serial"`
+}
+
+func encodemultiportTargetLease(g *checkpointEncoder, v multiportTargetLease) (checkpointmultiportTargetLease, error) {
+	var r checkpointmultiportTargetLease
+	var err error
+	r.Table, err = saveflowTable(g, v.table)
+	if err != nil {
+		return r, err
+	}
+	r.Child, err = saveModel(g, v.child)
+	if err != nil {
+		return r, err
+	}
+	r.Nonce, err = func() (uint64, error) { return v.nonce, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Serial, err = func() (uint64, error) { return v.serial, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodemultiportTargetLease(g *checkpointDecoder, v checkpointmultiportTargetLease) (multiportTargetLease, error) {
+	var r multiportTargetLease
+	var err error
+	r.table, err = loadflowTable(g, v.Table)
+	if err != nil {
+		return r, err
+	}
+	r.child, err = loadModel(g, v.Child)
+	if err != nil {
+		return r, err
+	}
+	r.nonce, err = func() (uint64, error) { return v.Nonce, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.serial, err = func() (uint64, error) { return v.Serial, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savemultiportTargetLease(g *checkpointEncoder, v *multiportTargetLease) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "multiportTargetLease"})
+	data, err := encodemultiportTargetLease(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadmultiportTargetLease(g *checkpointDecoder, id int) (*multiportTargetLease, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "multiportTargetLease" {
+		return nil, fmt.Errorf("invalid multiportTargetLease checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*multiportTargetLease)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(multiportTargetLease)
+	g.values[id] = v
+	var data checkpointmultiportTargetLease
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodemultiportTargetLease(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointnicObject struct {
+	Hairpin           bool                      `json:"hairpin"`
+	HairpinPackets    []checkpointhairpinPacket `json:"hairpinPackets"`
+	HairpinBytes      int                       `json:"hairpinBytes"`
+	QpState           byte                      `json:"qpState"`
+	RegistrationOnly  bool                      `json:"registrationOnly"`
+	ReservedReceiveCQ uint32                    `json:"reservedReceiveCQ"`
+	ReservedReceive   checkpointresourceKey     `json:"reservedReceive"`
+	ReservedPD        uint32                    `json:"reservedPD"`
+	ReservedCQ        uint32                    `json:"reservedCQ"`
+	ReservedXRCD      uint32                    `json:"reservedXRCD"`
+	Umem              uint32                    `json:"umem"`
+	DoorbellUMEM      uint32                    `json:"doorbellUMEM"`
+	NonWire           bool                      `json:"nonWire"`
+	Doorbell          uint64                    `json:"doorbell"`
+	QueueMemory       uint32                    `json:"queueMemory"`
+	DoorbellMemory    uint32                    `json:"doorbellMemory"`
+	Owner             uint16                    `json:"owner"`
+	Context           []byte                    `json:"context"`
+	Ring              dmaRing                   `json:"ring"`
+	Consumer          uint32                    `json:"consumer"`
+	Pending           [][]byte                  `json:"pending"`
+	PendingTX         []int                     `json:"pendingTX"`
+	TxFrame           []byte                    `json:"txFrame"`
+	TxSegments        []byte                    `json:"txSegments"`
+	TxFrames          [][]byte                  `json:"txFrames"`
+	Sent              int                       `json:"sent"`
+	Wait              waitReason                `json:"wait"`
+}
+
+func encodenicObject(g *checkpointEncoder, v nicObject) (checkpointnicObject, error) {
+	var r checkpointnicObject
+	var err error
+	r.Hairpin, err = func() (bool, error) { return v.hairpin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.HairpinPackets, err = func(v181 []hairpinPacket) ([]checkpointhairpinPacket, error) {
+		if v181 == nil {
+			return nil, nil
+		}
+		r181 := make([]checkpointhairpinPacket, len(v181))
+		for i := range v181 {
+			item, err := encodehairpinPacket(g, v181[i])
+			if err != nil {
+				return r181, err
+			}
+			r181[i] = item
+		}
+		return r181, nil
+	}(v.hairpinPackets)
+	if err != nil {
+		return r, err
+	}
+	r.HairpinBytes, err = func() (int, error) { return v.hairpinBytes, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.QpState, err = func() (byte, error) { return v.qpState, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RegistrationOnly, err = func() (bool, error) { return v.registrationOnly, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ReservedReceiveCQ, err = func() (uint32, error) { return v.reservedReceiveCQ, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ReservedReceive, err = encoderesourceKey(g, v.reservedReceive)
+	if err != nil {
+		return r, err
+	}
+	r.ReservedPD, err = func() (uint32, error) { return v.reservedPD, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ReservedCQ, err = func() (uint32, error) { return v.reservedCQ, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.ReservedXRCD, err = func() (uint32, error) { return v.reservedXRCD, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Umem, err = func() (uint32, error) { return v.umem, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DoorbellUMEM, err = func() (uint32, error) { return v.doorbellUMEM, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.NonWire, err = func() (bool, error) { return v.nonWire, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Doorbell, err = func() (uint64, error) { return v.doorbell, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.QueueMemory, err = func() (uint32, error) { return v.queueMemory, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.DoorbellMemory, err = func() (uint32, error) { return v.doorbellMemory, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Context, err = func(v182 []byte) ([]byte, error) {
+		if v182 == nil {
+			return nil, nil
+		}
+		r182 := make([]byte, len(v182))
+		for i := range v182 {
+			item, err := func() (byte, error) { return v182[i], nil }()
+			if err != nil {
+				return r182, err
+			}
+			r182[i] = item
+		}
+		return r182, nil
+	}(v.context)
+	if err != nil {
+		return r, err
+	}
+	r.Ring, err = func() (dmaRing, error) { return v.ring, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Consumer, err = func() (uint32, error) { return v.consumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Pending, err = func(v183 [][]byte) ([][]byte, error) {
+		if v183 == nil {
+			return nil, nil
+		}
+		r183 := make([][]byte, len(v183))
+		for i := range v183 {
+			item, err := func(v184 []byte) ([]byte, error) {
+				if v184 == nil {
+					return nil, nil
+				}
+				r184 := make([]byte, len(v184))
+				for i := range v184 {
+					item, err := func() (byte, error) { return v184[i], nil }()
+					if err != nil {
+						return r184, err
+					}
+					r184[i] = item
+				}
+				return r184, nil
+			}(v183[i])
+			if err != nil {
+				return r183, err
+			}
+			r183[i] = item
+		}
+		return r183, nil
+	}(v.pending)
+	if err != nil {
+		return r, err
+	}
+	r.PendingTX, err = func(v185 []*flowEvaluation) ([]int, error) {
+		if v185 == nil {
+			return nil, nil
+		}
+		r185 := make([]int, len(v185))
+		for i := range v185 {
+			item, err := saveflowEvaluation(g, v185[i])
+			if err != nil {
+				return r185, err
+			}
+			r185[i] = item
+		}
+		return r185, nil
+	}(v.pendingTX)
+	if err != nil {
+		return r, err
+	}
+	r.TxFrame, err = func(v186 []byte) ([]byte, error) {
+		if v186 == nil {
+			return nil, nil
+		}
+		r186 := make([]byte, len(v186))
+		for i := range v186 {
+			item, err := func() (byte, error) { return v186[i], nil }()
+			if err != nil {
+				return r186, err
+			}
+			r186[i] = item
+		}
+		return r186, nil
+	}(v.txFrame)
+	if err != nil {
+		return r, err
+	}
+	r.TxSegments, err = func(v187 []byte) ([]byte, error) {
+		if v187 == nil {
+			return nil, nil
+		}
+		r187 := make([]byte, len(v187))
+		for i := range v187 {
+			item, err := func() (byte, error) { return v187[i], nil }()
+			if err != nil {
+				return r187, err
+			}
+			r187[i] = item
+		}
+		return r187, nil
+	}(v.txSegments)
+	if err != nil {
+		return r, err
+	}
+	r.TxFrames, err = func(v188 [][]byte) ([][]byte, error) {
+		if v188 == nil {
+			return nil, nil
+		}
+		r188 := make([][]byte, len(v188))
+		for i := range v188 {
+			item, err := func(v189 []byte) ([]byte, error) {
+				if v189 == nil {
+					return nil, nil
+				}
+				r189 := make([]byte, len(v189))
+				for i := range v189 {
+					item, err := func() (byte, error) { return v189[i], nil }()
+					if err != nil {
+						return r189, err
+					}
+					r189[i] = item
+				}
+				return r189, nil
+			}(v188[i])
+			if err != nil {
+				return r188, err
+			}
+			r188[i] = item
+		}
+		return r188, nil
+	}(v.txFrames)
+	if err != nil {
+		return r, err
+	}
+	r.Sent, err = func() (int, error) { return v.sent, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Wait, err = func() (waitReason, error) { return v.wait, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodenicObject(g *checkpointDecoder, v checkpointnicObject) (nicObject, error) {
+	var r nicObject
+	var err error
+	r.hairpin, err = func() (bool, error) { return v.Hairpin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.hairpinPackets, err = func(v190 []checkpointhairpinPacket) ([]hairpinPacket, error) {
+		if v190 == nil {
+			return nil, nil
+		}
+		r190 := make([]hairpinPacket, len(v190))
+		for i := range v190 {
+			item, err := decodehairpinPacket(g, v190[i])
+			if err != nil {
+				return r190, err
+			}
+			r190[i] = item
+		}
+		return r190, nil
+	}(v.HairpinPackets)
+	if err != nil {
+		return r, err
+	}
+	r.hairpinBytes, err = func() (int, error) { return v.HairpinBytes, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.qpState, err = func() (byte, error) { return v.QpState, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.registrationOnly, err = func() (bool, error) { return v.RegistrationOnly, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.reservedReceiveCQ, err = func() (uint32, error) { return v.ReservedReceiveCQ, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.reservedReceive, err = decoderesourceKey(g, v.ReservedReceive)
+	if err != nil {
+		return r, err
+	}
+	r.reservedPD, err = func() (uint32, error) { return v.ReservedPD, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.reservedCQ, err = func() (uint32, error) { return v.ReservedCQ, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.reservedXRCD, err = func() (uint32, error) { return v.ReservedXRCD, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.umem, err = func() (uint32, error) { return v.Umem, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.doorbellUMEM, err = func() (uint32, error) { return v.DoorbellUMEM, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.nonWire, err = func() (bool, error) { return v.NonWire, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.doorbell, err = func() (uint64, error) { return v.Doorbell, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.queueMemory, err = func() (uint32, error) { return v.QueueMemory, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.doorbellMemory, err = func() (uint32, error) { return v.DoorbellMemory, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.context, err = func(v191 []byte) ([]byte, error) {
+		if v191 == nil {
+			return nil, nil
+		}
+		r191 := make([]byte, len(v191))
+		for i := range v191 {
+			item, err := func() (byte, error) { return v191[i], nil }()
+			if err != nil {
+				return r191, err
+			}
+			r191[i] = item
+		}
+		return r191, nil
+	}(v.Context)
+	if err != nil {
+		return r, err
+	}
+	r.ring, err = func() (dmaRing, error) { return v.Ring, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.consumer, err = func() (uint32, error) { return v.Consumer, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pending, err = func(v192 [][]byte) ([][]byte, error) {
+		if v192 == nil {
+			return nil, nil
+		}
+		r192 := make([][]byte, len(v192))
+		for i := range v192 {
+			item, err := func(v193 []byte) ([]byte, error) {
+				if v193 == nil {
+					return nil, nil
+				}
+				r193 := make([]byte, len(v193))
+				for i := range v193 {
+					item, err := func() (byte, error) { return v193[i], nil }()
+					if err != nil {
+						return r193, err
+					}
+					r193[i] = item
+				}
+				return r193, nil
+			}(v192[i])
+			if err != nil {
+				return r192, err
+			}
+			r192[i] = item
+		}
+		return r192, nil
+	}(v.Pending)
+	if err != nil {
+		return r, err
+	}
+	r.pendingTX, err = func(v194 []int) ([]*flowEvaluation, error) {
+		if v194 == nil {
+			return nil, nil
+		}
+		r194 := make([]*flowEvaluation, len(v194))
+		for i := range v194 {
+			item, err := loadflowEvaluation(g, v194[i])
+			if err != nil {
+				return r194, err
+			}
+			r194[i] = item
+		}
+		return r194, nil
+	}(v.PendingTX)
+	if err != nil {
+		return r, err
+	}
+	r.txFrame, err = func(v195 []byte) ([]byte, error) {
+		if v195 == nil {
+			return nil, nil
+		}
+		r195 := make([]byte, len(v195))
+		for i := range v195 {
+			item, err := func() (byte, error) { return v195[i], nil }()
+			if err != nil {
+				return r195, err
+			}
+			r195[i] = item
+		}
+		return r195, nil
+	}(v.TxFrame)
+	if err != nil {
+		return r, err
+	}
+	r.txSegments, err = func(v196 []byte) ([]byte, error) {
+		if v196 == nil {
+			return nil, nil
+		}
+		r196 := make([]byte, len(v196))
+		for i := range v196 {
+			item, err := func() (byte, error) { return v196[i], nil }()
+			if err != nil {
+				return r196, err
+			}
+			r196[i] = item
+		}
+		return r196, nil
+	}(v.TxSegments)
+	if err != nil {
+		return r, err
+	}
+	r.txFrames, err = func(v197 [][]byte) ([][]byte, error) {
+		if v197 == nil {
+			return nil, nil
+		}
+		r197 := make([][]byte, len(v197))
+		for i := range v197 {
+			item, err := func(v198 []byte) ([]byte, error) {
+				if v198 == nil {
+					return nil, nil
+				}
+				r198 := make([]byte, len(v198))
+				for i := range v198 {
+					item, err := func() (byte, error) { return v198[i], nil }()
+					if err != nil {
+						return r198, err
+					}
+					r198[i] = item
+				}
+				return r198, nil
+			}(v197[i])
+			if err != nil {
+				return r197, err
+			}
+			r197[i] = item
+		}
+		return r197, nil
+	}(v.TxFrames)
+	if err != nil {
+		return r, err
+	}
+	r.sent, err = func() (int, error) { return v.Sent, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.wait, err = func() (waitReason, error) { return v.Wait, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savenicObject(g *checkpointEncoder, v *nicObject) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "nicObject"})
+	data, err := encodenicObject(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadnicObject(g *checkpointDecoder, id int) (*nicObject, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "nicObject" {
+		return nil, fmt.Errorf("invalid nicObject checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*nicObject)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(nicObject)
+	g.values[id] = v
+	var data checkpointnicObject
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodenicObject(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointpacketWork struct {
+	Cq    int      `json:"cq"`
+	Model int      `json:"model"`
+	Sq    int      `json:"sq"`
+	Id    uint32   `json:"id"`
+	Kind  workKind `json:"kind"`
+}
+
+func encodepacketWork(g *checkpointEncoder, v packetWork) (checkpointpacketWork, error) {
+	var r checkpointpacketWork
+	var err error
+	r.Cq, err = savecompletionQueue(g, v.cq)
+	if err != nil {
+		return r, err
+	}
+	r.Model, err = saveModel(g, v.model)
+	if err != nil {
+		return r, err
+	}
+	r.Sq, err = savenicObject(g, v.sq)
+	if err != nil {
+		return r, err
+	}
+	r.Id, err = func() (uint32, error) { return v.id, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Kind, err = func() (workKind, error) { return v.kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodepacketWork(g *checkpointDecoder, v checkpointpacketWork) (packetWork, error) {
+	var r packetWork
+	var err error
+	r.cq, err = loadcompletionQueue(g, v.Cq)
+	if err != nil {
+		return r, err
+	}
+	r.model, err = loadModel(g, v.Model)
+	if err != nil {
+		return r, err
+	}
+	r.sq, err = loadnicObject(g, v.Sq)
+	if err != nil {
+		return r, err
+	}
+	r.id, err = func() (uint32, error) { return v.Id, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.kind, err = func() (workKind, error) { return v.Kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savepacketWork(g *checkpointEncoder, v *packetWork) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "packetWork"})
+	data, err := encodepacketWork(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadpacketWork(g *checkpointDecoder, id int) (*packetWork, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "packetWork" {
+		return nil, fmt.Errorf("invalid packetWork checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*packetWork)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(packetWork)
+	g.values[id] = v
+	var data checkpointpacketWork
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodepacketWork(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointpatternEdit struct {
+	Pattern  int    `json:"pattern"`
+	Argument int    `json:"argument"`
+	Offset   uint32 `json:"offset"`
+}
+
+func encodepatternEdit(g *checkpointEncoder, v patternEdit) (checkpointpatternEdit, error) {
+	var r checkpointpatternEdit
+	var err error
+	r.Pattern, err = savehwsLeaf(g, v.pattern)
+	if err != nil {
+		return r, err
+	}
+	r.Argument, err = savehwsLeaf(g, v.argument)
+	if err != nil {
+		return r, err
+	}
+	r.Offset, err = func() (uint32, error) { return v.offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodepatternEdit(g *checkpointDecoder, v checkpointpatternEdit) (patternEdit, error) {
+	var r patternEdit
+	var err error
+	r.pattern, err = loadhwsLeaf(g, v.Pattern)
+	if err != nil {
+		return r, err
+	}
+	r.argument, err = loadhwsLeaf(g, v.Argument)
+	if err != nil {
+		return r, err
+	}
+	r.offset, err = func() (uint32, error) { return v.Offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savepatternEdit(g *checkpointEncoder, v *patternEdit) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "patternEdit"})
+	data, err := encodepatternEdit(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadpatternEdit(g *checkpointDecoder, id int) (*patternEdit, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "patternEdit" {
+		return nil, fmt.Errorf("invalid patternEdit checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*patternEdit)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(patternEdit)
+	g.values[id] = v
+	var data checkpointpatternEdit
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodepatternEdit(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointportChange struct {
+	Eq   int  `json:"eq"`
+	Down bool `json:"down"`
+	Up   bool `json:"up"`
+}
+
+func encodeportChange(g *checkpointEncoder, v portChange) (checkpointportChange, error) {
+	var r checkpointportChange
+	var err error
+	r.Eq, err = saveeventQueue(g, v.eq)
+	if err != nil {
+		return r, err
+	}
+	r.Down, err = func() (bool, error) { return v.down, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Up, err = func() (bool, error) { return v.up, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeportChange(g *checkpointDecoder, v checkpointportChange) (portChange, error) {
+	var r portChange
+	var err error
+	r.eq, err = loadeventQueue(g, v.Eq)
+	if err != nil {
+		return r, err
+	}
+	r.down, err = func() (bool, error) { return v.Down, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.up, err = func() (bool, error) { return v.Up, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveportChange(g *checkpointEncoder, v *portChange) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "portChange"})
+	data, err := encodeportChange(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadportChange(g *checkpointDecoder, id int) (*portChange, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "portChange" {
+		return nil, fmt.Errorf("invalid portChange checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*portChange)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(portChange)
+	g.values[id] = v
+	var data checkpointportChange
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeportChange(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointportState struct {
+	Context     [256]byte `json:"context"`
+	Lists       [3][]byte `json:"lists"`
+	Admin       byte      `json:"admin"`
+	VportAdmin  byte      `json:"vportAdmin"`
+	EswAdmin    byte      `json:"eswAdmin"`
+	UplinkAdmin byte      `json:"uplinkAdmin"`
+	Mtu         uint16    `json:"mtu"`
+	Mac         [6]byte   `json:"mac"`
+}
+
+func encodeportState(g *checkpointEncoder, v portState) (checkpointportState, error) {
+	var r checkpointportState
+	var err error
+	r.Context, err = func(v199 [256]byte) ([256]byte, error) {
+		var r199 [256]byte
+		for i := range v199 {
+			item, err := func() (byte, error) { return v199[i], nil }()
+			if err != nil {
+				return r199, err
+			}
+			r199[i] = item
+		}
+		return r199, nil
+	}(v.context)
+	if err != nil {
+		return r, err
+	}
+	r.Lists, err = func(v200 [3][]byte) ([3][]byte, error) {
+		var r200 [3][]byte
+		for i := range v200 {
+			item, err := func(v201 []byte) ([]byte, error) {
+				if v201 == nil {
+					return nil, nil
+				}
+				r201 := make([]byte, len(v201))
+				for i := range v201 {
+					item, err := func() (byte, error) { return v201[i], nil }()
+					if err != nil {
+						return r201, err
+					}
+					r201[i] = item
+				}
+				return r201, nil
+			}(v200[i])
+			if err != nil {
+				return r200, err
+			}
+			r200[i] = item
+		}
+		return r200, nil
+	}(v.lists)
+	if err != nil {
+		return r, err
+	}
+	r.Admin, err = func() (byte, error) { return v.admin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.VportAdmin, err = func() (byte, error) { return v.vportAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.EswAdmin, err = func() (byte, error) { return v.eswAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.UplinkAdmin, err = func() (byte, error) { return v.uplinkAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Mtu, err = func() (uint16, error) { return v.mtu, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Mac, err = func(v202 [6]byte) ([6]byte, error) {
+		var r202 [6]byte
+		for i := range v202 {
+			item, err := func() (byte, error) { return v202[i], nil }()
+			if err != nil {
+				return r202, err
+			}
+			r202[i] = item
+		}
+		return r202, nil
+	}(v.mac)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeportState(g *checkpointDecoder, v checkpointportState) (portState, error) {
+	var r portState
+	var err error
+	r.context, err = func(v203 [256]byte) ([256]byte, error) {
+		var r203 [256]byte
+		for i := range v203 {
+			item, err := func() (byte, error) { return v203[i], nil }()
+			if err != nil {
+				return r203, err
+			}
+			r203[i] = item
+		}
+		return r203, nil
+	}(v.Context)
+	if err != nil {
+		return r, err
+	}
+	r.lists, err = func(v204 [3][]byte) ([3][]byte, error) {
+		var r204 [3][]byte
+		for i := range v204 {
+			item, err := func(v205 []byte) ([]byte, error) {
+				if v205 == nil {
+					return nil, nil
+				}
+				r205 := make([]byte, len(v205))
+				for i := range v205 {
+					item, err := func() (byte, error) { return v205[i], nil }()
+					if err != nil {
+						return r205, err
+					}
+					r205[i] = item
+				}
+				return r205, nil
+			}(v204[i])
+			if err != nil {
+				return r204, err
+			}
+			r204[i] = item
+		}
+		return r204, nil
+	}(v.Lists)
+	if err != nil {
+		return r, err
+	}
+	r.admin, err = func() (byte, error) { return v.Admin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.vportAdmin, err = func() (byte, error) { return v.VportAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.eswAdmin, err = func() (byte, error) { return v.EswAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.uplinkAdmin, err = func() (byte, error) { return v.UplinkAdmin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.mtu, err = func() (uint16, error) { return v.Mtu, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.mac, err = func(v206 [6]byte) ([6]byte, error) {
+		var r206 [6]byte
+		for i := range v206 {
+			item, err := func() (byte, error) { return v206[i], nil }()
+			if err != nil {
+				return r206, err
+			}
+			r206[i] = item
+		}
+		return r206, nil
+	}(v.Mac)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveportState(g *checkpointEncoder, v *portState) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "portState"})
+	data, err := encodeportState(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadportState(g *checkpointDecoder, id int) (*portState, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "portState" {
+		return nil, fmt.Errorf("invalid portState checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*portState)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(portState)
+	g.values[id] = v
+	var data checkpointportState
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeportState(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointregisteredKey struct {
+	Device bool   `json:"device"`
+	Owner  uint16 `json:"owner"`
+	Memory uint32 `json:"memory"`
+	Offset uint64 `json:"offset"`
+}
+
+func encoderegisteredKey(g *checkpointEncoder, v registeredKey) (checkpointregisteredKey, error) {
+	var r checkpointregisteredKey
+	var err error
+	r.Device, err = func() (bool, error) { return v.device, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Memory, err = func() (uint32, error) { return v.memory, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Offset, err = func() (uint64, error) { return v.offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decoderegisteredKey(g *checkpointDecoder, v checkpointregisteredKey) (registeredKey, error) {
+	var r registeredKey
+	var err error
+	r.device, err = func() (bool, error) { return v.Device, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.memory, err = func() (uint32, error) { return v.Memory, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.offset, err = func() (uint64, error) { return v.Offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveregisteredKey(g *checkpointEncoder, v *registeredKey) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "registeredKey"})
+	data, err := encoderegisteredKey(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadregisteredKey(g *checkpointDecoder, id int) (*registeredKey, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "registeredKey" {
+		return nil, fmt.Errorf("invalid registeredKey checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*registeredKey)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(registeredKey)
+	g.values[id] = v
+	var data checkpointregisteredKey
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decoderegisteredKey(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointresourceKey struct {
+	Kind uint16 `json:"kind"`
+	Id   uint32 `json:"id"`
+}
+
+func encoderesourceKey(g *checkpointEncoder, v resourceKey) (checkpointresourceKey, error) {
+	var r checkpointresourceKey
+	var err error
+	r.Kind, err = func() (uint16, error) { return v.kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Id, err = func() (uint32, error) { return v.id, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decoderesourceKey(g *checkpointDecoder, v checkpointresourceKey) (resourceKey, error) {
+	var r resourceKey
+	var err error
+	r.kind, err = func() (uint16, error) { return v.Kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.id, err = func() (uint32, error) { return v.Id, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveresourceKey(g *checkpointEncoder, v *resourceKey) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "resourceKey"})
+	data, err := encoderesourceKey(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadresourceKey(g *checkpointDecoder, id int) (*resourceKey, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "resourceKey" {
+		return nil, fmt.Errorf("invalid resourceKey checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*resourceKey)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(resourceKey)
+	g.values[id] = v
+	var data checkpointresourceKey
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decoderesourceKey(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointresourceLifetime struct {
+	Owner     uint16 `json:"owner"`
+	Count     uint32 `json:"count"`
+	TableKind byte   `json:"tableKind"`
+	Retired   bool   `json:"retired"`
+	Incoming  uint32 `json:"incoming"`
+	Outgoing  []struct {
+		Key   checkpointresourceKey
+		Value uint32
+	} `json:"outgoing"`
+}
+
+func encoderesourceLifetime(g *checkpointEncoder, v resourceLifetime) (checkpointresourceLifetime, error) {
+	var r checkpointresourceLifetime
+	var err error
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Count, err = func() (uint32, error) { return v.count, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.TableKind, err = func() (byte, error) { return v.tableKind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Retired, err = func() (bool, error) { return v.retired, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Incoming, err = func() (uint32, error) { return v.incoming, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Outgoing, err = func(v207 map[resourceKey]uint32) ([]struct {
+		Key   checkpointresourceKey
+		Value uint32
+	}, error) { if v207 == nil {
+		return nil, nil
+	}; r207 := make([]struct {
+		Key   checkpointresourceKey
+		Value uint32
+	}, 0, len(v207)); for key, value := range v207 {
+		k, err := encoderesourceKey(g, key)
+		if err != nil {
+			return nil, err
+		}
+		val, err := func() (uint32, error) { return value, nil }()
+		if err != nil {
+			return nil, err
+		}
+		r207 = append(r207, struct {
+			Key   checkpointresourceKey
+			Value uint32
+		}{k, val})
+	}; return r207, nil }(v.outgoing)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decoderesourceLifetime(g *checkpointDecoder, v checkpointresourceLifetime) (resourceLifetime, error) {
+	var r resourceLifetime
+	var err error
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.count, err = func() (uint32, error) { return v.Count, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.tableKind, err = func() (byte, error) { return v.TableKind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.retired, err = func() (bool, error) { return v.Retired, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.incoming, err = func() (uint32, error) { return v.Incoming, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.outgoing, err = func(v208 []struct {
+		Key   checkpointresourceKey
+		Value uint32
+	}) (map[resourceKey]uint32, error) {
+		if v208 == nil {
+			return nil, nil
+		}
+		r208 := make(map[resourceKey]uint32, len(v208))
+		for _, pair := range v208 {
+			k, err := decoderesourceKey(g, pair.Key)
+			if err != nil {
+				return nil, err
+			}
+			value, err := func() (uint32, error) { return pair.Value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r208[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r208[k] = value
+		}
+		return r208, nil
+	}(v.Outgoing)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveresourceLifetime(g *checkpointEncoder, v *resourceLifetime) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "resourceLifetime"})
+	data, err := encoderesourceLifetime(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadresourceLifetime(g *checkpointDecoder, id int) (*resourceLifetime, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "resourceLifetime" {
+		return nil, fmt.Errorf("invalid resourceLifetime checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*resourceLifetime)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(resourceLifetime)
+	g.values[id] = v
+	var data checkpointresourceLifetime
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decoderesourceLifetime(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointsubfunction struct {
+	State sfstate.State `json:"State"`
+	Model int           `json:"model"`
+}
+
+func encodesubfunction(g *checkpointEncoder, v subfunction) (checkpointsubfunction, error) {
+	var r checkpointsubfunction
+	var err error
+	r.State, err = func() (sfstate.State, error) { return v.State, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Model, err = saveModel(g, v.model)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodesubfunction(g *checkpointDecoder, v checkpointsubfunction) (subfunction, error) {
+	var r subfunction
+	var err error
+	r.State, err = func() (sfstate.State, error) { return v.State, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.model, err = loadModel(g, v.Model)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savesubfunction(g *checkpointEncoder, v *subfunction) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "subfunction"})
+	data, err := encodesubfunction(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadsubfunction(g *checkpointDecoder, id int) (*subfunction, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "subfunction" {
+		return nil, fmt.Errorf("invalid subfunction checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*subfunction)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(subfunction)
+	g.values[id] = v
+	var data checkpointsubfunction
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodesubfunction(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointtrafficCount struct {
+	Packets uint64 `json:"packets"`
+	Octets  uint64 `json:"octets"`
+}
+
+func encodetrafficCount(g *checkpointEncoder, v trafficCount) (checkpointtrafficCount, error) {
+	var r checkpointtrafficCount
+	var err error
+	r.Packets, err = func() (uint64, error) { return v.packets, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Octets, err = func() (uint64, error) { return v.octets, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodetrafficCount(g *checkpointDecoder, v checkpointtrafficCount) (trafficCount, error) {
+	var r trafficCount
+	var err error
+	r.packets, err = func() (uint64, error) { return v.Packets, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.octets, err = func() (uint64, error) { return v.Octets, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savetrafficCount(g *checkpointEncoder, v *trafficCount) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "trafficCount"})
+	data, err := encodetrafficCount(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadtrafficCount(g *checkpointDecoder, id int) (*trafficCount, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "trafficCount" {
+		return nil, fmt.Errorf("invalid trafficCount checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*trafficCount)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(trafficCount)
+	g.values[id] = v
+	var data checkpointtrafficCount
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodetrafficCount(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointuserMemory struct {
+	Owner     uint16   `json:"owner"`
+	PageShift uint     `json:"PageShift"`
+	Offset    uint32   `json:"offset"`
+	Pages     []uint64 `json:"Pages"`
+}
+
+func encodeuserMemory(g *checkpointEncoder, v userMemory) (checkpointuserMemory, error) {
+	var r checkpointuserMemory
+	var err error
+	r.Owner, err = func() (uint16, error) { return v.owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.PageShift, err = func() (uint, error) { return v.PageShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Offset, err = func() (uint32, error) { return v.offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Pages, err = func(v209 []uint64) ([]uint64, error) {
+		if v209 == nil {
+			return nil, nil
+		}
+		r209 := make([]uint64, len(v209))
+		for i := range v209 {
+			item, err := func() (uint64, error) { return v209[i], nil }()
+			if err != nil {
+				return r209, err
+			}
+			r209[i] = item
+		}
+		return r209, nil
+	}(v.Pages)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodeuserMemory(g *checkpointDecoder, v checkpointuserMemory) (userMemory, error) {
+	var r userMemory
+	var err error
+	r.owner, err = func() (uint16, error) { return v.Owner, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.PageShift, err = func() (uint, error) { return v.PageShift, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.offset, err = func() (uint32, error) { return v.Offset, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Pages, err = func(v210 []uint64) ([]uint64, error) {
+		if v210 == nil {
+			return nil, nil
+		}
+		r210 := make([]uint64, len(v210))
+		for i := range v210 {
+			item, err := func() (uint64, error) { return v210[i], nil }()
+			if err != nil {
+				return r210, err
+			}
+			r210[i] = item
+		}
+		return r210, nil
+	}(v.Pages)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func saveuserMemory(g *checkpointEncoder, v *userMemory) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "userMemory"})
+	data, err := encodeuserMemory(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loaduserMemory(g *checkpointDecoder, id int) (*userMemory, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "userMemory" {
+		return nil, fmt.Errorf("invalid userMemory checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*userMemory)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(userMemory)
+	g.values[id] = v
+	var data checkpointuserMemory
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodeuserMemory(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointvfVport struct {
+	Snapshot     functioncontrol.VportSnapshot `json:"snapshot"`
+	Present      bool                          `json:"present"`
+	Admin        byte                          `json:"admin"`
+	Mac          [6]byte                       `json:"mac"`
+	Guid         functioncontrol.VFGUIDPolicy  `json:"guid"`
+	Subscription [256]byte                     `json:"subscription"`
+	Pending      []struct {
+		Key   byte
+		Value int
+	} `json:"pending"`
+}
+
+func encodevfVport(g *checkpointEncoder, v vfVport) (checkpointvfVport, error) {
+	var r checkpointvfVport
+	var err error
+	r.Snapshot, err = func() (functioncontrol.VportSnapshot, error) { return v.snapshot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Present, err = func() (bool, error) { return v.present, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Admin, err = func() (byte, error) { return v.admin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Mac, err = func(v211 [6]byte) ([6]byte, error) {
+		var r211 [6]byte
+		for i := range v211 {
+			item, err := func() (byte, error) { return v211[i], nil }()
+			if err != nil {
+				return r211, err
+			}
+			r211[i] = item
+		}
+		return r211, nil
+	}(v.mac)
+	if err != nil {
+		return r, err
+	}
+	r.Guid, err = func() (functioncontrol.VFGUIDPolicy, error) { return v.guid, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Subscription, err = func(v212 [256]byte) ([256]byte, error) {
+		var r212 [256]byte
+		for i := range v212 {
+			item, err := func() (byte, error) { return v212[i], nil }()
+			if err != nil {
+				return r212, err
+			}
+			r212[i] = item
+		}
+		return r212, nil
+	}(v.subscription)
+	if err != nil {
+		return r, err
+	}
+	r.Pending, err = func(v213 map[byte]*eventQueue) ([]struct {
+		Key   byte
+		Value int
+	}, error) { if v213 == nil {
+		return nil, nil
+	}; r213 := make([]struct {
+		Key   byte
+		Value int
+	}, 0, len(v213)); for key, value := range v213 {
+		k, err := func() (byte, error) { return key, nil }()
+		if err != nil {
+			return nil, err
+		}
+		val, err := saveeventQueue(g, value)
+		if err != nil {
+			return nil, err
+		}
+		r213 = append(r213, struct {
+			Key   byte
+			Value int
+		}{k, val})
+	}; return r213, nil }(v.pending)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodevfVport(g *checkpointDecoder, v checkpointvfVport) (vfVport, error) {
+	var r vfVport
+	var err error
+	r.snapshot, err = func() (functioncontrol.VportSnapshot, error) { return v.Snapshot, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.present, err = func() (bool, error) { return v.Present, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.admin, err = func() (byte, error) { return v.Admin, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.mac, err = func(v214 [6]byte) ([6]byte, error) {
+		var r214 [6]byte
+		for i := range v214 {
+			item, err := func() (byte, error) { return v214[i], nil }()
+			if err != nil {
+				return r214, err
+			}
+			r214[i] = item
+		}
+		return r214, nil
+	}(v.Mac)
+	if err != nil {
+		return r, err
+	}
+	r.guid, err = func() (functioncontrol.VFGUIDPolicy, error) { return v.Guid, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.subscription, err = func(v215 [256]byte) ([256]byte, error) {
+		var r215 [256]byte
+		for i := range v215 {
+			item, err := func() (byte, error) { return v215[i], nil }()
+			if err != nil {
+				return r215, err
+			}
+			r215[i] = item
+		}
+		return r215, nil
+	}(v.Subscription)
+	if err != nil {
+		return r, err
+	}
+	r.pending, err = func(v216 []struct {
+		Key   byte
+		Value int
+	}) (map[byte]*eventQueue, error) {
+		if v216 == nil {
+			return nil, nil
+		}
+		r216 := make(map[byte]*eventQueue, len(v216))
+		for _, pair := range v216 {
+			k, err := func() (byte, error) { return pair.Key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			value, err := loadeventQueue(g, pair.Value)
+			if err != nil {
+				return nil, err
+			}
+			if _, exists := r216[k]; exists {
+				return nil, fmt.Errorf("duplicate checkpoint map key")
+			}
+			r216[k] = value
+		}
+		return r216, nil
+	}(v.Pending)
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savevfVport(g *checkpointEncoder, v *vfVport) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "vfVport"})
+	data, err := encodevfVport(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadvfVport(g *checkpointDecoder, id int) (*vfVport, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "vfVport" {
+		return nil, fmt.Errorf("invalid vfVport checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*vfVport)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(vfVport)
+	g.values[id] = v
+	var data checkpointvfVport
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodevfVport(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointvlanPopEdit struct {
+	Tags    byte `json:"tags"`
+	Reparse bool `json:"reparse"`
+}
+
+func encodevlanPopEdit(g *checkpointEncoder, v vlanPopEdit) (checkpointvlanPopEdit, error) {
+	var r checkpointvlanPopEdit
+	var err error
+	r.Tags, err = func() (byte, error) { return v.tags, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Reparse, err = func() (bool, error) { return v.reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodevlanPopEdit(g *checkpointDecoder, v checkpointvlanPopEdit) (vlanPopEdit, error) {
+	var r vlanPopEdit
+	var err error
+	r.tags, err = func() (byte, error) { return v.Tags, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.reparse, err = func() (bool, error) { return v.Reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savevlanPopEdit(g *checkpointEncoder, v *vlanPopEdit) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "vlanPopEdit"})
+	data, err := encodevlanPopEdit(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadvlanPopEdit(g *checkpointDecoder, id int) (*vlanPopEdit, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "vlanPopEdit" {
+		return nil, fmt.Errorf("invalid vlanPopEdit checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*vlanPopEdit)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(vlanPopEdit)
+	g.values[id] = v
+	var data checkpointvlanPopEdit
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodevlanPopEdit(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointvlanPushEdit struct {
+	Header  uint32 `json:"header"`
+	Reparse bool   `json:"reparse"`
+}
+
+func encodevlanPushEdit(g *checkpointEncoder, v vlanPushEdit) (checkpointvlanPushEdit, error) {
+	var r checkpointvlanPushEdit
+	var err error
+	r.Header, err = func() (uint32, error) { return v.header, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Reparse, err = func() (bool, error) { return v.reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodevlanPushEdit(g *checkpointDecoder, v checkpointvlanPushEdit) (vlanPushEdit, error) {
+	var r vlanPushEdit
+	var err error
+	r.header, err = func() (uint32, error) { return v.Header, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.reparse, err = func() (bool, error) { return v.Reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savevlanPushEdit(g *checkpointEncoder, v *vlanPushEdit) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "vlanPushEdit"})
+	data, err := encodevlanPushEdit(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadvlanPushEdit(g *checkpointDecoder, id int) (*vlanPushEdit, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "vlanPushEdit" {
+		return nil, fmt.Errorf("invalid vlanPushEdit checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*vlanPushEdit)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(vlanPushEdit)
+	g.values[id] = v
+	var data checkpointvlanPushEdit
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodevlanPushEdit(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+type checkpointvxlanDecapEdit struct {
+	Reparse bool `json:"reparse"`
+}
+
+func encodevxlanDecapEdit(g *checkpointEncoder, v vxlanDecapEdit) (checkpointvxlanDecapEdit, error) {
+	var r checkpointvxlanDecapEdit
+	var err error
+	r.Reparse, err = func() (bool, error) { return v.reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func decodevxlanDecapEdit(g *checkpointDecoder, v checkpointvxlanDecapEdit) (vxlanDecapEdit, error) {
+	var r vxlanDecapEdit
+	var err error
+	r.reparse, err = func() (bool, error) { return v.Reparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	return r, nil
+}
+func savevxlanDecapEdit(g *checkpointEncoder, v *vxlanDecapEdit) (int, error) {
+	if v == nil {
+		return 0, nil
+	}
+	if id, ok := g.ids[v]; ok {
+		return id, nil
+	}
+	id := len(g.nodes) + 1
+	g.ids[v] = id
+	g.nodes = append(g.nodes, checkpointNode{Kind: "vxlanDecapEdit"})
+	data, err := encodevxlanDecapEdit(g, *v)
+	if err != nil {
+		return 0, err
+	}
+	encoded, err := json.Marshal(data)
+	if err != nil {
+		return 0, err
+	}
+	g.nodes[id-1].Data = encoded
+	return id, nil
+}
+func loadvxlanDecapEdit(g *checkpointDecoder, id int) (*vxlanDecapEdit, error) {
+	if id == 0 {
+		return nil, nil
+	}
+	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != "vxlanDecapEdit" {
+		return nil, fmt.Errorf("invalid vxlanDecapEdit checkpoint reference %d", id)
+	}
+	if v, ok := g.values[id]; ok {
+		typed, ok := v.(*vxlanDecapEdit)
+		if !ok {
+			return nil, fmt.Errorf("checkpoint reference type mismatch")
+		}
+		return typed, nil
+	}
+	v := new(vxlanDecapEdit)
+	g.values[id] = v
+	var data checkpointvxlanDecapEdit
+	if err := decodeCheckpointJSON(g.nodes[id-1].Data, &data); err != nil {
+		return nil, err
+	}
+	value, err := decodevxlanDecapEdit(g, data)
+	if err != nil {
+		return nil, err
+	}
+	*v = value
+	return v, nil
+}
+
+func applyCheckpointModel(dst, src *Model) {
+	dst.connectX9 = src.connectX9
+	dst.nvSRIOV = src.nvSRIOV
+	dst.hostVFMax = src.hostVFMax
+	dst.remoteVFCount = src.remoteVFCount
+	dst.vfDefaultMAC = src.vfDefaultMAC
+	dst.vfDefaultGUID = src.vfDefaultGUID
+	dst.vfCount = src.vfCount
+	dst.vfLimit = src.vfLimit
+	dst.vfEnabled = src.vfEnabled
+	dst.vfVports = src.vfVports
+	dst.pccReactionPoint = src.pccReactionPoint
+	dst.givenPages = src.givenPages
+	dst.counters = src.counters
+	dst.vportCounterBase = src.vportCounterBase
+	dst.function = src.function
+	dst.sfSupported = src.sfSupported
+	dst.sfCount = src.sfCount
+	dst.sfLogSizeKiB = src.sfLogSizeKiB
+	dst.sfs = src.sfs
+	dst.sfEvents = src.sfEvents
+	dst.sfC0Pass = src.sfC0Pass
+	dst.pendingSFs = src.pendingSFs
+	dst.hwsLeaves = src.hwsLeaves
+	dst.resourceLife = src.resourceLife
+	dst.retiredSlots = src.retiredSlots
+	dst.flowCounters = src.flowCounters
+	dst.meters = src.meters
+	dst.tables = src.tables
+	dst.modifyHeaders = src.modifyHeaders
+	dst.ingressRoots = src.ingressRoots
+	dst.egressRoots = src.egressRoots
+	dst.managerC0Pass = src.managerC0Pass
+	dst.rootTable = src.rootTable
+	dst.txRoot = src.txRoot
+	dst.fdbRoot = src.fdbRoot
+	dst.ready = src.ready
+	dst.queued = src.queued
+	dst.blocked = src.blocked
+	dst.mkeys = src.mkeys
+	dst.mkeyPages = src.mkeyPages
+	dst.registeredKeys = src.registeredKeys
+	dst.cqs = src.cqs
+	dst.objects = src.objects
+	dst.nextNICIDs = src.nextNICIDs
+	dst.started = src.started
+	dst.queue = src.queue
+	dst.enabled = src.enabled
+	dst.issi = src.issi
+	dst.initialized = src.initialized
+	dst.hostEndian = src.hostEndian
+	dst.caps = src.caps
+	dst.nodeDescription = src.nodeDescription
+	dst.resources = src.resources
+	dst.resourceOwners = src.resourceOwners
+	dst.qCounters = src.qCounters
+	dst.qCounterOutOfBuffer = src.qCounterOutOfBuffer
+	dst.eqs = src.eqs
+	dst.pending = src.pending
+	dst.pendingHigh = src.pendingHigh
+	dst.userContexts = src.userContexts
+	dst.toolsContexts = src.toolsContexts
+	dst.userMemory = src.userMemory
+	dst.portChangePending = src.portChangePending
+	dst.linkRateMbps = src.linkRateMbps
+	dst.port = src.port
+	dst.embedded = src.embedded
+	dst.plane = src.plane
+	dst.eswitchManager = src.eswitchManager
+	dst.managedHost = src.managedHost
+	dst.hostEnabled = src.hostEnabled
+	dst.hostAdmin = src.hostAdmin
+	dst.remoteAdmin = src.remoteAdmin
+	dst.hostCVLAN = src.hostCVLAN
+	dst.deviceGUID = src.deviceGUID
+	dst.hostFactoryMAC = src.hostFactoryMAC
+	dst.remoteVport = src.remoteVport
+	dst.remoteVportPresent = src.remoteVportPresent
+	dst.remoteVportEvents = src.remoteVportEvents
+	dst.remoteVportPending = src.remoteVportPending
+	dst.functionChangePending = src.functionChangePending
+	dst.wireUp = src.wireUp
+	dst.managedWireQueue = src.managedWireQueue
+	dst.roceAddresses = src.roceAddresses
+	dst.nextRDMAQP = src.nextRDMAQP
+	dst.nextPCCConfigID = src.nextPCCConfigID
+	dst.nextDPAUARID = src.nextDPAUARID
+	dst.nextDPAOutboxID = src.nextDPAOutboxID
+	dst.nextDPAThreadID = src.nextDPAThreadID
+	dst.nextDPAWindowID = src.nextDPAWindowID
+	dst.nextDPAProcessID = src.nextDPAProcessID
+	dst.preboot = src.preboot
+	dst.multiportGeneration = src.multiportGeneration
+	dst.remoteRootToken = src.remoteRootToken
+	dst.remoteRootEpoch = src.remoteRootEpoch
+	dst.remoteRoot = src.remoteRoot
+	dst.remoteRootOwner = src.remoteRootOwner
+	dst.multiportVportLag = src.multiportVportLag
+	dst.multiportForward = src.multiportForward
+}
