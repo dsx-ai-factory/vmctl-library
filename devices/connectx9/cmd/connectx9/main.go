@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/connectx9/model"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpoint"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	sharedfirmware "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmware"
 	firmwareworker "github.com/NVIDIA/vmctl/devices/mlx5/shared/firmwareworker"
@@ -50,6 +51,7 @@ func setup(s *native.Setup) error {
 		return err
 	}
 	firmwareRefresh := make(chan struct{}, 1)
+	var checkpointFirmware *sharedfirmware.Controller
 	var firmwareCancel context.CancelFunc
 	var firmwareDone <-chan struct{}
 
@@ -167,6 +169,7 @@ func setup(s *native.Setup) error {
 		if err := m.ConfigureFirmwareControl(controller); err != nil {
 			return err
 		}
+		checkpointFirmware = controller
 		firmwareOptions.Requests, firmwareOptions.Replies = controller.Requests, controller.Replies
 	}
 
@@ -322,6 +325,31 @@ func setup(s *native.Setup) error {
 	if err := s.MSIXWords(model.MSIXVectors, m.MSIXPendingWord); err != nil {
 		return err
 	}
+	// Provision immutable loader dependencies before frozen state can restore
+	// live DPA processes. OnAttach must not reconfigure those processes.
+	if err := configureDPALibraries(s, m); err != nil {
+		return err
+	}
+
+	cp := &checkpoint.NIC{Model: m, Gateway: gateway, Control: control, Firmware: checkpointFirmware}
+	cp.StopWorker = func() {
+		if firmwareCancel != nil {
+			firmwareCancel()
+			<-firmwareDone
+			firmwareCancel = nil
+			firmwareDone = nil
+		}
+	}
+	cp.StartWorker = func(resume bool) {
+		if psid != "" && firmwareCancel == nil {
+			options := firmwareOptions
+			options.Resume = resume && m.RunningFirmwareLoaded()
+			firmwareCancel, firmwareDone = startFirmware(s.VMD(), m, psid, firmwareRefresh, &firmwareReady, notifier, options)
+		}
+	}
+	if err := s.Checkpoint(cp); err != nil {
+		return err
+	}
 	if err := s.OnReset(func() {
 		if psid != "" {
 			m.BeginFirmwareReset()
@@ -349,10 +377,7 @@ func setup(s *native.Setup) error {
 		return err
 	}
 	if err := s.OnClose(func() error {
-		if firmwareCancel != nil {
-			firmwareCancel()
-			<-firmwareDone
-		}
+		cp.StopWorker()
 		m.Close()
 		if control != nil {
 			control.Reset()
@@ -374,22 +399,23 @@ func setup(s *native.Setup) error {
 			profileLease.ObserveState(stateReader)
 			log.Printf("connectx9 pprof pid=%d port=%s url=%s", os.Getpid(), s.Port(), profileLease.URL())
 		}
-		if err := configureLinkRate(s, m); err != nil {
-			return err
+		if !cp.Restored() {
+			if err := configureLinkRate(s, m); err != nil {
+				return err
+			}
 		}
-		if err := configureDPALibraries(s, m); err != nil {
-			return err
-		}
-		if err := configurePCCReactionPoint(s, m); err != nil {
-			return err
+		if !cp.Restored() {
+			if err := configurePCCReactionPoint(s, m); err != nil {
+				return err
+			}
 		}
 		if planeConfigErr != nil {
 			return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "invalid ConnectX-9 plane attachment", Cause: planeConfigErr}
 		}
-		if psid != "" {
-			firmwareCancel, firmwareDone = startFirmware(s.VMD(), m, psid, firmwareRefresh, &firmwareReady, notifier, firmwareOptions)
+		if !cp.Restored() {
+			cp.StartWorker(false)
 		}
-		if control != nil {
+		if control != nil && !cp.Restored() {
 			control.Reset()
 			notifier.Notify()
 		}
@@ -412,7 +438,11 @@ func setup(s *native.Setup) error {
 			return err
 		}
 		if manager {
-			m.SetManagedLinks(control, m.PhysicalPacketLink(network))
+			if cp.Restored() {
+				m.RebindManagedLinks(control, m.PhysicalPacketLink(network))
+			} else {
+				m.SetManagedLinks(control, m.PhysicalPacketLink(network))
+			}
 			return nil
 		}
 		if faultMode != "" {

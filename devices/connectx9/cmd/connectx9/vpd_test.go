@@ -32,10 +32,11 @@ func TestSoftwareBoardVPDAndNativePortDeclaration(t *testing.T) {
 	}
 	var descriptor struct {
 		Ports map[string]struct {
-			BARs      []uint64 `json:"bars"`
-			BAR64Mask uint32   `json:"bar64_mask"`
-			VPD       uint32   `json:"pci_vpd_bytes"`
-			Vendor    uint32   `json:"pci_vendor_bytes"`
+			BARs       []uint64 `json:"bars"`
+			BAR64Mask  uint32   `json:"bar64_mask"`
+			Checkpoint bool     `json:"checkpoint"`
+			VPD        uint32   `json:"pci_vpd_bytes"`
+			Vendor     uint32   `json:"pci_vendor_bytes"`
 		} `json:"ports"`
 	}
 	if err := json.Unmarshal(output.Bytes(), &descriptor); err != nil {
@@ -43,6 +44,9 @@ func TestSoftwareBoardVPDAndNativePortDeclaration(t *testing.T) {
 	}
 	for _, port := range []string{"host", "host1", "host2", "host3", "ecpf", "ecpf1", "ecpf2", "ecpf3"} {
 		p := descriptor.Ports[port]
+		if !p.Checkpoint {
+			t.Fatalf("checkpoint support missing on %s", port)
+		}
 		if strings.HasPrefix(port, "ecpf") && (len(p.BARs) != 4 || p.BARs[2] != model.SFBARSize || p.BARs[3] != 0 || p.BAR64Mask != 4) {
 			t.Fatalf("SF aperture must be 64-bit on %s: %+v", port, p)
 		}

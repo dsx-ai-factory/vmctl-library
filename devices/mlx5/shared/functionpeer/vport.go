@@ -17,5 +17,5 @@ func (e *Endpoint) SetLocalVport(v functioncontrol.VportSnapshot) {
 	}
 }
 func (e *Endpoint) RemoteVport() (functioncontrol.VportSnapshot, bool) {
-	return e.remoteVport, e.manager && e.connected && e.vportValid
+	return e.remoteVport, e.manager && (e.connected || e.checkpointPending) && e.vportValid
 }

@@ -140,3 +140,11 @@ func (f *Fabric) ForgetReceived() {
 	defer f.mu.Unlock()
 	f.received = false
 }
+
+// Blank discards fabric observations for an explicitly reset-on-restore GPU.
+// Stable GPU identity and the caller's register binding remain unchanged.
+func (f *Fabric) Blank() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.info, f.generation, f.received = Detached, 0, false
+}

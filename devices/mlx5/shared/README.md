@@ -166,3 +166,34 @@ directions and rejects contradictory RX/TX flags.
 The Linux mlx5 driver documents this ordering in
 [`mlx5dr_action_create_mult_dest_tbl`](https://github.com/torvalds/linux/blob/v6.18/drivers/net/ethernet/mellanox/mlx5/core/steering/sws/dr_action.c).
 Selecting RX for every copy would incorrectly redirect the final continuation.
+
+### Native checkpoints
+
+BF4 and CX9 use the same checkpoint implementation. Native captures retain
+configuration visible to the guest: VF/SF topology and identities, steering
+rules and counters, queue/CQ definitions and indices, registered memory and
+keys, firmware/VSC state, and DPA/PCC process, thread, UAR, outbox and window
+allocations. DPA program memory and architectural state retain the programmed
+execution context; clocks, DMA and callbacks bind to the destination process.
+Restoration does not require replaying the guest's resource-creation commands.
+
+Native captures discard device-owned buffered network traffic: Ethernet/TSO
+batches, hairpin and managed-wire frames, RDMA retransmission payloads and
+receive reordering buffers, and outstanding PCC probes/replies. Guest-owned
+queue memory remains part of the VM RAM snapshot. Completion bookkeeping for
+accepted work is retained so dropping a buffer does not strand its WQE.
+Unacknowledged RDMA sends retire with transport-retry-exceeded rather than
+replaying old payloads. Administrative DPA command channels and their resource
+bindings remain consistent with the captured guest; they are not network peers.
+Capturing does not discard traffic or alter queues on the source VM.
+
+The composite checkpoint keeps version-1 JSON for states smaller than 1 MiB.
+Larger states use a version-2 envelope with gzip compression. Restore reads
+both encodings and validates every component before publishing restored state.
+The model graph is version 4; version 1–3 graphs remain readable, including the
+previous embedded-pacer representation.
+
+The native SDK's 64 MiB combined model/BAR limit still applies. The expanded
+NIC state and model graph have a separate 256 MiB limit; other components retain
+their 64 MiB limit. Restore checks expanded length, gzip checksum and end of
+stream and rejects trailing data.

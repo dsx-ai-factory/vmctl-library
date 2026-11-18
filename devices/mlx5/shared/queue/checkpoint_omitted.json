@@ -1,0 +1,19 @@
+{
+  "CopyQueue": {
+    "Copy": "Rebound to fresh owning model callbacks before restored execution",
+    "Complete": "Rebound to fresh owning model callbacks before restored execution"
+  },
+  "SendQueue": {
+    "ReadKey": "Rebound to fresh owning model callbacks before restored execution",
+    "Deliver": "Rebound to fresh owning model callbacks before restored execution",
+    "Complete": "Rebound to fresh owning model callbacks before restored execution"
+  },
+  "pendingSend": {},
+  "ReceiveQueue": {
+    "CheckKey": "Rebound to fresh owning model callbacks before restored execution",
+    "WriteKey": "Rebound to fresh owning model callbacks before restored execution",
+    "Complete": "Rebound to fresh owning model callbacks before restored execution"
+  },
+  "pendingReceive": {},
+  "receiveSegment": {}
+}

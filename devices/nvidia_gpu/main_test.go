@@ -24,11 +24,12 @@ func TestDescriptorDeclaresFourLinkedGB200Functions(t *testing.T) {
 	}
 	// Each GPU has its own NVLink uplink and handles its frames as events.
 	gpu := device.PCIInterface{
-		Network: true,
-		PCI:     device.PCIIdentity{VendorID: 0x10de, DeviceID: 0x2941, ClassID: 0x0302, Revision: 0xa1},
-		BARs:    []uint64{16 << 20},
-		Events:  true,
-		NoINTx:  true,
+		Checkpoint: true,
+		Network:    true,
+		PCI:        device.PCIIdentity{VendorID: 0x10de, DeviceID: 0x2941, ClassID: 0x0302, Revision: 0xa1},
+		BARs:       []uint64{16 << 20},
+		Events:     true,
+		NoINTx:     true,
 	}
 	want := domain.DeviceDescriptor{ABI: 2, Name: "nvidia_gpu", Ports: map[string]device.PCIInterface{
 		"gpu0": gpu, "gpu1": gpu, "gpu2": gpu, "gpu3": gpu,

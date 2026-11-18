@@ -1,0 +1,40 @@
+{
+  "CopyQueue": [
+    "QPN",
+    "PD",
+    "Ring",
+    "consumer",
+    "copied"
+  ],
+  "SendQueue": [
+    "QPN",
+    "PD",
+    "Ring",
+    "consumer",
+    "pending"
+  ],
+  "pendingSend": [
+    "counter",
+    "blocks",
+    "signaled",
+    "delivered",
+    "payload"
+  ],
+  "ReceiveQueue": [
+    "PD",
+    "Ring",
+    "consumer",
+    "pending"
+  ],
+  "pendingReceive": [
+    "payload",
+    "segments",
+    "next"
+  ],
+  "receiveSegment": [
+    "key",
+    "address",
+    "start",
+    "end"
+  ]
+}

@@ -34,6 +34,7 @@ type process struct {
 // Handles are never reused, including after Reset, so stale work cannot reach
 // replacement processes. All access is checked under the lifecycle lock.
 type Processes struct {
+	checkpointUnbound        bool
 	mu                       sync.Mutex
 	entries                  map[Handle]process
 	next                     Handle

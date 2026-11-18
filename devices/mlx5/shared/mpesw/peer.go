@@ -45,6 +45,9 @@ type Packet struct {
 // All methods and the synchronous delivery callback run on the owning event
 // thread. A callback must consume Frame before returning, or copy it.
 type Peer struct {
+	restoreCheckpoint                           *Checkpoint
+	logical                                     [2]uint64
+	checkpointAck                               bool
 	vportMode                                   *Mode
 	mode                                        *Mode
 	recoveryEpoch                               uint64
@@ -74,6 +77,9 @@ func NewPeer(deliver func(Packet)) (*Peer, error) {
 }
 
 func (p *Peer) Reset() {
+	p.restoreCheckpoint = nil
+	p.logical = [2]uint64{}
+	p.checkpointAck = false
 	// Exhaustion permanently closes this endpoint; never reuse an epoch.
 	if p.epoch != 0 {
 		p.epoch++
@@ -93,6 +99,11 @@ func (p *Peer) Reset() {
 }
 
 func (p *Peer) Connect(peer string) {
+	if s := p.restoreCheckpoint; s != nil && (peer == "" || peer == s.Peer) {
+		p.peer = peer
+		p.dirty = true
+		return
+	}
 	if peer == p.peer {
 		return
 	}
@@ -127,6 +138,27 @@ func (p *Peer) header(kind byte) []byte {
 // Poll retains control state while the native queue is full. Ethernet traffic
 // never queues inside this endpoint or prevents control-message processing.
 func (p *Peer) Poll(send func(string, []byte) bool) {
+	if s := p.restoreCheckpoint; s != nil {
+		if p.peer != "" {
+			kind := byte(8)
+			if p.remoteEpoch != 0 {
+				kind = 9
+			}
+			b := append(p.header(kind), make([]byte, 16)...)
+			if p.enabled {
+				b[9] = 1
+			}
+			binary.BigEndian.PutUint64(b[32:], s.Local)
+			binary.BigEndian.PutUint64(b[40:], s.Remote)
+			send(p.peer, b)
+		}
+		return
+	}
+	if p.checkpointAck {
+		p.dirty = true
+		p.checkpointAck = false
+	}
+
 	defer p.pollTargets(send)
 	if p.vportMode != nil {
 		defer p.vportMode.poll(send)
@@ -160,6 +192,23 @@ func (p *Peer) Receive(from string, wire []byte) bool {
 	if epoch == 0 {
 		return true
 	}
+	if wire[8] == 8 || wire[8] == 9 {
+		if p.restoreCheckpoint != nil {
+			p.receiveCheckpoint(from, wire)
+			if p.restoreCheckpoint == nil {
+				p.checkpointAck = true
+			}
+		} else if len(wire) == peerHeader+16 && epoch == p.remoteEpoch && echo == p.epoch {
+			p.checkpointAck = true
+		}
+		return true
+	}
+	if p.restoreCheckpoint != nil {
+		if wire[8] != 1 || len(wire) != peerHeader || p.remoteEpoch == 0 || epoch != p.remoteEpoch || echo != p.epoch {
+			return true
+		}
+		p.restoreCheckpoint = nil
+	}
 	if wire[8] == 1 {
 		if len(wire) != peerHeader || wire[9] > 1 {
 			return true
@@ -169,6 +218,7 @@ func (p *Peer) Receive(from string, wire []byte) bool {
 		// frame/state can echo this generation, so accepting the response does
 		// not reopen the previous session or its target inventory.
 		if epoch < p.remoteEpoch {
+			p.logical = [2]uint64{}
 			if p.recoveryEpoch != epoch || echo != p.epoch {
 				if p.recoveryEpoch != epoch {
 					p.epoch++
@@ -194,6 +244,7 @@ func (p *Peer) Receive(from string, wire []byte) bool {
 		recovering := p.recoveryEpoch != 0
 		p.recoveryEpoch = 0
 		if epoch != p.remoteEpoch {
+			p.logical = [2]uint64{}
 			p.remoteTargets = nil
 			p.targetsDirty = true
 		}
@@ -292,8 +343,12 @@ func (p *Peer) Send(packet Packet, send func(string, []byte) bool) bool {
 	return send(p.peer, b)
 }
 
-// Session is nonzero only while both sibling endpoints admit forwarding.
+// Session identifies logical forwarding authority. During checkpoint reconnect
+// it retains the captured lease while Send continues to reject all traffic.
 func (p *Peer) Session() (uint64, uint64) {
+	if p.restoreCheckpoint != nil || p.Enabled() && p.logical[0] != 0 {
+		return p.logical[0], p.logical[1]
+	}
 	if !p.Enabled() {
 		return 0, 0
 	}

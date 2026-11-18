@@ -25,18 +25,7 @@ func (m *Model) submitHostLocalSend(owner uint16, id uint32, producer uint16) er
 		return dpa.ErrPermission
 	}
 	if q.localSend == nil {
-		q.localSend = &queue.SendQueue{QPN: id, PD: uint32(qpGet(q.context[:], 0x28, 24)),
-			ReadKey: func(_ dma.Memory, key, pd uint32, address uint64, data []byte) error {
-				if !m.keyAllows(key, pd, false) {
-					return dpa.ErrPermission
-				}
-				return m.readOwnedRegisteredMemory(owner, key, address, data)
-			},
-			Deliver: func(payload []byte) error { return m.deliverLocalReceive(owner, peerID, id, payload) },
-			Complete: func(counter uint16, opcode byte) error {
-				return m.completeLocalQP(q.dpaSendCQ, id, counter, 0, opcode, false)
-			},
-		}
+		q.localSend = m.newHostSendQueue(owner, id, q, peerID)
 	}
 	q.localSend.Ring = ring
 	return q.localSend.Submit(m.memory, id, producer)
@@ -52,4 +41,19 @@ func (m *Model) pumpHostLocalSend(id uint32, q *rdmaQP) error {
 		return err
 	}
 	return m.submitHostLocalSend(q.dpaOwner, id, uint16(binary.BigEndian.Uint32(producer[:])))
+}
+
+func (m *Model) newHostSendQueue(owner uint16, id uint32, q *rdmaQP, peerID uint32) *queue.SendQueue {
+	return &queue.SendQueue{QPN: id, PD: uint32(qpGet(q.context[:], 0x28, 24)),
+		ReadKey: func(_ dma.Memory, key, pd uint32, address uint64, data []byte) error {
+			if !m.keyAllows(key, pd, false) {
+				return dpa.ErrPermission
+			}
+			return m.readOwnedRegisteredMemory(owner, key, address, data)
+		},
+		Deliver: func(payload []byte) error { return m.deliverLocalReceive(owner, peerID, id, payload) },
+		Complete: func(counter uint16, opcode byte) error {
+			return m.completeLocalQP(q.dpaSendCQ, id, counter, 0, opcode, false)
+		},
+	}
 }

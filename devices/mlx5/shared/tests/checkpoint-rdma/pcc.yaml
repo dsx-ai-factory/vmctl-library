@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-License-Identifier: MIT
+version: '0.6'
+name: nico-checkpoint-rdma
+networks:
+  checkpoint-rdma-wire: {mtu: 9216}
+devices:
+  a:
+    image: localhost/connectx9:checkpoint
+    parameters: {dpa_libraries: 'libflexio-al-cp.so', pcc_rp: 'true', mac: '02:00:00:09:81:01'}
+  b:
+    image: localhost/connectx9:checkpoint
+    parameters: {dpa_libraries: 'libflexio-al-cp.so', pcc_rp: 'true', mac: '02:00:00:09:81:02'}
+vms:
+  checkpoint-rdma-a:
+    image: library/ubuntu-26.04-amd64:latest
+    accelerator: kvm
+    cpu_model: host
+    cpus: 2
+    memory_mib: 2048
+    allow_egress: true
+    nics: []
+    wait_ready: true
+    ready_timeout: 3m
+    devices:
+      nic: {source: a, port: host, network: checkpoint-rdma-wire, pci_address: '0000:09:00.0'}
+  checkpoint-rdma-b:
+    image: library/ubuntu-26.04-amd64:latest
+    accelerator: kvm
+    cpu_model: host
+    cpus: 2
+    memory_mib: 2048
+    allow_egress: true
+    nics: []
+    wait_ready: true
+    ready_timeout: 3m
+    devices:
+      nic: {source: b, port: host, network: checkpoint-rdma-wire, pci_address: '0000:09:00.0'}

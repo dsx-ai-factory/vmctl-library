@@ -76,11 +76,24 @@ func setup(d *native.Setup) error {
 	}
 	var cancel context.CancelFunc
 	var finished <-chan struct{}
-	if err := d.OnClose(func() error {
+	stop := func() {
 		if cancel != nil {
 			cancel()
 			<-finished
+			cancel = nil
+			finished = nil
 		}
+	}
+	start := func() {
+		if cancel == nil {
+			cancel, finished = link.start(notifier)
+		}
+	}
+	if err := d.Checkpoint(&gpuCheckpoint{link: link, stop: stop, start: start}); err != nil {
+		return err
+	}
+	if err := d.OnClose(func() error {
+		stop()
 		return nil
 	}); err != nil {
 		return err

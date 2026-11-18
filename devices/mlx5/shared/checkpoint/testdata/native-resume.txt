@@ -1,0 +1,18 @@
+Native live-DPA restore regression
+
+Run native-resume.sh with an ABI 2 BF4 or CX9 shared library, an isolated native
+launch configuration and its matching captured native checkpoint payload.
+The driver opens frozen, deserializes the complete payload and resumes through
+OnAttach and the checkpoint handler. It rejects any guest DMA during reattach.
+
+The launch fixture must retain the captured hardware descriptor, port,
+parameters and peer identities, but use private filesystem copies, private
+peer socket addresses, no daemon grant, and network_fd=0. Never pass a live
+lab's launch configuration. Snapshot fixtures are private artifacts and must
+not be committed.
+
+Regression evidence: a captured CX9 ECPF with one live DPA process and 49
+threads fails with "DPA resource is in use" when loader provisioning happens
+in OnAttach. The same payload passes when immutable libraries are provisioned
+in setup, before deserialization restores those processes. The captured BF4
+profile (including its bulk counters) also passes the native ABI round trip.
