@@ -50,6 +50,15 @@ func (l *fabricLink) attach(vmd device.VMD, notifier device.Notifier) (context.C
 		return nil, nil, nil
 	}
 	l.uplink = uplink
+	cancel, finished := l.start(notifier)
+	return cancel, finished, nil
+}
+
+// start resumes the hello worker without reacquiring its network capability.
+func (l *fabricLink) start(notifier device.Notifier) (context.CancelFunc, <-chan struct{}) {
+	if l.uplink == nil {
+		return nil, nil
+	}
 	l.helloDue.Store(true)
 	notifier.Notify()
 	ctx, cancel := context.WithCancel(context.Background())
@@ -70,7 +79,7 @@ func (l *fabricLink) attach(vmd device.VMD, notifier device.Notifier) (context.C
 			}
 		}
 	}()
-	return cancel, finished, nil
+	return cancel, finished
 }
 
 // reset makes the GPU ask the switch for its state again, as a reset GPU

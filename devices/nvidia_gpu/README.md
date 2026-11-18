@@ -111,3 +111,12 @@ select the tray, and `--link-macs` for its four switch-facing links.
 Run `go test ./...` in this device directory and in `tool/` for device-model,
 identity, and switch-inventory coverage. The explicit `tests/udev/test.sh`
 workflow checks PCI binding in a disposable guest.
+
+## Execution checkpoints
+
+Capture and source resume retain the current fabric observations. Destination
+restore validates the saved fabric GUID and explicit `reset-to-blank` policy,
+then resets volatile fabric observations and restarts discovery. Identity and
+wiring come from the pinned device configuration. This is a fabric-emulator
+policy, not GPU workload or VRAM migration. The hello worker is joined during
+freeze and restarted on resume.
