@@ -105,3 +105,10 @@ For ARP register diagnostics, `steering_trace: "100.105.0.215,100.105.0.214,arp"
 records requests and replies between those endpoints in either direction. The
 latest eight evaluations include the ARP opcode, packet prefix, and A/B/C0–C7
 registers. It requires the existing opt-in `state_dump` and `profiling` settings.
+
+## Execution checkpoints
+
+See the [shared mlx5 checkpoint contract](../mlx5/shared/README.md#checkpoint-model-foundation)
+for preserved state, freeze/restore ordering, and execution-mode limits. Live
+qualification fixtures cover [multiport and tenant SFs](../mlx5/shared/tests/checkpoint/README.md)
+and [RDMA checkpoint traffic](../mlx5/shared/tests/checkpoint-rdma/README.md).

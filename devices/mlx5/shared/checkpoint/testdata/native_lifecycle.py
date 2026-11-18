@@ -18,6 +18,7 @@ for symbol,args,ret in [
  ('VMDeviceOpenEvents',[c.c_char_p,DMA,NOTIFY,u64,buf,u32],u64),
  ('VMDeviceOpenFrozen',[c.c_char_p,DMA,NOTIFY,u64,buf,u32],u64),
  ('VMDeviceOpenVFEvents',[u64,u16,DMA,NOTIFY,u64,buf,u32],u64),
+ ('VMDeviceOpenVFFrozen',[u64,u16,DMA,NOTIFY,u64,buf,u32],u64),
  ('VMDeviceCheckpoint',[u64,u32,buf,c.POINTER(u32),buf,u32],u32),
  ('VMDeviceReadPCIVendor',[u64,u64,u32],u64),
  ('VMDeviceWritePCIVendor',[u64,u64,u64,u32],None),
@@ -76,10 +77,11 @@ for port,descriptor in ports.items():
     assert 'Model' in json.loads(vf_saved)['model'], 'VF bypassed configuration adapter'
     restored_parent=opened(True)
     checkpoint(restored_parent,3,json.dumps(seeded).encode())
-    restored_vf=lib.VMDeviceOpenVFEvents(restored_parent,0,dma,notify,0,message,len(message));assert restored_vf,message.value
+    restored_vf=lib.VMDeviceOpenVFFrozen(restored_parent,0,dma,notify,0,message,len(message));assert restored_vf,message.value
     handles.append(restored_vf)
-    # The harness gates VF callbacks explicitly, as the SR-IOV frontend must.
-    checkpoint(restored_vf,0);checkpoint(restored_vf,3,vf_saved)
+    # Restore follows the production PF-before-VF path using the frozen factory.
+    assert lib.VMDeviceReady(restored_vf)==0
+    checkpoint(restored_vf,3,vf_saved)
     checkpoint(restored_parent,4);checkpoint(restored_vf,4)
     checkpoint(restored_vf,0);checkpoint(restored_vf,1);checkpoint(restored_vf,4)
    print(name,port,'native checkpoint lifecycle passed',flush=True)

@@ -5,6 +5,7 @@
 package checkpoint_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -37,6 +38,10 @@ func TestNativeDeviceCheckpointLifecycle(t *testing.T) {
 				t.Fatal(err)
 			}
 			if err := subprocess.Run(t.Context(), subprocess.Spec{Operation: "exercise checkpoint ABI", Executable: "python3", Arguments: []string{"testdata/native_lifecycle.py", name, output}, CaptureOutput: true}); err != nil {
+				var failure *subprocess.Failure
+				if errors.As(err, &failure) {
+					t.Fatalf("%v\n%s", err, failure.Output)
+				}
 				t.Fatal(err)
 			}
 		})

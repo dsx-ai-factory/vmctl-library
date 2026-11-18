@@ -153,3 +153,10 @@ they do not qualify non-multiport configurations or the full upstream suite.
 The register heuristics, experimental switches, and dedicated sibling-uplink
 channel have now been removed. The physical results above used the bypass build;
 the removal is additionally covered by model regression tests.
+
+## Execution checkpoints
+
+See the [shared mlx5 checkpoint contract](../mlx5/shared/README.md#checkpoint-model-foundation)
+for preserved state, freeze/restore ordering, and execution-mode limits. Live
+qualification fixtures cover [multiport and tenant SFs](../mlx5/shared/tests/checkpoint/README.md)
+and [RDMA checkpoint traffic](../mlx5/shared/tests/checkpoint-rdma/README.md).
