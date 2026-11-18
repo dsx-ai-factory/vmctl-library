@@ -40,17 +40,30 @@ func setup(d *native.Setup) error {
 	}
 	var cancel context.CancelFunc
 	var finished <-chan struct{}
-	if err := d.OnClose(func() error {
+	stop := func() {
 		if cancel != nil {
 			cancel()
 			<-finished
+			cancel = nil
+			finished = nil
 		}
+	}
+	start := func() {
+		if cancel == nil {
+			cancel, finished = startPolicy(d.VMD())
+		}
+	}
+	if err := d.Checkpoint(&policyCheckpoint{stop: stop, start: start}); err != nil {
+		return err
+	}
+	if err := d.OnClose(func() error {
+		stop()
 		return nil
 	}); err != nil {
 		return err
 	}
 	if err := d.OnAttach(func() error {
-		cancel, finished = startPolicy(d.VMD())
+		start()
 		return nil
 	}); err != nil {
 		return err

@@ -66,3 +66,13 @@ Run the policy tests with:
 ```sh
 go -C devices/power_reset_controller test -race ./model
 ```
+
+## Checkpoints
+
+The host attachment stops and joins its policy watcher before capture and
+reacquires its authorized handle on resume. Power state remains owned by the
+daemon; the device payload contains only its versioned lifecycle marker.
+Restoring the marker does not start a watcher until the native resume hook.
+The chip port remains a chip attachment and carries no independent execution
+state. Unit and race tests cover watcher lifecycle, cancellation, and invalid
+checkpoint rejection; this change does not claim live-guest qualification.
