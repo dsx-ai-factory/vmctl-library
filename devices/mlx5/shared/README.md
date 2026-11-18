@@ -181,7 +181,10 @@ unchanged. Retry clocks exclude the frozen interval.
 work. `SerializeConfiguration` uses the same state format but discards NIC-owned
 network payloads. It retains queue configuration and completion ownership:
 accepted sends can retire without replay, and discarded unacknowledged sends
-retire with a transport error. Capture does not alter the running source.
+retire with transport-retry-exceeded (0x15), placing the QP in error and
+flushing subsequent work. Applications must recreate affected RDMA connections
+after native restore; active connection continuity is not supported. Capture
+does not alter the running source.
 Neither mode includes device implementation or support-library files. Guest-uploaded
 DPA instructions and linked runtime bytes are preserved as simulated memory,
 like VM RAM. The pinned device package supplies the implementation and loader

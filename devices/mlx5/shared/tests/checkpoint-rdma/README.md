@@ -18,12 +18,22 @@ VM_CHECKPOINT_TEST_STACK="$PWD/faults.yaml" \
 ```
 
 Each run starts two Linux guests and stock perftest's continuous RC writes.
-It verifies destination bytes and continuing completions before capture, after
-explicit source resume and after teardown/restore. Boot IDs and a RAM marker
-must survive. The fault variant adds the existing deterministic wire loss,
+It verifies destination bytes and continuing completions before capture and after
+explicit source resume. After teardown/restore it stops the restored perftest
+processes, clears both transfer buffers, and creates fresh RDMA connections.
+New completions and destination bytes must prove successful transfers. Boot IDs
+and a RAM marker must survive. The fault variant adds the existing deterministic wire loss,
 reorder and duplication injector; RC must recover from those network faults.
-Model tests separately force an in-flight send chain, receive holes, retry
-cursors, completion backpressure, UD and SF execution state across restore.
+Native capture does not promise active RDMA connection continuity. An outstanding
+unacknowledged send restores with transport-retry-exceeded (0x15), followed by
+flushed work on the errored QP. The native-adapter regression checks those exact
+completions, bounded retirement, source preservation and absence of payload replay.
+The live fixture does not require a particular error from the old process because
+capture timing need not leave a send outstanding; it retains those logs as evidence.
+
+Full-serializer model tests separately force an in-flight send chain, receive
+holes, retry cursors, completion backpressure, UD and SF state across restore.
+Those tests exercise a different policy and do not qualify native continuity.
 DPA/PCC execution state requires the separate DPA/PCC checkpoint changes (#66).
 BF4 and CX9 profiles are covered by model round trips; this live fixture uses CX9.
 
@@ -43,7 +53,7 @@ VM_CHECKPOINT_TEST_STACK="$PWD/pcc.yaml" \
 This variant sends a valid probe before capture and checks that the execution
 payload contains the allocated responder. Model regressions separately retain
 pending replies, original receive timestamps, queue ownership and timeout
-budgets across source resume and destination restore.
+budgets using the full serializer. Native capture discards pending PCC replies.
 
 ## Prerequisites and scope
 

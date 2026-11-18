@@ -159,4 +159,4 @@ the removal is additionally covered by model regression tests.
 See the [shared mlx5 checkpoint contract](../mlx5/shared/README.md#checkpoint-model-foundation)
 for preserved state, freeze/restore ordering, and execution-mode limits. Live
 qualification fixtures cover [multiport and tenant SFs](../mlx5/shared/tests/checkpoint/README.md)
-and [RDMA checkpoint traffic](../mlx5/shared/tests/checkpoint-rdma/README.md).
+and [RDMA reconnection after checkpoint restore](../mlx5/shared/tests/checkpoint-rdma/README.md).

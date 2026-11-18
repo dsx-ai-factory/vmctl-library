@@ -41,7 +41,8 @@ if [[ -n ${VM_CHECKPOINT_PCC_PROBE:-} ]];then
  vm cp "$VM_CHECKPOINT_PCC_PROBE" checkpoint-rdma-a:/tmp/pcc-probe.bin
  vm shell checkpoint-rdma-a -- sudo python3 -c 'import pathlib,socket,sys;packet=pathlib.Path("/tmp/pcc-probe.bin").read_bytes();s=socket.socket(socket.AF_PACKET,socket.SOCK_RAW,socket.htons(3));s.bind((sys.argv[1],0));assert s.send(packet)==len(packet);s.close()' "${netdev[a]}"
 fi
-vm shell checkpoint-rdma-b -- sudo sh -ceu 'nohup stdbuf -oL ib_write_bw -d "$1" -x 1 -s 4097 -t 8 -I 0 --run_infinitely --mmap=/dev/shm/rdma-buffer --payload_file_path=/tmp/rdma-destination-pattern > /tmp/rdma-server.log 2>&1 < /dev/null &' -- "${rdma[b]}"
+start_traffic() {
+vm shell checkpoint-rdma-b -- sudo sh -ceu 'nohup stdbuf -oL ib_write_bw -d "$1" -x 1 -s 4097 -t 8 -I 0 --run_infinitely --mmap=/dev/shm/rdma-buffer --payload_file_path=/tmp/rdma-destination-pattern > /tmp/rdma-server.log 2>&1 < /dev/null & echo $! > /tmp/rdma-test.pid' -- "${rdma[b]}"
 vm shell checkpoint-rdma-b -- sudo python3 -c '
 import pathlib,time
 for _ in range(100):
@@ -49,7 +50,8 @@ for _ in range(100):
  time.sleep(.1)
 else:raise SystemExit("perftest server did not listen: "+pathlib.Path("/tmp/rdma-server.log").read_text())
 '
-vm shell checkpoint-rdma-a -- sudo sh -ceu 'nohup stdbuf -oL ib_write_bw -d "$1" -x 1 -s 4097 -t 8 -I 0 --run_infinitely --mmap=/dev/shm/rdma-buffer 198.18.81.2 > /tmp/rdma-client.log 2>&1 < /dev/null &' -- "${rdma[a]}"
+vm shell checkpoint-rdma-a -- sudo sh -ceu 'nohup stdbuf -oL ib_write_bw -d "$1" -x 1 -s 4097 -t 8 -I 0 --run_infinitely --mmap=/dev/shm/rdma-buffer 198.18.81.2 > /tmp/rdma-client.log 2>&1 < /dev/null & echo $! > /tmp/rdma-test.pid' -- "${rdma[a]}"
+}
 # Require successful payload movement before capture, rather than a started PID.
 verify() {
  local phase=$1
@@ -75,6 +77,7 @@ else:raise SystemExit("RDMA completions stopped: "+p.read_text())
 '
  verify "$phase"
 }
+start_traffic
 progress before
 vm stack snapshot nico-checkpoint-rdma --output "$out/snapshot" --insecure
 if [[ -n ${VM_CHECKPOINT_PCC_PROBE:-} ]];then python3 "$fixture/check-responder.py" "$out/snapshot";fi
@@ -88,5 +91,34 @@ for side in a b;do
  cmp "$out/$side-boot-before.txt" "$out/$side-boot-after.txt"
  vm shell "$node" -- sh -ceu 'test "$(cat /dev/shm/checkpoint-proof)" = checkpoint-rdma-proof'
 done
-progress restored
-printf 'PASS: live RC writes continue after source resume and KVM restore; boot IDs, RAM and destination bytes retained\n'
+# Native snapshots preserve device configuration, not active RDMA continuity.
+# Preserve the old application logs, then close its QPs and create fresh ones.
+for side in a b;do
+ node=checkpoint-rdma-$side
+ vm shell "$node" -- sudo sh -ceu 'for role in client server;do p=/tmp/rdma-$role.log;if test -f "$p";then cat "$p";fi;done' > "$out/restored-old-$side.log"
+ vm shell "$node" -- sudo python3 -c '
+import os,pathlib,signal,time
+pid=int(pathlib.Path("/tmp/rdma-test.pid").read_text())
+proc=pathlib.Path("/proc")/str(pid)
+def active():
+ try:
+  state=(proc/"stat").read_text().rsplit(")",1)[1].split()[0]
+  if state=="Z":return False
+  if (proc/"comm").read_text().strip()!="ib_write_bw":
+   raise SystemExit("perftest PID belongs to another process")
+  return True
+ except FileNotFoundError:return False
+if active():
+ try:os.kill(pid,signal.SIGTERM)
+ except ProcessLookupError:pass
+for _ in range(100):
+ if not active():break
+ time.sleep(.1)
+else:raise SystemExit("restored perftest did not stop")
+'
+ # Clearing both buffers prevents pre-snapshot bytes from proving a new write.
+ vm shell "$node" -- sudo sh -ceu 'truncate -s 0 /dev/shm/rdma-buffer; truncate -s 8388608 /dev/shm/rdma-buffer'
+done
+start_traffic
+progress reconnected
+printf 'PASS: source RDMA resumes and fresh connections transfer after KVM restore; boot IDs and RAM retained\n'
