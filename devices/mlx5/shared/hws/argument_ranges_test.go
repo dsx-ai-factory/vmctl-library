@@ -110,3 +110,24 @@ func TestArgumentRangesFragmentation(t *testing.T) {
 		t.Fatal("out-of-range index")
 	}
 }
+
+func TestRestoreExactArgumentRangesAndRejectOverlap(t *testing.T) {
+	var a ArgumentRanges
+	if err := a.Restore(8, 4); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Restore(2, 2); err != nil {
+		t.Fatal(err)
+	}
+	if base, ok := a.Base(11); !ok || base != 8 {
+		t.Fatal("lost interior alias", base, ok)
+	}
+	for _, r := range [][2]uint32{{0, 1}, {8, 4}, {10, 2}, {3, 2}, {16, 3}} {
+		if err := a.Restore(r[0], r[1]); err == nil {
+			t.Fatalf("accepted range %v", r)
+		}
+	}
+	if base, ok := a.Allocate(1); !ok || base != 4 {
+		t.Fatal("restore did not reserve exact ranges", base, ok)
+	}
+}

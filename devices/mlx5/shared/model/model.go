@@ -46,8 +46,10 @@ type multiportPeer struct {
 }
 
 type Model struct {
-	multiportForward *multiportForwarding
-	multiport        *mpesw.Controller
+	checkpointVFLink   func(uint16) PacketLink
+	checkpointFrozenAt time.Time
+	multiportForward   *multiportForwarding
+	multiport          *mpesw.Controller
 	multiportPeer
 	multiportOthers                          [4]*multiportPeer
 	remoteRootOwner                          uint16

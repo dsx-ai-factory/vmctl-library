@@ -26,6 +26,11 @@ func (m *Model) SetManagedLinks(host, uplink PacketLink) {
 		return
 	}
 	m.discardManagedWireQueue()
+	m.RebindManagedLinks(host, uplink)
+}
+
+// RebindManagedLinks recreates transport handles without dropping saved egress.
+func (m *Model) RebindManagedLinks(host, uplink PacketLink) {
 	m.managedHostLink, m.managedUplink = host, uplink
 	if host != nil && uplink != nil {
 		m.SetPacketLink(&managerLink{m})

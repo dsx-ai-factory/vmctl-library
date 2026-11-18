@@ -166,3 +166,39 @@ directions and rejects contradictory RX/TX flags.
 The Linux mlx5 driver documents this ordering in
 [`mlx5dr_action_create_mult_dest_tbl`](https://github.com/torvalds/linux/blob/v6.18/drivers/net/ethernet/mellanox/mlx5/core/steering/sws/dr_action.c).
 Selecting RX for every copy would incorrectly redirect the final continuation.
+
+## Checkpoint model foundation
+
+The BF4/CX9 shared model can freeze, serialize, validate a detached restore graph,
+and resume. The graph codec preserves configuration, queue and steering aliases,
+counters, VF policy, SF identities, firmware identity latches and QoS. Hardware
+steering allocator indexes are rebuilt before publication. Runtime DMA, peer
+links, callbacks and timers come from the destination attachment; they are not
+serialized as host capabilities. An invalid graph leaves the destination model
+unchanged. Retry clocks exclude the frozen interval.
+
+`Serialize` retains supported model execution state, including buffered network
+work. `SerializeConfiguration` uses the same state format but discards NIC-owned
+network payloads. It retains queue configuration and completion ownership:
+accepted sends can retire without replay, and discarded unacknowledged sends
+retire with a transport error. Capture does not alter the running source.
+Neither mode includes device implementation code or DPA libraries.
+
+This first slice does not enable BF4/CX9 native checkpoint registration. Native
+worker coordination and frozen-VF construction are separate integration work.
+Allocated DPA/PCC resources, active multiport/shared-FDB configurations, preboot,
+and unfinished firmware operations are rejected explicitly. The native adapter
+will use configuration-only serialization when its integration is added.
+
+Model format version 1 belongs to this focused implementation; it does not
+accept the unpublished broad-draft checkpoint formats. A model graph is bounded
+to 1,048,576 nodes and 256 MiB of JSON, sufficient for the advertised 524,288
+counter allocation. Both capture and restore enforce these bounds.
+
+`model/checkpoint_fields.json` and `model/checkpoint_omitted.json` record the
+persistence decision for every model field. Tests reject missing decisions.
+Regenerate the codec with `python3 model/tools/checkpointgen/generate.py` from
+this directory in the composed source workspace. Generated code and its field
+audit are checked in together. The model tests cover state round trips, fresh
+DMA bindings, queue/counter identities, malformed-state rejection, and source
+preservation in configuration-only mode.
