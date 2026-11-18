@@ -12,6 +12,9 @@ import (
 	"time"
 )
 
+// checkpointRDMARoundTrip exercises the full model serializer. Native adapters
+// discard pending network payloads; their error-completion contract is tested
+// separately in TestNativeCheckpointFailsOutstandingRDMAWithoutReplay.
 func checkpointRDMARoundTrip(t *testing.T, m *Model, mem *memory) (*Model, *memory, *testLink) {
 	t.Helper()
 	if err := m.Freeze(t.Context()); err != nil {
