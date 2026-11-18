@@ -104,7 +104,7 @@ func Run(ctx context.Context, vmd device.VMD, m Latch, psid string, refresh <-ch
 		}
 		return publish(snapshot, reset, token)
 	}
-	if err := reload(true); err != nil {
+	if err := reload(!options.Resume); err != nil {
 		return err
 	}
 	ready.Store(true)

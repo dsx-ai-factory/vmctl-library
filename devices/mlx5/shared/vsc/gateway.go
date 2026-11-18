@@ -19,6 +19,7 @@ const icmdIdleTimeout = 10 * time.Second
 // semaphore does not grant update authority; the register callback owns that policy.
 // Those unsupported spaces are never advertised as supported.
 type Gateway struct {
+	checkpointFrozenAt                            time.Time
 	chip, space, ticket, semaphore, address, data uint32
 	icmdSemaphore, command                        uint32
 	flashSemaphore                                uint32

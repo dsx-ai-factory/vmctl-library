@@ -16,6 +16,8 @@ import (
 )
 
 type Options struct {
+	// Resume preserves the running firmware latch while revalidating retained flash.
+	Resume      bool
 	Catalog     []state.Manifest
 	Requests    <-chan wire.Request
 	Replies     chan<- wire.Reply

@@ -184,11 +184,10 @@ accepted sends can retire without replay, and discarded unacknowledged sends
 retire with a transport error. Capture does not alter the running source.
 Neither mode includes device implementation code or DPA libraries.
 
-This first slice does not enable BF4/CX9 native checkpoint registration. Native
-worker coordination and frozen-VF construction are separate integration work.
-Allocated DPA/PCC resources, active multiport/shared-FDB configurations, preboot,
-and unfinished firmware operations are rejected explicitly. The native adapter
-will use configuration-only serialization when its integration is added.
+BF4/CX9 native ports register the shared checkpoint adapter. PFs and BF4 VFs
+use configuration-only serialization. Allocated DPA/PCC resources, active
+multiport/shared-FDB configurations, preboot, and unfinished firmware operations
+are rejected explicitly.
 
 Model format version 1 belongs to this focused implementation; it does not
 accept the unpublished broad-draft checkpoint formats. A model graph is bounded
@@ -202,3 +201,42 @@ this directory in the composed source workspace. Generated code and its field
 audit are checked in together. The model tests cover state round trips, fresh
 DMA bindings, queue/counter identities, malformed-state rejection, and source
 preservation in configuration-only mode.
+
+
+## Native checkpoint lifecycle
+
+The adapter joins each attachment's firmware worker before capture and composes
+model, PCI vendor mailbox, function-peer policy and firmware-controller state.
+Restore validates every component and destination readiness before publishing
+any component. Mailbox semaphore idle time excludes the frozen interval,
+including recovery after a rejected freeze. The worker resumes without activating
+newly burned firmware over the saved running-firmware identity.
+
+Restored attach callbacks rebind destination DMA, transport and network
+capabilities. They preserve saved link-rate programming and policy. Function
+peers retain VF inventory during reconnection, but fresh nonces and generations
+are required before traffic is admitted. Buffered network packets and old
+transport sessions are not replayed. Inactive sibling wiring is checked for
+compatibility; active multiport state is not silently discarded.
+
+The composite JSON uses version 1. Payloads at least 1 MiB are wrapped in a
+version-2 gzip envelope, bounded to 64 MiB on the wire and 256 MiB expanded.
+Corrupt streams, trailing compressed data and component-layout mismatches fail
+before restore commits. These formats are pinned to the device package and do
+not promise compatibility with unpublished draft formats.
+
+From a composed source workspace with the usual ROM and DPA-library test assets
+prepared, run the adapter and worker tests:
+
+```sh
+go test ./devices/mlx5/shared/checkpoint ./devices/mlx5/shared/functionpeer ./devices/mlx5/shared/firmwareworker ./devices/mlx5/shared/firmware ./devices/mlx5/shared/vsc
+go test -tags nativecheckpoint ./devices/mlx5/shared/checkpoint -run TestNativeDeviceCheckpointLifecycle
+```
+
+The opt-in native test requires Linux, cgo, a C compiler and Python 3. It compiles
+the real BF4/CX9 libraries, then exercises their C ABI across every port and BF4
+VFs. It does not launch a guest. Full VM restoration with active VFs additionally
+requires the frozen-VF runtime support in
+[Core MR #341](https://github.com/NVIDIA/vmctl/pull/341); the current library Core
+pin predates that runtime integration. The ABI fixture explicitly gates VF
+callbacks to test the library adapter independently.

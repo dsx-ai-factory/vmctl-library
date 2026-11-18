@@ -52,7 +52,7 @@ func (e *Endpoint) SetVFCount(count uint16) {
 	e.notify()
 }
 func (e *Endpoint) VFInventory() (uint16, uint16) {
-	if !e.manager || !e.connected {
+	if !e.manager || !e.connected && !e.checkpointPending {
 		return e.vfTotal, 0
 	}
 	return e.vfTotal, e.vfCount
@@ -89,6 +89,7 @@ func (e *Endpoint) OpenFunction(number uint16) (*Function, error) {
 	if old := e.functions[number]; old != nil {
 		f.permanentMAC, f.macRevision = old.permanentMAC, old.macRevision
 		f.guidPolicy = old.guidPolicy
+		f.admin, f.local = old.admin, old.local
 	}
 	e.functions[number] = f
 	e.notify()
@@ -119,7 +120,7 @@ func (f *Function) SetLocalVport(v functioncontrol.VportSnapshot) {
 	}
 }
 func (f *Function) RemoteVport() (functioncontrol.VportSnapshot, bool) {
-	return f.remote, f.endpoint.manager && f.endpoint.connected && f.present
+	return f.remote, f.endpoint.manager && (f.endpoint.connected || f.endpoint.checkpointPending) && f.present
 }
 
 // SetMAC stores desired slot policy on the manager; it is not an observation.
@@ -172,7 +173,7 @@ func (f *Function) SetAdmin(admin byte) {
 	}
 }
 func (f *Function) Enabled() bool {
-	return f.present && f.endpoint.packetEnabled() && f.admin != 0 && f.endpoint.functions[f.number] == f
+	return f.present && f.generation != 0 && f.endpoint.packetEnabled() && f.admin != 0 && f.endpoint.functions[f.number] == f
 }
 func (f *Function) packetReady() bool {
 	return f.Enabled() && (f.receiveReady == nil || f.receiveReady())
@@ -223,7 +224,7 @@ func (f *Function) TransmitResult(frame []byte) (result device.SendResult) {
 }
 func (e *Endpoint) resetVFChannels() {
 	e.vfCountEpoch = 0
-	if e.manager {
+	if e.manager && !e.checkpointPending {
 		e.vfCount = 0
 	}
 	for _, f := range e.functions {
@@ -241,9 +242,13 @@ func (e *Endpoint) resetVFChannels() {
 			f.macRevision = 0
 		}
 		if e.manager {
-			f.present = false
+			if !e.checkpointPending {
+				f.present = false
+			}
 			f.generation = 0
-			f.remote = functioncontrol.VportSnapshot{}
+			if !e.checkpointPending {
+				f.remote = functioncontrol.VportSnapshot{}
+			}
 		} else {
 			f.generation = e.nextVFGeneration()
 			f.dirty = true
@@ -320,10 +325,14 @@ func (e *Endpoint) receiveVF(data []byte) bool {
 		}
 		if state.Generation != f.generation {
 			f.Discard()
-			f.admin = 2
+			if !e.checkpointPending {
+				f.admin = 2
+			}
 			f.policyDirty = true
 		}
 		f.generation, f.present, f.remote = state.Generation, state.Present, state.Vport
+		e.checkpointVFWaiting &^= uint64(1) << state.Function
+		e.finishCheckpointReconnect()
 		if !f.present {
 			f.Discard()
 		}

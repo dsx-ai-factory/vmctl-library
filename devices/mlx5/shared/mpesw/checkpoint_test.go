@@ -16,3 +16,16 @@ func TestCheckpointRejectsActiveController(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckpointRejectsActivePeerModes(t *testing.T) {
+	for _, p := range []*Peer{{enabled: true}, {remoteEnabled: true}, {mode: &Mode{active: true}}, {vportMode: &Mode{waiting: true}}} {
+		if err := p.CheckpointReady(); err == nil || err.Error() != "checkpoint does not support active multiport peer modes" {
+			t.Fatalf("unexpected result: %v", err)
+		}
+	}
+	for _, p := range []*Peer{nil, {}, {mode: &Mode{}, vportMode: &Mode{}}} {
+		if err := p.CheckpointReady(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

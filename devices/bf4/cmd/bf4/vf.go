@@ -4,6 +4,7 @@ package main
 
 import (
 	"github.com/NVIDIA/vmctl/devices/bf4/model"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpoint"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functionpeer"
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
 	"github.com/NVIDIA/vmctl/pkg/device"
@@ -122,6 +123,9 @@ func declareVFs(s *native.Setup, parent *model.Model, control *functionpeer.Endp
 			return err
 		}
 		if err := vf.OnReset(func() { child.Reset(); link.Discard(); link.SetLocalVport(child.LocalVport()) }); err != nil {
+			return err
+		}
+		if err := vf.Checkpoint(&checkpoint.NIC{Model: child}); err != nil {
 			return err
 		}
 		return vf.Attach()
