@@ -415,6 +415,11 @@ func setup(s *native.Setup) error {
 		}
 	}
 
+	// Bind immutable loader dependencies before restoring live DPA processes.
+	if err := configureDPALibraries(s, m); err != nil {
+		return err
+	}
+
 	cp := &checkpoint.NIC{Model: m, Gateway: gateway, Control: control}
 	if manager && control != nil {
 		m.RebindCheckpointVFLinks(func(number uint16) model.PacketLink { return control.Function(number) })
@@ -485,9 +490,6 @@ func setup(s *native.Setup) error {
 			profileLease.Observe(s.Port(), counters)
 			profileLease.ObserveState(stateReader)
 			log.Printf("bf4 pprof pid=%d port=%s url=%s", os.Getpid(), s.Port(), profileLease.URL())
-		}
-		if err := configureDPALibraries(s, m); err != nil {
-			return err
 		}
 		if !cp.Restored() {
 			if err := configureLinkRate(s, m); err != nil {

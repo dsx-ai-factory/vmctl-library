@@ -33,7 +33,6 @@
     "rootReplacement": "Execution state is rejected by CheckpointReady until its codec exists",
     "hostAdminPublisher": "Bound to the new process or configured by the pinned attachment setup",
     "hostGate": "Bound to the new process or configured by the pinned attachment setup",
-    "dpaProcessEvents": "Execution state is rejected by CheckpointReady until its codec exists",
     "rdmaRetry": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
     "commandTransport": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
     "pendingCommand": "Execution state is rejected by CheckpointReady until its codec exists",
@@ -49,15 +48,7 @@
     "receiveVLAN": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
     "readyBuffer": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
     "link": "Bound to the new process or configured by the pinned attachment setup",
-    "pccConfigs": "Execution state is rejected by CheckpointReady until its codec exists",
-    "pccResponder": "Execution state is rejected by CheckpointReady until its codec exists",
     "dpaLibraries": "Bound to the new process or configured by the pinned attachment setup",
-    "dpaProcesses": "Execution state is rejected by CheckpointReady until its codec exists",
-    "dpaUARs": "Execution state is rejected by CheckpointReady until its codec exists",
-    "dpaOutboxes": "Execution state is rejected by CheckpointReady until its codec exists",
-    "dpaThreads": "Execution state is rejected by CheckpointReady until its codec exists",
-    "dpaWindows": "Execution state is rejected by CheckpointReady until its codec exists",
-    "dpaProcessIDs": "Execution state is rejected by CheckpointReady until its codec exists",
     "ruleTrace": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
     "steeringTrace": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
     "activeSteeringTrace": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
@@ -66,7 +57,8 @@
     "CaptureAttachment": "Bound to the new process or configured by the pinned attachment setup",
     "Trace": "Bound to the new process or configured by the pinned attachment setup",
     "memory": "Bound to the new process or configured by the pinned attachment setup",
-    "checkpointFrozenAt": "Runtime checkpoint clock origin; saved in CapturedAt and rebased on Resume"
+    "checkpointFrozenAt": "Runtime checkpoint clock origin; saved in CapturedAt and rebased on Resume",
+    "checkpointDPA": "Process-local freeze lease, released on resume or cleanup."
   },
   "managedWireQueue": {},
   "vfVport": {
@@ -105,9 +97,7 @@
   "flowTable": {},
   "flowGroup": {},
   "packetWork": {},
-  "completionQueue": {
-    "armOutbox": "DPA resources are rejected by CheckpointReady"
-  },
+  "completionQueue": {},
   "nicObject": {
     "txDMA": "Recreated SQ DMA scratch; owned pending packets and TX cursors are saved"
   },
@@ -120,16 +110,18 @@
   },
   "multiportTargetKey": {},
   "multiportTargetLease": {},
-  "rdmaQP": {
-    "control": "Rejected until the associated DPA/PCC execution state has a codec",
-    "localRQ": "Rejected until the associated DPA/PCC execution state has a codec",
-    "pccTX": "Rejected until the associated DPA/PCC execution state has a codec",
-    "localOutbox": "Rejected until the associated DPA/PCC execution state has a codec",
-    "localCopy": "Rejected until the associated DPA/PCC execution state has a codec",
-    "localSend": "Rejected until the associated DPA/PCC execution state has a codec",
-    "localReceive": "Rejected until the associated DPA/PCC execution state has a codec"
-  },
+  "rdmaQP": {},
   "udQP": {},
   "rdmaSend": {},
-  "rdmaReceive": {}
+  "rdmaReceive": {},
+  "dpaProcessEvent": {},
+  "dpaThreadResource": {},
+  "dpaOutboxResource": {},
+  "dpaWindowResource": {},
+  "dpaHostWindow": {},
+  "dpaSendOutbox": {},
+  "pccConfigResource": {},
+  "pccRateBinding": {},
+  "pccResources": {},
+  "pccTXRoute": {}
 }

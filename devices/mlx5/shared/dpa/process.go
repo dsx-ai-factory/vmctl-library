@@ -2,8 +2,6 @@
 // SPDX-License-Identifier: MIT
 package dpa
 
-import "sync"
-
 // Handle identifies a software process resource, not a firmware object ID.
 // Models must maintain their own wire-ID mapping and authenticate owner IDs.
 type Handle uint64
@@ -34,7 +32,8 @@ type process struct {
 // Handles are never reused, including after Reset, so stale work cannot reach
 // replacement processes. All access is checked under the lifecycle lock.
 type Processes struct {
-	mu                       sync.Mutex
+	mu                       processMutex
+	checkpointUnbound        bool
 	entries                  map[Handle]process
 	next                     Handle
 	nextUARBinding           uint64

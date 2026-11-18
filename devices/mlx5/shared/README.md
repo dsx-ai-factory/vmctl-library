@@ -182,21 +182,28 @@ work. `SerializeConfiguration` uses the same state format but discards NIC-owned
 network payloads. It retains queue configuration and completion ownership:
 accepted sends can retire without replay, and discarded unacknowledged sends
 retire with a transport error. Capture does not alter the running source.
-Neither mode includes device implementation code or DPA libraries.
+Neither mode includes device implementation or support-library files. Guest-uploaded
+DPA instructions and linked runtime bytes are preserved as simulated memory,
+like VM RAM. The pinned device package supplies the implementation and loader
+dependencies.
 
 BF4/CX9 native ports register the shared checkpoint adapter. PFs and BF4 VFs
-use configuration-only serialization. Allocated DPA/PCC resources, active
-multiport/shared-FDB configurations, preboot, and unfinished firmware operations
+use configuration-only serialization, including allocated DPA/PCC resources.
+Active multiport/shared-FDB configurations, preboot, and unfinished firmware operations
 are rejected explicitly.
 
 Model format version 1 belongs to this focused implementation; it does not
 accept the unpublished broad-draft checkpoint formats. A model graph is bounded
 to 1,048,576 nodes and 256 MiB of JSON, sufficient for the advertised 524,288
-counter allocation. Both capture and restore enforce these bounds.
+counter allocation. Both capture and restore enforce these bounds. DPA memory
+uses base64 in JSON; the aggregate snapshot limit can therefore be reached before
+the native profile's 512 MiB aggregate DPA memory budget. Oversized captures fail
+explicitly. A valid single 64 MiB process memory node fits the decoder.
 
 `model/checkpoint_fields.json` and `model/checkpoint_omitted.json` record the
 persistence decision for every model field. Tests reject missing decisions.
-Regenerate the codec with `python3 model/tools/checkpointgen/generate.py` from
+Regenerate foreign codecs with `python3 model/tools/checkpointgen/foreign.py`,
+then the model codec with `python3 model/tools/checkpointgen/generate.py`, from
 this directory in the composed source workspace. Generated code and its field
 audit are checked in together. The model tests cover state round trips, fresh
 DMA bindings, queue/counter identities, malformed-state rejection, and source

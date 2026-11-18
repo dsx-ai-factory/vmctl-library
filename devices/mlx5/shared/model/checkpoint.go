@@ -20,7 +20,8 @@ func checkpointFailure(err error) error {
 
 // CheckpointReady rejects execution engines whose state does not yet have a
 // codec. It never resets hardware or silently discards guest resources.
-func (m *Model) CheckpointReady() error {
+func (m *Model) CheckpointReady() error { return m.checkpointReady(m) }
+func (m *Model) checkpointReady(runtime *Model) error {
 	switch {
 	case m.firmwareStatus.Load()&1 != 0:
 		return checkpointFailure(fmt.Errorf("checkpoint requires a completed firmware reset"))
@@ -28,12 +29,16 @@ func (m *Model) CheckpointReady() error {
 		return checkpointFailure(fmt.Errorf("checkpoint requires Ethernet runtime mode"))
 	case m.pendingCommand != nil || len(m.pendingPeerCommands) != 0 || m.rootReplacement != nil:
 		return checkpointFailure(fmt.Errorf("checkpoint requires completed firmware commands"))
-	case m.pccResponder != nil || len(m.dpaProcessEvents) != 0 || len(m.dpaProcessIDs) != 0 || len(m.dpaThreads) != 0 || len(m.dpaUARs) != 0 || len(m.dpaOutboxes) != 0 || len(m.dpaWindows) != 0 || len(m.pccConfigs) != 0:
-		return checkpointFailure(fmt.Errorf("checkpoint does not support allocated DPA or PCC resources"))
 	case m.multiportState.Active() || m.remoteRoot != 0 || m.multiportForward != nil && m.multiportForward.enabled:
 		return checkpointFailure(fmt.Errorf("checkpoint does not support active multiport configurations"))
 	}
 	if err := m.multiport.CheckpointReady(); err != nil {
+		return checkpointFailure(err)
+	}
+	if err := m.validateCheckpointDPA(runtime); err != nil {
+		return checkpointFailure(err)
+	}
+	if err := m.pccResponder.CheckpointReady(); err != nil {
 		return checkpointFailure(err)
 	}
 	if err := m.validateCheckpointRDMA(); err != nil {
@@ -58,6 +63,9 @@ func (m *Model) Freeze(ctx context.Context) error {
 	}
 	if err := m.CheckpointReady(); err != nil {
 		return err
+	}
+	if err := m.freezeDPA(ctx); err != nil {
+		return checkpointFailure(err)
 	}
 	m.freezeCheckpointClock(time.Now())
 	m.stopCheckpointTimers()
@@ -120,6 +128,13 @@ func (m *Model) Serialize() (json.RawMessage, error) { return m.serializeCheckpo
 func (m *Model) SerializeConfiguration() (json.RawMessage, error) { return m.serializeCheckpoint(true) }
 
 func (m *Model) serializeCheckpoint(configurationOnly bool) (json.RawMessage, error) {
+	temporary := m.checkpointDPA == nil
+	if temporary {
+		if err := m.freezeDPA(context.Background()); err != nil {
+			return nil, checkpointFailure(err)
+		}
+		defer m.resumeDPA()
+	}
 	if err := m.CheckpointReady(); err != nil {
 		return nil, err
 	}
@@ -218,7 +233,7 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 			}
 		}
 	}
-	if err := restored.CheckpointReady(); err != nil {
+	if err := restored.checkpointReady(m); err != nil {
 		return nil, err
 	}
 
@@ -252,8 +267,25 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 		}
 		f.link = m.multiportForward.link
 	}
+	if err := restored.bindCheckpointDPA(m); err != nil {
+		return nil, checkpointFailure(err)
+	}
+	for i := range restored.sfs {
+		if child := restored.sfs[i].model; child != nil {
+			if err := child.bindCheckpointDPA(child); err != nil {
+				return nil, checkpointFailure(err)
+			}
+		}
+	}
+	// The detached candidate is unpublished, so acquiring its leases cannot wait
+	// for guest work. The commit transfers their ownership to the live models.
+	if err := restored.freezeDPA(context.Background()); err != nil {
+		return nil, checkpointFailure(err)
+	}
 	return func() {
+		m.resumeDPA()
 		applyCheckpointModel(m, restored)
+		m.checkpointDPA = restored.checkpointDPA
 		m.checkpointFrozenAt = time.Time{}
 		m.freezeCheckpointClock(state.CapturedAt)
 		m.portQoS = state.QoS
@@ -309,6 +341,7 @@ func (m *Model) rebindCheckpointChildren() {
 			child.parent, child.sf = m, sf
 			child.connectX9 = m.connectX9
 			child.memory, child.notifier = m.memory, m.notifier
+			child.dpaLibraries = m.dpaLibraries
 			child.SetStatistics(m.statistics)
 			child.CaptureAttachment, child.Trace = m.CaptureAttachment, m.Trace
 			child.ResourceTrace, child.ResourceTraceAll = m.ResourceTrace, m.ResourceTraceAll
@@ -362,6 +395,7 @@ func (m *Model) Resume(ctx context.Context) error {
 		return checkpointFailure(err)
 	}
 	m.resumeCheckpointClock(time.Now())
+	m.resumeDPA()
 	if m.notifier != nil {
 		m.notifier.Notify()
 	}

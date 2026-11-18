@@ -28,6 +28,7 @@ type eventQueue struct {
 }
 
 func (m *Model) resetResources() {
+	m.resumeDPA()
 	m.pendingCommand = nil
 	m.resetMultiportForwarding()
 	if m.multiport != nil {

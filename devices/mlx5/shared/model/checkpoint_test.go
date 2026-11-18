@@ -6,11 +6,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
-	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc"
 	sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"testing"
-	"time"
 )
 
 func TestConnectX9CheckpointContract(t *testing.T) {
@@ -180,15 +178,8 @@ func TestCheckpointUnsupportedExecutionIsExplicit(t *testing.T) {
 		prepare      func(*Model)
 	}{
 		{"preboot", "checkpoint requires Ethernet runtime mode", func(m *Model) { m.preboot.Active = true }},
-		{"rdma DPA", "checkpoint does not support DPA/PCC queue 1", func(m *Model) { m.rdmaQPs[1] = &rdmaQP{dpaOwner: 1} }},
-		{"dpa", "checkpoint does not support allocated DPA or PCC resources", func(m *Model) { m.dpaProcessIDs = map[uint32]dpa.Handle{1: 1} }},
-		{"pcc responder", "checkpoint does not support allocated DPA or PCC resources", func(m *Model) {
-			var err error
-			m.pccResponder, err = pcc.NewResponder(256, time.Second)
-			if err != nil {
-				t.Fatal(err)
-			}
-		}},
+		{"rdma DPA", "local queue 1 has invalid DPA owner", func(m *Model) { m.rdmaQPs[1] = &rdmaQP{dpaOwner: 1} }},
+		{"dpa", "DPA resources lack their process manager", func(m *Model) { m.dpaProcessIDs = map[uint32]dpa.Handle{1: 1} }},
 		{"pending command", "checkpoint requires completed firmware commands", func(m *Model) { m.pendingCommand = &pendingCommand{} }},
 	}
 	for _, tc := range cases {

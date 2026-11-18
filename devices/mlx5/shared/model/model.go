@@ -48,6 +48,7 @@ type multiportPeer struct {
 type Model struct {
 	checkpointVFLink   func(uint16) PacketLink
 	checkpointFrozenAt time.Time
+	checkpointDPA      *dpa.FrozenProcesses
 	multiportForward   *multiportForwarding
 	multiport          *mpesw.Controller
 	multiportPeer

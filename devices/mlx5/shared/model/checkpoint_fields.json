@@ -98,7 +98,16 @@
     "remoteRootOwner",
     "multiportVportLag",
     "multiportForward",
-    "rdmaQPs"
+    "rdmaQPs",
+    "pccResponder",
+    "dpaProcessEvents",
+    "dpaProcesses",
+    "dpaUARs",
+    "dpaOutboxes",
+    "dpaThreads",
+    "dpaWindows",
+    "dpaProcessIDs",
+    "pccConfigs"
   ],
   "managedWireQueue": [
     "frames",
@@ -342,7 +351,8 @@
     "ring",
     "producer",
     "armed",
-    "armConsumer"
+    "armConsumer",
+    "armOutbox"
   ],
   "nicObject": [
     "hairpin",
@@ -454,7 +464,14 @@
     "ring",
     "sendOffset",
     "consumer",
-    "state"
+    "state",
+    "control",
+    "localRQ",
+    "pccTX",
+    "localOutbox",
+    "localCopy",
+    "localSend",
+    "localReceive"
   ],
   "udQP": [
     "owner",
@@ -480,5 +497,86 @@
     "key",
     "remaining",
     "active"
+  ],
+  "dpaProcessEvent": [
+    "process",
+    "queues"
+  ],
+  "dpaThreadResource": [
+    "owner",
+    "process",
+    "state"
+  ],
+  "dpaOutboxResource": [
+    "pccEnabled",
+    "pcc",
+    "owner",
+    "process",
+    "uar"
+  ],
+  "dpaWindowResource": [
+    "owner",
+    "pd",
+    "process"
+  ],
+  "dpaHostWindow": [
+    "model",
+    "owner",
+    "pd"
+  ],
+  "dpaSendOutbox": [
+    "model",
+    "owner",
+    "process",
+    "configuration",
+    "uar",
+    "pending"
+  ],
+  "pccConfigResource": [
+    "binding",
+    "outbox",
+    "owner",
+    "request",
+    "resources",
+    "slots"
+  ],
+  "pccRateBinding": [
+    "dependencies",
+    "tableProvisioned",
+    "priorityEnabled",
+    "processes",
+    "priorities",
+    "closed",
+    "owner",
+    "process",
+    "events",
+    "probes",
+    "probeWire",
+    "tags",
+    "flowTags",
+    "flows",
+    "pacers"
+  ],
+  "pccResources": [
+    "workerOrder",
+    "process",
+    "host",
+    "device",
+    "workers",
+    "queues"
+  ],
+  "pccTXRoute": [
+    "binding",
+    "configuration",
+    "cqn",
+    "qpn",
+    "flowTag",
+    "sequence",
+    "cq",
+    "vhca",
+    "port",
+    "plane",
+    "pending",
+    "backlog"
   ]
 }
