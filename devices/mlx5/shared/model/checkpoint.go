@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
 
 	portqos "github.com/NVIDIA/vmctl/devices/mlx5/shared/qos"
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
@@ -29,11 +30,13 @@ func (m *Model) checkpointReady(runtime *Model) error {
 		return checkpointFailure(fmt.Errorf("checkpoint requires Ethernet runtime mode"))
 	case m.pendingCommand != nil || len(m.pendingPeerCommands) != 0 || m.rootReplacement != nil:
 		return checkpointFailure(fmt.Errorf("checkpoint requires completed firmware commands"))
-	case m.multiportState.Active() || m.remoteRoot != 0 || m.multiportForward != nil && m.multiportForward.enabled:
-		return checkpointFailure(fmt.Errorf("checkpoint does not support active multiport configurations"))
+	case m == runtime && m.multiportForward != nil && m.multiportForward.enabled && !runtime.multiportForwardingActive():
+		return checkpointFailure(fmt.Errorf("checkpoint requires connected multiport siblings"))
 	}
-	if err := m.multiport.CheckpointReady(); err != nil {
-		return checkpointFailure(err)
+	if m == runtime {
+		if err := m.checkpointMultiportReady(); err != nil {
+			return checkpointFailure(err)
+		}
 	}
 	if err := m.validateCheckpointDPA(runtime); err != nil {
 		return checkpointFailure(err)
@@ -92,6 +95,9 @@ func (m *Model) stopCheckpointTimers() {
 }
 
 type modelCheckpoint struct {
+	Controller                       *mpesw.ControllerCheckpoint
+	NativeActive                     bool
+	NativePeers                      []nativePeerCheckpoint
 	CapturedAt                       time.Time
 	Version                          int
 	Graph                            checkpointGraph
@@ -147,7 +153,11 @@ func (m *Model) serializeCheckpoint(configurationOnly bool) (json.RawMessage, er
 	if err != nil {
 		return nil, checkpointFailure(err)
 	}
-	state := modelCheckpoint{Version: 1, CapturedAt: capturedAt, Graph: checkpointGraph{Root: root, Nodes: g.nodes}, FirmwareStatus: m.firmwareStatus.Load(), Firmware: saveFirmwareIdentity(m.firmware.Load()), Burned: saveFirmwareIdentity(m.burnedFirmware.Load()), QoS: m.portQoS}
+	state := modelCheckpoint{Version: 2, NativeActive: m.multiportState.Active(), NativePeers: m.nativePeerCheckpoint(), CapturedAt: capturedAt, Graph: checkpointGraph{Root: root, Nodes: g.nodes}, FirmwareStatus: m.firmwareStatus.Load(), Firmware: saveFirmwareIdentity(m.firmware.Load()), Burned: saveFirmwareIdentity(m.burnedFirmware.Load()), QoS: m.portQoS}
+	if m.multiport != nil {
+		v := m.multiport.Snapshot()
+		state.Controller = &v
+	}
 	if m.multiportForward != nil {
 		state.ForwardConfigured = true
 		state.ForwardGeneration, state.ForwardSerial = m.multiportForward.generation, m.multiportForward.serial
@@ -181,6 +191,9 @@ func (m *Model) Deserialize(data json.RawMessage) error {
 // PrepareRestore validates a detached graph before a composite checkpoint
 // publishes any component. The returned commit cannot fail or perform I/O.
 func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
+	if err := m.multiport.CheckpointReady(); err != nil {
+		return nil, checkpointFailure(err)
+	}
 	if err := m.CheckpointReady(); err != nil {
 		return nil, err
 	}
@@ -188,14 +201,14 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 	if err := decodeCheckpointJSON(data, &state); err != nil {
 		return nil, checkpointFailure(err)
 	}
-	if state.ForwardConfigured != (m.multiportForward != nil) {
+	if state.ForwardConfigured != (m.multiportForward != nil) || (state.Controller != nil) != (m.multiport != nil) || state.Controller != nil && (state.Controller.Native && !state.Controller.Active || state.Controller.Vport && !state.Controller.Active) {
 		return nil, checkpointFailure(fmt.Errorf("checkpoint multiport configuration differs"))
 	}
 	if state.FirmwareStatus&1 != 0 {
 		return nil, checkpointFailure(fmt.Errorf("checkpoint requires a completed firmware reset"))
 	}
 	snapshot := state.Graph
-	if state.Version != 1 || state.CapturedAt.IsZero() || snapshot.Root < 1 || snapshot.Root > len(snapshot.Nodes) || len(snapshot.Nodes) > checkpointGraphNodeLimit || snapshot.Nodes[snapshot.Root-1].Kind != "Model" {
+	if state.Version != 2 || state.CapturedAt.IsZero() || snapshot.Root < 1 || snapshot.Root > len(snapshot.Nodes) || len(snapshot.Nodes) > checkpointGraphNodeLimit || snapshot.Nodes[snapshot.Root-1].Kind != "Model" {
 		return nil, checkpointFailure(fmt.Errorf("invalid checkpoint version or root model"))
 	}
 	// References to the root retain the existing DMA domain. No selected live
@@ -237,6 +250,10 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 		return nil, err
 	}
 
+	commitNativePeers, err := m.prepareNativePeers(restored, state.NativeActive, state.NativePeers)
+	if err != nil {
+		return nil, checkpointFailure(err)
+	}
 	// Reconstruct allocator and reverse indexes before publication. Graph model
 	// references may point to the live root, so index only the detached candidate.
 	if err := restored.rebuildCheckpointIndexes(); err != nil {
@@ -288,6 +305,10 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 		m.checkpointDPA = restored.checkpointDPA
 		m.checkpointFrozenAt = time.Time{}
 		m.freezeCheckpointClock(state.CapturedAt)
+		if state.Controller != nil {
+			m.multiport.RestoreCheckpoint(*state.Controller)
+		}
+		commitNativePeers()
 		m.portQoS = state.QoS
 		if m.multiportForward != nil {
 			m.multiportForward.generation, m.multiportForward.serial = state.ForwardGeneration, state.ForwardSerial

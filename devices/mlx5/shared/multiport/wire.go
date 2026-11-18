@@ -23,6 +23,7 @@ const wireMagic = "VMESW001"
 // Both incarnation nonces are checked so reset cannot replay queued traffic.
 // All methods and the delivery callback run on the owning frontend event loop.
 type Wire struct {
+	restoreCheckpoint                   *Checkpoint
 	packetBuffer                        []byte
 	rootPending                         *RootOperation
 	rootSequence, rootAck, rootReceived uint64
@@ -49,6 +50,7 @@ func NewWire(deliver func([]byte)) (*Wire, error) {
 }
 
 func (w *Wire) Reset() {
+	w.restoreCheckpoint = nil
 	w.resetRoots()
 	w.local++
 	if w.local == 0 {
@@ -59,6 +61,19 @@ func (w *Wire) Reset() {
 }
 
 func (w *Wire) Connect(peer string) {
+	if s := w.restoreCheckpoint; s != nil {
+		if peer == "" || peer == s.Peer {
+			if peer != w.peer {
+				w.local++
+				if w.local == 0 {
+					w.local++
+				}
+				w.remote, w.ready, w.hello, w.ack = 0, false, true, false
+			}
+			w.peer = peer
+			return
+		}
+	}
 	if peer != w.peer {
 		w.peer = peer
 		w.Reset()
@@ -83,7 +98,7 @@ func (w *Wire) packet(kind byte, frame []byte) []byte {
 	copy(w.buffer, wireMagic)
 	w.buffer[8] = kind
 	binary.BigEndian.PutUint64(w.buffer[16:], w.local)
-	if kind != 1 {
+	if kind != 1 && kind != 7 {
 		binary.BigEndian.PutUint64(w.buffer[24:], w.remote)
 	}
 	copy(w.buffer[wireHeader:], frame)
@@ -98,7 +113,16 @@ func (w *Wire) Poll(send func(string, []byte) device.SendResult) {
 		return
 	}
 	if w.hello {
-		if send(w.peer, w.packet(1, nil)) != device.SendQueued {
+		var hello []byte
+		if s := w.restoreCheckpoint; s != nil {
+			var evidence [16]byte
+			binary.BigEndian.PutUint64(evidence[:], s.Local)
+			binary.BigEndian.PutUint64(evidence[8:], s.Remote)
+			hello = w.packet(7, evidence[:])
+		} else {
+			hello = w.packet(1, nil)
+		}
+		if send(w.peer, hello) != device.SendQueued {
 			return
 		}
 		w.hello = false
@@ -132,9 +156,18 @@ func (w *Wire) Receive(from string, p []byte) bool {
 		return true
 	}
 	switch p[8] {
+	case 7:
+		if local == 0 {
+			w.receiveCheckpoint(from, p)
+		}
 	case 1:
 		if len(p) != wireHeader || local != 0 {
 			return true
+		}
+		// A peer that has completed its half of the checkpoint handshake may
+		// retransmit an ordinary hello with the already-proven fresh nonce.
+		if w.restoreCheckpoint != nil && remote != w.remote {
+			return true // Only the captured-pair proof can introduce a fresh peer.
 		}
 		if remote != w.remote {
 			w.resetRoots()
@@ -145,6 +178,8 @@ func (w *Wire) Receive(from string, p []byte) bool {
 	case 2:
 		if len(p) == wireHeader && local == w.local && remote == w.remote {
 			w.ready = true
+			w.hello = false
+			w.restoreCheckpoint = nil
 		}
 	case 5, 6:
 		if w.Epoch() != 0 && local == w.local && remote == w.remote {

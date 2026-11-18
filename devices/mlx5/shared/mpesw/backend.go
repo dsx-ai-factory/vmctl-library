@@ -15,8 +15,13 @@ type ModeBackend struct {
 	enabled, native bool
 }
 
-func NewModeBackend(mode *Mode) *ModeBackend     { return &ModeBackend{mode: mode} }
-func (b *ModeBackend) Ready() bool               { return b.mode != nil && b.mode.peer.Enabled() }
+func NewModeBackend(mode *Mode) *ModeBackend { return &ModeBackend{mode: mode} }
+
+// Retain guest command state while the captured sibling proves its new
+// transport session. Peer.Send still gates all packets until that completes.
+func (b *ModeBackend) Ready() bool {
+	return b.mode != nil && (b.mode.peer.Enabled() || b.mode.peer.restoreCheckpoint != nil && b.mode.peer.restoreCheckpoint.Enabled && b.mode.peer.restoreCheckpoint.RemoteEnabled)
+}
 func (b *ModeBackend) Activate(native bool) byte { return b.transition(true, native) }
 func (b *ModeBackend) Deactivate() byte          { return b.transition(false, false) }
 func (b *ModeBackend) transition(enabled, native bool) byte {

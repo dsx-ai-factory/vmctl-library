@@ -162,3 +162,6 @@ func zero(b []byte) bool {
 	}
 	return true
 }
+
+// CheckpointActive reports whether saved LAG execution needs a state codec.
+func (c *Controller) CheckpointActive() bool { return c.active || c.vportActive }

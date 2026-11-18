@@ -189,11 +189,13 @@ dependencies.
 
 BF4/CX9 native ports register the shared checkpoint adapter. PFs and BF4 VFs
 use configuration-only serialization, including allocated DPA/PCC resources.
-Active multiport/shared-FDB configurations, preboot, and unfinished firmware operations
-are rejected explicitly.
+Active BF4/CX9 multiport and shared-FDB configurations retain their logical
+forwarding relationships. Preboot, unfinished firmware operations, incomplete
+mode/root transitions, and pending reconnects are rejected explicitly.
 
-Model format version 1 belongs to this focused implementation; it does not
-accept the unpublished broad-draft checkpoint formats. A model graph is bounded
+Model and function-peer format version 2 belongs to this focused implementation;
+it does not accept version 1 from the unpublished foundation or the broad-draft
+checkpoint formats. A model graph is bounded
 to 1,048,576 nodes and 256 MiB of JSON, sufficient for the advertised 524,288
 counter allocation. Both capture and restore enforce these bounds. DPA memory
 uses base64 in JSON; the aggregate snapshot limit can therefore be reached before
@@ -224,7 +226,9 @@ capabilities. They preserve saved link-rate programming and policy. Function
 peers retain VF inventory during reconnection, but fresh nonces and generations
 are required before traffic is admitted. Buffered network packets and old
 transport sessions are not replayed. Inactive sibling wiring is checked for
-compatibility; active multiport state is not silently discarded.
+compatibility. Active multiport restore validates the captured sibling pair,
+retains root and target leases, and completes a handshake with fresh transport
+nonces before forwarding. Old transport packets remain invalid.
 
 The composite JSON uses version 1. Payloads at least 1 MiB are wrapped in a
 version-2 gzip envelope, bounded to 64 MiB on the wire and 256 MiB expanded.

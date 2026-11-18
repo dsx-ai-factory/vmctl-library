@@ -1,11 +1,11 @@
 {
   "Model": {
     "checkpointVFLink": "Bound to the new process or configured by the pinned attachment setup",
-    "multiport": "Configured runtime backend is retained; active LAG state is rejected until the multiport checkpoint slice.",
-    "multiportPeer": "Live transport bindings are retained; active multiport state is rejected until coordinated reconnect support.",
-    "multiportOthers": "Live transport bindings are retained; active multiport state is rejected until coordinated reconnect support.",
+    "multiport": "Guest command state is saved in Controller; the configured runtime backend is retained.",
+    "multiportPeer": "Fresh transport bindings are retained; logical root leases and epochs are saved in the NativePeers envelope",
+    "multiportOthers": "Fresh transport bindings are retained; logical root leases and epochs are saved in the NativePeers envelope",
     "remoteRootPending": "Execution state is rejected by CheckpointReady until its codec exists",
-    "multiportState": "Live transport bindings are retained; active multiport state is rejected until coordinated reconnect support.",
+    "multiportState": "Saved explicitly in the NativeActive checkpoint envelope",
     "multiportFDB": "Bound to the new process or configured by the pinned attachment setup",
     "wireAttached": "Bound to the new process or configured by the pinned attachment setup",
     "wireSchedule": "Serialized callback scratch, diagnostics, timers or expendable transport timing",
