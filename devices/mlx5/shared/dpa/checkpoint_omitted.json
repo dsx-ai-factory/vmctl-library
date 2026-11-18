@@ -1,0 +1,34 @@
+{
+  "Processes": {
+    "checkpointUnbound": "Runtime guard: restored execution stays blocked until callbacks are rebound",
+    "mu": "Fresh process-local lock; execution is quiescent during graph encoding"
+  },
+  "process": {},
+  "pccTable": {},
+  "pccPriorityQueues": {},
+  "outboxConfiguration": {},
+  "configuredBackend": {},
+  "outboxSelection": {},
+  "threadAllocation": {},
+  "Space": {
+    "mu": "Fresh process-local lock; execution is quiescent during graph encoding"
+  },
+  "region": {},
+  "uarBinding": {},
+  "windowBinding": {},
+  "windowSelection": {},
+  "heapBinding": {},
+  "memoryObject": {},
+  "Thread": {},
+  "ControlChannel": {},
+  "PCCEvents": {},
+  "PCCProbes": {},
+  "PCCProbeID": {},
+  "pccProbe": {},
+  "PCCProbeResult": {},
+  "PCCFlowTags": {},
+  "PCCSlots": {},
+  "PCCSlot": {},
+  "PCCCreate": {},
+  "PCCEvent": {}
+}

@@ -6,6 +6,7 @@ import subprocess
 base=pathlib.Path(__file__).resolve().parents[2]
 T=json.loads(subprocess.check_output(['go','run',str(pathlib.Path(__file__).with_name('types.go')),str(base)]))
 selection=json.loads((base/'checkpoint_fields.json').read_text())
+foreign=json.loads(pathlib.Path(__file__).with_name('foreign_types.json').read_text())
 used=set();serial=0
 external={'rc.AdaptiveRetry':('rc.RetryCheckpoint','rc.RestoreRetry'),'rc.TransmitWindow':('rc.TransmitCheckpoint','rc.RestoreTransmit'),'rc.Window[roce.Packet]':('rc.WindowCheckpoint[roce.Packet]','rc.RestoreWindow[roce.Packet]'),'*rc.Pacer':('*rc.PacerCheckpoint','rc.RestorePacer')}
 
@@ -27,6 +28,11 @@ def fields(n):
  indexed={f['name']:f for f in T[n]['fields']}
  return [indexed[name] for name in selection[n]]
 def dt(t):
+ if t=='*pcc.Responder':return '*pcc.ResponderCheckpoint'
+ if t=='*rc.Pacer':return 'int'
+ if t in foreign:return foreign[t]['dto']
+ if t.startswith('*') and t[1:] in foreign:return 'int'
+ if t=='dpa.Handle':return t
  if t in external:return external[t][0]
  p=split(t);kind=p[0]
  if kind=='ptr':
@@ -47,13 +53,17 @@ def visit(n):
  used.add(n)
  for f in fields(n):dt(f['type'])
 visit('Model')
+visit('dpaHostWindow')
 print('types',len(used), sorted(used))
 # Every conversion is a fallible expression. Pointer nodes use a typed identity
 # table to preserve sharing and cycles; only the explicit fields enter JSON.
 def convert(t,x,decode=False):
  global serial
+ if t=='*pcc.Responder':return 'pcc.RestoreResponder('+x+')' if decode else 'checkpointResponder(g,'+x+')'
  if t=='rc.Window[roce.Packet]' and not decode:return 'func()(rc.WindowCheckpoint[roce.Packet],error){s:='+x+'.Checkpoint();if g.configurationOnly{s.Pending=nil};return s,nil}()'
- if t=='*rc.Pacer' and not decode:return 'func()(*rc.PacerCheckpoint,error){s:='+x+'.Checkpoint(g.now);if g.configurationOnly && s!=nil{s.Next=time.Time{}};return s,nil}()'
+ if t=='*rc.Pacer':return ('loadCheckpointPacer' if decode else 'saveCheckpointPacer')+'(g,'+x+')'
+ if t in foreign:return foreign[t]['decode' if decode else 'encode']+'(g,'+x+')'
+ if t.startswith('*') and t[1:] in foreign:return foreign[t[1:]]['load' if decode else 'save']+'(g,'+x+')'
  if t in external:
   return external[t][1]+'('+x+')' if decode else 'func() ('+external[t][0]+',error){return '+x+'.Checkpoint('+('g.now' if t in ('rc.AdaptiveRetry','*rc.Pacer') else '')+'),nil}()'
  p=split(t);k=p[0];dest=t if decode else dt(t);src=dt(t) if decode else t
@@ -75,10 +85,10 @@ def convert(t,x,decode=False):
    body+=f'{r}:=make({dest},0,len({v}));for key,value:=range {v}{{ k,err:={convert(key,"key")};if err!=nil{{return nil,err}};val,err:={convert(val,"value")};if err!=nil{{return nil,err}};{r}=append({r},struct{{Key {dt(key)};Value {dt(val)}}}{{k,val}}) }};return {r},nil'
  return f'func({v} {src}) ({dest},error){{{body}}}({x})'
 
-out=['// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n// SPDX-License-Identifier: MIT\n\n// Code generated from the reviewed checkpoint field selection; DO NOT EDIT.\npackage model\nimport("github.com/NVIDIA/vmctl/devices/mlx5/shared/rc";"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce";"encoding/json";"fmt";"time"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"; sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol")\n', '''
+out=['// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n// SPDX-License-Identifier: MIT\n\n// Code generated from the reviewed checkpoint field selection; DO NOT EDIT.\npackage model\nimport("github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa";"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc";"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue";"github.com/NVIDIA/vmctl/devices/mlx5/shared/rc";"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce";"encoding/json";"fmt";"time"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"; sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol")\n', '''
 type checkpointNode struct { Kind string; Data json.RawMessage }
 type checkpointGraph struct { Root int; Nodes []checkpointNode }
-type checkpointEncoder struct { nodes []checkpointNode; ids map[any]int; now time.Time; configurationOnly bool }
+type checkpointEncoder struct { nodes []checkpointNode; ids map[any]int; now time.Time; configurationOnly bool; bytes int }
 type checkpointDecoder struct { nodes []checkpointNode; values map[int]any }
 ''']
 for n in sorted(used):
@@ -87,21 +97,20 @@ for n in sorted(used):
   fn='decode' if decode else 'encode';src='checkpoint'+n if decode else ('*'+n if n in ('meterObject','Model') else n);dst=('*'+n if n in ('meterObject','Model') else n) if decode else 'checkpoint'+n;ctx='checkpointDecoder' if decode else 'checkpointEncoder'
   initial=f'r:=new({n})' if decode and n in ('meterObject','Model') else f'var r {dst}'
   out.append(f'func {fn}{n}(g *{ctx},v {src}) ({dst},error) {{ {initial}; var err error;')
-  if not decode and n in ('nicObject','rdmaSend','rdmaQP'):
+  if not decode and n in ('nicObject','rdmaSend','rdmaQP','pccTXRoute'):
    out.append('if g.configurationOnly {v=configuration'+n+'(v)}')
   for f in fields(n):
    name=f['name'];exported=name[0].upper()+name[1:];rhs='v.'+(exported if decode else name);lhs='r.'+(name if decode else exported)
    if n=='Model' and name=='managedWireQueue' and not decode:rhs='configurationWireQueue(g,'+rhs+')'
-   if n=='rdmaQP' and name=='last' and not decode:rhs='checkpointTimestamp('+rhs+',g.now)'
+   if (n=='rdmaQP' and name=='last' or n=='Model' and name=='started') and not decode:rhs='checkpointTimestamp('+rhs+',g.now)'
    out.append(f'{lhs},err={convert(f["type"],rhs,decode)};if err!=nil{{return r,err}}')
   out.append('return r,nil }')
  encarg='v' if n in ('meterObject','Model') else '*v'
  assign=';'.join('v.'+f['name']+'=value.'+f['name'] for f in fields(n)) if n in ('meterObject','Model') else '*v=value'
  out.append(f'''func save{n}(g *checkpointEncoder,v *{n})(int,error){{
  if v==nil{{return 0,nil}};if id,ok:=g.ids[v];ok{{return id,nil}}
- if len(g.nodes)>=checkpointGraphNodeLimit{{return 0,fmt.Errorf("checkpoint graph exceeds %d nodes",checkpointGraphNodeLimit)}}
- id:=len(g.nodes)+1;g.ids[v]=id;g.nodes=append(g.nodes,checkpointNode{{Kind:"{n}"}})
- data,err:=encode{n}(g,{encarg});if err!=nil{{return 0,err}};encoded,err:=json.Marshal(data);if err!=nil{{return 0,err}};g.nodes[id-1].Data=encoded;return id,nil
+ if len(g.nodes)>=checkpointGraphNodeLimit{{return 0,fmt.Errorf("checkpoint graph exceeds %d nodes",checkpointGraphNodeLimit)}};id:=len(g.nodes)+1;g.ids[v]=id;g.nodes=append(g.nodes,checkpointNode{{Kind:"{n}"}})
+ data,err:=encode{n}(g,{encarg});if err!=nil{{return 0,err}};encoded,err:=json.Marshal(data);if err!=nil{{return 0,err}};if err:=g.recordNode(id,encoded);err!=nil{{return 0,err}};return id,nil
 }}
 func load{n}(g *checkpointDecoder,id int)(*{n},error){{
  if id==0{{return nil,nil}};if id<1||id>len(g.nodes)||g.nodes[id-1].Kind!="{n}"{{return nil,fmt.Errorf("invalid {n} checkpoint reference %d",id)}}
@@ -112,7 +121,6 @@ func load{n}(g *checkpointDecoder,id int)(*{n},error){{
 ''')
 out.append('func applyCheckpointModel(dst,src *Model) {\n'+''.join('dst.'+n+'=src.'+n+'\n' for n in selection['Model'])+'}\n')
 path=base/'checkpoint_codec.go';path.write_text('\n'.join(out))
-# A second pass normalizes nested generated function literals after line splitting.
 subprocess.run(['gofmt','-w',str(path)],check=True)
 subprocess.run(['gofmt','-w',str(path)],check=True)
 # Fail regeneration when a model field has no reviewed persistence decision.

@@ -3,6 +3,7 @@
 package model
 
 import (
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc"
 	"time"
 )
 
@@ -41,9 +42,20 @@ func configurationrdmaQP(v rdmaQP) rdmaQP {
 	v.retries = 0
 	return v
 }
+func configurationpccTXRoute(v pccTXRoute) pccTXRoute { v.pending = nil; return v }
 func configurationWireQueue(g *checkpointEncoder, v *managedWireQueue) *managedWireQueue {
 	if g.configurationOnly {
 		return nil
 	}
 	return v
+}
+func checkpointResponder(g *checkpointEncoder, v *pcc.Responder) (*pcc.ResponderCheckpoint, error) {
+	s, err := v.Checkpoint(g.now)
+	if err != nil {
+		return nil, err
+	}
+	if g.configurationOnly && s != nil {
+		s.Queue = nil
+	}
+	return s, nil
 }

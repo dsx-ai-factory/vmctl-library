@@ -1,0 +1,215 @@
+{
+  "Processes": [
+    "entries",
+    "next",
+    "nextUARBinding",
+    "nextWindowBinding",
+    "nextOutboxBinding",
+    "nextMemoryObject",
+    "nextDUMEM",
+    "memoryObjects",
+    "maxProcesses",
+    "maxRegions",
+    "bytesPerProcess"
+  ],
+  "process": [
+    "pccTable",
+    "timeSource",
+    "codeBase",
+    "hasImage",
+    "uars",
+    "outboxes",
+    "defaultOutbox",
+    "threads",
+    "owner",
+    "memory",
+    "entry",
+    "extensions",
+    "windows",
+    "defaultWindow",
+    "exited",
+    "status",
+    "heap"
+  ],
+  "pccTable": [
+    "priority",
+    "capacity",
+    "base",
+    "hint",
+    "hints"
+  ],
+  "pccPriorityQueues": [
+    "meta",
+    "sq",
+    "cq",
+    "next",
+    "apply"
+  ],
+  "outboxConfiguration": [
+    "uar",
+    "generation",
+    "backends"
+  ],
+  "configuredBackend": [
+    "backend",
+    "extensionGeneration"
+  ],
+  "outboxSelection": [
+    "id",
+    "generation",
+    "selected"
+  ],
+  "threadAllocation": [
+    "base",
+    "context",
+    "closed",
+    "affinityType",
+    "executionUnit"
+  ],
+  "Space": [
+    "regions",
+    "limit",
+    "used",
+    "maxRegions",
+    "closed"
+  ],
+  "region": [
+    "base",
+    "data",
+    "permission"
+  ],
+  "uarBinding": [
+    "token",
+    "generation",
+    "backend"
+  ],
+  "windowBinding": [
+    "backend",
+    "generation"
+  ],
+  "windowSelection": [
+    "id",
+    "generation",
+    "key",
+    "selected",
+    "keyed"
+  ],
+  "heapBinding": [
+    "wireID",
+    "dumemID",
+    "base",
+    "size",
+    "pageShift"
+  ],
+  "memoryObject": [
+    "owner",
+    "process",
+    "address",
+    "size"
+  ],
+  "Thread": [
+    "outbox",
+    "allocation",
+    "windows",
+    "X",
+    "PC",
+    "Retired",
+    "SelectedUAR",
+    "HasSelectedUAR",
+    "selectedProcess",
+    "selectedMemory",
+    "selectedBinding",
+    "executionMemory",
+    "executionProcess",
+    "startX",
+    "startPC",
+    "stopped",
+    "stopReason",
+    "started",
+    "pendingWake",
+    "fault"
+  ],
+  "ControlChannel": [
+    "next",
+    "request",
+    "reply",
+    "outbound",
+    "pending",
+    "token",
+    "port",
+    "command"
+  ],
+  "PCCEvents": [
+    "nextToken",
+    "owner",
+    "process",
+    "limit",
+    "pending",
+    "closed"
+  ],
+  "PCCProbes": [
+    "owner",
+    "process",
+    "next",
+    "limit",
+    "timeout",
+    "closed",
+    "pending",
+    "flows"
+  ],
+  "PCCProbeID": [
+    "Owner",
+    "Process",
+    "Sequence"
+  ],
+  "pccProbe": [
+    "flow",
+    "queued",
+    "sent",
+    "sentTimestamp",
+    "result"
+  ],
+  "PCCProbeResult": [
+    "Flow",
+    "Sent",
+    "RemoteReceived",
+    "RemoteSent",
+    "Received"
+  ],
+  "PCCFlowTags": [
+    "generations",
+    "live"
+  ],
+  "PCCSlots": [
+    "slots"
+  ],
+  "PCCSlot": [
+    "Present",
+    "Mode",
+    "Configuration"
+  ],
+  "PCCCreate": [
+    "Owner",
+    "CommandQP",
+    "Control",
+    "Slot",
+    "Mode",
+    "ProbeConfiguration",
+    "CQs",
+    "Capacity"
+  ],
+  "PCCEvent": [
+    "QPN",
+    "FlowTag",
+    "Sequence",
+    "Timestamp",
+    "VHCA",
+    "Type",
+    "Subtype",
+    "Port",
+    "Plane",
+    "Flags",
+    "HopLimit",
+    "Specific"
+  ]
+}

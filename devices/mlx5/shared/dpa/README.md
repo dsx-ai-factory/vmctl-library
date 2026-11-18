@@ -176,3 +176,25 @@ Spark4 probe passed 196 DMS operations across both ports of CX9 and BF4, with
 the public startup's first-error completion mode without generating a success
 CQE; the captured descriptor is covered by a completion-order regression test.
 These remain configuration checks, not a full physical Weave result.
+
+## Checkpoint lifecycle
+
+`Processes.Freeze(ctx)` waits for admitted operations, including the current
+bounded execution slice, and returns a lease. Ordinary process operations wait
+until `lease.Resume()`. Resume is idempotent; duplicate freeze attempts return an
+error. Cancellation is checked before and after draining admitted operations.
+Release the lease before teardown or normal process reads and writes.
+
+The adapter must also gate callbacks and direct changes to exported thread state,
+and retain all process leases through the complete shared graph traversal.
+Checkpoint validation remains available during the pause. The generated process
+encoder requires an active lease. It preserves memory permissions, guest-uploaded
+instructions, registers, execution position, resource identities and graph aliases.
+Host function pointers and implementation files are never serialized.
+
+Decoded managers cannot execute until `BindCheckpointRuntime` supplies fresh
+clock and priority callbacks on the detached graph. The model validates ownership
+and binds queue/DMA capabilities before publishing the graph, retains a new pause
+through restore, and releases it on resume or cleanup. BF4 and CX9 both use this
+shared path. Configuration-only snapshots discard buffered network traffic while
+retaining DPA/PCC programming and completion ownership.

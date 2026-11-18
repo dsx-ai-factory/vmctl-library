@@ -4,6 +4,7 @@ package model
 
 import (
 	"fmt"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/rc"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce"
 	"time"
@@ -14,8 +15,8 @@ func (m *Model) checkpointRDMAReady() error {
 		if q == nil {
 			return fmt.Errorf("nil RDMA queue %d", id)
 		}
-		if q.control != nil || q.localRQ != nil || q.pccTX != nil || q.localOutbox != nil || q.localCopy != nil || q.localSend != nil || q.localReceive != nil || q.dpaOwner != 0 || q.hostEndpoint || q.hostRingUMEM != 0 || q.hostDoorbellUMEM != 0 || q.dpaDUMEM != 0 || q.dpaUAR != 0 || q.dpaSendCQ != 0 || q.dpaReceiveCQ != 0 || q.dpaDoorbell != 0 || q.localPeer != 0 {
-			return fmt.Errorf("checkpoint does not support DPA/PCC queue %d", id)
+		if err := m.validateCheckpointLocalQP(id, q); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -106,6 +107,17 @@ func (m *Model) resumeCheckpointClock(now time.Time) {
 			q.adaptive.Rebase(m.checkpointFrozenAt, now)
 			q.pacer.Rebase(m.checkpointFrozenAt, now)
 		}
+		if !m.started.IsZero() {
+			m.started = now.Add(m.started.Sub(m.checkpointFrozenAt))
+		}
+		seenProbes := map[*dpa.PCCProbes]bool{}
+		for _, outbox := range m.dpaOutboxes {
+			if b := outbox.pcc; b != nil && b.probes != nil && !seenProbes[b.probes] {
+				b.probes.RebaseCheckpointClock(m.checkpointFrozenAt, now)
+				seenProbes[b.probes] = true
+			}
+		}
+		m.pccResponder.RebaseCheckpointClock(m.checkpointFrozenAt, now)
 		m.checkpointFrozenAt = time.Time{}
 	}
 	for i := range m.sfs {

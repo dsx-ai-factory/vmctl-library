@@ -22,14 +22,7 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 		return err
 	}
 	if q.localCopy == nil {
-		q.localCopy = &queue.CopyQueue{QPN: id, PD: uint32(qpGet(q.context[:], 0x28, 24)), Ring: ring,
-			Copy: func(sk uint32, sa uint64, dk uint32, da uint64, n uint32) error {
-				return m.copyOwnedKeys(q.dpaOwner, uint32(qpGet(q.context[:], 0x28, 24)), sk, sa, dk, da, n)
-			},
-			Complete: func(counter uint16, opcode byte) error {
-				return m.completeLocalQP(q.dpaSendCQ, id, counter, 0, opcode, false)
-			},
-		}
+		q.localCopy = m.newHostCopyQueue(id, q, ring)
 	}
 	return q.localCopy.Submit(m.memory, uint16(binary.BigEndian.Uint32(producer[:])))
 }
@@ -71,4 +64,15 @@ func (m *Model) copyOwnedKeys(owner uint16, pd, sk uint32, sa uint64, dk uint32,
 		return dpa.ErrPermission
 	}
 	return nil
+}
+
+func (m *Model) newHostCopyQueue(id uint32, q *rdmaQP, ring dmaRing) *queue.CopyQueue {
+	return &queue.CopyQueue{QPN: id, PD: uint32(qpGet(q.context[:], 0x28, 24)), Ring: ring,
+		Copy: func(sk uint32, sa uint64, dk uint32, da uint64, n uint32) error {
+			return m.copyOwnedKeys(q.dpaOwner, uint32(qpGet(q.context[:], 0x28, 24)), sk, sa, dk, da, n)
+		},
+		Complete: func(counter uint16, opcode byte) error {
+			return m.completeLocalQP(q.dpaSendCQ, id, counter, 0, opcode, false)
+		},
+	}
 }

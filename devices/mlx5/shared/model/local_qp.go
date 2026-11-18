@@ -57,15 +57,7 @@ func (m *Model) submitLocalSend(owner uint16, id uint32, producer uint16) error 
 		return queue.ErrReceive
 	}
 	if qp.localSend == nil {
-		qp.localSend = &queue.SendQueue{QPN: id, PD: uint32(qpGet(qp.context[:], 0x28, 24)), Ring: qp.ring,
-			ReadKey: func(_ dma.Memory, key, pd uint32, address uint64, dst []byte) error {
-				return m.transferDeviceKey(owner, key, pd, address, dst, false)
-			},
-			Deliver: func(payload []byte) error { return m.deliverLocalReceive(owner, peerID, id, payload) },
-			Complete: func(counter uint16, opcode byte) error {
-				return m.completeLocalQP(qp.dpaSendCQ, id, counter, 0, opcode, false)
-			},
-		}
+		qp.localSend = m.newDeviceSendQueue(owner, id, qp, peerID)
 	}
 	return qp.localSend.Submit(dpaQueueMemory{m.dpaProcesses, owner, qp.dpaDUMEM}, id, producer)
 }
@@ -99,27 +91,7 @@ func (m *Model) deliverLocalReceive(owner uint16, id, sender uint32, payload []b
 		return err
 	}
 	if qp.localReceive == nil {
-		qp.localReceive = &queue.ReceiveQueue{PD: uint32(qpGet(qp.context[:], 0x28, 24)),
-			CheckKey: func(key, pd uint32, address, length uint64) error {
-				if !m.receiveKeyRange(owner, key, pd, address, length) {
-					return dpa.ErrPermission
-				}
-				return nil
-			},
-			WriteKey: func(key, pd uint32, address uint64, data []byte) error {
-				ok, err := m.receiveKeyWrite(owner, key, pd, address, data)
-				if err != nil {
-					return err
-				}
-				if !ok {
-					return dpa.ErrPermission
-				}
-				return nil
-			},
-			Complete: func(counter uint16, length uint32) error {
-				return m.completeLocalQP(qp.dpaReceiveCQ, id, counter, length, 0, true)
-			},
-		}
+		qp.localReceive = m.newHostReceiveQueue(owner, id, qp)
 	}
 	qp.localReceive.Ring = ring
 	return qp.localReceive.Deliver(m.memory, uint16(binary.BigEndian.Uint32(producer[:])), payload)
@@ -170,24 +142,64 @@ func (m *Model) deliverDeviceReceive(owner uint16, id, sender uint32, payload []
 		return err
 	}
 	if q.localReceive == nil {
-		q.localReceive = &queue.ReceiveQueue{PD: uint32(qpGet(q.context[:], 0x28, 24)), Ring: *q.localRQ,
-			CheckKey: func(key, pd uint32, address, length uint64) error {
-				mid, _, err := m.deviceKeyRange(owner, key, pd, address, length, true)
-				if err != nil {
-					return err
-				}
-				if mid != q.dpaDUMEM {
-					return dpa.ErrPermission
-				}
-				return nil
-			},
-			WriteKey: func(key, pd uint32, address uint64, data []byte) error {
-				return m.transferDeviceKey(owner, key, pd, address, data, true)
-			},
-			Complete: func(counter uint16, length uint32) error {
-				return m.completeLocalQP(q.dpaReceiveCQ, id, counter, length, 0, true)
-			},
-		}
+		q.localReceive = m.newDeviceReceiveQueue(owner, id, q)
 	}
 	return q.localReceive.Deliver(memory, uint16(binary.BigEndian.Uint32(producer[:])), payload)
+}
+
+func (m *Model) newDeviceSendQueue(owner uint16, id uint32, qp *rdmaQP, peerID uint32) *queue.SendQueue {
+	return &queue.SendQueue{QPN: id, PD: uint32(qpGet(qp.context[:], 0x28, 24)), Ring: qp.ring,
+		ReadKey: func(_ dma.Memory, key, pd uint32, address uint64, dst []byte) error {
+			return m.transferDeviceKey(owner, key, pd, address, dst, false)
+		},
+		Deliver: func(payload []byte) error { return m.deliverLocalReceive(owner, peerID, id, payload) },
+		Complete: func(counter uint16, opcode byte) error {
+			return m.completeLocalQP(qp.dpaSendCQ, id, counter, 0, opcode, false)
+		},
+	}
+}
+
+func (m *Model) newHostReceiveQueue(owner uint16, id uint32, qp *rdmaQP) *queue.ReceiveQueue {
+	return &queue.ReceiveQueue{PD: uint32(qpGet(qp.context[:], 0x28, 24)),
+		CheckKey: func(key, pd uint32, address, length uint64) error {
+			if !m.receiveKeyRange(owner, key, pd, address, length) {
+				return dpa.ErrPermission
+			}
+			return nil
+		},
+		WriteKey: func(key, pd uint32, address uint64, data []byte) error {
+			ok, err := m.receiveKeyWrite(owner, key, pd, address, data)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				return dpa.ErrPermission
+			}
+			return nil
+		},
+		Complete: func(counter uint16, length uint32) error {
+			return m.completeLocalQP(qp.dpaReceiveCQ, id, counter, length, 0, true)
+		},
+	}
+}
+
+func (m *Model) newDeviceReceiveQueue(owner uint16, id uint32, q *rdmaQP) *queue.ReceiveQueue {
+	return &queue.ReceiveQueue{PD: uint32(qpGet(q.context[:], 0x28, 24)), Ring: *q.localRQ,
+		CheckKey: func(key, pd uint32, address, length uint64) error {
+			mid, _, err := m.deviceKeyRange(owner, key, pd, address, length, true)
+			if err != nil {
+				return err
+			}
+			if mid != q.dpaDUMEM {
+				return dpa.ErrPermission
+			}
+			return nil
+		},
+		WriteKey: func(key, pd uint32, address uint64, data []byte) error {
+			return m.transferDeviceKey(owner, key, pd, address, data, true)
+		},
+		Complete: func(counter uint16, length uint32) error {
+			return m.completeLocalQP(q.dpaReceiveCQ, id, counter, length, 0, true)
+		},
+	}
 }

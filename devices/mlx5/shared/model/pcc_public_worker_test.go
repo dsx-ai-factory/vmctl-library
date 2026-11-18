@@ -174,6 +174,9 @@ func testPublicPCCEmptyWorker(t *testing.T, m *Model, mem *memory, owner uint16,
 	if q.pacer == nil || q.pccTX == nil {
 		t.Fatal("public worker configuration did not attach network flow")
 	}
+	t.Run("configuration checkpoint with active PCC", func(t *testing.T) {
+		verifyPublicPCCConfigurationCheckpoint(t, m, mem, configID, tid, cqn)
+	})
 	link := &testLink{}
 	m.link = link
 	drain := func() {

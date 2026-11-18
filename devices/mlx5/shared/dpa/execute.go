@@ -58,6 +58,9 @@ func (p *Processes) Run(ctx context.Context, owner uint16, id Handle, thread *Th
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.checkpointUnbound {
+		return ErrPermission
+	}
 	memory, err := p.lookup(owner, id)
 	if err != nil {
 		return err

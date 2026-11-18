@@ -325,6 +325,11 @@ func setup(s *native.Setup) error {
 	if err := s.MSIXWords(model.MSIXVectors, m.MSIXPendingWord); err != nil {
 		return err
 	}
+	// Bind immutable loader dependencies before restoring live DPA processes.
+	if err := configureDPALibraries(s, m); err != nil {
+		return err
+	}
+
 	cp := &checkpoint.NIC{Model: m, Gateway: gateway, Control: control, Firmware: checkpointFirmware}
 	cp.StopWorker = func() {
 		if firmwareCancel != nil {
@@ -392,9 +397,6 @@ func setup(s *native.Setup) error {
 			profileLease.Observe(s.Port(), counters)
 			profileLease.ObserveState(stateReader)
 			log.Printf("connectx9 pprof pid=%d port=%s url=%s", os.Getpid(), s.Port(), profileLease.URL())
-		}
-		if err := configureDPALibraries(s, m); err != nil {
-			return err
 		}
 		if !cp.Restored() {
 			if err := configureLinkRate(s, m); err != nil {
