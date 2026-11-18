@@ -3,6 +3,7 @@
 package hws
 
 import (
+	"fmt"
 	"slices"
 	"sort"
 )
@@ -68,3 +69,18 @@ func (a *ArgumentRanges) Release(base uint32) bool {
 	return true
 }
 func (a *ArgumentRanges) Reset() { *a = ArgumentRanges{} }
+
+// Restore reserves an exact saved allocation. It validates all geometry before
+// publishing and never renumbers an ARG referenced by a programmed action.
+func (a *ArgumentRanges) Restore(base, count uint32) error {
+	if count == 0 || count&(count-1) != 0 || count > 1<<ArgumentCountLog || base == 0 || base%count != 0 || uint64(base)+uint64(count) > 2*uint64(ArgumentSlots)+1 || count > ArgumentSlots-a.used {
+		return fmt.Errorf("invalid saved HWS argument range base=%d count=%d", base, count)
+	}
+	at := sort.Search(len(a.ranges), func(i int) bool { return a.ranges[i].base >= base })
+	if at > 0 && a.ranges[at-1].base+a.ranges[at-1].count > base || at < len(a.ranges) && base+count > a.ranges[at].base {
+		return fmt.Errorf("overlapping saved HWS argument range base=%d count=%d", base, count)
+	}
+	a.ranges = slices.Insert(a.ranges, at, argumentRange{base, count})
+	a.used += count
+	return nil
+}
