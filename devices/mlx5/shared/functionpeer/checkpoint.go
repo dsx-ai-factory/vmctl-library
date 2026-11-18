@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/multiport"
 )
 
 type functionCheckpoint struct {
@@ -17,8 +19,8 @@ type functionCheckpoint struct {
 	Local, Remote functioncontrol.VportSnapshot
 }
 type endpointCheckpoint struct {
-	Coordinated           bool
-	Wires                 [4]bool
+	Coordinated           *mpesw.Checkpoint
+	Wires                 [4]*multiport.Checkpoint
 	Version               int
 	ConnectX9, Manager    bool
 	Plane                 uint8
@@ -32,7 +34,7 @@ type endpointCheckpoint struct {
 }
 
 func (e *Endpoint) snapshotCheckpoint() (endpointCheckpoint, error) {
-	s := endpointCheckpoint{Version: 1, ConnectX9: e.connectX9, Manager: e.manager, Plane: e.plane, Total: e.vfTotal, Count: e.vfCount, Gate: e.gate, Admin: e.admin, Adaptive: e.adaptiveRetry, Window: e.txWindow, Local: e.localVport, Remote: e.remoteVport, LocalSet: e.localVportSet, RemoteValid: e.vportValid}
+	s := endpointCheckpoint{Version: 2, ConnectX9: e.connectX9, Manager: e.manager, Plane: e.plane, Total: e.vfTotal, Count: e.vfCount, Gate: e.gate, Admin: e.admin, Adaptive: e.adaptiveRetry, Window: e.txWindow, Local: e.localVport, Remote: e.remoteVport, LocalSet: e.localVportSet, RemoteValid: e.vportValid}
 	s.Local.Nonce, s.Remote.Nonce = 0, 0
 	for i, f := range e.functions {
 		if f != nil {
@@ -41,9 +43,21 @@ func (e *Endpoint) snapshotCheckpoint() (endpointCheckpoint, error) {
 		}
 	}
 	for i, w := range e.multiport {
-		s.Wires[i] = w != nil
+		if w != nil {
+			state, err := w.Snapshot()
+			if err != nil {
+				return endpointCheckpoint{}, err
+			}
+			s.Wires[i] = &state
+		}
 	}
-	s.Coordinated = e.coordinatedPeer != nil
+	if e.coordinatedPeer != nil {
+		state, err := e.coordinatedPeer.Snapshot()
+		if err != nil {
+			return endpointCheckpoint{}, err
+		}
+		s.Coordinated = &state
+	}
 	return s, nil
 }
 func (e *Endpoint) Serialize() (json.RawMessage, error) {
@@ -76,11 +90,16 @@ func (e *Endpoint) PrepareRestore(data json.RawMessage) (func(), error) {
 	if err := e.CheckpointReady(); err != nil {
 		return nil, err
 	}
+	return e.prepareCheckpointRestore(data)
+}
+
+// Resume may rebind an already validated checkpoint while sibling reconnect is pending.
+func (e *Endpoint) prepareCheckpointRestore(data json.RawMessage) (func(), error) {
 	var s endpointCheckpoint
 	if err := checkpointjson.Decode(data, &s); err != nil {
 		return nil, err
 	}
-	if s.Version != 1 || s.ConnectX9 != e.connectX9 || s.Manager != e.manager || s.Plane != e.plane || s.Total != e.vfTotal || s.Count > s.Total || s.Admin > 2 || s.Functions[0] != nil {
+	if s.Version != 2 || s.ConnectX9 != e.connectX9 || s.Manager != e.manager || s.Plane != e.plane || s.Total != e.vfTotal || s.Count > s.Total || s.Admin > 2 || s.Functions[0] != nil {
 		return nil, fmt.Errorf("invalid function-peer checkpoint profile or inventory")
 	}
 	for i, f := range s.Functions {
@@ -88,16 +107,34 @@ func (e *Endpoint) PrepareRestore(data json.RawMessage) (func(), error) {
 			return nil, fmt.Errorf("invalid function-peer checkpoint slot %d", i)
 		}
 	}
+	var commits []func()
 	for i, saved := range s.Wires {
-		if saved != (e.multiport[i] != nil) {
+		if (saved != nil) != (e.multiport[i] != nil) {
 			return nil, fmt.Errorf("multiport checkpoint wiring differs at plane %d", i)
 		}
+		if saved != nil {
+			commit, err := e.multiport[i].PrepareRestore(*saved)
+			if err != nil {
+				return nil, err
+			}
+			commits = append(commits, commit)
+		}
 	}
-	if s.Coordinated != (e.coordinatedPeer != nil) {
+	if (s.Coordinated != nil) != (e.coordinatedPeer != nil) {
 		return nil, fmt.Errorf("coordinated multiport checkpoint wiring differs")
+	}
+	if s.Coordinated != nil {
+		commit, err := e.coordinatedPeer.PrepareRestore(*s.Coordinated)
+		if err != nil {
+			return nil, err
+		}
+		commits = append(commits, commit)
 	}
 	return func() {
 		e.applyCheckpoint(s)
+		for _, commit := range commits {
+			commit()
+		}
 		e.beginCheckpointReconnect()
 	}, nil
 }
@@ -136,12 +173,16 @@ func (e *Endpoint) ResumeCheckpoint() error {
 	if err != nil {
 		return err
 	}
-	commit, err := e.PrepareRestore(data)
+	commit, err := e.prepareCheckpointRestore(data)
 	if err != nil {
 		return err
 	}
-	// Inactive sibling channels and ordinary function sessions reconnect afresh.
+	// The coordinated graph has already been restored. Reset ordinary
+	// function channels without invoking the sibling's destructive reset hooks.
+	coordinated := e.coordinatedPeer
+	e.coordinatedPeer = nil
 	e.Reset()
+	e.coordinatedPeer = coordinated
 	commit()
 	e.connected = false
 	e.peer = ""

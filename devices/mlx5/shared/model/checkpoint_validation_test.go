@@ -37,7 +37,7 @@ func TestCheckpointRejectsBusyFirmwareEnvelopeAtomically(t *testing.T) {
 	}
 }
 
-func TestCheckpointRejectsActiveMultiport(t *testing.T) {
+func TestCheckpointRejectsDisconnectedMultiport(t *testing.T) {
 	for _, mode := range []string{"root", "forward"} {
 		t.Run(mode, func(t *testing.T) {
 			m, _ := newTestModel(t)
@@ -46,7 +46,11 @@ func TestCheckpointRejectsActiveMultiport(t *testing.T) {
 			} else {
 				m.multiportForward = &multiportForwarding{enabled: true}
 			}
-			want := "mlx5 checkpoint state is invalid\n  system error: checkpoint does not support active multiport configurations"
+			condition := "checkpoint requires connected multiport siblings"
+			if mode == "root" {
+				condition = "checkpoint requires connected shared FDB owner"
+			}
+			want := "mlx5 checkpoint state is invalid\n  system error: " + condition
 			err := m.Freeze(t.Context())
 			if err == nil || err.Error() != want {
 				t.Fatalf("got %v; want %s", err, want)
@@ -99,5 +103,41 @@ func TestCheckpointRejectsActiveDestinationAtomically(t *testing.T) {
 	}
 	if target.queue != 1234 || target.multiport.CheckpointReady() == nil {
 		t.Fatal("failed restore changed active target")
+	}
+}
+
+func TestCheckpointRejectsInvalidNativePeerEnvelopeAtomically(t *testing.T) {
+	for _, change := range []string{"extra peer", "active without peers", "old format"} {
+		t.Run(change, func(t *testing.T) {
+			source, memory := newTestModel(t)
+			data, err := source.Serialize()
+			if err != nil {
+				t.Fatal(err)
+			}
+			var saved modelCheckpoint
+			if err := json.Unmarshal(data, &saved); err != nil {
+				t.Fatal(err)
+			}
+			switch change {
+			case "extra peer":
+				saved.NativePeers = []nativePeerCheckpoint{{Owner: 99}}
+			case "active without peers":
+				saved.NativeActive = true
+			case "old format":
+				saved.Version = 1
+			}
+			data, err = json.Marshal(saved)
+			if err != nil {
+				t.Fatal(err)
+			}
+			target := checkpointTarget(t, source, memory)
+			target.queue = 1234
+			if err := target.Deserialize(data); err == nil {
+				t.Fatal("accepted invalid multiport envelope")
+			}
+			if target.queue != 1234 || target.multiportState.Active() {
+				t.Fatal("invalid envelope changed destination")
+			}
+		})
 	}
 }
