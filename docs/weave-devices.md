@@ -166,6 +166,28 @@ separate from the earlier upstream WeavePhysical run: the complete upstream
 suite has not been rerun against the final shared-model/four-plane candidate.
 The fixture used PCI domain zero and asserted no throughput target.
 
+## Default SF MAC identities
+
+Default SF addresses are now derived from the complete parent MAC and SF function
+number using a versioned SHA-256 identity, truncated to a locally administered
+unicast MAC. This removes the overlapping address ranges produced by adding the
+function number to the parent MAC: adjacent cards could share SF addresses, and
+a four-plane CX9's plane-zero SF could match its plane-two ECPF.
+
+Defaults are deterministic for a given parent and allocation slot, including
+across SF deallocation/reallocation. Resetting a child retains its current MAC,
+including an address explicitly programmed through devlink. Recreated SFs use
+the new defaults after an upgrade; deployments needing a fixed address should
+program it before activation. Physical host/ECPF MACs and board GUIDs do not
+change. Derived addresses are not globally reserved, and explicit network
+configuration remains responsible for avoiding duplicates.
+
+Shared mechanism and BF4/CX9 command-path regressions cover adjacent cards,
+all supported planes and SF slots, manager/child query agreement, reset, and
+reallocation. The historical startup issue below has not been reproduced in a
+live cold-start fixture with this change, so its workaround remains unqualified
+for removal.
+
 ## Remaining limitations
 
 - Startup can duplicate SF MAC addresses. The fixture applied a narrow,
