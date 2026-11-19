@@ -163,15 +163,5 @@ func Index(function, base uint16, count int) (int, bool) {
 	n := int(function) - int(base)
 	return n, n >= 0 && n < count
 }
-func MAC(parent [6]byte, function uint16) [6]byte {
-	carry := uint32(function)
-	for i := len(parent) - 1; i > 0; i-- {
-		carry += uint32(parent[i])
-		parent[i] = byte(carry & 255)
-		carry >>= 8
-	}
-	parent[0] = (parent[0] | 2) & 0xfe
-	return parent
-}
 
 type InitSegment struct{ Revision, CommandHigh, CommandLow, Initializing uint32 }

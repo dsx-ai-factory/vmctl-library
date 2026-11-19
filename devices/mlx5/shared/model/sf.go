@@ -132,9 +132,9 @@ func (m *Model) sfCommand(op uint16, in, out []byte) error {
 			return err
 		}
 		child.parent, child.function, child.sf = m, function, sf
-		// Keep SF defaults outside the host PF/VF low-byte range. Allocation
-		// slots have consecutive, repeatable addresses; resets retain any MAC
-		// subsequently programmed through MODIFY_NIC_VPORT_CONTEXT.
+		// Derive SF defaults from the full parent/function identity so nearby
+		// cards and CX9 plane bits do not create overlapping address ranges.
+		// Resets retain MACs programmed through MODIFY_NIC_VPORT_CONTEXT.
 		child.SetMAC(sfstate.MAC(m.port.mac, function))
 		child.SetStatistics(m.statistics)
 		child.deviceGUID = m.deviceGUID
