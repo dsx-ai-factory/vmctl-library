@@ -62,11 +62,11 @@ func (m *Model) validateRTC(uid uint16, ctx []byte) error {
 	if ctx[22] > 7 {
 		return fail("log_depth", ctx[22], "<= 7")
 	}
-	if ctx[23] > hwsSTEAllocLog {
-		return fail("log_size", ctx[23], fmt.Sprintf("<= %d", hwsSTEAllocLog))
+	if ctx[23] > m.steeringAllocationLog(hwsSTE) {
+		return fail("log_size", ctx[23], fmt.Sprintf("<= %d", m.steeringAllocationLog(hwsSTE)))
 	}
-	if int(ctx[22])+int(ctx[23]) > hwsSTEAllocLog {
-		return fail("log_depth + log_size", int(ctx[22])+int(ctx[23]), fmt.Sprintf("<= %d", hwsSTEAllocLog))
+	if int(ctx[22])+int(ctx[23]) > int(m.steeringAllocationLog(hwsSTE)) {
+		return fail("log_depth + log_size", int(ctx[22])+int(ctx[23]), fmt.Sprintf("<= %d", m.steeringAllocationLog(hwsSTE)))
 	}
 	if ctx[24] != 4 && ctx[24] != 5 {
 		return fail("STE format", ctx[24], "4 or 5")

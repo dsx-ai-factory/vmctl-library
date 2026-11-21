@@ -77,7 +77,7 @@ func (m *Model) dpaCQCreate(uid uint16, in, out []byte) error {
 	logSize := uint(get(ctx, "cqc", "log_cq_size"))
 	offset := binary.BigEndian.Uint64(in[80:])
 	db := get(ctx, "cqc", "dbr_addr")
-	if logSize > 15 || offset&63 != 0 || db&7 != 0 {
+	if uint64(logSize) > m.resourceLog("max_cq_size", 1<<15) || offset&63 != 0 || db&7 != 0 {
 		return fail(3)
 	}
 	size := uint64(64) << logSize

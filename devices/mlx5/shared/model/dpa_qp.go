@@ -42,7 +42,7 @@ func (m *Model) dpaSendQPCreate(in, out []byte) error {
 	for n := uint64(0); n < (ring.BaseOffset+size+4095)>>12; n++ {
 		ring.Pages = append(ring.Pages, (r.RingOffset&^4095)+n*4096)
 	}
-	if len(m.rdmaQPs) >= 64 || m.nextRDMAQP >= 0xffffff {
+	if len(m.rdmaQPs) >= int(m.resourceLimit("max_qp", 64)) || m.nextRDMAQP >= 0xffffff {
 		return fail(0xf)
 	}
 	if m.nextRDMAQP < 0x400000 {

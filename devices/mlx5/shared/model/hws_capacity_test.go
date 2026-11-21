@@ -8,6 +8,37 @@ import (
 	"testing"
 )
 
+func TestHWSMultiportSTCBudgetAndReuse(t *testing.T) {
+	m, _ := newTestModel(t)
+	m.ConfigureFunction(true, true, 9, nil)
+	m.ConfigureESwitchManager(true)
+	m.enabled, m.initialized = true, true
+	owners := []uint16{steeringUID(t, m), steeringUID(t, m)}
+	var ids []uint32
+	// Stock DOCA requests 1024-slot action pools across owners and domains.
+	// Sixteen live pools must fit in the shared 16K budget.
+	for i := 0; i < 16; i++ {
+		in := hwsRequest(owners[i%2], hwsSTC, 0, 144)
+		in[12], in[33] = 10, byte(i%2)
+		out := ownerStatus(t, m, 0xa00, in, 16, 0)
+		ids = append(ids, binary.BigEndian.Uint32(out[8:12]))
+	}
+	in := hwsRequest(owners[0], hwsSTC, 0, 144)
+	in[12] = 10
+	ownerStatus(t, m, 0xa00, in, 16, 0xf)
+	ownerStatus(t, m, 0xa03, hwsRequest(owners[0], hwsSTC, ids[0], 16), 16, 0)
+	out := ownerStatus(t, m, 0xa00, in, 16, 0)
+	if got := binary.BigEndian.Uint32(out[8:12]); got != ids[0] {
+		t.Fatalf("reused STC base %d, want %d", got, ids[0])
+	}
+	for i, id := range ids {
+		ownerStatus(t, m, 0xa03, hwsRequest(owners[i%2], hwsSTC, id, 16), 16, 0)
+	}
+	if len(m.hwsLeaves) != 0 || len(m.retiredSlots) != 0 {
+		t.Fatalf("STC teardown leaked live=%d retired=%d", len(m.hwsLeaves), len(m.retiredSlots))
+	}
+}
+
 func TestHWSMultiportSTEBudgetAndReuse(t *testing.T) {
 	m, _ := newTestModel(t)
 	m.ConfigureFunction(true, true, 9, nil)

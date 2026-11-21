@@ -135,7 +135,7 @@ func (m *Model) userContextCommand(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 3)
 		return nil
 	}
-	for id := uint16(1); id < 64; id++ {
+	for id := uint16(1); uint32(id) < m.resourceLimit("max_uctx", 64); id++ {
 		if !m.userContexts[id] {
 			m.userContexts[id] = true
 			if caps == uctx.ToolsResources {

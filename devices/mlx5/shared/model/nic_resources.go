@@ -192,6 +192,10 @@ func (m *Model) cqCommand(op uint16, in, out []byte) {
 		return
 	}
 	ctx := in[16:80]
+	if get(ctx, "cqc", "log_cq_size") > m.resourceLog("max_cq_size", 1<<15) {
+		m.resourceFailure(out, 3)
+		return
+	}
 	LogStride := uint(get(ctx, "cqc", "cqe_sz")) + 6
 	ring, ok := parseRing(in[272:], uint(get(ctx, "cqc", "log_page_size")), uint(get(ctx, "cqc", "log_cq_size")), LogStride)
 	doorbell := get(ctx, "cqc", "dbr_addr")
@@ -322,6 +326,10 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 	switch kind {
 	case 0x904, 0x908:
 		wq := ctx[48:]
+		if get(wq, "wq", "log_wq_sz") > m.resourceLog("max_wq_size", 1<<15) {
+			m.resourceFailure(out, 3)
+			return
+		}
 		if kind == 0x904 && ctx[1]&1 != 0 {
 			clean := bytes.Clone(ctx[:48])
 			clean[0] &^= 0x10
@@ -414,7 +422,7 @@ func (m *Model) objectCommand(op uint16, in, out []byte) {
 			maximum = get(obj.context, layout, "rqt_max_size")
 			set(ctx, layout, "rqt_max_size", maximum)
 		}
-		if maximum > 128 || count == 0 || count > maximum || count&(count-1) != 0 || uint64(len(ctx)) != 240+count*4 {
+		if maximum > uint64(m.resourceLimit("max_rqt_size", 128)) || count == 0 || count > maximum || count&(count-1) != 0 || uint64(len(ctx)) != 240+count*4 {
 			m.resourceFailure(out, 3)
 			return
 		}
