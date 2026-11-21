@@ -20,13 +20,22 @@ type rshimCheckpoint struct {
 	stream     *endpoint.StreamState
 	start      func() error
 	stop       func()
+	captured   *rshimState
 }
 type rshimState struct {
 	Frontend json.RawMessage
-	Stream   endpoint.StreamState
+	Stream   rshimStreamState
+}
+
+type rshimStreamState struct {
+	Session   uint64
+	Decoder   tmfifo.DecoderState
+	Pending   []uint64
+	Reconnect bool
 }
 
 func (c *rshimCheckpoint) Freeze(ctx context.Context) error {
+	c.captured = nil
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -40,14 +49,25 @@ func (c *rshimCheckpoint) Freeze(ctx context.Context) error {
 	}
 	c.stop()
 	c.stream.Reconnect = true
-	return c.board.CheckpointReady()
-}
-func (c *rshimCheckpoint) Serialize() (json.RawMessage, error) {
+	if err := c.board.CheckpointReady(); err != nil {
+		return err
+	}
 	data, err := c.frontend.Serialize()
 	if err != nil {
-		return nil, err
+		return err
 	}
-	return json.Marshal(rshimState{data, *c.stream})
+	decoder, err := c.stream.Decoder.Capture()
+	if err != nil {
+		return err
+	}
+	c.captured = &rshimState{data, rshimStreamState{c.stream.Session, decoder, append([]uint64(nil), c.stream.Pending...), c.stream.Reconnect}}
+	return nil
+}
+func (c *rshimCheckpoint) Serialize() (json.RawMessage, error) {
+	if c.captured == nil {
+		return nil, fmt.Errorf("RShim capture requires a successful freeze")
+	}
+	return json.Marshal(c.captured)
 }
 func (c *rshimCheckpoint) Deserialize(data json.RawMessage) error {
 	var s rshimState
@@ -61,10 +81,15 @@ func (c *rshimCheckpoint) Deserialize(data json.RawMessage) error {
 	if err := temporary.Deserialize(s.Frontend); err != nil {
 		return err
 	}
+	var decoder tmfifo.Decoder
+	if err := decoder.Restore(s.Stream.Decoder); err != nil {
+		return err
+	}
 	if err := c.frontend.Deserialize(s.Frontend); err != nil {
 		return err
 	}
-	*c.stream = s.Stream
+	*c.stream = endpoint.StreamState{Session: s.Stream.Session, Decoder: decoder, Pending: append([]uint64(nil), s.Stream.Pending...), Reconnect: s.Stream.Reconnect}
+	c.captured = nil
 	c.stream.Reconnect = true
 	return nil
 }
@@ -72,5 +97,9 @@ func (c *rshimCheckpoint) Resume(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	return c.start()
+	if err := c.start(); err != nil {
+		return err
+	}
+	c.captured = nil
+	return nil
 }

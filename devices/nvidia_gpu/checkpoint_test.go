@@ -3,10 +3,27 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"github.com/NVIDIA/vmctl/devices/nvidia_gpu/model"
 	"testing"
 )
+
+func TestFrozenGPUEncodingDoesNotReachFabric(t *testing.T) {
+	c := &gpuCheckpoint{link: newFabricLink(model.NewFabric(), linkGUID)}
+	if err := c.Freeze(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	before, err := c.Serialize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.link = nil
+	after, err := c.Serialize()
+	if err != nil || !bytes.Equal(before, after) {
+		t.Fatalf("encoding reached live GPU: %v", err)
+	}
+}
 
 func TestCheckpointRestoresBlankGPUAndRetainsSourceOnResume(t *testing.T) {
 	source := newFabricLink(model.NewFabric(), linkGUID)

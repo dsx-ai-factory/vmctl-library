@@ -72,12 +72,12 @@ func SaveCheckpointCopyQueue(g checkpointgraph.Encoder, v *CopyQueue) (int, erro
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("queue.CopyQueue", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("queue.CopyQueue", v, func() (any, error) {
 		data, err := EncodeCheckpointCopyQueue(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointCopyQueue(g checkpointgraph.Decoder, id int) (*CopyQueue, error) {
@@ -156,12 +156,12 @@ func SaveCheckpointReceiveQueue(g checkpointgraph.Encoder, v *ReceiveQueue) (int
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("queue.ReceiveQueue", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("queue.ReceiveQueue", v, func() (any, error) {
 		data, err := EncodeCheckpointReceiveQueue(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointReceiveQueue(g checkpointgraph.Decoder, id int) (*ReceiveQueue, error) {
@@ -249,12 +249,12 @@ func SaveCheckpointSendQueue(g checkpointgraph.Encoder, v *SendQueue) (int, erro
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("queue.SendQueue", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("queue.SendQueue", v, func() (any, error) {
 		data, err := EncodeCheckpointSendQueue(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointSendQueue(g checkpointgraph.Decoder, id int) (*SendQueue, error) {
@@ -376,12 +376,12 @@ func SaveCheckpointPendingReceive(g checkpointgraph.Encoder, v *pendingReceive) 
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("queue.pendingReceive", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("queue.pendingReceive", v, func() (any, error) {
 		data, err := EncodeCheckpointPendingReceive(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPendingReceive(g checkpointgraph.Decoder, id int) (*pendingReceive, error) {
@@ -495,12 +495,12 @@ func SaveCheckpointPendingSend(g checkpointgraph.Encoder, v *pendingSend) (int, 
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("queue.pendingSend", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("queue.pendingSend", v, func() (any, error) {
 		data, err := EncodeCheckpointPendingSend(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPendingSend(g checkpointgraph.Decoder, id int) (*pendingSend, error) {
@@ -579,12 +579,12 @@ func SaveCheckpointReceiveSegment(g checkpointgraph.Encoder, v *receiveSegment) 
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("queue.receiveSegment", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("queue.receiveSegment", v, func() (any, error) {
 		data, err := EncodeCheckpointReceiveSegment(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointReceiveSegment(g checkpointgraph.Decoder, id int) (*receiveSegment, error) {

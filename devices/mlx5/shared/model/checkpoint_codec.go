@@ -7,6 +7,7 @@ package model
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointdata"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
@@ -31,7 +32,7 @@ type checkpointEncoder struct {
 	ids               map[any]int
 	now               time.Time
 	configurationOnly bool
-	bytes             int
+	data              map[int]checkpointdata.Value
 }
 type checkpointDecoder struct {
 	nodes  []checkpointNode
@@ -3444,11 +3445,7 @@ func saveModel(g *checkpointEncoder, v *Model) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -3654,11 +3651,7 @@ func saveactionSTEJump(g *checkpointEncoder, v *actionSTEJump) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -3876,11 +3869,7 @@ func savecompletionQueue(g *checkpointEncoder, v *completionQueue) (int, error) 
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -3970,11 +3959,7 @@ func savecvlanPolicy(g *checkpointEncoder, v *cvlanPolicy) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4133,11 +4118,7 @@ func savedirectionCounters(g *checkpointEncoder, v *directionCounters) (int, err
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4227,11 +4208,7 @@ func savedpaHostWindow(g *checkpointEncoder, v *dpaHostWindow) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4339,11 +4316,7 @@ func savedpaOutboxResource(g *checkpointEncoder, v *dpaOutboxResource) (int, err
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4476,11 +4449,7 @@ func savedpaProcessEvent(g *checkpointEncoder, v *dpaProcessEvent) (int, error) 
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4597,11 +4566,7 @@ func savedpaSendOutbox(g *checkpointEncoder, v *dpaSendOutbox) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4691,11 +4656,7 @@ func savedpaThreadResource(g *checkpointEncoder, v *dpaThreadResource) (int, err
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4785,11 +4746,7 @@ func savedpaWindowResource(g *checkpointEncoder, v *dpaWindowResource) (int, err
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4870,11 +4827,7 @@ func saveetherTypeEdit(g *checkpointEncoder, v *etherTypeEdit) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -4955,11 +4908,7 @@ func saveethernetCounters(g *checkpointEncoder, v *ethernetCounters) (int, error
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -5178,11 +5127,7 @@ func saveeventQueue(g *checkpointEncoder, v *eventQueue) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -5299,11 +5244,7 @@ func saveflowCounter(g *checkpointEncoder, v *flowCounter) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -5717,11 +5658,7 @@ func saveflowEntry(g *checkpointEncoder, v *flowEntry) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -5974,11 +5911,7 @@ func saveflowEvaluation(g *checkpointEncoder, v *flowEvaluation) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -6129,11 +6062,7 @@ func saveflowGroup(g *checkpointEncoder, v *flowGroup) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -6471,11 +6400,7 @@ func saveflowTable(g *checkpointEncoder, v *flowTable) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -6629,11 +6554,7 @@ func savehairpinPacket(g *checkpointEncoder, v *hairpinPacket) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -6723,11 +6644,7 @@ func saveheaderInsertEdit(g *checkpointEncoder, v *headerInsertEdit) (int, error
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -6882,11 +6799,7 @@ func savehwsEntry(g *checkpointEncoder, v *hwsEntry) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -7370,11 +7283,7 @@ func savehwsLeaf(g *checkpointEncoder, v *hwsLeaf) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -7510,11 +7419,7 @@ func savemanagedWireQueue(g *checkpointEncoder, v *managedWireQueue) (int, error
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -7667,11 +7572,7 @@ func savemetadataSet(g *checkpointEncoder, v *metadataSet) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -7770,11 +7671,7 @@ func savemeterAction(g *checkpointEncoder, v *meterAction) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -7855,11 +7752,7 @@ func savemeterCredit(g *checkpointEncoder, v *meterCredit) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -8016,11 +7909,7 @@ func savemeterObject(g *checkpointEncoder, v *meterObject) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -8141,11 +8030,7 @@ func savemodifyHeader(g *checkpointEncoder, v *modifyHeader) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -8361,11 +8246,7 @@ func savemultiportForwarding(g *checkpointEncoder, v *multiportForwarding) (int,
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -8446,11 +8327,7 @@ func savemultiportTargetKey(g *checkpointEncoder, v *multiportTargetKey) (int, e
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -8549,11 +8426,7 @@ func savemultiportTargetLease(g *checkpointEncoder, v *multiportTargetLease) (in
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -9096,11 +8969,7 @@ func savenicObject(g *checkpointEncoder, v *nicObject) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -9208,11 +9077,7 @@ func savepacketWork(g *checkpointEncoder, v *packetWork) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -9302,11 +9167,7 @@ func savepatternEdit(g *checkpointEncoder, v *patternEdit) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -9423,11 +9284,7 @@ func savepccConfigResource(g *checkpointEncoder, v *pccConfigResource) (int, err
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -9833,11 +9690,7 @@ func savepccRateBinding(g *checkpointEncoder, v *pccRateBinding) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -10084,11 +9937,7 @@ func savepccResources(g *checkpointEncoder, v *pccResources) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -10288,11 +10137,7 @@ func savepccTXRoute(g *checkpointEncoder, v *pccTXRoute) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -10382,11 +10227,7 @@ func saveportChange(g *checkpointEncoder, v *portChange) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -10607,11 +10448,7 @@ func saveportState(g *checkpointEncoder, v *portState) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11063,11 +10900,7 @@ func saverdmaQP(g *checkpointEncoder, v *rdmaQP) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11166,11 +10999,7 @@ func saverdmaReceive(g *checkpointEncoder, v *rdmaReceive) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11416,11 +11245,7 @@ func saverdmaSend(g *checkpointEncoder, v *rdmaSend) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11519,11 +11344,7 @@ func saveregisteredKey(g *checkpointEncoder, v *registeredKey) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11604,11 +11425,7 @@ func saveresourceKey(g *checkpointEncoder, v *resourceKey) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11777,11 +11594,7 @@ func saveresourceLifetime(g *checkpointEncoder, v *resourceLifetime) (int, error
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11862,11 +11675,7 @@ func savesubfunction(g *checkpointEncoder, v *subfunction) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -11947,11 +11756,7 @@ func savetrafficCount(g *checkpointEncoder, v *trafficCount) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -12041,11 +11846,7 @@ func saveudQP(g *checkpointEncoder, v *udQP) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -12170,11 +11971,7 @@ func saveuserMemory(g *checkpointEncoder, v *userMemory) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -12392,11 +12189,7 @@ func savevfVport(g *checkpointEncoder, v *vfVport) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -12477,11 +12270,7 @@ func savevlanPopEdit(g *checkpointEncoder, v *vlanPopEdit) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -12562,11 +12351,7 @@ func savevlanPushEdit(g *checkpointEncoder, v *vlanPushEdit) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
@@ -12638,11 +12423,7 @@ func savevxlanDecapEdit(g *checkpointEncoder, v *vxlanDecapEdit) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	encoded, err := json.Marshal(data)
-	if err != nil {
-		return 0, err
-	}
-	if err := g.recordNode(id, encoded); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil

@@ -18,6 +18,7 @@ type gpuCheckpoint struct {
 	link        *fabricLink
 	stop, start func()
 	stopped     bool
+	captured    *gpuCheckpointState
 }
 type gpuCheckpointState struct {
 	Version int    `json:"version"`
@@ -29,6 +30,7 @@ func gpuCheckpointError(err error) error {
 	return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "GPU checkpoint is invalid", Cause: err}
 }
 func (c *gpuCheckpoint) Freeze(ctx context.Context) error {
+	c.captured = nil
 	if err := ctx.Err(); err != nil {
 		return gpuCheckpointError(err)
 	}
@@ -36,10 +38,14 @@ func (c *gpuCheckpoint) Freeze(ctx context.Context) error {
 		c.stop()
 		c.stopped = true
 	}
+	c.captured = &gpuCheckpointState{1, "reset-to-blank", c.link.guid}
 	return nil
 }
 func (c *gpuCheckpoint) Serialize() (json.RawMessage, error) {
-	data, err := json.Marshal(gpuCheckpointState{1, "reset-to-blank", c.link.guid})
+	if c.captured == nil {
+		return nil, gpuCheckpointError(fmt.Errorf("GPU capture requires a successful freeze"))
+	}
+	data, err := json.Marshal(c.captured)
 	if err != nil {
 		return nil, gpuCheckpointError(err)
 	}
@@ -62,6 +68,7 @@ func (c *gpuCheckpoint) Deserialize(data json.RawMessage) error {
 	c.link.fabric.Blank()
 	c.link.helloDue.Store(true)
 	c.link.ignored = 0
+	c.captured = nil
 	return nil
 }
 func (c *gpuCheckpoint) Resume(ctx context.Context) error {
@@ -72,5 +79,6 @@ func (c *gpuCheckpoint) Resume(ctx context.Context) error {
 		c.start()
 		c.stopped = false
 	}
+	c.captured = nil
 	return nil
 }

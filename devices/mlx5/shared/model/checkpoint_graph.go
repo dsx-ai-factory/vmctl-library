@@ -5,6 +5,7 @@ package model
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointdata"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/rc"
 	"reflect"
@@ -13,7 +14,7 @@ import (
 
 func (g *checkpointEncoder) DiscardNetworkTraffic() bool { return g.configurationOnly }
 func (g *checkpointEncoder) TimeBase() time.Time         { return g.now }
-func (g *checkpointEncoder) SaveNode(kind string, pointer any, encode func() (json.RawMessage, error)) (int, error) {
+func (g *checkpointEncoder) SaveDataNode(kind string, pointer any, capture func() (any, error)) (int, error) {
 	if id, ok := g.ids[pointer]; ok {
 		return id, nil
 	}
@@ -23,14 +24,26 @@ func (g *checkpointEncoder) SaveNode(kind string, pointer any, encode func() (js
 	id := len(g.nodes) + 1
 	g.ids[pointer] = id
 	g.nodes = append(g.nodes, checkpointNode{Kind: kind})
-	data, err := encode()
+	data, err := capture()
 	if err != nil {
 		return 0, err
 	}
-	if err := g.recordNode(id, data); err != nil {
+	if err := g.recordData(id, data); err != nil {
 		return 0, err
 	}
 	return id, nil
+}
+
+func (g *checkpointEncoder) recordData(id int, data any) error {
+	value, err := checkpointdata.Capture(data)
+	if err != nil {
+		return err
+	}
+	if g.data == nil {
+		g.data = make(map[int]checkpointdata.Value)
+	}
+	g.data[id] = value
+	return nil
 }
 func (g *checkpointDecoder) LoadNode(kind string, id int, placeholder any, decode func(json.RawMessage) error) (any, error) {
 	if id < 1 || id > len(g.nodes) || g.nodes[id-1].Kind != kind {
@@ -80,12 +93,12 @@ func saveCheckpointPacer(g *checkpointEncoder, p *rc.Pacer) (int, error) {
 	if p == nil {
 		return 0, nil
 	}
-	return g.SaveNode("rc.Pacer", p, func() (json.RawMessage, error) {
+	return g.SaveDataNode("rc.Pacer", p, func() (any, error) {
 		state := p.Checkpoint(g.now)
 		if g.configurationOnly {
 			state.Next = time.Time{}
 		}
-		return json.Marshal(state)
+		return state, nil
 	})
 }
 func loadCheckpointPacer(g *checkpointDecoder, id int) (*rc.Pacer, error) {
@@ -111,12 +124,15 @@ func loadCheckpointPacer(g *checkpointDecoder, id int) (*rc.Pacer, error) {
 	return value.(*rc.Pacer), nil
 }
 
-// Bound graph payloads during traversal as well as the complete envelope.
-func (g *checkpointEncoder) recordNode(id int, data json.RawMessage) error {
-	if len(data) > checkpointjson.ExpandedLimit-g.bytes {
+// Bound encoded data before adding each captured graph node to the envelope.
+func recordCapturedNode(nodes []checkpointNode, total *int, id int, data json.RawMessage) error {
+	if id < 1 || id > len(nodes) {
+		return fmt.Errorf("invalid captured node ID %d", id)
+	}
+	if len(data) > checkpointjson.ExpandedLimit-*total {
 		return fmt.Errorf("checkpoint graph exceeds %d bytes", checkpointjson.ExpandedLimit)
 	}
-	g.bytes += len(data)
-	g.nodes[id-1].Data = data
+	*total += len(data)
+	nodes[id-1].Data = data
 	return nil
 }
