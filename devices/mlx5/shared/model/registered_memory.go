@@ -80,7 +80,11 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	}
 	Pages := ((mapped & ((1 << memory.PageShift) - 1)) + length + (1 << memory.PageShift) - 1) >> memory.PageShift
 	words := (Pages + 1) / 2
-	if uint64(binary.BigEndian.Uint32(in[96:100])) != words || get(ctx, "mkc", "translations_octword_size") != words {
+	// A UMEM reference may use one translation word; its page coverage is
+	// supplied by the owned UMEM and was checked above, not by inline MTTs.
+	actual := uint64(binary.BigEndian.Uint32(in[96:100]))
+	declared := get(ctx, "mkc", "translations_octword_size")
+	if (actual != 1 || declared != 1) && (actual != words || declared != words) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
