@@ -69,6 +69,12 @@ func (m *Model) queryExtendedCaps(group uint16, in, out []byte) {
 // of whether its guest frontend has booted or enabled the HCA.
 func (m *Model) hostMaximumCaps() [256]byte {
 	caps := generalCaps()
+	// Read-only ACCESS_REGISTER_USER NIC identity discovery.
+	caps[26] |= 0x20 // access_register_user, bit 0xd2.
+	caps[74] |= 0x40 // nic_cap_reg, bit 0x251.
+	// DOCA treats a zero log_max_msg as unlimited. Report the actual bounded
+	// RC transfer size instead of letting its fallback assume a 1 GiB copy.
+	set(caps[:], "cmd_hca_cap", "log_max_msg", uint64(bits.Len32(maxRDMAWrite)-1))
 	set(caps[:], "cmd_hca_cap", "vhca_id", 1+2*uint64(m.plane))
 	if m.remoteVFNumber != 0 {
 		set(caps[:], "cmd_hca_cap", "vhca_id", uint64(16+64*uint16(m.plane)+m.remoteVFNumber))

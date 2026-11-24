@@ -89,6 +89,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		}
 		return nil
 	}
+	if opcode == 0xb0c {
+		return m.userNICIdentity(input, output)
+	}
 	if opcode >= 0x500 && opcode <= 0x504 || opcode == 0x50a {
 		if opcode == 0x500 && len(input) >= 256 && input[25] == 12 || opcode != 0x500 && m.objects[resourceKey{0x500, binary.BigEndian.Uint32(input[8:12])}] != nil {
 			return m.kernelUMRQP(opcode, input, output)

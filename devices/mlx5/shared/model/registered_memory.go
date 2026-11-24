@@ -61,7 +61,7 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	}
 	ctx := in[16:80]
 	clean := bytes.Clone(ctx)
-	for _, name := range []string{"access_mode_1_0", "lw", "lr", "qpn", "mkey_7_0", "pd", "start_addr", "len", "translations_octword_size", "log_page_size"} {
+	for _, name := range []string{"access_mode_1_0", "lw", "lr", "rw", "rr", "qpn", "mkey_7_0", "pd", "start_addr", "len", "translations_octword_size", "log_page_size"} {
 		set(clean, "mkc", name, 0)
 	}
 	pd := get32(ctx, "mkc", "pd")
