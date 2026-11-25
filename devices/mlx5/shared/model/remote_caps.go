@@ -13,7 +13,7 @@ func (m *Model) remoteCapabilities(in, out []byte) error {
 		return nil
 	}
 	modifier := binary.BigEndian.Uint16(in[6:8])
-	if modifier>>1 != 0 && modifier>>1 != 0x20 {
+	if modifier>>1 != 0 && modifier>>1 != 4 && modifier>>1 != 0x20 {
 		out[0] = 2
 		return nil
 	}
@@ -21,6 +21,9 @@ func (m *Model) remoteCapabilities(in, out []byte) error {
 	// Requiring a live host here creates a bootstrap dependency.
 	if modifier&1 == 0 {
 		caps := m.hostMaximumCaps()
+		if modifier>>1 == 4 {
+			caps = roceCapabilities()
+		}
 		if modifier>>1 == 0x20 {
 			caps = m.general2Caps()
 		}
@@ -36,13 +39,30 @@ func (m *Model) remoteCapabilities(in, out []byte) error {
 		return nil
 	}
 	caps := m.remoteVport.CurrentCaps
+	if modifier>>1 == 4 {
+		// RoCE geometry is immutable and shared by host and ECPF. Current
+		// queries still require the authenticated, enabled host above.
+		caps = roceCapabilities()
+	}
 	if modifier>>1 == 0x20 {
 		if get(m.remoteVport.MaximumCaps[:], "cmd_hca_cap", "hca_cap_2") == 0 {
 			out[0] = 2
 			return nil
 		}
 		caps = m.remoteVport.CurrentCaps2
+		m.introspectionCaps(caps[:])
 	}
 	copy(out[16:], caps[:])
 	return nil
+}
+
+// roceCapabilities describes the transport geometry implemented by every PF.
+// This group has no SET_HCA_CAP mutation or function-specific identity.
+func roceCapabilities() [256]byte {
+	var caps [256]byte
+	caps[17] = 0x06 // IPv4 and IPv6.
+	caps[19] = 5    // Version encodings 0 (v1) and 2 (v2).
+	binary.BigEndian.PutUint16(caps[22:], 4791)
+	binary.BigEndian.PutUint16(caps[30:], 128)
+	return caps
 }

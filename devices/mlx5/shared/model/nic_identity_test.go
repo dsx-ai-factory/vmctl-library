@@ -81,7 +81,7 @@ func TestBoundedIndirectUMRCapability(t *testing.T) {
 	if get(caps[:], "cmd_hca_cap", "umr_indirect_mkey_disabled") != 0 {
 		t.Fatal("implemented indirect UMR disabled")
 	}
-	if get(caps[:], "cmd_hca_cap", "log_max_klm_list_size") != 8 {
+	if get(caps[:], "cmd_hca_cap", "log_max_klm_list_size") != 9 {
 		t.Fatal("incorrect KLM capacity")
 	}
 }

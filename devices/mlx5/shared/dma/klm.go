@@ -10,7 +10,7 @@ import (
 
 // MaxKLMEntries bounds both decoding and range expansion. It is an internal
 // implementation bound, not a device capability advertisement.
-const MaxKLMEntries = 256
+const MaxKLMEntries = 512
 
 // KLM references bytes in another memory key's virtual address space.
 // Address is never a physical DMA address. The caller must validate the

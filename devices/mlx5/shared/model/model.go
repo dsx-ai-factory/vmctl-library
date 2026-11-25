@@ -46,6 +46,7 @@ type multiportPeer struct {
 }
 
 type Model struct {
+	introspection      introspectionBackend
 	checkpointVFLink   func(uint16) PacketLink
 	checkpointFrozenAt time.Time
 	checkpointDPA      *dpa.FrozenProcesses

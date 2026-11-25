@@ -53,6 +53,9 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 		copy(out[16:80], m.mkeys[id])
 		return nil
 	}
+	if len(in) >= 272 && crossingKey(in[16:80]) {
+		return m.crossingKeyCreate(uid, in, out)
+	}
 	if len(in) >= 272 && get(in[16:80], "mkc", "access_mode_1_0") == 2 {
 		return m.indirectKeyCreate(uid, in, out)
 	}

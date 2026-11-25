@@ -44,6 +44,9 @@ func (m *Model) checkpointReady(runtime *Model) error {
 	if err := m.pccResponder.CheckpointReady(); err != nil {
 		return checkpointFailure(err)
 	}
+	if err := m.validateCheckpointCrossingKeys(); err != nil {
+		return checkpointFailure(err)
+	}
 	if err := m.validateCheckpointIndirectKeys(); err != nil {
 		return checkpointFailure(err)
 	}
@@ -378,6 +381,9 @@ func (m *Model) rebindCheckpointChildren() {
 }
 
 func (m *Model) rebuildCheckpointIndexes() error {
+	if err := m.validateCheckpointCrossingKeys(); err != nil {
+		return checkpointFailure(err)
+	}
 	if err := m.validateCheckpointIndirectKeys(); err != nil {
 		return err
 	}

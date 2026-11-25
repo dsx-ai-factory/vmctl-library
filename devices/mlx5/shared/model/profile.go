@@ -85,6 +85,9 @@ func (m *Model) hostMaximumCaps() [256]byte {
 
 func (m *Model) maximumCaps() [256]byte {
 	caps := m.hostMaximumCaps()
+	if m.introspectionRole() {
+		set(caps[:], "cmd_hca_cap", "crossing_vhca_mkey", 1)
+	}
 	if (m.multiportFDB != nil || m.multiportDriver) && m.embedded && m.eswitchManager && m.sf == nil {
 		for name, value := range map[string]uint64{"num_lag_ports": uint64(m.multiportPortCount()), "lag_master": 1, "lag_native_fdb_selection": 1, "create_lag_when_not_master_up": 1, "port_selection_cap": 1} {
 			set(caps[:], "cmd_hca_cap", name, value)
@@ -203,6 +206,7 @@ const sharedSteeringUID uint16 = 0xffff
 
 func (m *Model) general2Caps() [256]byte {
 	var caps [256]byte
+	m.introspectionCaps(caps[:])
 	if m.hasVUID() {
 		caps[18] |= 0x20 // query_vuid, capability bit 0x92.
 	}

@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/introspection"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue"
 )
 
@@ -26,6 +27,9 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 		q.localCopy = m.newHostCopyQueue(id, q, ring)
 	}
 	err := q.localCopy.Submit(m.memory, uint16(binary.BigEndian.Uint32(producer[:])))
+	if errors.Is(err, introspection.ErrPending) {
+		return queue.ErrReceive
+	}
 	if errors.Is(err, queue.ErrSend) || errors.Is(err, dpa.ErrPermission) {
 		available, checkErr := m.cqAvailable(q.dpaSendCQ)
 		if checkErr != nil {
@@ -64,6 +68,13 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 func (m *Model) copyOwnedKeys(owner uint16, pd, sk uint32, sa uint64, dk uint32, da uint64, n uint32) error {
 	if owner == 0 || !m.userContexts[owner] || n == 0 || n > 1<<20 {
 		return dpa.ErrPermission
+	}
+	// Alias flags cannot grant writes to the read-only host target.
+	if crossingKey(m.mkeys[dk>>8]) {
+		return dpa.ErrPermission
+	}
+	if crossingKey(m.mkeys[sk>>8]) {
+		return m.readCrossingInto(owner, pd, sk, sa, dk, da, n)
 	}
 	if skey, dkey := m.registeredKeys[sk>>8], m.registeredKeys[dk>>8]; skey != nil && skey.klm != nil || dkey != nil && dkey.klm != nil {
 		return m.copyIndirectKeys(owner, pd, sk, sa, dk, da, n)
@@ -117,6 +128,12 @@ func (m *Model) newHostCopyQueue(id uint32, q *rdmaQP, ring dmaRing) *queue.Copy
 		}
 		return nil
 	}, RDMA: func(read bool, lk uint32, la uint64, rk uint32, ra uint64, n uint32) error {
+		if rk == m.introspectionKey() {
+			if !read {
+				return dpa.ErrPermission
+			}
+			return m.readIntrospectionInto(q.dpaOwner, pd, lk, la, ra, n)
+		}
 		permission := "rw"
 		if read {
 			permission = "rr"

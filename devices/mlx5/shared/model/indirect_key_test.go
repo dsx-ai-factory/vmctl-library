@@ -13,7 +13,7 @@ func TestOwnedIndirectKeyUMRCopyAndCheckpoint(t *testing.T) {
 	pd := get32(m.mkeys[hostKey>>8], "mkc", "pd")
 	cq := get32(m.objects[resourceKey{0x904, sqn}].context, "sqc", "cqn")
 	create := steeringRequest(uid, 272)
-	for name, value := range map[string]uint64{"free": 1, "umr_en": 1, "access_mode_1_0": 2, "lr": 1, "lw": 1, "qpn": 0xffffff, "mkey_7_0": 0x42, "pd": uint64(pd), "translations_octword_size": 256} {
+	for name, value := range map[string]uint64{"free": 1, "umr_en": 1, "access_mode_1_0": 2, "lr": 1, "lw": 1, "qpn": 0xffffff, "mkey_7_0": 0x42, "pd": uint64(pd), "translations_octword_size": 512} {
 		set(create[16:80], "mkc", name, value)
 	}
 	id := mustCommand(t, m, 0x200, create)
@@ -92,7 +92,7 @@ func TestOwnedIndirectKeyUMRCopyAndCheckpoint(t *testing.T) {
 	oldContext, oldList := bytes.Clone(m.mkeys[id]), bytes.Clone(m.registeredKeys[id].klm)
 	bad := bytes.Clone(w)
 	bad[16] = 0xc0
-	binary.BigEndian.PutUint16(bad[20:], 257)
+	binary.BigEndian.PutUint16(bad[20:], 513)
 	if ok, err := m.applyUMR(sq, bad); err != nil || ok {
 		t.Fatal("oversized UMR accepted", ok, err)
 	}
@@ -146,11 +146,11 @@ func TestOwnedIndirectKeyUMRCopyAndCheckpoint(t *testing.T) {
 func TestIndirectKeyEmptyInlineInitialization(t *testing.T) {
 	m, _, uid, _, _, host, _, _ := counterASOFixture(t)
 	pd := get32(m.mkeys[host>>8], "mkc", "pd")
-	in := steeringRequest(uid, 272+256*16)
-	for name, value := range map[string]uint64{"umr_en": 1, "access_mode_1_0": 2, "lr": 1, "lw": 1, "qpn": 0xffffff, "pd": uint64(pd), "translations_octword_size": 256} {
+	in := steeringRequest(uid, 272+512*16)
+	for name, value := range map[string]uint64{"umr_en": 1, "access_mode_1_0": 2, "lr": 1, "lw": 1, "qpn": 0xffffff, "pd": uint64(pd), "translations_octword_size": 512} {
 		set(in[16:80], "mkc", name, value)
 	}
-	binary.BigEndian.PutUint32(in[96:], 256)
+	binary.BigEndian.PutUint32(in[96:], 512)
 	id := mustCommand(t, m, 0x200, in)
 	if _, err := m.ownedKeyPlan(uid, pd, id<<8, 0, 1, false, 0); err == nil {
 		t.Fatal("empty inline key authorized bytes")

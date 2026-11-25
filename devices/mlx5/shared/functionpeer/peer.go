@@ -11,6 +11,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/introspection"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/multiport"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcccontrol"
@@ -20,6 +21,7 @@ import (
 )
 
 type Endpoint struct {
+	introspection              *introspection.Channel
 	checkpointPending          bool
 	checkpointVFWaiting        uint64
 	checkpointPFWaiting        bool
@@ -112,6 +114,9 @@ func (e *Endpoint) challenge() {
 	e.pending = &m
 }
 func (e *Endpoint) Reset() {
+	if e.introspection != nil {
+		e.introspection.Bind(0)
+	}
 	e.checkpointPending, e.checkpointPFWaiting, e.checkpointVFWaiting = false, false, 0
 	if e.coordinatedPeer != nil {
 		e.coordinatedPeer.Reset()
@@ -196,6 +201,8 @@ func (e *Endpoint) Poll() error {
 			}
 		}
 	}
+	e.bindIntrospection()
+	defer e.pollIntrospection()
 	exhausted := true
 	for budget := 0; budget < 64; budget++ {
 		packet, ok := e.peers.TryReceive()
@@ -223,6 +230,10 @@ func (e *Endpoint) Poll() error {
 			}
 		}
 		if connected && packet.From == id {
+			if e.introspection != nil && e.introspection.Receive(packet.Data) {
+				device.ReleasePacketConsume(packet.Data)
+				continue
+			}
 			if !e.connectX9 && e.receiveVF(packet.Data) {
 				continue
 			}

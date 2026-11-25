@@ -204,6 +204,12 @@ func setup(s *native.Setup) error {
 		})
 	}
 	m.ConfigureESwitchManager(eswitch == "true")
+	if control != nil {
+		control.EnableIntrospection(m.ReadIntrospectionMemory)
+		if manager {
+			m.ConfigureIntrospection(control)
+		}
+	}
 	gateway := vsc.New(model.ChipID)
 	if !manager {
 		gateway.PrebootRead, gateway.PrebootWrite = m.ReadPreboot, m.WritePreboot
