@@ -19,7 +19,8 @@ func (m *Model) kernelUMRQP(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 4)
 		return nil
 	}
-	if !allZero(in[2:8]) {
+	uid := binary.BigEndian.Uint16(in[2:4])
+	if !allZero(in[4:8]) || uid != 0 && !m.userContexts[uid] {
 		m.resourceFailure(out, 3)
 		return nil
 	}
@@ -27,7 +28,7 @@ func (m *Model) kernelUMRQP(op uint16, in, out []byte) error {
 		id := binary.BigEndian.Uint32(in[8:12])
 		key := resourceKey{0x500, id}
 		obj := m.objects[key]
-		if obj == nil {
+		if obj == nil || obj.owner != uid {
 			m.resourceFailure(out, 5)
 			return nil
 		}
@@ -58,7 +59,7 @@ func (m *Model) kernelUMRQP(op uint16, in, out []byte) error {
 		}
 		if op == 0x502 {
 			pd := get32Field(in[24:256], wireField{Offset: 0x28, Width: 24})
-			if !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != 0 {
+			if !m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != uid {
 				m.resourceFailure(out, 3)
 				return nil
 			}
@@ -70,6 +71,9 @@ func (m *Model) kernelUMRQP(op uint16, in, out []byte) error {
 			set(obj.context, "sqc", "state", 1)
 		}
 		return nil
+	}
+	if uid != 0 {
+		return m.userUMRQPCreate(in, out)
 	}
 	if len(in) < 280 {
 		m.resourceFailure(out, 0x50)

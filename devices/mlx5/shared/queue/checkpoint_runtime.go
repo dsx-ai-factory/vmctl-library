@@ -22,6 +22,8 @@ func (q *ReceiveQueue) BindCheckpointRuntime(fresh *ReceiveQueue) {
 }
 func (q *CopyQueue) BindCheckpointRuntime(fresh *CopyQueue) {
 	q.Copy = fresh.Copy
+	q.Update = fresh.Update
+	q.RDMA = fresh.RDMA
 	q.Complete = fresh.Complete
 }
 
@@ -76,6 +78,9 @@ func (q *CopyQueue) CheckpointReady() error {
 	}
 	if q.QPN == 0 || q.QPN > 0xffffff {
 		return ErrSend
+	}
+	if q.pendingBlocks > 1<<q.Ring.LogSize || q.pendingOpcode != 0 && q.pendingOpcode != 0x32 && q.pendingOpcode != 0x25 && q.pendingOpcode != 0x08 && q.pendingOpcode != 0x10 {
+		return fmt.Errorf("invalid local copy queue progress")
 	}
 	return checkpointRing(q.Ring, true)
 }

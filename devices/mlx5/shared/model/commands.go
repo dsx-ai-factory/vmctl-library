@@ -588,7 +588,9 @@ func generalCaps() [256]byte {
 		"alloc_flow_counter_pd":  1, "flow_counter_access_aso": 1, "flow_access_aso_opc_mod": uint64(flowCounterASOOpmod),
 		"wqe_based_flow_table_update_cap": 1, "match_definer_format_supported": uint64(1) << 61,
 		"general_obj_types": uint64(1) << hwsARG, "log_max_num_header_modify_argument": hwsARGLog, "log_header_modify_argument_max_alloc": hwsARGLog,
-		"roce": 1, "rc": 1, "hca_cap_2": 1, "port_type": 1, "num_ports": 1, "log_max_eq": 8, "log_max_eq_sz": 15,
+		// Owned indirect UMR supports bounded 256-entry KLM lists.
+		"log_max_klm_list_size": 8,
+		"roce":                  1, "rc": 1, "hca_cap_2": 1, "port_type": 1, "num_ports": 1, "log_max_eq": 8, "log_max_eq_sz": 15,
 		"log_max_pd": 6, "log_max_transport_domain": 6, "log_max_qp": 6,
 		"num_of_uars_per_page": 1,
 		"eth_net_offloads":     1, "nic_flow_table": 1, "log_max_cq": 6, "log_max_cq_sz": 15,

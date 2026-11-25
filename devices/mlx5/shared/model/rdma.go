@@ -62,6 +62,9 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 	id := binary.BigEndian.Uint32(in[8:12]) & 0xffffff
 	if op == 0x500 {
 		if len(in) == 464 && in[268]&0x80 != 0 {
+			if in[34]&0x80 == 0 {
+				return m.hostDMAQPCreate(in, out)
+			}
 			return m.hostEndpointQPCreate(in, out)
 		}
 		if len(in) == 272 && in[268]&0x80 != 0 {

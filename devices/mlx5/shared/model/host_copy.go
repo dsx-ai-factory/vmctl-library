@@ -4,6 +4,7 @@ package model
 
 import (
 	"encoding/binary"
+	"errors"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue"
 )
@@ -24,12 +25,48 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 	if q.localCopy == nil {
 		q.localCopy = m.newHostCopyQueue(id, q, ring)
 	}
-	return q.localCopy.Submit(m.memory, uint16(binary.BigEndian.Uint32(producer[:])))
+	err := q.localCopy.Submit(m.memory, uint16(binary.BigEndian.Uint32(producer[:])))
+	if errors.Is(err, queue.ErrSend) || errors.Is(err, dpa.ErrPermission) {
+		available, checkErr := m.cqAvailable(q.dpaSendCQ)
+		if checkErr != nil {
+			return checkErr
+		}
+		if !available {
+			return nil
+		}
+		var control [64]byte
+		if readErr := ring.Transfer(m.memory, uint64(q.localCopy.Consumer())*64, control[:], false); readErr != nil {
+			return readErr
+		}
+		if m.ResourceTrace != nil {
+			m.ResourceTrace("mlx5 local-rdma-reject qp=%d consumer=%d control=%x error=%v", id, q.localCopy.Consumer(), control, err)
+		}
+		var event [64]byte
+		event[63] = 0xd0
+		event[55] = 4
+		binary.BigEndian.PutUint32(event[56:], uint32(control[3])<<24|id)
+		binary.BigEndian.PutUint16(event[60:], uint16(q.localCopy.Consumer()))
+		cq := m.cqs[q.dpaSendCQ]
+		before := cq.producer
+		completeErr := m.completePacket(q.dpaSendCQ, event)
+		if cq.producer != before {
+			q.retired = true
+		}
+		if completeErr != nil {
+			return completeErr
+		}
+		q.retired = true
+		return nil
+	}
+	return err
 }
 
 func (m *Model) copyOwnedKeys(owner uint16, pd, sk uint32, sa uint64, dk uint32, da uint64, n uint32) error {
 	if owner == 0 || !m.userContexts[owner] || n == 0 || n > 1<<20 {
 		return dpa.ErrPermission
+	}
+	if skey, dkey := m.registeredKeys[sk>>8], m.registeredKeys[dk>>8]; skey != nil && skey.klm != nil || dkey != nil && dkey.klm != nil {
+		return m.copyIndirectKeys(owner, pd, sk, sa, dk, da, n)
 	}
 	sourceDevice := m.registeredKeys[sk>>8] != nil && m.registeredKeys[sk>>8].device
 	destinationDevice := m.registeredKeys[dk>>8] != nil && m.registeredKeys[dk>>8].device
@@ -67,7 +104,31 @@ func (m *Model) copyOwnedKeys(owner uint16, pd, sk uint32, sa uint64, dk uint32,
 }
 
 func (m *Model) newHostCopyQueue(id uint32, q *rdmaQP, ring dmaRing) *queue.CopyQueue {
-	return &queue.CopyQueue{QPN: id, PD: uint32(qpGet(q.context[:], 0x28, 24)), Ring: ring,
+	pd := uint32(qpGet(q.context[:], 0x28, 24))
+	return &queue.CopyQueue{Update: func(w []byte) error {
+		ctx := make([]byte, 240)
+		set(ctx[48:], "wq", "pd", uint64(pd))
+		ok, err := m.applyIndirectUMR(&nicObject{owner: q.dpaOwner, registrationOnly: true, context: ctx}, w)
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return dpa.ErrPermission
+		}
+		return nil
+	}, RDMA: func(read bool, lk uint32, la uint64, rk uint32, ra uint64, n uint32) error {
+		permission := "rw"
+		if read {
+			permission = "rr"
+		}
+		if get(m.mkeys[rk>>8], "mkc", permission) == 0 {
+			return dpa.ErrPermission
+		}
+		if read {
+			return m.copyOwnedKeys(q.dpaOwner, pd, rk, ra, lk, la, n)
+		}
+		return m.copyOwnedKeys(q.dpaOwner, pd, lk, la, rk, ra, n)
+	}, QPN: id, PD: uint32(qpGet(q.context[:], 0x28, 24)), Ring: ring,
 		Copy: func(sk uint32, sa uint64, dk uint32, da uint64, n uint32) error {
 			return m.copyOwnedKeys(q.dpaOwner, uint32(qpGet(q.context[:], 0x28, 24)), sk, sa, dk, da, n)
 		},

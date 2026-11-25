@@ -9,6 +9,7 @@ import (
 )
 
 type registeredKey struct {
+	klm    []byte
 	device bool
 	owner  uint16
 	memory uint32
@@ -51,6 +52,9 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 		}
 		copy(out[16:80], m.mkeys[id])
 		return nil
+	}
+	if len(in) >= 272 && get(in[16:80], "mkc", "access_mode_1_0") == 2 {
+		return m.indirectKeyCreate(uid, in, out)
 	}
 	if len(in) == 272 && in[12] == 0x40 {
 		return m.deviceKeyCreate(uid, in, out)

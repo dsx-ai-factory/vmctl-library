@@ -96,3 +96,76 @@ func TestPublicFlexIOLocalCopyWQE(t *testing.T) {
 		t.Fatal(err, completed)
 	}
 }
+
+func TestLocalRDMAQueueUMRAndCompletionRetry(t *testing.T) {
+	base, mem := sendFixture()
+	// Unsignaled nine-segment UMR occupies three WQEBBs, followed by a read.
+	clear(mem[4096:4352])
+	umr := mem[4096:4240]
+	umr[3] = 0x25
+	binary.BigEndian.PutUint32(umr[4:], 7<<8|9)
+	read := mem[4288:4352]
+	read[2] = 3
+	read[3] = 0x10
+	binary.BigEndian.PutUint32(read[4:], 7<<8|3)
+	read[11] = 8
+	binary.BigEndian.PutUint64(read[16:], 512)
+	binary.BigEndian.PutUint32(read[24:], 0x456)
+	binary.BigEndian.PutUint32(read[32:], 8)
+	binary.BigEndian.PutUint32(read[36:], 0x123)
+	binary.BigEndian.PutUint64(read[40:], 256)
+	updates, copies, completions := 0, 0, 0
+	blocked := true
+	q := CopyQueue{QPN: 7, PD: 9, Ring: base.Ring, Copy: func(uint32, uint64, uint32, uint64, uint32) error {
+		t.Fatal("FlexIO callback used for RDMA")
+		return nil
+	},
+		Update: func(w []byte) error {
+			updates++
+			if len(w) != 144 || w[3] != 0x25 {
+				t.Fatal("invalid UMR payload")
+			}
+			return nil
+		},
+		RDMA: func(read bool, lk uint32, la uint64, rk uint32, ra uint64, n uint32) error {
+			copies++
+			if !read || lk != 0x123 || la != 256 || rk != 0x456 || ra != 512 || n != 8 {
+				t.Fatal("incorrect RDMA mapping")
+			}
+			return nil
+		},
+		Complete: func(counter uint16, opcode byte) error {
+			if counter != 3 || opcode != 0x10 {
+				t.Fatal("incorrect completion", counter, opcode)
+			}
+			if blocked {
+				return fault
+			}
+			completions++
+			return nil
+		}}
+	q.Ring.LogSize = 2
+	if err := q.Submit(mem, 4); err != fault {
+		t.Fatal("expected completion backpressure", err)
+	}
+	if updates != 1 || copies != 1 || completions != 0 {
+		t.Fatal(updates, copies, completions)
+	}
+	state, err := EncodeCheckpointCopyQueue(nil, q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := DecodeCheckpointCopyQueue(nil, state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored.BindCheckpointRuntime(&q)
+	q = restored
+	blocked = false
+	if err := q.Submit(mem, 4); err != nil {
+		t.Fatal(err)
+	}
+	if updates != 1 || copies != 1 || completions != 1 || q.Consumer() != 4 {
+		t.Fatal("repeated work or wrong consumer")
+	}
+}

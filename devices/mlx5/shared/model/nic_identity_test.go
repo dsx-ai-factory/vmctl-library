@@ -74,3 +74,14 @@ func TestReportedRDMAMessageLimit(t *testing.T) {
 		t.Fatalf("advertised RDMA message size: got %d, want 1048576", got)
 	}
 }
+
+func TestBoundedIndirectUMRCapability(t *testing.T) {
+	m, _ := newTestModel(t)
+	caps := m.maximumCaps()
+	if get(caps[:], "cmd_hca_cap", "umr_indirect_mkey_disabled") != 0 {
+		t.Fatal("implemented indirect UMR disabled")
+	}
+	if get(caps[:], "cmd_hca_cap", "log_max_klm_list_size") != 8 {
+		t.Fatal("incorrect KLM capacity")
+	}
+}
