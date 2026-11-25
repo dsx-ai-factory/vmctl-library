@@ -20,7 +20,7 @@ func (m *Model) remoteCapabilities(in, out []byte) error {
 	// Stock ECPF eswitch init queries host MAX before granting ENABLE_HCA.
 	// Requiring a live host here creates a bootstrap dependency.
 	if modifier&1 == 0 {
-		caps := m.hostMaximumCaps()
+		caps := m.hostSlotMaximumCaps()
 		if modifier>>1 == 0x20 {
 			caps = m.general2Caps()
 		}

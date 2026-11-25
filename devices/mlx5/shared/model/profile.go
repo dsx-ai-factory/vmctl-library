@@ -144,7 +144,35 @@ func (m *Model) maximumCaps() [256]byte {
 		// The embedded PCC command channel uses the owned local RC backend.
 		set(caps[:], "cmd_hca_cap", "rc", 1)
 	}
+	if m.hostPF() {
+		setHostPFObjectCaps(&caps)
+	}
 	return caps
+}
+
+// hostSlotMaximumCaps is what the DPU's eswitch manager reports as its host slot's maximum caps, before the host
+// boots. The host PF slot reports the host PF's object limits; a host VF slot keeps the default limits.
+func (m *Model) hostSlotMaximumCaps() [256]byte {
+	caps := m.hostMaximumCaps()
+	if m.remoteVFNumber == 0 {
+		setHostPFObjectCaps(&caps)
+	}
+	return caps
+}
+
+var hostPFObjectCaps = map[string]uint16{"log_max_tir": 0x900, "log_max_rqt": 0x916, "log_max_cq": 0x400, "log_max_rq": 0x908, "log_max_sq": 0x904}
+
+func setHostPFObjectCaps(caps *[256]byte) {
+	for name, kind := range hostPFObjectCaps {
+		limit, _ := hostPFObjectLimit(kind)
+		set(caps[:], "cmd_hca_cap", name, uint64(bits.Len32(limit)-1))
+	}
+}
+
+// hostPF is the host-side PF of a BlueField behind its DPU (ConfigureFunction managed, not embedded): not a VF or
+// SF, not the DPU's embedded manager.
+func (m *Model) hostPF() bool {
+	return m.managedHost && !m.embedded && m.parent == nil && m.sf == nil
 }
 
 const managerTIRLog = 8
@@ -172,6 +200,9 @@ func (m *Model) objectLimit(kind uint16) uint32 {
 			return 1 << bits.Len32(vports*(1+MSIXVectors)-1)
 		}
 	}
+	if limit, ok := hostPFObjectLimit(kind); ok && m.hostPF() {
+		return limit
+	}
 	if kind == 0x930 && m.embedded && m.eswitchManager {
 		return 1 << managerFTLog
 	}
@@ -179,6 +210,29 @@ func (m *Model) objectLimit(kind uint16) uint32 {
 		return 1 << managerTIRLog
 	}
 	return 64
+}
+
+// hostPFObjectLimit bounds a BlueField host PF's NIC queues and receive steering.
+func hostPFObjectLimit(kind uint16) (uint32, bool) {
+	// mlx5e opens one channel per CPU, up to the completion vectors. Each channel has RX, TX, XDP-SQ and two
+	// control CQs and four SQs (TX, XDP and two control), plus a drop CQ and RQ for the function; an MTU change
+	// opens the replacement set before closing the old one. Receive steering adds a direct and an XSK TIR and RQT
+	// per channel to the RSS and PTP ones. Bound it by the vectors, not the CPU count: the default 64 objects
+	// stopped a 16-CPU host at CREATE_CQ "no resources". The results stay far below a real BlueField-4's
+	// log_max_cq/sq/rq/tir/rqt.
+	switch kind {
+	case 0x400:
+		return 1 << bits.Len32(1+2*MSIXVectors*5-1), true
+	case 0x904:
+		return 1 << bits.Len32(2*MSIXVectors*4-1), true
+	case 0x908:
+		return 1 << bits.Len32(1+2*MSIXVectors-1), true
+	case 0x900:
+		return 1 << bits.Len32(11+1+2*MSIXVectors-1), true
+	case 0x916:
+		return 1 << bits.Len32(1+1+2*MSIXVectors-1), true
+	}
+	return 0, false
 }
 
 func (m *Model) Close() {

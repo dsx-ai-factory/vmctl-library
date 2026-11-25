@@ -11,6 +11,8 @@ import (
 
 func TestRemoteGeneralCapabilities(t *testing.T) {
 	host, _ := newTestModel(t)
+	// The host slot is the PF behind the DPU, as the BF4 device configures it.
+	host.ConfigureFunction(false, true, 9, nil)
 	host.enabled = true
 	set(host.caps[:], "cmd_hca_cap", "log_max_qp", 5)
 	manager, _ := newTestModel(t)
