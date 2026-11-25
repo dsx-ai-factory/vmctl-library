@@ -89,6 +89,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 		}
 		return nil
 	}
+	if opcode == 0xb22 {
+		return m.queryVUID(input, output)
+	}
 	if opcode == 0xb0c {
 		return m.userNICIdentity(input, output)
 	}

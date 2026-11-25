@@ -203,6 +203,9 @@ const sharedSteeringUID uint16 = 0xffff
 
 func (m *Model) general2Caps() [256]byte {
 	var caps [256]byte
+	if m.hasVUID() {
+		caps[18] |= 0x20 // query_vuid, capability bit 0x92.
+	}
 	if m.pccReactionPoint && m.sf == nil {
 		caps[92] |= 0x80 | 6 // At most 64 QPs with internal SEND doorbells.
 		caps[128] |= 0x80    // Public hca_caps_2 cqc_create_armed bit1024.

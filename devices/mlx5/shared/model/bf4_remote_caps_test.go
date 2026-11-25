@@ -11,6 +11,7 @@ import (
 
 func TestRemoteGeneralCapabilities(t *testing.T) {
 	host, _ := newTestModel(t)
+	host.ConfigureFunction(false, false, 9, nil) // Same configured board as the manager.
 	host.enabled = true
 	set(host.caps[:], "cmd_hca_cap", "log_max_qp", 5)
 	manager, _ := newTestModel(t)
