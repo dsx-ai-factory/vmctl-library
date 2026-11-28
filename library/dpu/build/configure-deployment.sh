@@ -42,17 +42,19 @@ append_environment() {
   chmod 0600 /etc/vm/environment
 }
 
-admin_interface=$(interface_for_pci_slot 00:03.0) || {
-  echo "DPU admin interface was not found in PCI slot 3" >&2
-  exit 1
-}
-fabric_interface=$(interface_for_pci_slot 00:04.0) || {
-  echo "DPU fabric interface was not found in PCI slot 4" >&2
-  exit 1
-}
-DPU_ADMIN_MAC=$(cat "/sys/class/net/$admin_interface/address")
-DPU_FABRIC_MAC=$(cat "/sys/class/net/$fabric_interface/address")
+# The lab topology reserves adjacent PF and OOB identities. The first
+# fabric transport uses the same host suffix as the host-facing link.
+DPU_ADMIN_MAC=${DPU_ADMIN_MAC:-${DPU_FACTORY_MAC%:*}:03}
 DPU_HOST_MAC=$(host_link_mac "$DPU_FACTORY_MAC")
+DPU_FABRIC_MAC=${DPU_FABRIC_MAC:-52:54:00:20:00:${DPU_HOST_MAC##*:}}
+admin_interface=$(interface_for_mac "$DPU_ADMIN_MAC") || {
+  echo "DPU admin interface not found for $DPU_ADMIN_MAC" >&2
+  exit 1
+}
+fabric_interface=$(interface_for_mac "$DPU_FABRIC_MAC") || {
+  echo "DPU fabric interface not found for $DPU_FABRIC_MAC" >&2
+  exit 1
+}
 host_interface=$(interface_for_mac "$DPU_HOST_MAC") || {
   echo "DPU host interface was not found by its configured MAC" >&2
   exit 1

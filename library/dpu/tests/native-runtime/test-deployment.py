@@ -26,18 +26,14 @@ class Deployment(unittest.TestCase):
             'DPU_FACTORY_MAC=02:00:00:01:00:02\nDPU_MACHINE_INTERFACE_ID=fixture-id\n'
             'NICO_DPF_REGISTRY=registry.test:5000\nNICO_SITE_ADMIN_PREFIX=192.0.2.0/24\n'
             'NICO_SITE_BMC_GATEWAY=192.0.2.2\nNICO_PXE_URL=http://pxe.test:8080\n')
-        for name, mac in (('admin0', '02:00:00:01:00:03'), ('fabric0', '02:00:00:01:00:04')):
-            (root / f'sys/class/net/{name}/address').write_text(mac + '\n')
+        for name, mac in (('admin0', '02:00:00:01:00:03'), ('fabric0', '52:54:00:20:00:21'),
+                          ('host0', '52:54:00:21:00:21'), ('fabric1', '52:54:00:22:00:21')):
+            interface = root / 'sys/class/net' / name
+            interface.mkdir(exist_ok=True)
+            (interface / 'address').write_text(mac + '\n')
         (root / 'sys/class/dmi/id/product_serial').write_text('serial-fixture\n')
-        (root / 'usr/local/libexec/vm-interface-discovery').write_text('''interface_for_pci_slot() {
-  case "$1" in 00:03.0) echo admin0;; 00:04.0) echo fabric0;; *) return 1;; esac
-}
-host_link_mac() { echo 02:00:00:01:00:05; }
-secondary_fabric_mac() { echo 02:00:00:01:00:06; }
-interface_for_mac() {
-  case "$1" in 02:00:00:01:00:05) echo host0;; 02:00:00:01:00:06) echo fabric1;; *) return 1;; esac
-}
-''')
+        (root / 'usr/local/libexec/vm-interface-discovery').write_text(
+            (BUILD / 'interface-discovery.sh').read_text())
         (root / 'usr/local/libexec/vm-machine-interface-id').touch()
         for name in ('ip', 'systemctl'):
             p = root / 'bin' / name
@@ -53,7 +49,7 @@ interface_for_mac() {
                         lambda match: str(root / match.group(1)), script)
         return subprocess.run(['sh', '-c', script], capture_output=True, text=True,
                               env=dict(os.environ, PATH=str(root / 'bin') + os.pathsep + os.environ['PATH'],
-                                       CALL_LOG=str(root / 'calls')))
+                                       VM_SYS_CLASS_NET_DIR=str(root / 'sys/class/net'), CALL_LOG=str(root / 'calls')))
 
     def test_deployment_uses_runtime_routes_and_orders_hardware_restart(self):
         with tempfile.TemporaryDirectory() as directory:
