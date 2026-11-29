@@ -76,9 +76,14 @@ func setup(d *native.Setup) error {
 	activeBoot := &atomic.Bool{}
 	var cancel context.CancelFunc
 	var done chan struct{}
+	var closeUSB func()
 	stop := func() {
 		if cancel != nil {
 			cancel()
+			if closeUSB != nil {
+				closeUSB()
+				closeUSB = nil
+			}
 			<-done
 			cancel = nil
 		}
@@ -111,6 +116,14 @@ func setup(d *native.Setup) error {
 		copy(peerMAC[:], mac)
 		var ctx context.Context
 		ctx, cancel = context.WithCancel(context.Background()) // #nosec G118 -- OnClose owns cancellation and waits for this attachment's worker before teardown.
+		if value, ok := d.Parameter("usb_redirection"); ok && value == "true" {
+			closeUSB, err = startUSB(ctx, board)
+			if err != nil {
+				cancel()
+				cancel = nil
+				return err
+			}
+		}
 		done = make(chan struct{})
 		go func() {
 			defer close(done)

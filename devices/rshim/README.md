@@ -1153,3 +1153,19 @@ results and outstanding acceptance gates.
 [package-bfb]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/build-provisioning.sh
 [raw-installer]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/src/firmware-installer/main.go
 [coverage]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/test-configs/RESULTS.md
+
+### BMC USB boot channel (experimental)
+
+Set the RShim host attachment parameter `usb_redirection: "true"` to
+expose the same register and boot FIFO model over a local usbredir socket.
+The chip attachment still owns the target DPU's power and boot media.
+The host attachment writes the socket path to its QEMU log. Its private
+directory is removed when the attachment closes. After a restart, use the
+new socket path.
+
+Attach a QEMU USB redirection device to the vendor BMC's USB bus using
+that socket as the client-side chardev. The BMC's RShim daemon can then
+discover the BF3 USB IDs and create `/dev/rshim0/boot`. This prototype
+implements the control and bulk OUT operations used by the boot path.
+USB TMFIFO receive and interrupt notifications are outside its current
+coverage. The PCI interface remains available on the host attachment.
