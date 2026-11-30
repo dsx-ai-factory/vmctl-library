@@ -1,0 +1,366 @@
+{
+  "Model": [
+    "givenPages",
+    "counters",
+    "vportCounterBase",
+    "function",
+    "sfSupported",
+    "vfLimit",
+    "vfCount",
+    "vfEnabled",
+    "embedded",
+    "remoteHostPort",
+    "pendingHostPolicy",
+    "pendingPortChange",
+    "portWasUp",
+    "port",
+    "switchID",
+    "hwsLeaves",
+    "resourceLife",
+    "retiredSlots",
+    "flowCounters",
+    "meters",
+    "tables",
+    "modifyHeaders",
+    "ingressRoots",
+    "managerC0Pass",
+    "rootTable",
+    "txRoot",
+    "fdbRoot",
+    "switchFlows",
+    "switchFlowOrder",
+    "switchNextFlow",
+    "switchDepth",
+    "ready",
+    "queued",
+    "blocked",
+    "mkeys",
+    "mkeyPages",
+    "registeredKeys",
+    "cqs",
+    "objects",
+    "nextNICIDs",
+    "started",
+    "queue",
+    "enabled",
+    "issi",
+    "initialized",
+    "hostEndian",
+    "caps",
+    "nodeDescription",
+    "resources",
+    "resourceOwners",
+    "qCounters",
+    "qCounterOutOfBuffer",
+    "eqs",
+    "pending",
+    "pendingHigh",
+    "pendingSFs",
+    "userContexts",
+    "userMemory",
+    "sfs",
+    "hostFunctions"
+  ],
+  "actionSTEJump": [
+    "base",
+    "index",
+    "pd",
+    "pool"
+  ],
+  "completionQueue": [
+    "umem",
+    "doorbellUMEM",
+    "doorbell",
+    "owner",
+    "context",
+    "ring",
+    "producer",
+    "armed",
+    "armConsumer"
+  ],
+  "directionCounters": [
+    "total",
+    "class",
+    "priority",
+    "sizes"
+  ],
+  "dmaRing": [
+    "pages",
+    "baseOffset",
+    "pageShift",
+    "logSize",
+    "logStride"
+  ],
+  "etherTypeEdit": [
+    "value",
+    "reparse"
+  ],
+  "ethernetCounters": [
+    "rx",
+    "tx"
+  ],
+  "eventQueue": [
+    "context",
+    "pages",
+    "pageShift",
+    "logSize",
+    "uar",
+    "vector",
+    "mask",
+    "producer",
+    "consumer",
+    "armed"
+  ],
+  "flowCounter": [
+    "owner",
+    "pd",
+    "packets",
+    "octets",
+    "base",
+    "count"
+  ],
+  "flowEntry": [
+    "actionSTE",
+    "fdbRX",
+    "branches",
+    "tag",
+    "etherType",
+    "metadata",
+    "pattern",
+    "headerInsert",
+    "reparse",
+    "modifyHeader",
+    "meter",
+    "counter",
+    "group",
+    "value",
+    "action",
+    "destination",
+    "flowTag",
+    "kind"
+  ],
+  "flowEvaluation": [
+    "now",
+    "packet",
+    "flowTag",
+    "frame",
+    "meters",
+    "firstCounter",
+    "counters",
+    "octets",
+    "metadata",
+    "registerB"
+  ],
+  "flowGroup": [
+    "start",
+    "end",
+    "mask",
+    "words"
+  ],
+  "flowKey": [
+    "protocol",
+    "sourceAddr",
+    "destAddr",
+    "sourcePort",
+    "destPort",
+    "etherFallback"
+  ],
+  "flowPacket": [
+    "fdbRX",
+    "budget",
+    "flowTag",
+    "registerB",
+    "registerA",
+    "frame",
+    "owned",
+    "parsed",
+    "etherTypeAt"
+  ],
+  "flowTable": [
+    "rtc",
+    "rtcs",
+    "owner",
+    "kind",
+    "vport",
+    "context",
+    "groups",
+    "entries",
+    "indices"
+  ],
+  "hairpinPacket": [
+    "flowTag",
+    "frame",
+    "match",
+    "registerB",
+    "hops"
+  ],
+  "headerInsertEdit": [
+    "argument",
+    "offset"
+  ],
+  "hwsEntry": [
+    "rtc",
+    "rtcID",
+    "slot",
+    "stc",
+    "offsets",
+    "used",
+    "flow"
+  ],
+  "hwsLeaf": [
+    "owner",
+    "count",
+    "context",
+    "argData",
+    "pattern",
+    "actions",
+    "entries",
+    "indexed",
+    "slots"
+  ],
+  "metadataSet": [
+    "mask",
+    "value",
+    "dst",
+    "src",
+    "srcShift",
+    "dstShift",
+    "copy",
+    "toRegisterB",
+    "fromRegisterA",
+    "fromHashResult"
+  ],
+  "meterAction": [
+    "id",
+    "colorMask",
+    "index",
+    "register"
+  ],
+  "meterCredit": [
+    "tokens",
+    "updated"
+  ],
+  "meterObject": [
+    "owner",
+    "base",
+    "count",
+    "pd",
+    "credit",
+    "data"
+  ],
+  "modifyHeader": [
+    "owner",
+    "kind",
+    "actions"
+  ],
+  "nicObject": [
+    "hairpin",
+    "hairpinPackets",
+    "hairpinBytes",
+    "qpState",
+    "registrationOnly",
+    "reservedReceiveCQ",
+    "reservedReceive",
+    "reservedPD",
+    "reservedCQ",
+    "reservedXRCD",
+    "umem",
+    "doorbellUMEM",
+    "nonWire",
+    "doorbell",
+    "queueMemory",
+    "doorbellMemory",
+    "owner",
+    "context",
+    "ring",
+    "consumer",
+    "pending",
+    "pendingTX",
+    "sent",
+    "wait"
+  ],
+  "packetWork": [
+    "model",
+    "sq",
+    "id",
+    "kind"
+  ],
+  "patternEdit": [
+    "pattern",
+    "argument",
+    "offset"
+  ],
+  "portState": [
+    "context",
+    "lists",
+    "admin",
+    "vportAdmin",
+    "eswAdmin",
+    "mtu",
+    "mac",
+    "pauseTX",
+    "pauseRX",
+    "pfcTX",
+    "pfcRX"
+  ],
+  "registeredKey": [
+    "owner",
+    "memory",
+    "offset"
+  ],
+  "resourceKey": [
+    "kind",
+    "id"
+  ],
+  "resourceLifetime": [
+    "owner",
+    "count",
+    "tableKind",
+    "retired",
+    "incoming",
+    "outgoing"
+  ],
+  "switchFlowQueue": [
+    "packets",
+    "buffer"
+  ],
+  "switchPacket": [
+    "owned",
+    "flowTag",
+    "source",
+    "sqn",
+    "frame",
+    "metadata",
+    "queuedMetadata",
+    "registerB",
+    "hairpinHops"
+  ],
+  "trafficCount": [
+    "packets",
+    "octets"
+  ],
+  "userMemory": [
+    "owner",
+    "pageShift",
+    "offset",
+    "pages"
+  ],
+  "subfunction": [
+    "model",
+    "state",
+    "armed",
+    "changed",
+    "number"
+  ],
+  "hostFunctions": [
+    "total",
+    "count",
+    "reported",
+    "desired",
+    "barrier",
+    "ports",
+    "policy",
+    "gate",
+    "trusted"
+  ]
+}

@@ -1,0 +1,1259 @@
+{
+  "schema_version": 1,
+  "full_qualification": false,
+  "scope": "Selected direct-link upstream compatibility and recovery; not full InfiniBand certification",
+  "audited_at": "2026-11-04T19:38:11.224257+00:00",
+  "audit_helper_sha256": "4af3bc8d9271dca472235f9fda24130d588e787eef82bbad042f6b0cdbaf8be0",
+  "candidate": {
+    "name": "candidate07",
+    "authored_files": 540,
+    "source_manifest_sha256": "6fbacb47256e8000417327104213fe2357d4e23885b1142dd27ed9df9bd369fd",
+    "repository_commits": {
+      "vmctl-library": {
+        "revision": "70eae1e4439e027cffe6f21002bd102374e46431",
+        "signature_present": true,
+        "matching_snapshot_files": 479,
+        "signed_commit_object_sha256": "d37f3ca9b988517fde29b72777e352546810a8812c7ce0dd28ede53e255a62e9"
+      },
+      "vmctl-examples": {
+        "revision": "a960696a640c853980f99ec079f2e6396acb2a87",
+        "signature_present": true,
+        "matching_snapshot_files": 61,
+        "signed_commit_object_sha256": "e054d9e38f0d29232912df004fe0b3b7069f2bbf160574e390311aa0ef7e3783"
+      }
+    }
+  },
+  "upstream_pins": {
+    "amd64": {
+      "sources": [
+        {
+          "file": "rdma-core.tar.gz",
+          "sha256": "c7db745c72fca8168503b73bb0c6f0ff110a865944b7f73f791480c2bff1ab87",
+          "repository": "https://github.com/linux-rdma/rdma-core",
+          "revision": "558104fc33266abe8a9deb50a81769d1a72fbf72",
+          "source_modifications": [],
+          "url": "https://codeload.github.com/linux-rdma/rdma-core/tar.gz/refs/tags/v61.0"
+        },
+        {
+          "file": "google-rdma-unit-test.tar.gz",
+          "sha256": "6824b60a867aa954f28626172108bf6bce4f7ca1ed2604b11d9da8157a3906f8",
+          "repository": "https://github.com/google/rdma-unit-test",
+          "revision": "bfb14becd4bc2ab1cd6d9081f891ebdae7799366",
+          "source_modifications": [],
+          "url": "https://codeload.github.com/google/rdma-unit-test/tar.gz/bfb14becd4bc2ab1cd6d9081f891ebdae7799366"
+        },
+        {
+          "file": "bazel-7.2.1-linux-x86_64",
+          "sha256": "80ccd1ecb4b88750fbe5d7622d67072fddcba9da7808f13356555e480bf67875",
+          "repository": "https://github.com/bazelbuild/bazel",
+          "revision": "7.2.1",
+          "source_modifications": [],
+          "url": "https://github.com/bazelbuild/bazel/releases/download/7.2.1/bazel-7.2.1-linux-x86_64"
+        }
+      ],
+      "schema_version": 1,
+      "packages": {
+        "python3-pyverbs": "61.0-2ubuntu3",
+        "perftest": "25.01.0+0.80-1build1"
+      },
+      "perftest_reference": {
+        "repository": "https://github.com/linux-rdma/perftest",
+        "revision": "6730e979998f8e58dfccf3de0b7d8bea6536fe4c",
+        "tag": "25.01.0-0.80",
+        "executed_as": "pinned Ubuntu package; binary SHA256 captured at runtime"
+      },
+      "pyverbs_default_inventory": {
+        "count": 356,
+        "sha256": "a5bb47f8fc0ecf9777b8983f92c2828778336e07cd88bb1a97836eb18fac8c49",
+        "encoding": "SHA256 of sorted default discovered test IDs as compact JSON; pins v61.0 tests with Ubuntu python3-pyverbs61.0-2ubuntu3"
+      }
+    },
+    "arm64": {
+      "sources": [
+        {
+          "file": "rdma-core.tar.gz",
+          "sha256": "c7db745c72fca8168503b73bb0c6f0ff110a865944b7f73f791480c2bff1ab87",
+          "repository": "https://github.com/linux-rdma/rdma-core",
+          "revision": "558104fc33266abe8a9deb50a81769d1a72fbf72",
+          "source_modifications": [],
+          "url": "https://codeload.github.com/linux-rdma/rdma-core/tar.gz/refs/tags/v61.0"
+        },
+        {
+          "file": "google-rdma-unit-test.tar.gz",
+          "sha256": "6824b60a867aa954f28626172108bf6bce4f7ca1ed2604b11d9da8157a3906f8",
+          "repository": "https://github.com/google/rdma-unit-test",
+          "revision": "bfb14becd4bc2ab1cd6d9081f891ebdae7799366",
+          "source_modifications": [],
+          "url": "https://codeload.github.com/google/rdma-unit-test/tar.gz/bfb14becd4bc2ab1cd6d9081f891ebdae7799366"
+        },
+        {
+          "file": "bazel-7.2.1-linux-arm64",
+          "sha256": "5a4cc979353671e438b9469b833924c2361e25a580cc278a75877aedc27c1c53",
+          "repository": "https://github.com/bazelbuild/bazel",
+          "revision": "7.2.1",
+          "source_modifications": [],
+          "url": "https://github.com/bazelbuild/bazel/releases/download/7.2.1/bazel-7.2.1-linux-arm64"
+        }
+      ],
+      "schema_version": 1,
+      "packages": {
+        "python3-pyverbs": "61.0-2ubuntu3",
+        "perftest": "25.01.0+0.80-1build1"
+      },
+      "perftest_reference": {
+        "repository": "https://github.com/linux-rdma/perftest",
+        "revision": "6730e979998f8e58dfccf3de0b7d8bea6536fe4c",
+        "tag": "25.01.0-0.80",
+        "executed_as": "pinned Ubuntu package; binary SHA256 captured at runtime"
+      },
+      "pyverbs_default_inventory": {
+        "count": 356,
+        "sha256": "a5bb47f8fc0ecf9777b8983f92c2828778336e07cd88bb1a97836eb18fac8c49",
+        "encoding": "SHA256 of sorted default discovered test IDs as compact JSON; pins v61.0 tests with Ubuntu python3-pyverbs61.0-2ubuntu3"
+      }
+    }
+  },
+  "runs": [
+    {
+      "architecture": "amd64",
+      "profile": "expanded",
+      "status": "passed_with_skips",
+      "completed_at": "2026-11-04T19:16:08.475938+00:00",
+      "results": {
+        "perftest": {
+          "unit": "pairs",
+          "selected": 52,
+          "passed": 52,
+          "allowed_skip": 0
+        },
+        "pyverbs": {
+          "unit": "named tests",
+          "selected": 78,
+          "passed": 71,
+          "allowed_skip": 7,
+          "skips": [
+            {
+              "id": "tests.test_device.DeviceTest.test_query_gid_ex_bad_flow",
+              "reason": "All gid indices populated, cannot check bad flow"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_no_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_with_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_ex_no_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_ex_with_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_query_raw_qp",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_modify_ud_qp",
+              "reason": "Create UD QP without extended attrs is not supported"
+            }
+          ],
+          "discovered": 356,
+          "not_selected": 278,
+          "discovery_sha256": "a5bb47f8fc0ecf9777b8983f92c2828778336e07cd88bb1a97836eb18fac8c49",
+          "selection_sha256": "c89842569cd88e2d3f8fb89ebec33f889e3b44fcc1738111badcdd29f88272f7"
+        },
+        "google": {
+          "unit": "named tests",
+          "selected": 63,
+          "passed": 63,
+          "allowed_skip": 0,
+          "skips": [],
+          "discovered": 244,
+          "not_selected": 181,
+          "discovery_sha256": "7a9545af4c962e481d02cdb5f054d88bfd772665fb3b3301269d8f97d31cf5e4",
+          "selection_sha256": "9ad19b34a7b6115c8dca42b8db259efb9a9572e4c661e4ab3957fbab4efbb2b3",
+          "introspection_provider": "mlx5",
+          "long_send_workload": {
+            "iterations": 40,
+            "sends_per_iteration": 50000,
+            "sends": 2000000,
+            "test": "LoopbackRcQpTest.SendManyWithOneOutstanding",
+            "topology": "local-HCA loopback",
+            "basis": "unchanged pinned source with mlx5 IsSlowNic=false; successful named case"
+          }
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 0,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+        "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6",
+        "sha256:06740a3dd44b0be00243cbd995e7e6d727a713a04f1d748fe3eb14bc93f1dd08"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 11,
+        "runtime_snapshot_sha256": "1c4ac0aa7367cd98118d0710ca6ccd739fa53112868728b5c79ed39fc9f7f57f",
+        "generated_manifest_sha256": "e0ae2db43dc15fd7dc3ddb26336e767e8017cacbb83882d9e4395972d004137d"
+      },
+      "report_sha256": "9ff9252e0d101aca7977f03d2495ee78e79f62fa276e345eaa47ce54dafeed58",
+      "raw_artifact_count": 757,
+      "raw_artifact_manifest_sha256": "25710d8b04b6d070838a7d2ccaf7f7e7641615fbed2700119f89dafc6df1ab04",
+      "executable_identity_sha256": "7ad9afdc27307eed0ccc69821323d7a8700b0df275de1949daad0bae90ea9148",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "unknown",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "amd64",
+      "profile": "queue-stress",
+      "status": "passed",
+      "completed_at": "2026-11-04T19:17:17.915946+00:00",
+      "results": {
+        "perftest": {
+          "unit": "pairs",
+          "selected": 14,
+          "passed": 14,
+          "allowed_skip": 0
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 0,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+        "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6",
+        "sha256:06740a3dd44b0be00243cbd995e7e6d727a713a04f1d748fe3eb14bc93f1dd08"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 11,
+        "runtime_snapshot_sha256": "1c4ac0aa7367cd98118d0710ca6ccd739fa53112868728b5c79ed39fc9f7f57f",
+        "generated_manifest_sha256": "e0ae2db43dc15fd7dc3ddb26336e767e8017cacbb83882d9e4395972d004137d"
+      },
+      "report_sha256": "e5def7893b4fc52fe811ac575bc831062841be8cac3f18a753c40bf3a3918abf",
+      "raw_artifact_count": 140,
+      "raw_artifact_manifest_sha256": "5b2d857bb196c6d1fc340203c0207657a4e88af333271a53e5b93f868253d967",
+      "executable_identity_sha256": "7ad9afdc27307eed0ccc69821323d7a8700b0df275de1949daad0bae90ea9148",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "unknown",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "amd64",
+      "profile": "unbind-rebind",
+      "status": "passed",
+      "completed_at": "2026-11-04T19:18:58.379619+00:00",
+      "results": {
+        "lifecycle": {
+          "unit": "endpoint actions",
+          "selected": 2,
+          "passed": 2,
+          "unqualified": 0,
+          "reason": null,
+          "payload_checked_pairs": 18
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 0,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+        "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6",
+        "sha256:06740a3dd44b0be00243cbd995e7e6d727a713a04f1d748fe3eb14bc93f1dd08"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 11,
+        "runtime_snapshot_sha256": "1c4ac0aa7367cd98118d0710ca6ccd739fa53112868728b5c79ed39fc9f7f57f",
+        "generated_manifest_sha256": "e0ae2db43dc15fd7dc3ddb26336e767e8017cacbb83882d9e4395972d004137d"
+      },
+      "report_sha256": "5e83994ca185491ccf8426025491f9094a30941d6d8d24718d26ae1014a3d643",
+      "raw_artifact_count": 232,
+      "raw_artifact_manifest_sha256": "c4e6546398708cfd3014583b1d80f22eba30151e05b5b2dadd2346f5c5319e90",
+      "executable_identity_sha256": "7ad9afdc27307eed0ccc69821323d7a8700b0df275de1949daad0bae90ea9148",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "unknown",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "amd64",
+      "profile": "function-reset",
+      "status": "unqualified",
+      "completed_at": "2026-11-04T19:33:01.468880+00:00",
+      "results": {
+        "lifecycle": {
+          "unit": "endpoint actions",
+          "selected": 2,
+          "passed": 0,
+          "unqualified": 2,
+          "reason": "No explicit PCI FLR/AF-FLR sysfs capability; no reset was performed",
+          "payload_checked_pairs": 6
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 0,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+        "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6",
+        "sha256:06740a3dd44b0be00243cbd995e7e6d727a713a04f1d748fe3eb14bc93f1dd08"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 11,
+        "runtime_snapshot_sha256": "1c4ac0aa7367cd98118d0710ca6ccd739fa53112868728b5c79ed39fc9f7f57f",
+        "generated_manifest_sha256": "e0ae2db43dc15fd7dc3ddb26336e767e8017cacbb83882d9e4395972d004137d"
+      },
+      "report_sha256": "cc9b0c0df4fb79e9b81c917246616e22644a0bf6593348e4120d791baf94f3b9",
+      "raw_artifact_count": 108,
+      "raw_artifact_manifest_sha256": "e6795f984bd018e6ee4050a39f4632b79d47f11a8aeb4b66b3720d1f6ef30047",
+      "executable_identity_sha256": "7ad9afdc27307eed0ccc69821323d7a8700b0df275de1949daad0bae90ea9148",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "unknown",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "amd64",
+      "profile": "nico",
+      "status": "passed",
+      "completed_at": "2026-11-04T19:32:06.259320+00:00",
+      "results": {
+        "nico": {
+          "runtime_discovery": {
+            "unit": "guests",
+            "selected": 2,
+            "passed": 2
+          },
+          "image_build_classifiers": {
+            "unit": "named upstream tests",
+            "selected": 2,
+            "passed": 2
+          },
+          "scope": "Authored read-only caller of unchanged discovery_ibs; no Scout/controller qualification"
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 0,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+        "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6",
+        "sha256:06740a3dd44b0be00243cbd995e7e6d727a713a04f1d748fe3eb14bc93f1dd08",
+        "sha256:0d5e92a567beda7a016e32243a166410d361d0c710eeb67a7ae313d3f5f68036"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 11,
+        "runtime_snapshot_sha256": "1c4ac0aa7367cd98118d0710ca6ccd739fa53112868728b5c79ed39fc9f7f57f",
+        "generated_manifest_sha256": "e0ae2db43dc15fd7dc3ddb26336e767e8017cacbb83882d9e4395972d004137d"
+      },
+      "report_sha256": "f06ed152f8b44ef0b2ada52283180dbb3af1048007c1cc086852e2d14f89345c",
+      "raw_artifact_count": 113,
+      "raw_artifact_manifest_sha256": "c2cf57ca2a2d518a4b029d4aad29acb4ee7238352312f31b6be4c7d67ad461a5",
+      "executable_identity_sha256": "7ad9afdc27307eed0ccc69821323d7a8700b0df275de1949daad0bae90ea9148",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "unknown",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "arm64",
+      "profile": "expanded",
+      "status": "passed_with_skips",
+      "completed_at": "2026-11-04T19:15:58.456301+00:00",
+      "results": {
+        "perftest": {
+          "unit": "pairs",
+          "selected": 52,
+          "passed": 52,
+          "allowed_skip": 0
+        },
+        "pyverbs": {
+          "unit": "named tests",
+          "selected": 78,
+          "passed": 72,
+          "allowed_skip": 6,
+          "skips": [
+            {
+              "id": "tests.test_device.DeviceTest.test_query_gid_ex_bad_flow",
+              "reason": "All gid indices populated, cannot check bad flow"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_no_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_with_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_ex_no_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_create_raw_qp_ex_with_attr",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            },
+            {
+              "id": "tests.test_qp.QPTest.test_query_raw_qp",
+              "reason": "To Create RAW QP must be done by user with CAP_NET_RAW on Ethernet link layer"
+            }
+          ],
+          "discovered": 356,
+          "not_selected": 278,
+          "discovery_sha256": "a5bb47f8fc0ecf9777b8983f92c2828778336e07cd88bb1a97836eb18fac8c49",
+          "selection_sha256": "c89842569cd88e2d3f8fb89ebec33f889e3b44fcc1738111badcdd29f88272f7"
+        },
+        "google": {
+          "unit": "named tests",
+          "selected": 63,
+          "passed": 63,
+          "allowed_skip": 0,
+          "skips": [],
+          "discovered": 244,
+          "not_selected": 181,
+          "discovery_sha256": "7a9545af4c962e481d02cdb5f054d88bfd772665fb3b3301269d8f97d31cf5e4",
+          "selection_sha256": "9ad19b34a7b6115c8dca42b8db259efb9a9572e4c661e4ab3957fbab4efbb2b3",
+          "introspection_provider": "mlx5",
+          "long_send_workload": {
+            "iterations": 40,
+            "sends_per_iteration": 50000,
+            "sends": 2000000,
+            "test": "LoopbackRcQpTest.SendManyWithOneOutstanding",
+            "topology": "local-HCA loopback",
+            "basis": "unchanged pinned source with mlx5 IsSlowNic=false; successful named case"
+          }
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 14,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:901da90e024596ebeffc8a39ffe486892689ac6bff6eb493b55547650200d973",
+        "sha256:a657cd71aefec3dd928e624f7a8a45ba391c57cf76db1aff8780916389bbf346",
+        "sha256:8673c0fdf004537c902b151d79c04e8381e3000255675fd284d13df016959364"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 12,
+        "runtime_snapshot_sha256": "d349788d16c0ff2b1367f25e66bc2490a11b12425ea27848c60dbc5577997e4a",
+        "generated_manifest_sha256": "9b381943f4d61c1e74fb5cf9f17e1c78292eac082749b9866aacc9786499984b"
+      },
+      "report_sha256": "6ce52c87ef60efcd424055974d2fd198902958448badb6f004aab5d2315c025b",
+      "raw_artifact_count": 754,
+      "raw_artifact_manifest_sha256": "9508f650eb9c149bb2ce4a19c07cdec0efe5a7b041378704c4b0abea24da69ba",
+      "executable_identity_sha256": "49cfd5598495416f1b2ea0b81fbab5ee35474bd3a54676b05cae2bc9d34397a0",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "6f782dc600f4777a46efe732d93037df6eca3d6a",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "arm64",
+      "profile": "queue-stress",
+      "status": "passed",
+      "completed_at": "2026-11-04T19:17:27.637762+00:00",
+      "results": {
+        "perftest": {
+          "unit": "pairs",
+          "selected": 14,
+          "passed": 14,
+          "allowed_skip": 0
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 14,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:901da90e024596ebeffc8a39ffe486892689ac6bff6eb493b55547650200d973",
+        "sha256:a657cd71aefec3dd928e624f7a8a45ba391c57cf76db1aff8780916389bbf346",
+        "sha256:8673c0fdf004537c902b151d79c04e8381e3000255675fd284d13df016959364"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 12,
+        "runtime_snapshot_sha256": "d349788d16c0ff2b1367f25e66bc2490a11b12425ea27848c60dbc5577997e4a",
+        "generated_manifest_sha256": "9b381943f4d61c1e74fb5cf9f17e1c78292eac082749b9866aacc9786499984b"
+      },
+      "report_sha256": "9626c12bcd82d59966116aad958ccba65c909b86cbae849de1c20f515b35e21d",
+      "raw_artifact_count": 137,
+      "raw_artifact_manifest_sha256": "100b69808cdded897e3edb4c539f1773816467b65f806ab5dd35c588e29aa4a0",
+      "executable_identity_sha256": "49cfd5598495416f1b2ea0b81fbab5ee35474bd3a54676b05cae2bc9d34397a0",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "6f782dc600f4777a46efe732d93037df6eca3d6a",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "arm64",
+      "profile": "unbind-rebind",
+      "status": "passed",
+      "completed_at": "2026-11-04T19:19:25.577847+00:00",
+      "results": {
+        "lifecycle": {
+          "unit": "endpoint actions",
+          "selected": 2,
+          "passed": 2,
+          "unqualified": 0,
+          "reason": null,
+          "payload_checked_pairs": 18
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 14,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:901da90e024596ebeffc8a39ffe486892689ac6bff6eb493b55547650200d973",
+        "sha256:a657cd71aefec3dd928e624f7a8a45ba391c57cf76db1aff8780916389bbf346",
+        "sha256:8673c0fdf004537c902b151d79c04e8381e3000255675fd284d13df016959364"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 12,
+        "runtime_snapshot_sha256": "d349788d16c0ff2b1367f25e66bc2490a11b12425ea27848c60dbc5577997e4a",
+        "generated_manifest_sha256": "9b381943f4d61c1e74fb5cf9f17e1c78292eac082749b9866aacc9786499984b"
+      },
+      "report_sha256": "7136383424ba7d2019c529aed93ce1123f43db93bc7736bfa78347424e0980be",
+      "raw_artifact_count": 223,
+      "raw_artifact_manifest_sha256": "1e9d1ca9a2c0cc996e0ac4dd64d44a5384fd89ed42355104bb2f7961805f011f",
+      "executable_identity_sha256": "49cfd5598495416f1b2ea0b81fbab5ee35474bd3a54676b05cae2bc9d34397a0",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "6f782dc600f4777a46efe732d93037df6eca3d6a",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    },
+    {
+      "architecture": "arm64",
+      "profile": "function-reset",
+      "status": "unqualified",
+      "completed_at": "2026-11-04T19:36:23.455524+00:00",
+      "results": {
+        "lifecycle": {
+          "unit": "endpoint actions",
+          "selected": 2,
+          "passed": 0,
+          "unqualified": 2,
+          "reason": "No explicit PCI FLR/AF-FLR sysfs capability; no reset was performed",
+          "payload_checked_pairs": 6
+        }
+      },
+      "cleanup": "passed",
+      "baseline_vm_count": 14,
+      "native_kvm": true,
+      "image_layers": [
+        "sha256:901da90e024596ebeffc8a39ffe486892689ac6bff6eb493b55547650200d973",
+        "sha256:a657cd71aefec3dd928e624f7a8a45ba391c57cf76db1aff8780916389bbf346",
+        "sha256:8673c0fdf004537c902b151d79c04e8381e3000255675fd284d13df016959364"
+      ],
+      "source": {
+        "authored_files": 540,
+        "generated_files": 12,
+        "runtime_snapshot_sha256": "d349788d16c0ff2b1367f25e66bc2490a11b12425ea27848c60dbc5577997e4a",
+        "generated_manifest_sha256": "9b381943f4d61c1e74fb5cf9f17e1c78292eac082749b9866aacc9786499984b"
+      },
+      "report_sha256": "4da5c8ac62242e84bc6820753afdfecd6ec2f6c7b0f7c069ce05c13999a48219",
+      "raw_artifact_count": 105,
+      "raw_artifact_manifest_sha256": "7700f29e07b0cc812c0145de5bb479658bff0e13989fbaf41b83b364f5355260",
+      "executable_identity_sha256": "49cfd5598495416f1b2ea0b81fbab5ee35474bd3a54676b05cae2bc9d34397a0",
+      "guest_kernel": "7.0.0-38-generic",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "6f782dc600f4777a46efe732d93037df6eca3d6a",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      }
+    }
+  ],
+  "supporting_gates": [
+    {
+      "architecture": "amd64",
+      "status": "passed",
+      "runs": {
+        "extended": {
+          "checks": 253,
+          "cleanup": "passed",
+          "duration_seconds": 614.462,
+          "report_sha256": "071da2a251aa1ec8f316518af5be9e5033dea3f0b13ff9f14c6c3594ffcc82f5",
+          "source_snapshot_sha256": "1c4ac0aa7367cd98118d0710ca6ccd739fa53112868728b5c79ed39fc9f7f57f",
+          "matched_files": {
+            "authored": 540,
+            "generated": 11
+          },
+          "native_captures": 34,
+          "manifests": 7,
+          "command_logs": 1333,
+          "probe_binary_sha256": "e9acfb79cd2acec8f546921a3a46efe607b53fa726747d2bbe6875a6b1dc29d5",
+          "image_layers": [
+            "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+            "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6"
+          ],
+          "raw_audit_sha256": "514859f8dc6db8dc6b3b53af95dc556a1ca388946e7125cee98ab3cac3f4997f",
+          "raw_coverage": {
+            "paired_workloads": 274,
+            "raw_log_count": 583
+          },
+          "raw_artifact_count": 1377,
+          "raw_artifact_manifest_sha256": "de547c15286a8f64c3a5e171341aa68dd53175e70d88ac2ca132ac24e2466c8d",
+          "ethernet": {
+            "rounds": 4836,
+            "bytes_a_to_b": 85956273,
+            "bytes_b_to_a": 85956273,
+            "checkpoints": 19
+          },
+          "applied_fault_records": {
+            "drop-recovery": 1,
+            "duplicate-delivery": 1,
+            "malformed-recovery": 1,
+            "response-reordering": 1,
+            "retry-exhaustion": 3,
+            "ud-loss": 1
+          },
+          "qp_capacity": {
+            "advertised_max_qp": [
+              128
+            ],
+            "measured_application_qps": [
+              124
+            ],
+            "endpoint_observations": 4,
+            "exhaustion_and_release_cycles": 8
+          }
+        },
+        "smoke": {
+          "checks": 36,
+          "cleanup": "passed",
+          "duration_seconds": 103.433,
+          "report_sha256": "bff1f04a5b38b09bde0723faa16100c6fd6fe6a9e98ec17192dc6dc820cc7a45",
+          "source_snapshot_sha256": "1c4ac0aa7367cd98118d0710ca6ccd739fa53112868728b5c79ed39fc9f7f57f",
+          "matched_files": {
+            "authored": 540,
+            "generated": 11
+          },
+          "native_captures": 6,
+          "manifests": 0,
+          "command_logs": 226,
+          "probe_binary_sha256": "e9acfb79cd2acec8f546921a3a46efe607b53fa726747d2bbe6875a6b1dc29d5",
+          "image_layers": [
+            "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+            "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6"
+          ],
+          "raw_audit_sha256": "69352bb9b1f0c74dbf4a92aa20560ae547b307b7f3c707b992a70c4ec19847d5",
+          "raw_coverage": {
+            "paired_workloads": 48,
+            "raw_log_count": 96
+          },
+          "raw_artifact_count": 235,
+          "raw_artifact_manifest_sha256": "320c24279da44597c949964ef3d52ce4a2e44ee7873c0dbc745e847b35c7ad2a"
+        }
+      },
+      "jobs": {
+        "module-tests": {
+          "exit_code": 0,
+          "log_sha256": "38d049444a987e62d3c34e0af63eeb7af07763c4ca72a21baa4b5c0290ce8715",
+          "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "qualification": {
+          "exit_code": 0,
+          "log_sha256": "aba2a4add585d80b836aebb953e32b9341136caf2588b81287e4a6345c3c3e4e",
+          "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "harness_tests": 104
+        }
+      },
+      "outer_jobs": {
+        "status": "passed",
+        "exit_codes": {
+          "harness-07": 0,
+          "expanded-07": 0,
+          "queue-stress-07": 0,
+          "lifecycle-07": 0,
+          "extended-07": 0,
+          "smoke-07": 0,
+          "nico-runtime-07": 0,
+          "function-reset-07": 1
+        },
+        "explicitly_unqualified": [
+          "function-reset-07"
+        ],
+        "evidence_sha256": {
+          "harness-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "expanded-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "queue-stress-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "lifecycle-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "extended-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "smoke-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "nico-runtime-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "function-reset-07.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "qualification-07-supervisor.json": "ac8f6ae5f2aa1e975a631c4d5aedfacbd08734a452dfa5e33dcbaef281936c36",
+          "harness-07.log": "aba2a4add585d80b836aebb953e32b9341136caf2588b81287e4a6345c3c3e4e",
+          "expanded-07.log": "fdfcd9c670c9d0f998cfebdd41b7cef86d0c6810eef2bf79493ae0dc0a346238",
+          "queue-stress-07.log": "d3b4f542fa26680fe6c9cf16d4248a0913fda3846476437f81ac6d41fe030ce6",
+          "lifecycle-07.log": "c73001d973c93be1cc0d6edf8a9fdee6eda5e3ce6bec602c972083033895a108",
+          "extended-07.log": "8234bc62036bb2521e85c360ba4e7b0e0b136493ffcd92d758166b05e2c9a9d5",
+          "smoke-07.log": "1f84a8a968e59649cab220af30b5402013133e07a5be4b39a2b81871a595318b",
+          "nico-runtime-07.log": "4e3c5e12f8153ff8d207a689f9726365eefbeb8d1e550559dc9a2d7649afdf22",
+          "function-reset-07.log": "5cbf3924f8d2c36b41c6fe17fd5e2198480f39208232df66da5053ef2c1eaf9f",
+          "native-07-supervisor.json": "c89ad01ff02188f4d41c334ef719d3bfd0a8be7f5cd85e8c71d6746e4f2d3afa",
+          "linux-07.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "linux-07.log": "38d049444a987e62d3c34e0af63eeb7af07763c4ca72a21baa4b5c0290ce8715"
+        }
+      },
+      "native_script_sha256": "0f660f70a55ecd22eb887f3b8a7837f4f699ca9914ce049cb481dc5c8b4c525e",
+      "native_packages": 22,
+      "race_packages": 4,
+      "native_source_verification_sha256": "c96d6775e926bd2e9a6cc6cad961e78b2db9d01b784b3eedb35382d65c8fef7e",
+      "preserved_vm_count": 0,
+      "preserved_stack_count": 0,
+      "installed_client_daemon_sha256": "c0bc871f448c61db51c0758037449fb4fb735ca6fa07ac02fe5cf260c14f0b38",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "unknown",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      },
+      "verifier_sha256": {
+        "verify-evidence": "d34fb706dfc7739891483aad8017a8821bafe3f627ebe02c7fdf07b2ff5d8cac",
+        "verify-raw": "a08b0e60215d964723bde909d04531f3729c59d3476c81a5452fedb3067bc948"
+      },
+      "parser_source_sha256": {
+        "vmctl-examples/examples/infiniband/acceptance.py": "7eecee5143094a98f1b3fdbda2b0367e4d20ff17ba562bbea60887767ca4b518",
+        "vmctl-examples/examples/infiniband/advanced_results.py": "f75f244d4fb0b7f1138a109a4b183ec54f7d04f25a9aed22cbd8654b53156a2f",
+        "vmctl-examples/examples/infiniband/extended.py": "bd8a92ee9363e7cd78a504101caadf31a84e441ff67f8afdcc5f6529143f09c4"
+      },
+      "host_evidence_sha256": {
+        "runtime-before.json": "be58e7d20d404d5aa04f9b38e565e0622ab22f809494b79f34f41d5233943730",
+        "runtime-after.json": "be58e7d20d404d5aa04f9b38e565e0622ab22f809494b79f34f41d5233943730",
+        "inventory-before.json": "7728d2fd41b350cf2339f6a838b8647026593be63e3766199a20fa9f9d8a9730",
+        "inventory-after.json": "7728d2fd41b350cf2339f6a838b8647026593be63e3766199a20fa9f9d8a9730",
+        "stacks-before.log": "d9e86a42a70431723d1f4bb82d211c3b21be8f84da99bda2daec15e27ab90be8",
+        "stacks-after.log": "d9e86a42a70431723d1f4bb82d211c3b21be8f84da99bda2daec15e27ab90be8"
+      }
+    },
+    {
+      "architecture": "arm64",
+      "status": "passed",
+      "runs": {
+        "extended": {
+          "checks": 253,
+          "cleanup": "passed",
+          "duration_seconds": 813.217,
+          "report_sha256": "d2b36bd3784aaf18ee400c251e79a157379f1812d8e37c4b5a2f14bcbfcf84f1",
+          "source_snapshot_sha256": "d349788d16c0ff2b1367f25e66bc2490a11b12425ea27848c60dbc5577997e4a",
+          "matched_files": {
+            "authored": 540,
+            "generated": 12
+          },
+          "native_captures": 34,
+          "manifests": 7,
+          "command_logs": 1309,
+          "probe_binary_sha256": "e478d410cb2c08db25bef46bfb0f5f5b41db19c9c6fe49ed9d3375c38edc22e8",
+          "image_layers": [
+            "sha256:901da90e024596ebeffc8a39ffe486892689ac6bff6eb493b55547650200d973",
+            "sha256:a657cd71aefec3dd928e624f7a8a45ba391c57cf76db1aff8780916389bbf346"
+          ],
+          "raw_audit_sha256": "faa1871ff696ee10207a3d316b8e8b6f7094fc63440e373bfefa21c448b989c7",
+          "raw_coverage": {
+            "paired_workloads": 274,
+            "raw_log_count": 583
+          },
+          "raw_artifact_count": 1353,
+          "raw_artifact_manifest_sha256": "2b530ebbd6eddacad2085081a4598509047cbac74facb4aa95942a037dd24db8",
+          "ethernet": {
+            "rounds": 6284,
+            "bytes_a_to_b": 111693387,
+            "bytes_b_to_a": 111693387,
+            "checkpoints": 19
+          },
+          "applied_fault_records": {
+            "drop-recovery": 1,
+            "duplicate-delivery": 1,
+            "malformed-recovery": 1,
+            "response-reordering": 1,
+            "retry-exhaustion": 3,
+            "ud-loss": 1
+          },
+          "qp_capacity": {
+            "advertised_max_qp": [
+              128
+            ],
+            "measured_application_qps": [
+              124
+            ],
+            "endpoint_observations": 4,
+            "exhaustion_and_release_cycles": 8
+          }
+        },
+        "smoke": {
+          "checks": 36,
+          "cleanup": "passed",
+          "duration_seconds": 131.085,
+          "report_sha256": "1397bf43fe37e59a4a6632a9ceb372efb591cdd805309c1d2b8e0854f271d2d1",
+          "source_snapshot_sha256": "d349788d16c0ff2b1367f25e66bc2490a11b12425ea27848c60dbc5577997e4a",
+          "matched_files": {
+            "authored": 540,
+            "generated": 12
+          },
+          "native_captures": 6,
+          "manifests": 0,
+          "command_logs": 224,
+          "probe_binary_sha256": "e478d410cb2c08db25bef46bfb0f5f5b41db19c9c6fe49ed9d3375c38edc22e8",
+          "image_layers": [
+            "sha256:901da90e024596ebeffc8a39ffe486892689ac6bff6eb493b55547650200d973",
+            "sha256:a657cd71aefec3dd928e624f7a8a45ba391c57cf76db1aff8780916389bbf346"
+          ],
+          "raw_audit_sha256": "7cae911b507c723abab5dfb254862b7bd49d4d3b8c689e2ba903deecbba61829",
+          "raw_coverage": {
+            "paired_workloads": 48,
+            "raw_log_count": 96
+          },
+          "raw_artifact_count": 233,
+          "raw_artifact_manifest_sha256": "f36fc52c922df7870b5d065363c452078042c8ec8084878cb8644f9e60777b94"
+        }
+      },
+      "jobs": {
+        "module-tests": {
+          "exit_code": 0,
+          "log_sha256": "f1525f31a3daba7cd94bc3f0b4c7bc7417c6a96e8dba3fff7d8fe7b31c9e0f8d",
+          "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        },
+        "qualification": {
+          "exit_code": 0,
+          "log_sha256": "edc25c17017ebc3ab16b5ebbcf68c525cb5d3708fef1695525f293d9df0eb986",
+          "exit_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "harness_tests": 104
+        }
+      },
+      "outer_jobs": {
+        "status": "passed",
+        "exit_codes": {
+          "qualification": 0,
+          "function-reset": 1
+        },
+        "explicitly_unqualified": [
+          "function-reset"
+        ],
+        "evidence_sha256": {
+          "run-qualification.sh": "162f1068ed48db98e76f7d9f3b219f2c47e302a1c7daeedf6a622b09a67ce1fe",
+          "qualification.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "function-reset.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+          "qualification.log": "edc25c17017ebc3ab16b5ebbcf68c525cb5d3708fef1695525f293d9df0eb986",
+          "check-function-reset.py": "ad978e1da8bbcd0ed38f57e0801d5c23ecdb6790aa33f0d655c15f435a3325c8"
+        }
+      },
+      "native_script_sha256": "21630ab397e5760a3e2db2019d3c1859756cd02ae6e88b0999bf01293c6d2c5c",
+      "native_packages": 22,
+      "race_packages": 4,
+      "native_source_verification_sha256": "734e70e67512ebc25d60256ecc4ccbd0f87d78477d913e6ab80d8c78b7d64b27",
+      "preserved_vm_count": 14,
+      "preserved_stack_count": 1,
+      "installed_client_daemon_sha256": "35b5a169f3f64d49fbea1cf29596161d8b7685efc52d24293aaa91f8f6e75987",
+      "client_version": {
+        "version": "1.0.0-dev",
+        "revision": "6f782dc600f4777a46efe732d93037df6eca3d6a",
+        "buildTime": "unknown",
+        "dirty": null,
+        "formats": {
+          "stack": [
+            "0.1",
+            "0.2",
+            "0.3",
+            "0.4",
+            "0.5",
+            "0.6"
+          ],
+          "stateSchema": 51,
+          "imageArtifact": [
+            "vm.image/v1",
+            "vm.image/v2"
+          ],
+          "imageRegistry": [
+            "vm.image/v1",
+            "vm.image/registry/v2",
+            "vm.image/registry/v3"
+          ],
+          "imageIdentity": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "networkPairToken": [
+            "vmp2o",
+            "vmp2r"
+          ]
+        }
+      },
+      "verifier_sha256": {
+        "verify-evidence": "d34fb706dfc7739891483aad8017a8821bafe3f627ebe02c7fdf07b2ff5d8cac",
+        "verify-raw": "a08b0e60215d964723bde909d04531f3729c59d3476c81a5452fedb3067bc948"
+      },
+      "parser_source_sha256": {
+        "vmctl-examples/examples/infiniband/acceptance.py": "7eecee5143094a98f1b3fdbda2b0367e4d20ff17ba562bbea60887767ca4b518",
+        "vmctl-examples/examples/infiniband/advanced_results.py": "f75f244d4fb0b7f1138a109a4b183ec54f7d04f25a9aed22cbd8654b53156a2f",
+        "vmctl-examples/examples/infiniband/extended.py": "bd8a92ee9363e7cd78a504101caadf31a84e441ff67f8afdcc5f6529143f09c4"
+      },
+      "host_evidence_sha256": {
+        "runtime-before.json": "eb9d7efa6763a85cb7cecabfcc244cd5b1096d0874990720990c24ec4724aaea",
+        "runtime-after.json": "eb9d7efa6763a85cb7cecabfcc244cd5b1096d0874990720990c24ec4724aaea",
+        "inventory-before.json": "572842babb00e3bf0a2b78ea8d2f72d46f168879e7fd43d1a1766a3c278b4f17",
+        "inventory-after.json": "572842babb00e3bf0a2b78ea8d2f72d46f168879e7fd43d1a1766a3c278b4f17",
+        "stacks-before.log": "86db532504a8d54ceadf6984afab70fd7d2feab1fe93515387ecc08063c26045",
+        "stacks-after.log": "86db532504a8d54ceadf6984afab70fd7d2feab1fe93515387ecc08063c26045"
+      }
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Ordinary perftest verifies operation/completion, not payload integrity or hardware performance.",
+    "Read/atomic depth permits queued requests; execution within an RC QP remains serialized.",
+    "Exact declared skips remain skips; discovered unselected tests were not executed.",
+    "NICo uses an authored discovery caller; classifier tests execute at image build time.",
+    "Multicast, immediate data, IPoIB/RDMA-CM, application SRQs, XRC/DC and GPU/RoCE features remain outside scope.",
+    "Function reset is a separate gate; absent FLR support remains unqualified."
+  ],
+  "required_profiles_status": "passed_with_skips",
+  "unqualified_gates": [
+    {
+      "architecture": "amd64",
+      "profile": "function-reset"
+    },
+    {
+      "architecture": "arm64",
+      "profile": "function-reset"
+    }
+  ],
+  "artifact_manifest_sha256": "a81be0832b79e531b46046755960b112f4998a59cf800ad0a8cfd731e9b5b9b5"
+}

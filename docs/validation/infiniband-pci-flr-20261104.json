@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-04",
+  "status": "passed",
+  "full_qualification": false,
+  "scope": "Quiesced PCIe function reset and two-endpoint RDMA recovery on AMD64 Linux/KVM",
+  "started_at": "2026-11-04T21:04:42.110657+00:00",
+  "finished_at": "2026-11-04T21:08:19.533939+00:00",
+  "candidate": {
+    "core_base_revision": "6b43ba0daa413fca275a00f3a1dd9a1653871468",
+    "source_identity": "Runtime code and regression sources match the signed core revision; composed manifest identifies tested sources before final documentation and dependency-pin updates",
+    "composed_runtime_source_manifest_sha256": "4d36ebbe93298c7ce3077720039dcd666c98d641d8f03d205daf15d1cd81ee98",
+    "composed_runtime_source_files_verified": 2944,
+    "frontend_source_sha256": "eeea2b159f7439912a17ec22600a8caeef602a794b99638fd342521bbb736c2f",
+    "native_qemu_version": "10.2.4",
+    "native_build_id": "873c50ab31f69f989f455b4ee20ca1fea469e339f3ebd77ab24550c4b04cb013",
+    "native_x86_64_binary_sha256": "7e6f9e71e883541b1b110e480ddadbeee79187f1bf864dfeaebee5bb0eeee0be",
+    "client_binary_sha256": "ac676a6e4511da3d5b7982133591921244925d917fac542f961dcad433cea500",
+    "daemon_binary_sha256": "ac676a6e4511da3d5b7982133591921244925d917fac542f961dcad433cea500",
+    "runtime_identity_unchanged": true,
+    "runtime_identity_before_sha256": "65553c07e99f05c9336e5e000b04cc4d4393555197907d2ad3a0584e7d206f2c",
+    "runtime_identity_after_sha256": "65553c07e99f05c9336e5e000b04cc4d4393555197907d2ad3a0584e7d206f2c",
+    "core_revision": "83e0cd9a34b7a845013617f870dea7e7e2ef76ec"
+  },
+  "guest_run": {
+    "architecture": "amd64",
+    "acceleration": "KVM inside disposable outer VM",
+    "kernel": "7.0.0-38-generic",
+    "rdma_core_package": "61.0-2ubuntu3",
+    "opensm_package": "3.3.23-3.1build1",
+    "driver": "mlx5_core / mlx5_ib",
+    "method": "flr",
+    "bus_reset_fallback": false,
+    "cycles_per_endpoint": 3,
+    "completed_resets": 6,
+    "sequence": "Stop OpenSM; unbind target; select only flr; write reset; restore reset-method list; rebind drivers; restart OpenSM; verify fresh transfers",
+    "payload_checked_pairs": 42,
+    "baseline_pairs": 6,
+    "pairs_after_each_reset": 6,
+    "payload_bytes_per_pair": 1024,
+    "operations": [
+      "RDMA WRITE",
+      "RDMA READ",
+      "UD"
+    ],
+    "placements": "Both endpoint placements for every operation",
+    "stable_node_and_port_guids": true,
+    "guest_boot_identities_unchanged": true,
+    "unrelated_pci_bindings_and_network_state_unchanged": true,
+    "cleanup": "passed",
+    "baseline_vm_count": 0,
+    "final_vm_count": 0,
+    "report_sha256": "6f97112c16771e34717ffb84a846a70878a5d77c8ccd8d39f20be61c4fa5a684",
+    "source_snapshot_file_sha256": "5ba883e1a32a3cdff9c84fc905c6d3143639f17ca99ee9e1d056a7b94a7448bd",
+    "source_snapshot_content_sha256": "2b13c68418558cdb9c06be682ce3705c072870cb939b42c81288a67d4b23bdb7",
+    "exit_code": 0,
+    "image_layers": [
+      "sha256:2c2455b3017ae782c0b45e954e919652ee0f93a4c8860af8c1f907aeddff2bac",
+      "sha256:ab60900105c0c777e90cdfdb424b7752d686f1b538e1271f63a231b8a6f14fe6",
+      "sha256:06740a3dd44b0be00243cbd995e7e6d727a713a04f1d748fe3eb14bc93f1dd08"
+    ],
+    "probe_source_sha256": "a1515fde80adc94f47de99cad08f983562fe5742d133895656417bd05ee4feae",
+    "probe_binary_sha256": "e9acfb79cd2acec8f546921a3a46efe607b53fa726747d2bbe6875a6b1dc29d5",
+    "upstream_suite_cases_executed": 0
+  },
+  "supporting_checks": {
+    "core_c_fixtures": {
+      "status": "passed",
+      "fixtures": [
+        "msix.c",
+        "pci-flr.c",
+        "pci-rom.c",
+        "pci-vendor.c",
+        "pci-vpd.c",
+        "sriov.c"
+      ],
+      "positive_exit_code": 0,
+      "positive_log_sha256": "32abfc77f624e72e7d4aa74e625cc8e405d4f7047ece471fb714c5d3dd275b56",
+      "without_flr_dispatch_exit_code": 1,
+      "without_flr_dispatch_log_sha256": "5330d1dea2f1f0254a64fc584d73b3e6ce924905b7464b12ecd5408fb7a88959",
+      "regression_failure": "pci-flr.c rejects missing PCI/model reset dispatch",
+      "scope": [
+        "FLR capability and byte/word/dword triggers",
+        "target endpoint reset isolation",
+        "pending IRQ and deferred callback cancellation",
+        "fresh reset notification",
+        "terminal event failure remains terminal",
+        "PF reset closes owned VFs",
+        "VF reset preserves PF and sibling models"
+      ]
+    },
+    "core_go_tests": {
+      "status": "passed",
+      "exit_code": 0,
+      "packages": [
+        "internal/clients/qemu",
+        "internal/clients/qemu/dryrun",
+        "internal/clients/qemu/native",
+        "pkg/device/native"
+      ],
+      "log_sha256": "148a3a2b2cfb3e18a7d5154c22a14383b56fce3c8ca3e371ea999e37f4307e87"
+    },
+    "library_linux_tests": {
+      "status": "passed",
+      "architecture": "amd64",
+      "go_version": "1.26.7",
+      "commands": [
+        {
+          "command": "timeout 600 go test ./...",
+          "exit_code": 0,
+          "log_sha256": "efd7d6da377206cbd79334ae9e1f72ec0115d89573915796ee9c902f5f12c16c"
+        },
+        {
+          "command": "timeout 600 go test -race ./model ./ibdevice -run 'TestInfiniBandFunctionReset|TestRepeatedFunctionReset|TestResetGeneration' -count=1",
+          "exit_code": 0,
+          "log_sha256": "2c46e4d61767b3b1ef1146d1c9387a70c053cdb6e8fd72df6941b85bb4a62ce7"
+        }
+      ],
+      "scope": [
+        "full mlx5 module",
+        "full-HCA reset stale-key and QP revocation",
+        "unpublished completion retirement",
+        "pending IRQ reset",
+        "late wakeup without stale DMA",
+        "fresh resource reuse and RDMA transfer",
+        "repeated cable reset generations"
+      ],
+      "source_sha256": {
+        "devices/mlx5/model/infiniband_reset_test.go": "a4045ef9eab12c9f02994954a4c19afc8104b190edd99d513b4e3e17d97f155a",
+        "devices/mlx5/model/infiniband_test.go": "f0538d75b3e4f4dfc38db37b2559654265a4685ce67c42786b65d17be35b67f1",
+        "devices/mlx5/ibdevice/cable_test.go": "9b6ce73d6232f2cbd6c7e4ba801d6c16881880793442c2183d375d5e2eaf88fa"
+      }
+    }
+  },
+  "limitations": [
+    "Guest reset was quiesced: no live driver or in-flight guest workload during the reset.",
+    "Management network state and reachability were checked; uninterrupted Ethernet traffic was not qualified.",
+    "ARM64 guest FLR has not been run on this candidate.",
+    "PF/VF scope has C fixture coverage, not guest SR-IOV qualification.",
+    "The earlier direct-link upstream validation used a different runtime without FLR; its historical exclusions remain accurate.",
+    "This profile executes no upstream suite cases and makes no broader transport, GPU/NCCL, hardware-performance or production qualification claim."
+  ],
+  "independent_audit": {
+    "status": "passed",
+    "sha256": "498a26a9eebeaa6727e7acc39ab5519209c2986dba2dba04440d85abf5516c4f",
+    "command_records_all_exit_zero": 472,
+    "payload_endpoint_results": 84,
+    "peer_checks": 18,
+    "source_files_verified": 2944,
+    "inner_cleanup": "passed",
+    "outer_cleanup": "passed; original empty host inventory, daemon and client preserved",
+    "known_diagnostics": [
+      "Existing mlx5 vendor-specific-ID and unsupported IPoIB/SRQ initialization warnings recur at initial bind and each rebind; also present in previous lifecycle evidence.",
+      "OpenSM logs retain ERR 3111 for unsupported vendor MLNXExtendedPortInfo (MAD attribute 0xff90), while each new subnet reaches SUBNET UP.",
+      "No guest/outer kernel BUG, Oops, panic, call trace, CPU warning, or lockup found; no new classified kernel error lines."
+    ]
+  }
+}
