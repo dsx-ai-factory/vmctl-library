@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="910" viewBox="0 0 1100 910" role="img" aria-labelledby="title desc">
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION &amp; AFFILIATES. All rights reserved. -->
+<!-- SPDX-License-Identifier: MIT -->
+<title id="title">DPU example · HBN owns tenant routing</title><desc id="desc">NICo and DPF deploy services onto the prepared DPU image.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#78909a" stroke-width="1.6"/></marker></defs>
+<style>text{font-family:Inter,'Segoe UI',Arial,sans-serif;fill:#203d49}.sub{fill:#59717c}.line{fill:none;stroke:#78909a;stroke-width:2;marker-end:url(#arrow)}</style>
+<rect width="1100" height="910" fill="white"/>
+<rect x="30" y="25" width="4" height="31" rx="2" fill="#76b900"/>
+<text x="47" y="49" font-size="27" font-weight="600">DPU example · HBN owns tenant routing</text>
+<text x="30" y="82" font-size="16" class="sub">NICo and DPF deploy services onto the prepared DPU image.</text>
+<rect x="45" y="115" width="440" height="88" rx="12" fill="#f1f7e9" stroke="#93ad65" stroke-width="1.6"/>
+<text x="63" y="145" font-size="20" font-weight="600">NICo control plane</text>
+<text x="63" y="172" font-size="16" class="sub">Desired tenant networking</text>
+<rect x="615" y="115" width="440" height="88" rx="12" fill="#f4f6f8" stroke="#afc0cc" stroke-width="1.6"/>
+<text x="633" y="145" font-size="20" font-weight="600">DPF control plane</text>
+<text x="633" y="172" font-size="16" class="sub">Deploys HBN and service-chain controllers</text>
+<rect x="30" y="285" width="1040" height="550" rx="14" fill="#f8fafb" stroke="#b4c7d1" stroke-width="1.6"/>
+<text x="48" y="313" font-size="18" font-weight="600">DPU VM · running services</text>
+<rect x="60" y="335" width="600" height="180" rx="14" fill="#f8fafb" stroke="#b4c7d1" stroke-width="1.6"/>
+<text x="78" y="363" font-size="18" font-weight="600">HBN pod · deployed workload</text>
+<rect x="80" y="385" width="260" height="100" rx="12" fill="#f1f7e9" stroke="#93ad65" stroke-width="1.6"/>
+<text x="98" y="415" font-size="20" font-weight="600">NVUE</text>
+<text x="98" y="442" font-size="16" class="sub">Applies network configuration</text>
+<rect x="375" y="385" width="260" height="100" rx="12" fill="#edf5f8" stroke="#6b9eaf" stroke-width="1.6"/>
+<text x="393" y="415" font-size="20" font-weight="600">FRR</text>
+<text x="393" y="442" font-size="16" class="sub">BGP / EVPN and routes</text>
+<rect x="730" y="335" width="300" height="110" rx="12" fill="#f1f7e9" stroke="#93ad65" stroke-width="1.6"/>
+<text x="748" y="365" font-size="20" font-weight="600">DPF service chaining</text>
+<text x="748" y="392" font-size="16" class="sub">Connects service interfaces</text>
+<text x="748" y="416" font-size="16" class="sub">Programs OVS forwarding</text>
+<rect x="80" y="610" width="555" height="115" rx="12" fill="#edf5f8" stroke="#6b9eaf" stroke-width="1.6"/>
+<text x="98" y="640" font-size="20" font-weight="600">Linux networking</text>
+<text x="98" y="667" font-size="16" class="sub">Interfaces, VRFs, routes and VXLAN</text>
+<text x="98" y="691" font-size="16" class="sub">Uses the DPU image’s kernel and drivers</text>
+<rect x="730" y="610" width="300" height="115" rx="12" fill="#f1f7e9" stroke="#93ad65" stroke-width="1.6"/>
+<text x="748" y="640" font-size="20" font-weight="600">DOCA OVS</text>
+<text x="748" y="667" font-size="16" class="sub">Steers traffic to services</text>
+<text x="748" y="691" font-size="16" class="sub">Connects host and uplinks</text>
+<path d="M265 203 V225 H685 V375 H210 V385" class="line"/>
+<text x="285" y="217" font-size="15" class="sub">Via the DPU agent</text>
+<path d="M835 203 V250 H505 V335" class="line" stroke-dasharray="6 5"/>
+<text x="585" y="240" font-size="15" class="sub">Launch via Kubernetes / containerd</text>
+<path d="M835 250 V335" class="line" stroke-dasharray="6 5"/>
+<path d="M340 435 H375" class="line"/>
+<path d="M210 485 V610" class="line"/>
+<text x="220" y="568" font-size="15" class="sub">Apply interfaces</text>
+<path d="M505 485 V610" class="line"/>
+<text x="515" y="568" font-size="15" class="sub">Install routes</text>
+<path d="M880 445 V610" class="line"/>
+<text x="890" y="568" font-size="15" class="sub">Service chains</text>
+<text x="80" y="780" font-size="16" class="sub">HBN owns routing. DPF owns service chaining. Both operate inside the same DPU VM.</text>
+<text x="30" y="875" font-size="16" class="sub">HBN is deployed after provisioning; it is not preinstalled in the shared DPU image.</text>
+</svg>

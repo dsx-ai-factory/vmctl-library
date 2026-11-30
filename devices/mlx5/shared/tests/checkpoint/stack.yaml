@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-License-Identifier: MIT
+version: '0.6'
+name: nico-checkpoint-mp
+networks:
+  nico-checkpoint-bf4-wire: {}
+  nico-checkpoint-cx9-wire: {}
+  nico-checkpoint-bf4-wire-b: {}
+  nico-checkpoint-cx9-wire-1: {}
+  nico-checkpoint-cx9-wire-2: {}
+  nico-checkpoint-cx9-wire-3: {}
+devices:
+  bf4:
+    image: localhost/bf4:checkpoint
+    parameters:
+      planes: '2'
+      num_sfs: '45'
+      sf_bar_size: '14'
+      mac: '02:00:00:04:77:01'
+  cx9:
+    image: localhost/connectx9:checkpoint
+    parameters:
+      planes: '4'
+      management: ecpf
+      eswitch_manager: 'true'
+      mac: '02:00:00:09:77:01'
+vms:
+  nico-checkpoint-mp-node:
+    image: library/ubuntu-26.04-amd64:latest
+    accelerator: kvm
+    cpu_model: host
+    cpus: 4
+    memory_mib: 4096
+    allow_egress: false
+    nics: []
+    wait_ready: true
+    ready_timeout: 3m
+    devices:
+      bf4: {source: bf4, port: dpu, network: nico-checkpoint-bf4-wire, pci_address: "0000:01:00.0"}
+      bf4-b: {source: bf4, port: dpu-b, network: nico-checkpoint-bf4-wire-b, pci_address: "0000:01:00.1"}
+      cx9: {source: cx9, port: ecpf, network: nico-checkpoint-cx9-wire, pci_address: "0000:02:00.0"}
+      cx9-1: {source: cx9, port: ecpf1, network: nico-checkpoint-cx9-wire-1, pci_address: "0000:02:00.1"}
+      cx9-2: {source: cx9, port: ecpf2, network: nico-checkpoint-cx9-wire-2, pci_address: "0000:02:00.2"}
+      cx9-3: {source: cx9, port: ecpf3, network: nico-checkpoint-cx9-wire-3, pci_address: "0000:02:00.3"}

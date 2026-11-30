@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+version: "0.5"
+name: connectx9-rdma
+networks:
+  connectx9-wire:
+    mtu: 9216
+devices:
+  nic-a:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters:
+      rdma-test-faults: "reorder-loss-duplicate"
+      mac: "02:00:00:09:00:01"
+  nic-b:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters:
+      rdma-test-faults: "reorder-loss-duplicate"
+      mac: "02:00:00:09:00:02"
+vms:
+  connectx9-a:
+    image: library/ubuntu-26.04-amd64:latest
+    arch: x86_64
+    accelerator: kvm
+    cpu_model: host
+    cpus: 2
+    memory_mib: 2048
+    nics: []
+    allow_egress: true
+    wait_ready: true
+    devices:
+      nic: {source: nic-a, port: host, network: connectx9-wire}
+  connectx9-b:
+    image: library/ubuntu-26.04-amd64:latest
+    arch: x86_64
+    accelerator: kvm
+    cpu_model: host
+    cpus: 2
+    memory_mib: 2048
+    nics: []
+    allow_egress: true
+    wait_ready: true
+    devices:
+      nic: {source: nic-b, port: host, network: connectx9-wire}

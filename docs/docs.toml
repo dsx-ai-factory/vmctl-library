@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+version = 1
+title = "Component library"
+source_url = "https://github.com/NVIDIA-dev/vmctl-library/blob/main"
+nav = [
+  { title = "Overview", path = "README.md" },
+  { title = "Get the sources", path = "docs/source-dependencies.md" },
+  { title = "VM images", children = [
+    { title = "Choose an image", path = "docs/user/images.md" },
+    { title = "BMC images", path = "docs/user/bmc.md" },
+    { title = "NICo images", path = "docs/user/nico.md" },
+    { title = "DPU operating system", path = "docs/user/dpu.md" },
+  ] },
+  { title = "Devices", children = [
+    { title = "mlx5", path = "docs/user/mlx5.md" },
+    { title = "Power and reset controller", path = "docs/user/power-reset.md" },
+  ] },
+]

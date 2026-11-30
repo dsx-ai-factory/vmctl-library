@@ -1,0 +1,23 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+[Unit]
+Description=Simulated NVOS management services for an NVLink switch tray
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+EnvironmentFile=/etc/vm/nvswitch-defaults
+EnvironmentFile=-/etc/vm/environment
+Environment=NVOS_SIM_SYNC_SYSTEM_ACCOUNTS=true
+ExecStart=/usr/local/libexec/nvos-sim
+StateDirectory=nvos-sim
+StateDirectoryMode=0700
+RuntimeDirectory=nvos-sim
+RuntimeDirectoryMode=0755
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+version: '0.6'
+name: bf4-native-probe
+networks:
+  bf4-native-wire-a: {mtu: 9216}
+  bf4-native-wire-b: {mtu: 9216}
+devices:
+  nic:
+    build: ../../../../build/bf4/cmd/bf4
+    parameters:
+      mac: '02:00:00:04:72:01'
+  peer-a:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters: {mac: '02:00:00:09:72:02'}
+  peer-b:
+    build: ../../../../build/connectx9/cmd/connectx9
+    parameters: {mac: '02:00:00:09:73:02'}
+vms:
+  bf4-native-probe-dpu:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 2
+    memory_mib: 4096
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      p0: {source: nic, port: dpu, network: bf4-native-wire-a}
+      p1: {source: nic, port: dpu-b, network: bf4-native-wire-b}
+  bf4-native-probe-peer:
+    image: library/ubuntu-24.04-arm64:latest
+    arch: aarch64
+    accelerator: kvm
+    cpu_model: host
+    firmware: /usr/share/AAVMF/AAVMF_CODE.fd
+    cpus: 2
+    memory_mib: 2048
+    allow_egress: true
+    wait_ready: true
+    ready_timeout: 5m
+    devices:
+      p0: {source: peer-a, port: host, network: bf4-native-wire-a}
+      p1: {source: peer-b, port: host, network: bf4-native-wire-b}
