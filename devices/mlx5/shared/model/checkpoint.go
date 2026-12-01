@@ -307,6 +307,8 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 	}
 	return func() {
 		m.resumeDPA()
+		m.releaseIntrospectionCopy()
+		m.hostCopyCursor = 0
 		applyCheckpointModel(m, restored)
 		m.checkpointDPA = restored.checkpointDPA
 		m.checkpointFrozenAt = time.Time{}

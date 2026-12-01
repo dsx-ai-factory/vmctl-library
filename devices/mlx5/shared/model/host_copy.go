@@ -8,9 +8,59 @@ import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/introspection"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue"
+	"slices"
 )
 
+// Keep the shared channel's result attached to the queue that requested it.
+// Completed results may otherwise be replaced by a different queue's retry.
+func (m *Model) releaseIntrospectionCopy() {
+	if m.introspectionCopy == nil {
+		return
+	}
+	if backend, ok := m.introspection.(interface{ CancelIntrospection() }); ok {
+		backend.CancelIntrospection()
+	}
+	m.introspectionCopy = nil
+}
+
+// Retry queues in stable, rotating order. Drop a lease whose queue was removed
+// or stopped so abandoned work cannot block the remaining queues.
+func (m *Model) rdmaPumpOrder() []uint32 {
+	ids := make([]uint32, 0, len(m.rdmaQPs))
+	live := false
+	for id, q := range m.rdmaQPs {
+		ids = append(ids, id)
+		live = live || q == m.introspectionCopy && hostCopyRunnable(id, q)
+	}
+	if !live {
+		m.releaseIntrospectionCopy()
+	}
+	slices.Sort(ids)
+	start, _ := slices.BinarySearch(ids, m.hostCopyCursor)
+	if start < len(ids) && ids[start] == m.hostCopyCursor {
+		start++
+	}
+	return append(ids[start:], ids[:start]...)
+}
+
+func hostCopyRunnable(id uint32, q *rdmaQP) bool {
+	return !q.retired && q.state == 3 && q.hostRingUMEM != 0 && q.dpaDUMEM == 0 && q.localPeer == id && q.context[172] == 3
+}
+
 func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
+	if m.introspectionCopy != nil && m.introspectionCopy != q {
+		return queue.ErrReceive
+	}
+	pending := false
+	defer func() {
+		if !pending {
+			if m.introspectionCopy == q {
+				m.releaseIntrospectionCopy()
+			}
+			m.hostCopyCursor = id
+		}
+	}()
+
 	if q.retired || q.state != 3 || q.hostRingUMEM == 0 || q.dpaDUMEM != 0 || q.localPeer != id || q.context[172] != 3 {
 		return dpa.ErrPermission
 	}
@@ -26,8 +76,32 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 	if q.localCopy == nil {
 		q.localCopy = m.newHostCopyQueue(id, q, ring)
 	}
+	// Yield after collecting one host read so a continuously replenished queue
+	// cannot keep reacquiring the shared channel ahead of waiting queues.
+	rdma, copyKeys := q.localCopy.RDMA, q.localCopy.Copy
+	completed := false
+	run := func(hostRead bool, transfer func() error) error {
+		if completed {
+			return queue.ErrReceive
+		}
+		err := transfer()
+		completed = hostRead && err == nil
+		return err
+	}
+	q.localCopy.RDMA = func(read bool, lk uint32, la uint64, rk uint32, ra uint64, n uint32) error {
+		return run(read && (rk == m.introspectionKey() || crossingKey(m.mkeys[rk>>8])), func() error {
+			return rdma(read, lk, la, rk, ra, n)
+		})
+	}
+	q.localCopy.Copy = func(sk uint32, sa uint64, dk uint32, da uint64, n uint32) error {
+		return run(crossingKey(m.mkeys[sk>>8]), func() error {
+			return copyKeys(sk, sa, dk, da, n)
+		})
+	}
+	defer func() { q.localCopy.RDMA, q.localCopy.Copy = rdma, copyKeys }()
 	err := q.localCopy.Submit(m.memory, uint16(binary.BigEndian.Uint32(producer[:])))
 	if errors.Is(err, introspection.ErrPending) {
+		m.introspectionCopy, pending = q, true
 		return queue.ErrReceive
 	}
 	if errors.Is(err, queue.ErrSend) || errors.Is(err, dpa.ErrPermission) {
@@ -36,7 +110,7 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 			return checkErr
 		}
 		if !available {
-			return nil
+			return queue.ErrReceive
 		}
 		var control [64]byte
 		if readErr := ring.Transfer(m.memory, uint64(q.localCopy.Consumer())*64, control[:], false); readErr != nil {

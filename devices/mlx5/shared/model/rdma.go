@@ -166,10 +166,16 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 	}
 	switch op {
 	case 0x501:
+		if m.introspectionCopy == qp {
+			m.releaseIntrospectionCopy()
+		}
 		m.removePCCFlow(id, qp)
 		m.cancelDPASend(id, qp)
 		delete(m.rdmaQPs, id)
 	case 0x50a:
+		if m.introspectionCopy == qp {
+			m.releaseIntrospectionCopy()
+		}
 		m.removePCCFlow(id, qp)
 		if qp.state >= 2 {
 			qp.retired = true

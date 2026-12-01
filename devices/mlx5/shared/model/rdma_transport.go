@@ -243,7 +243,8 @@ func (m *Model) pumpRDMAAt(now time.Time) error {
 		// Includes unanswered requests so expiry still runs without more data.
 		waiting = waiting || binding.probes.Pending() != 0
 	}
-	for id, q := range m.rdmaQPs {
+	for _, id := range m.rdmaPumpOrder() {
+		q := m.rdmaQPs[id]
 		if q.ud != nil {
 			busy, err := m.pumpUD(id, q)
 			if err != nil {

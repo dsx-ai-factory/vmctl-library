@@ -2,7 +2,6 @@
 
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
 // SPDX-License-Identifier: MIT
-//
 package functionpeer
 
 import (
@@ -12,6 +11,54 @@ import (
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"testing"
 )
+
+func TestIntrospectionEnableAndReadSamePoll(t *testing.T) {
+	h, e, _, _ := packetPair(t)
+	reads := 0
+	h.EnableIntrospection(func(_ uint64, dst []byte) error {
+		reads++
+		copy(dst, "hostdata")
+		return nil
+	})
+	e.EnableIntrospection(nil)
+	e.SetEnabled(false)
+	poll(t, e)
+	poll(t, h)
+	e.SetEnabled(true)
+	dst := make([]byte, 8)
+	if err := e.ReadIntrospection(16, dst); !errors.Is(err, introspection.ErrPending) {
+		t.Fatal(err)
+	}
+	poll(t, e) // Queues enabling State and the read before the host polls.
+	for range 4 {
+		poll(t, h)
+		poll(t, e)
+	}
+	if err := e.ReadIntrospection(16, dst); err != nil || reads != 1 || string(dst) != "hostdata" {
+		t.Fatalf("read after enabling: data %q reads %d error %v", dst, reads, err)
+	}
+}
+
+func TestIntrospectionDisableAndReadSamePoll(t *testing.T) {
+	h, e, hp, _ := packetPair(t)
+	reads := 0
+	h.EnableIntrospection(func(uint64, []byte) error { reads++; return nil })
+	e.EnableIntrospection(nil)
+	h.IntrospectionReady() // Establish the old enabled binding.
+	if err := e.ReadIntrospection(16, make([]byte, 8)); !errors.Is(err, introspection.ErrPending) {
+		t.Fatal(err)
+	}
+	poll(t, e)
+	request := hp.incoming[len(hp.incoming)-1]
+	hp.incoming = hp.incoming[:len(hp.incoming)-1]
+	e.SetEnabled(false)
+	poll(t, e)
+	hp.incoming = append(hp.incoming, request) // An old request arrives after disable.
+	poll(t, h)
+	if reads != 0 || h.IntrospectionReady() {
+		t.Fatalf("read dispatched after disable: reads %d", reads)
+	}
+}
 
 func TestIntrospectionPairedHostOnly(t *testing.T) {
 	h, e, hp, _ := packetPair(t)

@@ -15,8 +15,11 @@ type introspectionBackend interface {
 	ReadIntrospection(uint64, []byte) error
 }
 
-func (m *Model) ConfigureIntrospection(backend introspectionBackend) { m.introspection = backend }
-func (m *Model) introspectionKey() uint32                            { return 0xfff00001 + uint32(m.plane)*256 }
+func (m *Model) ConfigureIntrospection(backend introspectionBackend) {
+	m.releaseIntrospectionCopy()
+	m.introspection = backend
+}
+func (m *Model) introspectionKey() uint32 { return 0xfff00001 + uint32(m.plane)*256 }
 func (m *Model) introspectionRole() bool {
 	return !m.connectX9 && m.parent == nil && m.sf == nil && m.remoteVFNumber == 0 && m.embedded && m.eswitchManager
 }

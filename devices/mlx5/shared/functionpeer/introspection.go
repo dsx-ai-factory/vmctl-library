@@ -39,6 +39,11 @@ func (e *Endpoint) ReadIntrospection(address uint64, data []byte) error {
 	e.notify()
 	return err
 }
+func (e *Endpoint) CancelIntrospection() {
+	if e.introspection != nil {
+		e.introspection.CancelRead()
+	}
+}
 func (e *Endpoint) pollIntrospection() {
 	e.bindIntrospection()
 	if e.introspection != nil {

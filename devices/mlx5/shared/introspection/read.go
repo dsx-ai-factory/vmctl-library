@@ -44,6 +44,14 @@ func (c *Channel) Bind(nonce uint64) {
 	c.received = 0
 }
 func (c *Channel) Ready() bool { return c.nonce != 0 }
+
+// CancelRead abandons the current operation without reusing its wire sequence.
+// A late response is ignored, including after another read starts.
+func (c *Channel) CancelRead() {
+	c.tx, c.result = nil, nil
+	c.active, c.failed, c.received = false, false, 0
+}
+
 func (c *Channel) CheckpointReady() error {
 	if c.active && c.received != c.length && !c.failed || c.tx != nil {
 		return ErrPending

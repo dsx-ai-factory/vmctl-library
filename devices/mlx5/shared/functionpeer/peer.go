@@ -230,6 +230,7 @@ func (e *Endpoint) Poll() error {
 			}
 		}
 		if connected && packet.From == id {
+			e.bindIntrospection()
 			if e.introspection != nil && e.introspection.Receive(packet.Data) {
 				device.ReleasePacketConsume(packet.Data)
 				continue

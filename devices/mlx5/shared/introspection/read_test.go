@@ -8,6 +8,33 @@ import (
 	"testing"
 )
 
+func TestCancelReadRejectsLateResponse(t *testing.T) {
+	manager := &Channel{Manager: true}
+	manager.Bind(9)
+	dst := []byte{0xcc}
+	if err := manager.Read(16, dst); !errors.Is(err, ErrPending) {
+		t.Fatal(err)
+	}
+	manager.Poll(func([]byte) bool { return true })
+	old := append(frame(2, 9, manager.sequence, 16, 1), 0x11)
+	manager.CancelRead()
+	if manager.CheckpointReady() != nil || !manager.Ready() {
+		t.Fatal("cancel retained pending work or revoked the session")
+	}
+	if err := manager.Read(16, dst); !errors.Is(err, ErrPending) {
+		t.Fatal(err)
+	}
+	manager.Poll(func([]byte) bool { return true })
+	manager.Receive(old)
+	if manager.received != 0 || dst[0] != 0xcc {
+		t.Fatal("cancelled response reached replacement read")
+	}
+	manager.Receive(append(frame(2, 9, manager.sequence, 16, 1), 0x22))
+	if err := manager.Read(16, dst); err != nil || dst[0] != 0x22 {
+		t.Fatalf("replacement read: %x, %v", dst, err)
+	}
+}
+
 func TestReadChunksAndRevocation(t *testing.T) {
 	reads := 0
 	host := &Channel{ReadMemory: func(a uint64, b []byte) error {
