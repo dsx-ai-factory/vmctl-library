@@ -1157,3 +1157,15 @@ results and outstanding acceptance gates.
 [package-bfb]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/build-provisioning.sh
 [raw-installer]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/src/firmware-installer/main.go
 [coverage]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/test-configs/RESULTS.md
+
+### BMC USB boot channel (experimental)
+
+Set the device parameter `usb_only: "true"` to attach the host port to the
+BMC's USB bus. The BMC firmware enumerates USB ID `22dc:021c` and its RShim
+daemon exposes `/dev/rshim0/boot`. The chip port owns the DPU boot media and
+power control. USB supports control transfers and the bulk OUT boot path.
+
+On a PCI-capable board, omit `usb_only` or set it to `"false"` for PCIe.
+The device parameter `dma_write_enabled` defaults to `"true"`. Set it to
+`"false"` for PCIe FIFO writes. USB attachment uses the SDK from core #366
+and the BlueField board integration from core #359.

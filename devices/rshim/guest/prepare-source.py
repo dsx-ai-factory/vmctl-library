@@ -122,11 +122,6 @@ EDITS = {'src/Makefile.am': ('7682e95fd86febbaadaee710b4b7ffbbe83c524eaaa0a1cb0d
                       [(39,
                         39,
                         ['#ifdef __linux__\n', '#include "rshim_dma_vfio.h"\n', '#endif\n']),
-                       (145,
-                        145,
-                        ['/* auto=0, off=1, required=2; applies only to this virtual extension. '
-                         '*/\n',
-                         'static int rshim_vmctl_dma_policy;\n']),
                        (231,
                         231,
                         ['#ifdef __linux__\n',
@@ -165,7 +160,7 @@ EDITS = {'src/Makefile.am': ('7682e95fd86febbaadaee710b4b7ffbbe83c524eaaa0a1cb0d
                        (774, 774, ['  pthread_mutex_lock(&dev->dma_mutex);\n']),
                        (781,
                         781,
-                        ['  if (!rc && rshim_vmctl_dma_policy != 1) {\n',
+                        ['  if (!rc) {\n',
                          '    int dma_rc = -ENOTSUP;\n',
                          '    dev->dma.setup_stage = "vfio-backend";\n',
                          '    if (dev->mmap_mode == RSHIM_PCIE_MMAP_VFIO)\n',
@@ -176,12 +171,6 @@ EDITS = {'src/Makefile.am': ('7682e95fd86febbaadaee710b4b7ffbbe83c524eaaa0a1cb0d
                          '    if (dev->dma.transport.enabled) {\n',
                          '      RSHIM_INFO("rshim%d vmctl-dma enabled max_chunk=%zu\\n",\n',
                          '                  dev->bd.index, dev->dma.transport.capacity);\n',
-                         '    } else if (rshim_vmctl_dma_policy == 2) {\n',
-                         '      rc = dma_rc ? dma_rc : -ENOTSUP;\n',
-                         '      RSHIM_ERR("rshim%d vmctl-dma required but unavailable stage=%s '
-                         'error=%d\\n",\n',
-                         '                 dev->bd.index, dev->dma.setup_stage, rc);\n',
-                         '      rshim_pcie_mmap_release_locked(dev);\n',
                          '    } else if (dma_rc) {\n',
                          '      RSHIM_WARN("rshim%d vmctl-dma unavailable; using FIFO stage=%s '
                          'error=%d\\n",\n',
@@ -261,15 +250,6 @@ EDITS = {'src/Makefile.am': ('7682e95fd86febbaadaee710b4b7ffbbe83c524eaaa0a1cb0d
                          '}\n',
                          '#endif\n',
                          '\n']),
-                       (1224,
-                        1226,
-                        ['    if (rc < 0 && rshim_vmctl_dma_policy != 2 &&\n',
-                         '        dev->mmap_mode == RSHIM_PCIE_MMAP_VFIO && rshim_pcie_has_uio()) '
-                         '{\n']),
-                       (1236,
-                        1237,
-                        ['    if (rc < 0 && rshim_vmctl_dma_policy != 2 &&\n',
-                         '        dev->mmap_mode != RSHIM_PCIE_MMAP_DIRECT) {\n']),
                        (1370,
                         1370,
                         ['#ifdef __linux__\n',
@@ -279,20 +259,7 @@ EDITS = {'src/Makefile.am': ('7682e95fd86febbaadaee710b4b7ffbbe83c524eaaa0a1cb0d
                          '    bd->boot_transport_write = rshim_pcie_boot_write;\n',
                          '    bd->boot_transport_abort = rshim_pcie_boot_abort;\n',
                          '    bd->boot_transport_end = rshim_pcie_boot_end;\n',
-                         '#endif\n']),
-                       (1534,
-                        1534,
-                        ['  const char *dma_policy = getenv("RSHIM_VMCTL_DMA");\n',
-                         '  if (!dma_policy || !strcmp(dma_policy, "auto"))\n',
-                         '    rshim_vmctl_dma_policy = 0;\n',
-                         '  else if (!strcmp(dma_policy, "off"))\n',
-                         '    rshim_vmctl_dma_policy = 1;\n',
-                         '  else if (!strcmp(dma_policy, "required"))\n',
-                         '    rshim_vmctl_dma_policy = 2;\n',
-                         '  else {\n',
-                         '    RSHIM_ERR("RSHIM_VMCTL_DMA must be auto, off, or required\\n");\n',
-                         '    return -EINVAL;\n',
-                         '  }\n'])])}
+                         '#endif\n'])])}
 
 
 def prepare(root):

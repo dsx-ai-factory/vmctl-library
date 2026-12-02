@@ -28,9 +28,17 @@ type dmaState struct {
 // only by a synchronous doorbell callback, never by a background worker.
 func (f *Frontend) SetDMA(memory device.Memory) { f.memory = memory }
 
-// ReadDMACapability exposes only immutable discovery data. The native frontend
+// ReadDMACapability exposes the DMA extension only on instances with guest memory access.
+func (f *Frontend) ReadDMACapability(offset uint64, size uint32) uint64 {
+	if f.memory == nil {
+		return 0
+	}
+	return readDMACapability(offset, size)
+}
+
+// readDMACapability exposes only immutable discovery data. The native frontend
 // owns capability ID, next pointer and length (bytes zero through two).
-func ReadDMACapability(offset uint64, size uint32) uint64 {
+func readDMACapability(offset uint64, size uint32) uint64 {
 	if (size != 1 && size != 2 && size != 4) || offset%uint64(size) != 0 || offset >= model.DMACapabilityBytes || uint64(size) > model.DMACapabilityBytes-offset {
 		return 0
 	}
