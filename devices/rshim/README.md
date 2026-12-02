@@ -13,6 +13,10 @@ ignored build output; no EFI executable is checked in. Run that command before t
 The optional [bulk boot DMA extension](DMA.md) accelerates BFB uploads with a
 patched userspace RShim daemon and Linux VFIO. Stock daemons use the FIFO.
 
+The BFB boot adapter accepts uncompressed ARM64 EFI kernels and LZMA-compressed
+kernels, with a gzip-compressed initramfs. Both kernel formats receive the same
+EFI validation and 128 MiB size limit; the original BFB remains unchanged.
+
 The acceptance history below describes the original core repository workflows;
 some referenced example fixtures belong to that historical checkout.
 
