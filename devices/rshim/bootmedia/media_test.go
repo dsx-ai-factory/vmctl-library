@@ -7,6 +7,7 @@ import (
 	"compress/gzip"
 	"context"
 	"crypto/sha256"
+	"debug/pe"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -79,6 +80,17 @@ func TestBuildPreservesEFIAndCompressedInitramfs(t *testing.T) {
 	// The small adapter is a valid PE input for packaging tests, not a Linux
 	// kernel. Guest boot qualification uses the genuine BFB separately.
 	raw, initrd := fixture(t, loader)
+	assertPackagedEFI(t, raw, initrd)
+}
+
+func TestBuildPreservesUncompressedEFIAndCompressedInitramfs(t *testing.T) {
+	_, initrd := fixture(t, loader)
+	raw := append(record(62, loader), record(63, initrd)...)
+	assertPackagedEFI(t, raw, initrd)
+}
+
+func assertPackagedEFI(t *testing.T, raw, initrd []byte) {
+	t.Helper()
 	storage := testFS(t)
 	media, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), "boot.raw")
 	if err != nil {
@@ -144,7 +156,13 @@ func TestRejectedImagesLeaveNoStaging(t *testing.T) {
 	dictionary[0] = 0x5d
 	binary.LittleEndian.PutUint32(dictionary[1:], 1<<30)
 	largeDictionary := append(record(62, dictionary), record(63, make([]byte, 10))...)
-	for name, raw := range map[string][]byte{"checksum": corrupt, "truncated": valid[:len(valid)-8], "invalid EFI": invalidEFI, "dictionary bound": largeDictionary, "missing kernel": record(63, make([]byte, 10)), "duplicate": append(append([]byte(nil), valid...), valid...)} {
+	_, initrd := fixture(t, loader)
+	invalidRawEFI := append(record(62, []byte("MZnot an EFI image")), record(63, initrd)...)
+	wrongArchitecture := append([]byte(nil), loader...)
+	peOffset := binary.LittleEndian.Uint32(wrongArchitecture[0x3c:])
+	binary.LittleEndian.PutUint16(wrongArchitecture[peOffset+4:], pe.IMAGE_FILE_MACHINE_AMD64)
+	wrongArchitectureBFB := append(record(62, wrongArchitecture), record(63, initrd)...)
+	for name, raw := range map[string][]byte{"checksum": corrupt, "truncated": valid[:len(valid)-8], "invalid EFI": invalidEFI, "invalid raw EFI": invalidRawEFI, "raw EFI architecture": wrongArchitectureBFB, "dictionary bound": largeDictionary, "missing kernel": record(63, make([]byte, 10)), "duplicate": append(append([]byte(nil), valid...), valid...)} {
 		t.Run(name, func(t *testing.T) {
 			storage := testFS(t)
 			if _, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), "boot.raw"); err == nil {

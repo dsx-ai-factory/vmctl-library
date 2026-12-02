@@ -85,10 +85,19 @@ func Build(ctx context.Context, fs device.FileSystem, source io.ReaderAt, size i
 		return media, err
 	}
 	configData := configArchive(config, initrdImage.Size)
-	compressed := io.NewSectionReader(source, kernelImage.Offset, kernelImage.Size)
-	kernelReader, err := (lzma.ReaderConfig{DictCap: 64 << 20}).NewReader(compressed)
-	if err != nil {
-		return media, failure("RShim BFB kernel compression is unsupported", err)
+	payload := io.NewSectionReader(source, kernelImage.Offset, kernelImage.Size)
+	var signature [2]byte
+	if _, err := payload.ReadAt(signature[:], 0); err != nil {
+		return media, failure("RShim BFB kernel header cannot be read", err)
+	}
+	// Older bundles carry an uncompressed EFI application; newer bundles
+	// compress it with LZMA. Both paths retain the size bound and EFI checks.
+	var kernelReader io.Reader = payload
+	if signature != [2]byte{'M', 'Z'} {
+		kernelReader, err = (lzma.ReaderConfig{DictCap: 64 << 20}).NewReader(payload)
+		if err != nil {
+			return media, failure("RShim BFB kernel compression is unsupported", err)
+		}
 	}
 	kernel, err := fs.OpenFile(output+".kernel", os.O_CREATE|os.O_EXCL|os.O_RDWR, 0o600)
 	if err != nil {
