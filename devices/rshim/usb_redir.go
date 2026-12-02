@@ -20,6 +20,9 @@ func usbReply(w io.Writer, kind, id uint32, payload []byte) error {
 	if _, err := w.Write(hdr); err != nil {
 		return err
 	}
+	if len(payload) == 0 {
+		return nil
+	}
 	_, err := w.Write(payload)
 	return err
 }
@@ -31,10 +34,23 @@ var usbConfig = []byte{
 	9, 4, 1, 0, 3, 255, 1, 0, 0, 7, 5, 2, 2, 0, 2, 0, 7, 5, 0x82, 2, 0, 2, 0, 7, 5, 0x83, 3, 8, 0, 8,
 }
 
-func usbHello(w io.Writer) error {
+const (
+	usbConnectVersion    = 1 << 1
+	usbEndpointMaxPacket = 1 << 4
+)
+
+func usbHello(w io.Writer, peer []byte) error {
+	if len(peer) < 64 || (len(peer)-64)%4 != 0 {
+		return fmt.Errorf("invalid usbredir hello length %d", len(peer))
+	}
+	var caps uint32
+	if len(peer) >= 68 {
+		caps = le.Uint32(peer[64:])
+	}
+
 	hello := make([]byte, 68)
 	copy(hello, "vmctl RShim")
-	le.PutUint32(hello[64:], 18)
+	le.PutUint32(hello[64:], usbConnectVersion|usbEndpointMaxPacket)
 	if err := usbReply(w, 0, 0, hello); err != nil {
 		return err
 	}
@@ -57,10 +73,17 @@ func usbHello(w io.Writer) error {
 		eps[64+e.index] = byte(e.iface)
 		le.PutUint16(eps[96+2*e.index:], uint16(e.size))
 	}
+	if caps&usbEndpointMaxPacket == 0 {
+		eps = eps[:96]
+	}
 	if err := usbReply(w, 5, 0, eps); err != nil {
 		return err
 	}
-	return usbReply(w, 1, 0, []byte{2, 0, 0, 0, 0xdc, 0x22, 0x1c, 2, 1, 0})
+	connect := []byte{2, 0, 0, 0, 0xdc, 0x22, 0x1c, 2, 1, 0}
+	if caps&usbConnectVersion == 0 {
+		connect = connect[:8]
+	}
+	return usbReply(w, 1, 0, connect)
 }
 
 func usbControl(b *model.Board, p []byte) ([]byte, error) {
@@ -163,6 +186,7 @@ func usbBulk(b *model.Board, p []byte) ([]byte, error) {
 
 func serveUSB(conn io.ReadWriter, b *model.Board) error {
 	var hdr [12]byte
+	var configuration byte
 	for {
 		if _, err := io.ReadFull(conn, hdr[:]); err != nil {
 			return err
@@ -179,16 +203,21 @@ func serveUSB(conn io.ReadWriter, b *model.Board) error {
 		var err error
 		switch kind {
 		case 0:
-			if err := usbHello(conn); err != nil {
+			if err := usbHello(conn, p); err != nil {
 				return err
 			}
 			continue
 		case 6, 7:
-			kind = 8
-			reply = []byte{0, 1}
-			if len(p) > 0 {
-				reply[1] = p[0]
+			var status byte
+			if kind == 6 {
+				if len(p) == 1 && p[0] <= 1 {
+					configuration = p[0]
+				} else {
+					status = 4
+				}
 			}
+			kind = 8
+			reply = []byte{status, configuration}
 		case 9, 10:
 			kind = 11
 			reply = []byte{0, 0, 0}

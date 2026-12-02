@@ -3,8 +3,12 @@
 package main
 
 import (
+	"bytes"
 	"github.com/NVIDIA/vmctl/devices/rshim/model"
+	"io"
+	"net"
 	"testing"
+	"time"
 )
 
 func TestUSBReportsSharedFIFOFreeSpace(t *testing.T) {
@@ -48,5 +52,56 @@ func TestUSBResetUsesLifecycleConsumer(t *testing.T) {
 	}
 	if _, ok := b.TakeReset(); !ok {
 		t.Fatal("model did not receive reset")
+	}
+}
+
+func TestUSBMetadataNegotiation(t *testing.T) {
+	for _, caps := range []uint32{0, usbConnectVersion, usbEndpointMaxPacket, usbConnectVersion | usbEndpointMaxPacket} {
+		hello := make([]byte, 68)
+		le.PutUint32(hello[64:], caps)
+		var out bytes.Buffer
+		if err := usbHello(&out, hello); err != nil {
+			t.Fatal(err)
+		}
+		ep, connect := 96, 8
+		if caps&usbEndpointMaxPacket != 0 {
+			ep = 160
+		}
+		if caps&usbConnectVersion != 0 {
+			connect = 10
+		}
+		for _, size := range []int{68, 132, ep, connect} {
+			hdr := out.Next(12)
+			if len(hdr) != 12 || int(le.Uint32(hdr[4:])) != size || len(out.Next(size)) != size {
+				t.Fatalf("wrong metadata length for caps %x, expected %d", caps, size)
+			}
+		}
+	}
+}
+
+func TestUSBConfigurationRoundTrip(t *testing.T) {
+	host, dev := net.Pipe()
+	defer host.Close()
+	if err := host.SetDeadline(time.Now().Add(3 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	go func() { defer dev.Close(); _ = serveUSB(dev, model.New("config")) }()
+	for _, step := range []struct {
+		kind          uint32
+		data          []byte
+		status, value byte
+	}{
+		{7, nil, 0, 0}, {6, []byte{1}, 0, 1}, {7, nil, 0, 1}, {6, []byte{2}, 4, 1}, {7, nil, 0, 1}, {6, []byte{0}, 0, 0}, {7, nil, 0, 0},
+	} {
+		if err := usbReply(host, step.kind, 1, step.data); err != nil {
+			t.Fatal(err)
+		}
+		var packet [14]byte
+		if _, err := io.ReadFull(host, packet[:]); err != nil {
+			t.Fatal(err)
+		}
+		if le.Uint32(packet[:]) != 8 || packet[12] != step.status || packet[13] != step.value {
+			t.Fatalf("unexpected config reply: %x", packet)
+		}
 	}
 }

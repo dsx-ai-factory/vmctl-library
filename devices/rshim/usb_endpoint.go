@@ -65,10 +65,7 @@ func openUSBEndpoint(config, socket string) (*usbEndpoint, error) {
 		board := model.New("rshim/host")
 		t := endpoint.Transport{Board: board, Network: uplink, MAC: mac, FS: storage, State: &endpoint.StreamState{}, BootActive: &atomic.Bool{}, Warn: func(err error) { log.Printf("rshim: %v", err) }}
 		ep.workers.Go(func() {
-			if err := controlChip(ctx, vmd, t); err != nil && ctx.Err() == nil {
-				log.Printf("rshim USB controller: %v", err)
-				cancel()
-			}
+			superviseUSBController(ctx, func() error { return controlChip(ctx, vmd, t) })
 		})
 		ep.workers.Go(func() { serveUSBConnections(ctx, socket, conn, board) })
 		return nil
@@ -79,6 +76,23 @@ func openUSBEndpoint(config, socket string) (*usbEndpoint, error) {
 	}
 	ep.services = services
 	return ep, nil
+}
+
+// Reacquire the chip on each attempt. Keep the board and its pending requests
+// alive across controller outages, including a missing peer at startup.
+func superviseUSBController(ctx context.Context, run func() error) {
+	for ctx.Err() == nil {
+		err := run()
+		if ctx.Err() != nil {
+			return
+		}
+		log.Printf("rshim USB controller stopped (%v); retrying", err)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Second):
+		}
+	}
 }
 
 func serveUSBConnections(ctx context.Context, path string, conn net.Conn, b *model.Board) {

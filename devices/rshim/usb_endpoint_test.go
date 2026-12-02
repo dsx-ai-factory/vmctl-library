@@ -50,7 +50,7 @@ func TestUSBEndpointReconnectsToSameSocket(t *testing.T) {
 				t.Fatal(err)
 			}
 			var header [12]byte
-			if _, err := conn.Write(header[:]); err != nil {
+			if err := usbReply(conn, 0, 0, make([]byte, 64)); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := io.ReadFull(conn, header[:]); err != nil {
@@ -60,5 +60,21 @@ func TestUSBEndpointReconnectsToSameSocket(t *testing.T) {
 				t.Fatalf("unexpected usbredir hello: %x", header)
 			}
 		}()
+	}
+}
+
+func TestUSBControllerRetriesUntilClose(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 4*time.Second)
+	defer cancel()
+	attempts := 0
+	superviseUSBController(ctx, func() error {
+		attempts++
+		if attempts == 2 {
+			cancel()
+		}
+		return io.EOF
+	})
+	if attempts != 2 {
+		t.Fatalf("controller ran %d times", attempts)
 	}
 }
