@@ -1160,16 +1160,12 @@ results and outstanding acceptance gates.
 
 ### BMC USB boot channel (experimental)
 
-Set the RShim host attachment parameter `usb_redirection: "true"` to
-expose the same register and boot FIFO model over a local usbredir socket.
-The chip attachment still owns the target DPU's power and boot media.
-The host attachment writes the socket path to its QEMU log. Its private
-directory is removed when the attachment closes. After a restart, use the
-new socket path.
+Set the device parameter `usb_only: "true"` to attach the host port to the
+BMC's USB bus. The BMC firmware enumerates USB ID `22dc:021c` and its RShim
+daemon exposes `/dev/rshim0/boot`. The chip port owns the DPU boot media and
+power control. USB supports control transfers and the bulk OUT boot path.
 
-Attach a QEMU USB redirection device to the vendor BMC's USB bus using
-that socket as the client-side chardev. The BMC's RShim daemon can then
-discover the BF3 USB IDs and create `/dev/rshim0/boot`. This prototype
-implements the control and bulk OUT operations used by the boot path.
-USB TMFIFO receive and interrupt notifications are outside its current
-coverage. The PCI interface remains available on the host attachment.
+On a PCI-capable board, omit `usb_only` or set it to `"false"` for PCIe.
+The device parameter `dma_write_enabled` defaults to `"true"`. Set it to
+`"false"` for PCIe FIFO writes. USB attachment uses the SDK from core #366
+and the BlueField board integration from core #359.

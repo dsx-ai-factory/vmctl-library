@@ -3,55 +3,12 @@
 package main
 
 import (
-	"context"
 	"encoding/binary"
-	"errors"
 	"fmt"
 	"io"
-	"log"
-	"net"
-	"os"
-	"path/filepath"
 
 	"github.com/NVIDIA/vmctl/devices/rshim/model"
 )
-
-// startUSB exposes the boot-channel subset of usbredir to one QEMU client at a time.
-func startUSB(ctx context.Context, b *model.Board) (func(), error) {
-	dir, err := os.MkdirTemp("", "vmctl-rshim-usb-")
-	if err != nil {
-		return nil, err
-	}
-	path := filepath.Join(dir, "device.sock")
-	listener, err := net.ListenUnix("unix", &net.UnixAddr{Name: path, Net: "unix"})
-	if err != nil {
-		os.Remove(dir)
-		return nil, err
-	}
-	log.Printf("RShim USB socket: %s", path)
-	ctx, cancel := context.WithCancel(ctx)
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		defer os.Remove(dir)
-		stop := context.AfterFunc(ctx, func() { listener.Close() })
-		defer stop()
-		for {
-			c, err := listener.AcceptUnix()
-			if err != nil {
-				return
-			}
-			closeConn := context.AfterFunc(ctx, func() { c.Close() })
-			err = serveUSB(c, b)
-			closeConn()
-			c.Close()
-			if err != nil && ctx.Err() == nil && !errors.Is(err, io.EOF) {
-				log.Printf("RShim USB: %v", err)
-			}
-		}
-	}()
-	return func() { cancel(); <-done }, nil
-}
 
 var le = binary.LittleEndian
 
