@@ -51,7 +51,7 @@ func introspectionRetryFixture(t *testing.T) (*Model, *memory, *pairedIntrospect
 	var ids [2]uint32
 	for i := range ids {
 		ids[i] = addHostCopyQP(t, m, owner, uar, pd, cq, mid, uint64(i))
-		postIntrospectionRead(mem, ids[i], i, 0, key, m.introspectionKey(), uint64(0x100+i*0x100), uint64(0x100000300+i*16))
+		postIntrospectionRead(mem, ids[i], i, 0, key, retryCrossingKey(t, m, owner, pd), uint64(0x100+i*0x100), uint64(0x100000300+i*16))
 	}
 	return m, mem, b, ids, cq
 }
@@ -73,7 +73,7 @@ func postIntrospectionRead(mem *memory, id uint32, slot, index int, local, remot
 func TestIntrospectionCopyQueuesRetainResultsAndTakeTurns(t *testing.T) {
 	m, mem, backend, ids, cq := introspectionRetryFixture(t)
 	key := binary.BigEndian.Uint32(mem.data[0x60024:])
-	postIntrospectionRead(mem, ids[0], 0, 1, key, m.introspectionKey(), 0x110, 0x100000320)
+	postIntrospectionRead(mem, ids[0], 0, 1, key, binary.BigEndian.Uint32(mem.data[0x60018:]), 0x110, 0x100000320)
 	if err := m.pumpRDMA(); err != nil {
 		t.Fatal(err)
 	}
@@ -142,5 +142,43 @@ func TestIntrospectionAbandonedCopyReleasesChannel(t *testing.T) {
 				t.Fatal("abandoned queue blocked another reader")
 			}
 		})
+	}
+}
+
+func retryCrossingKey(t *testing.T, m *Model, owner uint16, pd uint32) uint32 {
+	t.Helper()
+	in := steeringRequest(owner, 272)
+	for name, value := range map[string]uint64{"access_mode_1_0": 2, "access_mode_4_2": 1, "lr": 1, "rr": 1, "qpn": 0xffffff, "pd": uint64(pd), "mkey_7_0": 0x41, "len": 1 << 32, "crossing_target_vhca_id": 1, "translations_octword_size": uint64(m.introspectionKey())} {
+		set(in[16:80], "mkc", name, value)
+	}
+	return mustCommand(t, m, 0x200, in)<<8 | 0x41
+}
+
+func TestIntrospectionFailedReadReleasesLeaseAndCompletes(t *testing.T) {
+	m, _, backend, ids, cq := introspectionRetryFixture(t)
+	if err := m.pumpRDMA(); err != nil {
+		t.Fatal(err)
+	}
+	// The real channel returns ErrUnavailable on deadline or host DMA failure.
+	backend.host.ReadMemory = func(uint64, []byte) error { return introspection.ErrUnavailable }
+	backend.exchange()
+	if err := m.pumpRDMA(); err != nil {
+		t.Fatal("failed read stopped device pump", err)
+	}
+	if !m.rdmaQPs[ids[0]].retired || m.cqs[cq].producer != 1 || m.introspectionCopy == m.rdmaQPs[ids[0]] {
+		t.Fatal("failed read retained lease or missed error completion")
+	}
+	backend.host.ReadMemory = func(_ uint64, dst []byte) error { clear(dst); return nil }
+	for range 3 {
+		backend.exchange()
+		if err := m.pumpRDMA(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if m.cqs[cq].producer != 2 || m.rdmaQPs[ids[1]].localCopy.Consumer() != 1 || m.introspectionCopy != nil {
+		t.Fatal("failed read blocked next queue")
+	}
+	if err := backend.manager.CheckpointReady(); err != nil {
+		t.Fatal("failed read blocked checkpoint", err)
 	}
 }

@@ -4,6 +4,7 @@ package model
 
 import (
 	"encoding/binary"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"testing"
 )
 
@@ -66,5 +67,74 @@ func TestHostCopyRejectedWQERetriesAfterCQCredit(t *testing.T) {
 	}
 	if err := m.pumpRDMA(); err != nil || c.producer != before+1 {
 		t.Fatal("repeated rejection completion", err)
+	}
+}
+
+func TestHostCopyRejectFlushesFollowingWorkWithCreditRetry(t *testing.T) {
+	m, mem, owner, uar, sq, key, _, mid := counterASOFixture(t)
+	obj := m.objects[resourceKey{0x904, sq}]
+	pd, cq := get32(obj.context[48:], "wq", "pd"), get32(obj.context, "sqc", "cqn")
+	id := addHostCopyQP(t, m, owner, uar, pd, cq, mid, 0)
+	q := m.rdmaQPs[id]
+	mem.data[0x60003] = 0xff
+	// Valid unsignaled read following the invalid WQE must flush, never execute.
+	post := mem.data[0x60040:0x60080]
+	clear(post)
+	post[2], post[3] = 1, 0x10
+	binary.BigEndian.PutUint32(post[4:], id<<8|3)
+	binary.BigEndian.PutUint64(post[16:], 0x100000300)
+	binary.BigEndian.PutUint32(post[24:], key)
+	binary.BigEndian.PutUint32(post[32:], 4)
+	binary.BigEndian.PutUint32(post[36:], key)
+	binary.BigEndian.PutUint64(post[40:], 0x100000308)
+	copy(mem.data[0x60300:], "copy")
+	copy(mem.data[0x60308:], "keep")
+	binary.BigEndian.PutUint32(mem.data[0x64004:], 2)
+	c := m.cqs[cq]
+	c.producer = 1<<c.ring.LogSize - 1
+	binary.BigEndian.PutUint32(mem.data[c.doorbell:], 0)
+	if err := m.pumpRDMA(); err != nil {
+		t.Fatal(err)
+	}
+	if !q.retired || q.consumer != 1 || c.producer != 1<<c.ring.LogSize {
+		t.Fatal("error did not retain flush work")
+	}
+	// Preserve a flush waiting for CQ credit across checkpoint/restore.
+	processes, err := dpa.NewProcesses(8, 256, 64<<20, 512<<20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.dpaProcesses = processes
+	if err := m.Freeze(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	state, err := m.Serialize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored := checkpointTarget(t, m, mem)
+	if err := restored.Deserialize(state); err != nil {
+		t.Fatal(err)
+	}
+	if err := restored.Resume(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	m = restored
+	q = m.rdmaQPs[id]
+	c = m.cqs[cq]
+	binary.BigEndian.PutUint32(mem.data[c.doorbell:], c.producer)
+	if err := m.pumpRDMA(); err != nil {
+		t.Fatal(err)
+	}
+	if q.consumer != 2 || c.producer != 1<<c.ring.LogSize+1 || string(mem.data[0x60308:0x6030c]) != "keep" {
+		t.Fatal("following WQE executed or failed to flush")
+	}
+	// The wrapped CQE is a flush error even though the WQE was unsignaled.
+	if mem.data[0x40000+55] != 5 || mem.data[0x40000+63]&0xf0 != 0xd0 {
+		t.Fatal("missing flush CQE")
+	}
+	before := c.producer
+	if err := m.pumpRDMA(); err != nil || c.producer != before {
+		t.Fatal("duplicate flush", err)
 	}
 }

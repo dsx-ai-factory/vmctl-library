@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"errors"
 	"testing"
+	"time"
 )
 
 func TestCancelReadRejectsLateResponse(t *testing.T) {
@@ -114,5 +115,117 @@ func TestRejectMalformedAndFailedRead(t *testing.T) {
 	}
 	if dst[0] != 77 || len(response) != header {
 		t.Fatal("failed DMA leaked partial data")
+	}
+}
+
+func TestCancelledReplacementSurvivesBusyHost(t *testing.T) {
+	now := time.Unix(100, 0)
+	manager := &Channel{Manager: true, now: func() time.Time { return now }}
+	reads := 0
+	host := &Channel{ReadMemory: func(_ uint64, dst []byte) error { reads++; dst[0] = byte(reads); return nil }}
+	manager.Bind(9)
+	host.Bind(9)
+	dst := []byte{0xcc}
+	if err := manager.Read(16, dst); !errors.Is(err, ErrPending) {
+		t.Fatal(err)
+	}
+	var old []byte
+	manager.Poll(func(b []byte) bool { old = bytes.Clone(b); return true })
+	manager.CancelRead()
+	if err := manager.Read(16, dst); !errors.Is(err, ErrPending) {
+		t.Fatal(err)
+	}
+	host.Receive(old)
+	manager.Poll(func(b []byte) bool { host.Receive(b); return true }) // Host still has old response queued.
+	host.Poll(func(b []byte) bool { manager.Receive(b); return true })
+	if manager.received != 0 || dst[0] != 0xcc {
+		t.Fatal("old response completed replacement")
+	}
+	now = now.Add(retryInterval)
+	manager.Poll(func(b []byte) bool { host.Receive(b); return true })
+	host.Poll(func(b []byte) bool { manager.Receive(b); return true })
+	if err := manager.Read(16, dst); err != nil || dst[0] != 2 {
+		t.Fatalf("replacement stalled: %x %v", dst, err)
+	}
+}
+
+func TestReadDroppedFramesRetryAndDeadline(t *testing.T) {
+	for _, drop := range []string{"request", "response", "all", "backpressure"} {
+		t.Run(drop, func(t *testing.T) {
+			now := time.Unix(100, 0)
+			manager := &Channel{Manager: true, now: func() time.Time { return now }}
+			host := &Channel{ReadMemory: func(_ uint64, dst []byte) error {
+				for i := range dst {
+					dst[i] = 0x42
+				}
+				return nil
+			}}
+			manager.Bind(9)
+			host.Bind(9)
+			dst := bytes.Repeat([]byte{0xcc}, Chunk+1)
+			if err := manager.Read(16, dst); !errors.Is(err, ErrPending) {
+				t.Fatal(err)
+			}
+			manager.Poll(func(b []byte) bool {
+				if drop != "request" && drop != "all" && drop != "backpressure" {
+					host.Receive(b)
+				}
+				return drop != "backpressure"
+			})
+			host.Poll(func(b []byte) bool {
+				if drop != "response" {
+					manager.Receive(b)
+				}
+				return true
+			})
+			if drop == "all" || drop == "backpressure" {
+				now = now.Add(readTimeout)
+				manager.Poll(func([]byte) bool { t.Fatal("sent after deadline"); return true })
+				manager.Receive(append(frame(2, 9, manager.sequence, 16, Chunk), make([]byte, Chunk)...))
+				if err := manager.CheckpointReady(); err != nil {
+					t.Fatal("deadline blocked checkpoint", err)
+				}
+				if err := manager.Read(16, dst); !errors.Is(err, ErrUnavailable) {
+					t.Fatal("deadline did not fail read", err)
+				}
+				if !bytes.Equal(dst, bytes.Repeat([]byte{0xcc}, len(dst))) {
+					t.Fatal("failed read wrote partial data")
+				}
+				return
+			}
+			for range 3 {
+				now = now.Add(retryInterval)
+				manager.Poll(func(b []byte) bool { host.Receive(b); return true })
+				host.Poll(func(b []byte) bool { manager.Receive(b); return true })
+			}
+			if err := manager.Read(16, dst); err != nil || !bytes.Equal(dst, bytes.Repeat([]byte{0x42}, len(dst))) {
+				t.Fatal("lost frame not recovered", err)
+			}
+			if err := manager.CheckpointReady(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestHostResponseBackpressureExpires(t *testing.T) {
+	now := time.Unix(100, 0)
+	host := &Channel{now: func() time.Time { return now }, ReadMemory: func(uint64, []byte) error { return nil }}
+	host.Bind(9)
+	host.Receive(frame(1, 9, 1, 16, 1))
+	host.Poll(func([]byte) bool { return false })
+	if !errors.Is(host.CheckpointReady(), ErrPending) {
+		t.Fatal("pending response lost before deadline")
+	}
+	now = now.Add(readTimeout)
+	if err := host.CheckpointReady(); err != nil {
+		t.Fatal("expired response blocked checkpoint", err)
+	}
+	host.Poll(func([]byte) bool { t.Fatal("expired host response sent"); return true })
+	host.Receive(frame(1, 9, 2, 16, 1))
+	sent := false
+	host.Poll(func([]byte) bool { sent = true; return true })
+	if !sent {
+		t.Fatal("response expiry revoked usable session")
 	}
 }

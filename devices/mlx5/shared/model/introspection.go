@@ -3,7 +3,6 @@
 package model
 
 import (
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
@@ -30,8 +29,8 @@ func (m *Model) introspectionCaps(caps []byte) {
 	// The physical introspection key is usable only through the paired PF.
 	// No SF/VF or sibling plane receives an alias to this key.
 	if m.introspectionAvailable() {
-		caps[18] |= 0x40
-		binary.BigEndian.PutUint32(caps[40:44], m.introspectionKey())
+		set(caps, "cmd_hca_cap_2", "introspection_mkey", 1)
+		set(caps, "cmd_hca_cap_2", "introspection_mkey_value", uint64(m.introspectionKey()))
 	}
 }
 

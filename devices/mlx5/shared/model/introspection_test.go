@@ -62,7 +62,12 @@ func TestIntrospectionOwnedDestinationAndCapability(t *testing.T) {
 	if err := copyQueue.RDMA(false, key, 0x100000300, m.introspectionKey(), 23, 16); err == nil {
 		t.Fatal("write to host introspection key accepted")
 	}
-	if err := copyQueue.RDMA(true, key, 0x100000300, m.introspectionKey(), 23, 16); err != nil {
+	beforeRaw := backend.reads
+	if err := copyQueue.RDMA(true, key, 0x100000300, m.introspectionKey(), 23, 16); err == nil || backend.reads != beforeRaw {
+		t.Fatal("raw target bypassed crossing-key range")
+	}
+	crossing := retryCrossingKey(t, m, uid, pd)
+	if err := copyQueue.RDMA(true, key, 0x100000300, crossing, 23, 16); err != nil {
 		t.Fatal(err)
 	}
 	for i, v := range dst {

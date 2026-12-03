@@ -48,6 +48,9 @@ func hostCopyRunnable(id uint32, q *rdmaQP) bool {
 }
 
 func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
+	if q.retired {
+		return m.flushHostCopy(id, q)
+	}
 	if m.introspectionCopy != nil && m.introspectionCopy != q {
 		return queue.ErrReceive
 	}
@@ -129,14 +132,71 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 		completeErr := m.completePacket(q.dpaSendCQ, event)
 		if cq.producer != before {
 			q.retired = true
+			q.consumer = q.localCopy.Consumer() + hostCopyBlocks(control[:], (binary.BigEndian.Uint32(producer[:])-q.localCopy.Consumer())&0xffff)
 		}
 		if completeErr != nil {
 			return completeErr
 		}
 		q.retired = true
-		return nil
+		return m.flushHostCopy(id, q)
 	}
 	return err
+}
+
+func hostCopyBlocks(control []byte, pending uint32) uint32 {
+	blocks := uint32(1)
+	if control[3] != 0x32 {
+		blocks = max((uint32(control[7]&63)+3)/4, 1)
+	}
+	return min(blocks, pending)
+}
+
+// Once a queue errors, retire subsequent work with flush CQEs rather than
+// executing it or leaving unsignaled WQEs outstanding. The existing consumer
+// cursor and retired flag make CQ-credit retries and checkpoints resumable.
+func (m *Model) flushHostCopy(id uint32, q *rdmaQP) error {
+	db, ok := m.userRing(q.dpaOwner, q.hostDoorbellUMEM, q.hostDoorbellOffset, 0, 3, 1)
+	ring, ringOK := m.userRing(q.dpaOwner, q.hostRingUMEM, q.hostRingOffset, q.ring.LogSize, 6, 1)
+	if !ok || !ringOK {
+		return dpa.ErrPermission
+	}
+	var producer [4]byte
+	if err := db.Transfer(m.memory, 4, producer[:], false); err != nil {
+		return err
+	}
+	pending := (binary.BigEndian.Uint32(producer[:]) - q.consumer) & 0xffff
+	if pending > 1<<ring.LogSize {
+		return nil
+	}
+	for pending > 0 {
+		available, err := m.cqAvailable(q.dpaSendCQ)
+		if err != nil {
+			return err
+		}
+		if !available {
+			return queue.ErrReceive
+		}
+		var control [64]byte
+		if err := ring.Transfer(m.memory, uint64(q.consumer)*64, control[:], false); err != nil {
+			return err
+		}
+		blocks := hostCopyBlocks(control[:], pending)
+		var event [64]byte
+		event[63], event[55] = 0xd0, 5
+		binary.BigEndian.PutUint32(event[56:], uint32(control[3])<<24|id)
+		binary.BigEndian.PutUint16(event[60:], uint16(q.consumer))
+		cq := m.cqs[q.dpaSendCQ]
+		before := cq.producer
+		err = m.completePacket(q.dpaSendCQ, event)
+		if cq.producer != before {
+			q.consumer += blocks
+			pending -= blocks
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (m *Model) copyOwnedKeys(owner uint16, pd, sk uint32, sa uint64, dk uint32, da uint64, n uint32) error {
@@ -203,10 +263,9 @@ func (m *Model) newHostCopyQueue(id uint32, q *rdmaQP, ring dmaRing) *queue.Copy
 		return nil
 	}, RDMA: func(read bool, lk uint32, la uint64, rk uint32, ra uint64, n uint32) error {
 		if rk == m.introspectionKey() {
-			if !read {
-				return dpa.ErrPermission
-			}
-			return m.readIntrospectionInto(q.dpaOwner, pd, lk, la, ra, n)
+			// The physical target is advertised for crossing-key registration,
+			// not as an unbounded user-QP remote key.
+			return dpa.ErrPermission
 		}
 		permission := "rw"
 		if read {

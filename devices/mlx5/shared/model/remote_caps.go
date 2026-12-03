@@ -60,9 +60,9 @@ func (m *Model) remoteCapabilities(in, out []byte) error {
 // This group has no SET_HCA_CAP mutation or function-specific identity.
 func roceCapabilities() [256]byte {
 	var caps [256]byte
-	caps[17] = 0x06 // IPv4 and IPv6.
-	caps[19] = 5    // Version encodings 0 (v1) and 2 (v2).
-	binary.BigEndian.PutUint16(caps[22:], 4791)
-	binary.BigEndian.PutUint16(caps[30:], 128)
+	set(caps[:], "roce_cap", "l3_type", 0x06)   // IPv4 and IPv6.
+	set(caps[:], "roce_cap", "roce_version", 5) // Version encodings 0 (v1) and 2 (v2).
+	set(caps[:], "roce_cap", "r_roce_dest_udp_port", 4791)
+	set(caps[:], "roce_cap", "roce_address_table_size", 128)
 	return caps
 }

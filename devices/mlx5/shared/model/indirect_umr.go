@@ -5,6 +5,7 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dma"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 )
@@ -19,6 +20,10 @@ func (m *Model) userUMRQPCreate(in, out []byte) error {
 	r, status := dpa.DecodeSendQPCreate(normalized, len(out))
 	if status != 0 {
 		m.resourceFailure(out, status)
+		return nil
+	}
+	if r.SendDoorbellMode != 0 {
+		m.resourceFailure(out, 2)
 		return nil
 	}
 	for _, res := range []resourceKey{{0x800, r.PD}, {0x802, r.UAR}} {
@@ -85,7 +90,7 @@ func (m *Model) applyIndirectUMR(sq *nicObject, w []byte) (bool, error) {
 			mask &^= uint64(1) << bit
 		}
 	}
-	if mask != 0 || get(ctx, "mkc", "qpn") != 0xffffff {
+	if mask != 0 || get(ctx, "mkc", "qpn") != 0xffffff || !ownedRemotePermissions(ctx) {
 		return false, nil
 	}
 	count := uint64(binary.BigEndian.Uint16(w[20:22]))
@@ -111,7 +116,7 @@ func (m *Model) applyIndirectUMR(sq *nicObject, w []byte) (bool, error) {
 			}
 			data = make([]byte, count*16)
 			if err := m.readOwnedRegisteredMemory(sq.owner, binary.BigEndian.Uint32(w[132:136]), binary.BigEndian.Uint64(w[136:144]), data); err != nil {
-				return false, err
+				return false, fmt.Errorf("%w: read UMR translations: %w", dpa.ErrPermission, err)
 			}
 		}
 		copy(next[offset*16:], data)

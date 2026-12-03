@@ -77,11 +77,24 @@ func TestReportedRDMAMessageLimit(t *testing.T) {
 
 func TestBoundedIndirectUMRCapability(t *testing.T) {
 	m, _ := newTestModel(t)
-	caps := m.maximumCaps()
-	if get(caps[:], "cmd_hca_cap", "umr_indirect_mkey_disabled") != 0 {
-		t.Fatal("implemented indirect UMR disabled")
-	}
-	if get(caps[:], "cmd_hca_cap", "log_max_klm_list_size") != 9 {
-		t.Fatal("incorrect KLM capacity")
+	m.enabled = true
+	m.userContexts[3] = true
+	for _, cx9 := range []bool{false, true} {
+		for _, uid := range []uint16{0, 3} {
+			for _, current := range []uint16{0, 1} {
+				m.connectX9 = cx9
+				in := steeringRequest(uid, 16)
+				binary.BigEndian.PutUint16(in[6:], current)
+				out := firmware(t, m, 0x100, in, 4112)
+				if out[0] != 0 {
+					t.Fatalf("query failed: %x", out[:16])
+				}
+				enabled := !cx9 && uid != 0
+				log, disabled := get(out[16:], "cmd_hca_cap", "log_max_klm_list_size"), get(out[16:], "cmd_hca_cap", "umr_indirect_mkey_disabled")
+				if enabled && (log != 9 || disabled != 0) || !enabled && (log != 0 || disabled != 1) {
+					t.Fatalf("cx9=%v uid=%d current=%d: log=%d disabled=%d", cx9, uid, current, log, disabled)
+				}
+			}
+		}
 	}
 }

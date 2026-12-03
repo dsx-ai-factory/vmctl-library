@@ -253,7 +253,7 @@ func (m *Model) pumpRDMAAt(now time.Time) error {
 			waiting = waiting || busy
 			continue
 		}
-		if q.dpaOwner != 0 && q.hostRingUMEM != 0 && q.localPeer == id && q.state == 3 && !q.retired {
+		if q.dpaOwner != 0 && q.hostRingUMEM != 0 && q.localPeer == id && q.state == 3 {
 			if err := m.pumpHostCopy(id, q); err != nil {
 				if err == queue.ErrReceive {
 					waiting = true

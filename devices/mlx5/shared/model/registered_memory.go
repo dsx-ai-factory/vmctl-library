@@ -53,6 +53,12 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 		copy(out[16:80], m.mkeys[id])
 		return nil
 	}
+	// Owned remote-readable keys must also permit local source reads. This
+	// keeps local-copy and remote-copy execution on the same validated path.
+	if len(in) >= 272 && !ownedRemotePermissions(in[16:80]) {
+		m.resourceFailure(out, 3)
+		return nil
+	}
 	if len(in) >= 272 && crossingKey(in[16:80]) {
 		return m.crossingKeyCreate(uid, in, out)
 	}
@@ -152,4 +158,9 @@ func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data
 func (m *Model) userKernelMTTWriteRange(uid uint16, key, pd uint32, address, length uint64) bool {
 	ctx := m.mkeys[key>>8]
 	return uid != 0 && m.userContexts[uid] && m.resources[resourceKey{0x800, pd}] && m.resourceOwners[resourceKey{0x800, pd}] == uid && ctx != nil && get(ctx, "mkc", "access_mode_1_0") == 1 && len(m.mkeyPages[key>>8]) != 0 && m.keyRange(key, pd, address, length, true)
+}
+
+// Kernel/InfiniBand registrations retain their existing permission contract.
+func ownedRemotePermissions(ctx []byte) bool {
+	return get(ctx, "mkc", "rr") == 0 || get(ctx, "mkc", "lr") != 0
 }

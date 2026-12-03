@@ -58,7 +58,7 @@ func ResolveKLM(entries []KLM, offset, length uint64) ([]KLM, error) {
 		if e.Length == 0 || e.Length > 1<<31 || e.Address > ^uint64(0)-uint64(e.Length) {
 			return nil, fmt.Errorf("invalid KLM entry %d: address %#x, length %d", i, e.Address, e.Length)
 		}
-		total += uint64(e.Length) // At most 256 entries of at most 2 GiB each.
+		total += uint64(e.Length) // At most 512 entries of at most 2 GiB each.
 	}
 	if offset > total || length > total-offset {
 		return nil, fmt.Errorf("KLM range exceeds list: offset %d, length %d, capacity %d", offset, length, total)

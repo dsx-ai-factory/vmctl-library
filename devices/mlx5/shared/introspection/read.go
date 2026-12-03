@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 )
 
 var ErrPending = errors.New("introspection read pending")
@@ -20,16 +21,42 @@ const MaxRead = 1 << 20
 const Chunk = 8192
 const header = 40
 
+// A bounded operation releases the shared copy lease even if either peer drops
+// a frame. Retries are read-only and retain the sequence and chunk address.
+const readTimeout = 5 * time.Second
+const retryInterval = 100 * time.Millisecond
+
 var magic = []byte("VMIR0001")
 
 type Channel struct {
-	Manager          bool
-	ReadMemory       func(uint64, []byte) error
-	nonce, sequence  uint64
-	tx, result       []byte
-	address          uint64
-	length, received uint32
-	active, failed   bool
+	Manager           bool
+	ReadMemory        func(uint64, []byte) error
+	nonce, sequence   uint64
+	tx, result        []byte
+	address           uint64
+	length, received  uint32
+	active, failed    bool
+	now               func() time.Time
+	deadline, retryAt time.Time
+}
+
+func (c *Channel) clock() time.Time {
+	if c.now != nil {
+		return c.now()
+	}
+	return time.Now()
+}
+
+func (c *Channel) expire() {
+	// A peer that disappears while a host response is backpressured must not
+	// leave that host permanently unable to checkpoint either.
+	if !c.Manager && c.tx != nil && !c.clock().Before(c.deadline) {
+		c.tx = nil
+	}
+	if c.Manager && c.active && !c.failed && c.received != c.length && !c.clock().Before(c.deadline) {
+		c.failed = true
+		c.tx, c.result = nil, nil
+	}
 }
 
 func (c *Channel) Bind(nonce uint64) {
@@ -53,6 +80,7 @@ func (c *Channel) CancelRead() {
 }
 
 func (c *Channel) CheckpointReady() error {
+	c.expire()
 	if c.active && c.received != c.length && !c.failed || c.tx != nil {
 		return ErrPending
 	}
@@ -97,16 +125,19 @@ func (c *Channel) Read(address uint64, dst []byte) error {
 		c.failed = false
 		c.result = make([]byte, len(dst))
 		c.active = true
+		c.deadline = c.clock().Add(readTimeout)
+		c.retryAt = time.Time{}
 		c.next()
 		return ErrPending
 	}
 	if c.address != address || c.length != uint32(len(dst)) {
 		return ErrPending
 	}
+	c.expire()
 	if c.failed {
 		c.active = false
 		c.result = nil
-		return fmt.Errorf("%w: host DMA read failed", ErrUnavailable)
+		return fmt.Errorf("%w: host DMA read failed or timed out", ErrUnavailable)
 	}
 	if c.received != c.length {
 		return ErrPending
@@ -117,8 +148,13 @@ func (c *Channel) Read(address uint64, dst []byte) error {
 	return nil
 }
 func (c *Channel) Poll(send func([]byte) bool) {
+	c.expire()
+	if c.Manager && c.active && !c.failed && c.received != c.length && c.tx == nil && !c.clock().Before(c.retryAt) {
+		c.next()
+	}
 	if c.tx != nil && send(c.tx) {
 		c.tx = nil
+		c.retryAt = c.clock().Add(retryInterval)
 	}
 }
 
@@ -150,18 +186,22 @@ func (c *Channel) Receive(b []byte) bool {
 			response = append(response, data...)
 		}
 		c.tx = response
+		c.deadline = c.clock().Add(readTimeout)
 		return true
 	}
-	if !c.active || c.tx != nil || seq != c.sequence || a != c.address+uint64(c.received) || n != min(uint32(Chunk), c.length-c.received) {
+	c.expire()
+	if !c.active || c.failed || seq != c.sequence || a != c.address+uint64(c.received) || n != min(uint32(Chunk), c.length-c.received) {
 		return true
 	}
 	if b[8] == 3 && len(b) == header {
 		c.failed = true
+		c.tx = nil
 		return true
 	}
 	if b[8] != 2 || len(b) != header+int(n) {
 		return true
 	}
+	c.tx = nil
 	copy(c.result[c.received:], b[header:])
 	c.received += n
 	if c.received < c.length {

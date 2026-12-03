@@ -107,7 +107,8 @@ func (q *CopyQueue) applyRDMA(memory dma.Memory, first []byte, available uint32)
 			return 0, ErrSend
 		}
 		w := make([]byte, ds*16)
-		if err := q.Ring.Transfer(memory, uint64(q.consumer)*64, w, false); err != nil {
+		copy(w, first[:64])
+		if err := q.Ring.Transfer(memory, (uint64(q.consumer)+1)*64, w[64:], false); err != nil {
 			return 0, err
 		}
 		if err := q.Update(w); err != nil {

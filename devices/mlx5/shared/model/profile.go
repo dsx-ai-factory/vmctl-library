@@ -70,8 +70,8 @@ func (m *Model) queryExtendedCaps(group uint16, in, out []byte) {
 func (m *Model) hostMaximumCaps() [256]byte {
 	caps := generalCaps()
 	// Read-only ACCESS_REGISTER_USER NIC identity discovery.
-	caps[26] |= 0x20 // access_register_user, bit 0xd2.
-	caps[74] |= 0x40 // nic_cap_reg, bit 0x251.
+	set(caps[:], "cmd_hca_cap", "access_register_user", 1)
+	set(caps[:], "cmd_hca_cap", "nic_cap_reg", 1)
 	// DOCA treats a zero log_max_msg as unlimited. Report the actual bounded
 	// RC transfer size instead of letting its fallback assume a 1 GiB copy.
 	set(caps[:], "cmd_hca_cap", "log_max_msg", uint64(bits.Len32(maxRDMAWrite)-1))
@@ -98,7 +98,8 @@ func (m *Model) maximumCaps() [256]byte {
 		set(caps[:], "cmd_hca_cap", "event_cap", 1)
 		set(caps[:], "cmd_hca_cap", "log_max_qp_sz", 11)
 		// Public cmd_hca_cap local_dma(578), log_max_local_dma_size(579:5).
-		caps[72] |= 0x20 | 20 // bounded 1 MiB local copy work requests.
+		set(caps[:], "cmd_hca_cap", "local_dma", 1)
+		set(caps[:], "cmd_hca_cap", "log_max_local_dma_size", 20)
 		set(caps[:], "cmd_hca_cap", "log_max_mkey", uint64(bits.Len32(m.mkeyBudget().Total)-1))
 		objects := get(caps[:], "cmd_hca_cap", "general_obj_types")
 		for _, kind := range []uint16{dpa.ProcessObject, dpa.MemoryObject, dpa.ThreadObject, dpa.OutboxObject, dpa.WindowObject} {
@@ -208,7 +209,7 @@ func (m *Model) general2Caps() [256]byte {
 	var caps [256]byte
 	m.introspectionCaps(caps[:])
 	if m.hasVUID() {
-		caps[18] |= 0x20 // query_vuid, capability bit 0x92.
+		set(caps[:], "cmd_hca_cap_2", "query_vuid", 1)
 	}
 	if m.pccReactionPoint && m.sf == nil {
 		caps[92] |= 0x80 | 6 // At most 64 QPs with internal SEND doorbells.
