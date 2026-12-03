@@ -251,200 +251,240 @@ func encodeModel(g *checkpointEncoder, v Model) (checkpointModel, error) {
 	r.HwsLeaves, err = func(v3 map[resourceKey]*hwsLeaf) ([]struct {
 		Key   checkpointresourceKey
 		Value int
-	}, error) { if v3 == nil {
-		return nil, nil
-	}; r3 := make([]struct {
-		Key   checkpointresourceKey
-		Value int
-	}, 0, len(v3)); for key, value := range v3 {
-		k, err := encoderesourceKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v3 == nil {
+			return nil, nil
 		}
-		val, err := savehwsLeaf(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r3 = append(r3, struct {
+		r3 := make([]struct {
 			Key   checkpointresourceKey
 			Value int
-		}{k, val})
-	}; return r3, nil }(v.hwsLeaves)
+		}, 0, len(v3))
+		for key, value := range v3 {
+			k, err := encoderesourceKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := savehwsLeaf(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r3 = append(r3, struct {
+				Key   checkpointresourceKey
+				Value int
+			}{k, val})
+		}
+		return r3, nil
+	}(v.hwsLeaves)
 	if err != nil {
 		return r, err
 	}
 	r.ResourceLife, err = func(v4 map[resourceKey]*resourceLifetime) ([]struct {
 		Key   checkpointresourceKey
 		Value int
-	}, error) { if v4 == nil {
-		return nil, nil
-	}; r4 := make([]struct {
-		Key   checkpointresourceKey
-		Value int
-	}, 0, len(v4)); for key, value := range v4 {
-		k, err := encoderesourceKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v4 == nil {
+			return nil, nil
 		}
-		val, err := saveresourceLifetime(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r4 = append(r4, struct {
+		r4 := make([]struct {
 			Key   checkpointresourceKey
 			Value int
-		}{k, val})
-	}; return r4, nil }(v.resourceLife)
+		}, 0, len(v4))
+		for key, value := range v4 {
+			k, err := encoderesourceKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveresourceLifetime(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r4 = append(r4, struct {
+				Key   checkpointresourceKey
+				Value int
+			}{k, val})
+		}
+		return r4, nil
+	}(v.resourceLife)
 	if err != nil {
 		return r, err
 	}
 	r.RetiredSlots, err = func(v5 map[resourceKey]bool) ([]struct {
 		Key   checkpointresourceKey
 		Value bool
-	}, error) { if v5 == nil {
-		return nil, nil
-	}; r5 := make([]struct {
-		Key   checkpointresourceKey
-		Value bool
-	}, 0, len(v5)); for key, value := range v5 {
-		k, err := encoderesourceKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v5 == nil {
+			return nil, nil
 		}
-		val, err := func() (bool, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r5 = append(r5, struct {
+		r5 := make([]struct {
 			Key   checkpointresourceKey
 			Value bool
-		}{k, val})
-	}; return r5, nil }(v.retiredSlots)
+		}, 0, len(v5))
+		for key, value := range v5 {
+			k, err := encoderesourceKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (bool, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r5 = append(r5, struct {
+				Key   checkpointresourceKey
+				Value bool
+			}{k, val})
+		}
+		return r5, nil
+	}(v.retiredSlots)
 	if err != nil {
 		return r, err
 	}
 	r.FlowCounters, err = func(v6 map[uint32]*flowCounter) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v6 == nil {
-		return nil, nil
-	}; r6 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v6)); for key, value := range v6 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v6 == nil {
+			return nil, nil
 		}
-		val, err := saveflowCounter(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r6 = append(r6, struct {
+		r6 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r6, nil }(v.flowCounters)
+		}, 0, len(v6))
+		for key, value := range v6 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveflowCounter(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r6 = append(r6, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r6, nil
+	}(v.flowCounters)
 	if err != nil {
 		return r, err
 	}
 	r.Meters, err = func(v7 map[uint32]*meterObject) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v7 == nil {
-		return nil, nil
-	}; r7 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v7)); for key, value := range v7 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v7 == nil {
+			return nil, nil
 		}
-		val, err := savemeterObject(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r7 = append(r7, struct {
+		r7 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r7, nil }(v.meters)
+		}, 0, len(v7))
+		for key, value := range v7 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := savemeterObject(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r7 = append(r7, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r7, nil
+	}(v.meters)
 	if err != nil {
 		return r, err
 	}
 	r.Tables, err = func(v8 map[uint32]*flowTable) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v8 == nil {
-		return nil, nil
-	}; r8 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v8)); for key, value := range v8 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v8 == nil {
+			return nil, nil
 		}
-		val, err := saveflowTable(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r8 = append(r8, struct {
+		r8 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r8, nil }(v.tables)
+		}, 0, len(v8))
+		for key, value := range v8 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveflowTable(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r8 = append(r8, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r8, nil
+	}(v.tables)
 	if err != nil {
 		return r, err
 	}
 	r.ModifyHeaders, err = func(v9 map[uint32]*modifyHeader) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v9 == nil {
-		return nil, nil
-	}; r9 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v9)); for key, value := range v9 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v9 == nil {
+			return nil, nil
 		}
-		val, err := savemodifyHeader(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r9 = append(r9, struct {
+		r9 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r9, nil }(v.modifyHeaders)
+		}, 0, len(v9))
+		for key, value := range v9 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := savemodifyHeader(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r9 = append(r9, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r9, nil
+	}(v.modifyHeaders)
 	if err != nil {
 		return r, err
 	}
 	r.IngressRoots, err = func(v10 map[uint16]uint32) ([]struct {
 		Key   uint16
 		Value uint32
-	}, error) { if v10 == nil {
-		return nil, nil
-	}; r10 := make([]struct {
-		Key   uint16
-		Value uint32
-	}, 0, len(v10)); for key, value := range v10 {
-		k, err := func() (uint16, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v10 == nil {
+			return nil, nil
 		}
-		val, err := func() (uint32, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r10 = append(r10, struct {
+		r10 := make([]struct {
 			Key   uint16
 			Value uint32
-		}{k, val})
-	}; return r10, nil }(v.ingressRoots)
+		}, 0, len(v10))
+		for key, value := range v10 {
+			k, err := func() (uint16, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (uint32, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r10 = append(r10, struct {
+				Key   uint16
+				Value uint32
+			}{k, val})
+		}
+		return r10, nil
+	}(v.ingressRoots)
 	if err != nil {
 		return r, err
 	}
@@ -467,25 +507,30 @@ func encodeModel(g *checkpointEncoder, v Model) (checkpointModel, error) {
 	r.SwitchFlows, err = func(v11 map[flowKey]*switchFlowQueue) ([]struct {
 		Key   checkpointflowKey
 		Value int
-	}, error) { if v11 == nil {
-		return nil, nil
-	}; r11 := make([]struct {
-		Key   checkpointflowKey
-		Value int
-	}, 0, len(v11)); for key, value := range v11 {
-		k, err := encodeflowKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v11 == nil {
+			return nil, nil
 		}
-		val, err := saveswitchFlowQueue(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r11 = append(r11, struct {
+		r11 := make([]struct {
 			Key   checkpointflowKey
 			Value int
-		}{k, val})
-	}; return r11, nil }(v.switchFlows)
+		}, 0, len(v11))
+		for key, value := range v11 {
+			k, err := encodeflowKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveswitchFlowQueue(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r11 = append(r11, struct {
+				Key   checkpointflowKey
+				Value int
+			}{k, val})
+		}
+		return r11, nil
+	}(v.switchFlows)
 	if err != nil {
 		return r, err
 	}
@@ -534,226 +579,266 @@ func encodeModel(g *checkpointEncoder, v Model) (checkpointModel, error) {
 	r.Queued, err = func(v14 map[packetWork]bool) ([]struct {
 		Key   checkpointpacketWork
 		Value bool
-	}, error) { if v14 == nil {
-		return nil, nil
-	}; r14 := make([]struct {
-		Key   checkpointpacketWork
-		Value bool
-	}, 0, len(v14)); for key, value := range v14 {
-		k, err := encodepacketWork(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v14 == nil {
+			return nil, nil
 		}
-		val, err := func() (bool, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r14 = append(r14, struct {
+		r14 := make([]struct {
 			Key   checkpointpacketWork
 			Value bool
-		}{k, val})
-	}; return r14, nil }(v.queued)
+		}, 0, len(v14))
+		for key, value := range v14 {
+			k, err := encodepacketWork(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (bool, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r14 = append(r14, struct {
+				Key   checkpointpacketWork
+				Value bool
+			}{k, val})
+		}
+		return r14, nil
+	}(v.queued)
 	if err != nil {
 		return r, err
 	}
 	r.Blocked, err = func(v15 map[packetWork]waitReason) ([]struct {
 		Key   checkpointpacketWork
 		Value waitReason
-	}, error) { if v15 == nil {
-		return nil, nil
-	}; r15 := make([]struct {
-		Key   checkpointpacketWork
-		Value waitReason
-	}, 0, len(v15)); for key, value := range v15 {
-		k, err := encodepacketWork(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v15 == nil {
+			return nil, nil
 		}
-		val, err := func() (waitReason, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r15 = append(r15, struct {
+		r15 := make([]struct {
 			Key   checkpointpacketWork
 			Value waitReason
-		}{k, val})
-	}; return r15, nil }(v.blocked)
+		}, 0, len(v15))
+		for key, value := range v15 {
+			k, err := encodepacketWork(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (waitReason, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r15 = append(r15, struct {
+				Key   checkpointpacketWork
+				Value waitReason
+			}{k, val})
+		}
+		return r15, nil
+	}(v.blocked)
 	if err != nil {
 		return r, err
 	}
 	r.Mkeys, err = func(v16 map[uint32][]byte) ([]struct {
 		Key   uint32
 		Value []byte
-	}, error) { if v16 == nil {
-		return nil, nil
-	}; r16 := make([]struct {
-		Key   uint32
-		Value []byte
-	}, 0, len(v16)); for key, value := range v16 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v16 == nil {
+			return nil, nil
 		}
-		val, err := func(v17 []byte) ([]byte, error) {
-			if v17 == nil {
-				return nil, nil
-			}
-			r17 := make([]byte, len(v17))
-			for i := range v17 {
-				item, err := func() (byte, error) { return v17[i], nil }()
-				if err != nil {
-					return r17, err
-				}
-				r17[i] = item
-			}
-			return r17, nil
-		}(value)
-		if err != nil {
-			return nil, err
-		}
-		r16 = append(r16, struct {
+		r16 := make([]struct {
 			Key   uint32
 			Value []byte
-		}{k, val})
-	}; return r16, nil }(v.mkeys)
+		}, 0, len(v16))
+		for key, value := range v16 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func(v17 []byte) ([]byte, error) {
+				if v17 == nil {
+					return nil, nil
+				}
+				r17 := make([]byte, len(v17))
+				for i := range v17 {
+					item, err := func() (byte, error) { return v17[i], nil }()
+					if err != nil {
+						return r17, err
+					}
+					r17[i] = item
+				}
+				return r17, nil
+			}(value)
+			if err != nil {
+				return nil, err
+			}
+			r16 = append(r16, struct {
+				Key   uint32
+				Value []byte
+			}{k, val})
+		}
+		return r16, nil
+	}(v.mkeys)
 	if err != nil {
 		return r, err
 	}
 	r.MkeyPages, err = func(v18 map[uint32][]uint64) ([]struct {
 		Key   uint32
 		Value []uint64
-	}, error) { if v18 == nil {
-		return nil, nil
-	}; r18 := make([]struct {
-		Key   uint32
-		Value []uint64
-	}, 0, len(v18)); for key, value := range v18 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v18 == nil {
+			return nil, nil
 		}
-		val, err := func(v19 []uint64) ([]uint64, error) {
-			if v19 == nil {
-				return nil, nil
-			}
-			r19 := make([]uint64, len(v19))
-			for i := range v19 {
-				item, err := func() (uint64, error) { return v19[i], nil }()
-				if err != nil {
-					return r19, err
-				}
-				r19[i] = item
-			}
-			return r19, nil
-		}(value)
-		if err != nil {
-			return nil, err
-		}
-		r18 = append(r18, struct {
+		r18 := make([]struct {
 			Key   uint32
 			Value []uint64
-		}{k, val})
-	}; return r18, nil }(v.mkeyPages)
+		}, 0, len(v18))
+		for key, value := range v18 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func(v19 []uint64) ([]uint64, error) {
+				if v19 == nil {
+					return nil, nil
+				}
+				r19 := make([]uint64, len(v19))
+				for i := range v19 {
+					item, err := func() (uint64, error) { return v19[i], nil }()
+					if err != nil {
+						return r19, err
+					}
+					r19[i] = item
+				}
+				return r19, nil
+			}(value)
+			if err != nil {
+				return nil, err
+			}
+			r18 = append(r18, struct {
+				Key   uint32
+				Value []uint64
+			}{k, val})
+		}
+		return r18, nil
+	}(v.mkeyPages)
 	if err != nil {
 		return r, err
 	}
 	r.RegisteredKeys, err = func(v20 map[uint32]*registeredKey) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v20 == nil {
-		return nil, nil
-	}; r20 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v20)); for key, value := range v20 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v20 == nil {
+			return nil, nil
 		}
-		val, err := saveregisteredKey(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r20 = append(r20, struct {
+		r20 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r20, nil }(v.registeredKeys)
+		}, 0, len(v20))
+		for key, value := range v20 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveregisteredKey(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r20 = append(r20, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r20, nil
+	}(v.registeredKeys)
 	if err != nil {
 		return r, err
 	}
 	r.Cqs, err = func(v21 map[uint32]*completionQueue) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v21 == nil {
-		return nil, nil
-	}; r21 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v21)); for key, value := range v21 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v21 == nil {
+			return nil, nil
 		}
-		val, err := savecompletionQueue(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r21 = append(r21, struct {
+		r21 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r21, nil }(v.cqs)
+		}, 0, len(v21))
+		for key, value := range v21 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := savecompletionQueue(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r21 = append(r21, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r21, nil
+	}(v.cqs)
 	if err != nil {
 		return r, err
 	}
 	r.Objects, err = func(v22 map[resourceKey]*nicObject) ([]struct {
 		Key   checkpointresourceKey
 		Value int
-	}, error) { if v22 == nil {
-		return nil, nil
-	}; r22 := make([]struct {
-		Key   checkpointresourceKey
-		Value int
-	}, 0, len(v22)); for key, value := range v22 {
-		k, err := encoderesourceKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v22 == nil {
+			return nil, nil
 		}
-		val, err := savenicObject(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r22 = append(r22, struct {
+		r22 := make([]struct {
 			Key   checkpointresourceKey
 			Value int
-		}{k, val})
-	}; return r22, nil }(v.objects)
+		}, 0, len(v22))
+		for key, value := range v22 {
+			k, err := encoderesourceKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := savenicObject(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r22 = append(r22, struct {
+				Key   checkpointresourceKey
+				Value int
+			}{k, val})
+		}
+		return r22, nil
+	}(v.objects)
 	if err != nil {
 		return r, err
 	}
 	r.NextNICIDs, err = func(v23 map[uint16]uint32) ([]struct {
 		Key   uint16
 		Value uint32
-	}, error) { if v23 == nil {
-		return nil, nil
-	}; r23 := make([]struct {
-		Key   uint16
-		Value uint32
-	}, 0, len(v23)); for key, value := range v23 {
-		k, err := func() (uint16, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v23 == nil {
+			return nil, nil
 		}
-		val, err := func() (uint32, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r23 = append(r23, struct {
+		r23 := make([]struct {
 			Key   uint16
 			Value uint32
-		}{k, val})
-	}; return r23, nil }(v.nextNICIDs)
+		}, 0, len(v23))
+		for key, value := range v23 {
+			k, err := func() (uint16, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (uint32, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r23 = append(r23, struct {
+				Key   uint16
+				Value uint32
+			}{k, val})
+		}
+		return r23, nil
+	}(v.nextNICIDs)
 	if err != nil {
 		return r, err
 	}
@@ -812,125 +897,150 @@ func encodeModel(g *checkpointEncoder, v Model) (checkpointModel, error) {
 	r.Resources, err = func(v26 map[resourceKey]bool) ([]struct {
 		Key   checkpointresourceKey
 		Value bool
-	}, error) { if v26 == nil {
-		return nil, nil
-	}; r26 := make([]struct {
-		Key   checkpointresourceKey
-		Value bool
-	}, 0, len(v26)); for key, value := range v26 {
-		k, err := encoderesourceKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v26 == nil {
+			return nil, nil
 		}
-		val, err := func() (bool, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r26 = append(r26, struct {
+		r26 := make([]struct {
 			Key   checkpointresourceKey
 			Value bool
-		}{k, val})
-	}; return r26, nil }(v.resources)
+		}, 0, len(v26))
+		for key, value := range v26 {
+			k, err := encoderesourceKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (bool, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r26 = append(r26, struct {
+				Key   checkpointresourceKey
+				Value bool
+			}{k, val})
+		}
+		return r26, nil
+	}(v.resources)
 	if err != nil {
 		return r, err
 	}
 	r.ResourceOwners, err = func(v27 map[resourceKey]uint16) ([]struct {
 		Key   checkpointresourceKey
 		Value uint16
-	}, error) { if v27 == nil {
-		return nil, nil
-	}; r27 := make([]struct {
-		Key   checkpointresourceKey
-		Value uint16
-	}, 0, len(v27)); for key, value := range v27 {
-		k, err := encoderesourceKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v27 == nil {
+			return nil, nil
 		}
-		val, err := func() (uint16, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r27 = append(r27, struct {
+		r27 := make([]struct {
 			Key   checkpointresourceKey
 			Value uint16
-		}{k, val})
-	}; return r27, nil }(v.resourceOwners)
+		}, 0, len(v27))
+		for key, value := range v27 {
+			k, err := encoderesourceKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (uint16, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r27 = append(r27, struct {
+				Key   checkpointresourceKey
+				Value uint16
+			}{k, val})
+		}
+		return r27, nil
+	}(v.resourceOwners)
 	if err != nil {
 		return r, err
 	}
 	r.QCounters, err = func(v28 map[uint32]bool) ([]struct {
 		Key   uint32
 		Value bool
-	}, error) { if v28 == nil {
-		return nil, nil
-	}; r28 := make([]struct {
-		Key   uint32
-		Value bool
-	}, 0, len(v28)); for key, value := range v28 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v28 == nil {
+			return nil, nil
 		}
-		val, err := func() (bool, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r28 = append(r28, struct {
+		r28 := make([]struct {
 			Key   uint32
 			Value bool
-		}{k, val})
-	}; return r28, nil }(v.qCounters)
+		}, 0, len(v28))
+		for key, value := range v28 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (bool, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r28 = append(r28, struct {
+				Key   uint32
+				Value bool
+			}{k, val})
+		}
+		return r28, nil
+	}(v.qCounters)
 	if err != nil {
 		return r, err
 	}
 	r.QCounterOutOfBuffer, err = func(v29 map[uint32]uint64) ([]struct {
 		Key   uint32
 		Value uint64
-	}, error) { if v29 == nil {
-		return nil, nil
-	}; r29 := make([]struct {
-		Key   uint32
-		Value uint64
-	}, 0, len(v29)); for key, value := range v29 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v29 == nil {
+			return nil, nil
 		}
-		val, err := func() (uint64, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r29 = append(r29, struct {
+		r29 := make([]struct {
 			Key   uint32
 			Value uint64
-		}{k, val})
-	}; return r29, nil }(v.qCounterOutOfBuffer)
+		}, 0, len(v29))
+		for key, value := range v29 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (uint64, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r29 = append(r29, struct {
+				Key   uint32
+				Value uint64
+			}{k, val})
+		}
+		return r29, nil
+	}(v.qCounterOutOfBuffer)
 	if err != nil {
 		return r, err
 	}
 	r.Eqs, err = func(v30 map[byte]*eventQueue) ([]struct {
 		Key   byte
 		Value int
-	}, error) { if v30 == nil {
-		return nil, nil
-	}; r30 := make([]struct {
-		Key   byte
-		Value int
-	}, 0, len(v30)); for key, value := range v30 {
-		k, err := func() (byte, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v30 == nil {
+			return nil, nil
 		}
-		val, err := saveeventQueue(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r30 = append(r30, struct {
+		r30 := make([]struct {
 			Key   byte
 			Value int
-		}{k, val})
-	}; return r30, nil }(v.eqs)
+		}, 0, len(v30))
+		for key, value := range v30 {
+			k, err := func() (byte, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveeventQueue(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r30 = append(r30, struct {
+				Key   byte
+				Value int
+			}{k, val})
+		}
+		return r30, nil
+	}(v.eqs)
 	if err != nil {
 		return r, err
 	}
@@ -959,50 +1069,60 @@ func encodeModel(g *checkpointEncoder, v Model) (checkpointModel, error) {
 	r.UserContexts, err = func(v32 map[uint16]bool) ([]struct {
 		Key   uint16
 		Value bool
-	}, error) { if v32 == nil {
-		return nil, nil
-	}; r32 := make([]struct {
-		Key   uint16
-		Value bool
-	}, 0, len(v32)); for key, value := range v32 {
-		k, err := func() (uint16, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v32 == nil {
+			return nil, nil
 		}
-		val, err := func() (bool, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r32 = append(r32, struct {
+		r32 := make([]struct {
 			Key   uint16
 			Value bool
-		}{k, val})
-	}; return r32, nil }(v.userContexts)
+		}, 0, len(v32))
+		for key, value := range v32 {
+			k, err := func() (uint16, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (bool, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r32 = append(r32, struct {
+				Key   uint16
+				Value bool
+			}{k, val})
+		}
+		return r32, nil
+	}(v.userContexts)
 	if err != nil {
 		return r, err
 	}
 	r.UserMemory, err = func(v33 map[uint32]*userMemory) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v33 == nil {
-		return nil, nil
-	}; r33 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v33)); for key, value := range v33 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v33 == nil {
+			return nil, nil
 		}
-		val, err := saveuserMemory(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r33 = append(r33, struct {
+		r33 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r33, nil }(v.userMemory)
+		}, 0, len(v33))
+		for key, value := range v33 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveuserMemory(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r33 = append(r33, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r33, nil
+	}(v.userMemory)
 	if err != nil {
 		return r, err
 	}
@@ -3378,35 +3498,40 @@ func encodeflowEvaluation(g *checkpointEncoder, v flowEvaluation) (checkpointflo
 	r.Meters, err = func(v92 map[*meterObject][2]meterCredit) ([]struct {
 		Key   int
 		Value [2]checkpointmeterCredit
-	}, error) { if v92 == nil {
-		return nil, nil
-	}; r92 := make([]struct {
-		Key   int
-		Value [2]checkpointmeterCredit
-	}, 0, len(v92)); for key, value := range v92 {
-		k, err := savemeterObject(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v92 == nil {
+			return nil, nil
 		}
-		val, err := func(v93 [2]meterCredit) ([2]checkpointmeterCredit, error) {
-			var r93 [2]checkpointmeterCredit
-			for i := range v93 {
-				item, err := encodemeterCredit(g, v93[i])
-				if err != nil {
-					return r93, err
-				}
-				r93[i] = item
-			}
-			return r93, nil
-		}(value)
-		if err != nil {
-			return nil, err
-		}
-		r92 = append(r92, struct {
+		r92 := make([]struct {
 			Key   int
 			Value [2]checkpointmeterCredit
-		}{k, val})
-	}; return r92, nil }(v.meters)
+		}, 0, len(v92))
+		for key, value := range v92 {
+			k, err := savemeterObject(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := func(v93 [2]meterCredit) ([2]checkpointmeterCredit, error) {
+				var r93 [2]checkpointmeterCredit
+				for i := range v93 {
+					item, err := encodemeterCredit(g, v93[i])
+					if err != nil {
+						return r93, err
+					}
+					r93[i] = item
+				}
+				return r93, nil
+			}(value)
+			if err != nil {
+				return nil, err
+			}
+			r92 = append(r92, struct {
+				Key   int
+				Value [2]checkpointmeterCredit
+			}{k, val})
+		}
+		return r92, nil
+	}(v.meters)
 	if err != nil {
 		return r, err
 	}
@@ -4202,50 +4327,60 @@ func encodeflowTable(g *checkpointEncoder, v flowTable) (checkpointflowTable, er
 	r.Groups, err = func(v117 map[uint32]*flowGroup) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v117 == nil {
-		return nil, nil
-	}; r117 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v117)); for key, value := range v117 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v117 == nil {
+			return nil, nil
 		}
-		val, err := saveflowGroup(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r117 = append(r117, struct {
+		r117 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r117, nil }(v.groups)
+		}, 0, len(v117))
+		for key, value := range v117 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveflowGroup(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r117 = append(r117, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r117, nil
+	}(v.groups)
 	if err != nil {
 		return r, err
 	}
 	r.Entries, err = func(v118 map[uint32]*flowEntry) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v118 == nil {
-		return nil, nil
-	}; r118 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v118)); for key, value := range v118 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v118 == nil {
+			return nil, nil
 		}
-		val, err := saveflowEntry(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r118 = append(r118, struct {
+		r118 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r118, nil }(v.entries)
+		}, 0, len(v118))
+		for key, value := range v118 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := saveflowEntry(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r118 = append(r118, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r118, nil
+	}(v.entries)
 	if err != nil {
 		return r, err
 	}
@@ -5097,120 +5232,140 @@ func encodehwsLeaf(g *checkpointEncoder, v hwsLeaf) (checkpointhwsLeaf, error) {
 	r.Actions, err = func(v139 map[uint32][128]byte) ([]struct {
 		Key   uint32
 		Value [128]byte
-	}, error) { if v139 == nil {
-		return nil, nil
-	}; r139 := make([]struct {
-		Key   uint32
-		Value [128]byte
-	}, 0, len(v139)); for key, value := range v139 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v139 == nil {
+			return nil, nil
 		}
-		val, err := func(v140 [128]byte) ([128]byte, error) {
-			var r140 [128]byte
-			for i := range v140 {
-				item, err := func() (byte, error) { return v140[i], nil }()
-				if err != nil {
-					return r140, err
-				}
-				r140[i] = item
-			}
-			return r140, nil
-		}(value)
-		if err != nil {
-			return nil, err
-		}
-		r139 = append(r139, struct {
+		r139 := make([]struct {
 			Key   uint32
 			Value [128]byte
-		}{k, val})
-	}; return r139, nil }(v.actions)
+		}, 0, len(v139))
+		for key, value := range v139 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := func(v140 [128]byte) ([128]byte, error) {
+				var r140 [128]byte
+				for i := range v140 {
+					item, err := func() (byte, error) { return v140[i], nil }()
+					if err != nil {
+						return r140, err
+					}
+					r140[i] = item
+				}
+				return r140, nil
+			}(value)
+			if err != nil {
+				return nil, err
+			}
+			r139 = append(r139, struct {
+				Key   uint32
+				Value [128]byte
+			}{k, val})
+		}
+		return r139, nil
+	}(v.actions)
 	if err != nil {
 		return r, err
 	}
 	r.Entries, err = func(v141 map[[44]byte]*hwsEntry) ([]struct {
 		Key   [44]byte
 		Value int
-	}, error) { if v141 == nil {
-		return nil, nil
-	}; r141 := make([]struct {
-		Key   [44]byte
-		Value int
-	}, 0, len(v141)); for key, value := range v141 {
-		k, err := func(v142 [44]byte) ([44]byte, error) {
-			var r142 [44]byte
-			for i := range v142 {
-				item, err := func() (byte, error) { return v142[i], nil }()
-				if err != nil {
-					return r142, err
-				}
-				r142[i] = item
-			}
-			return r142, nil
-		}(key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v141 == nil {
+			return nil, nil
 		}
-		val, err := savehwsEntry(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r141 = append(r141, struct {
+		r141 := make([]struct {
 			Key   [44]byte
 			Value int
-		}{k, val})
-	}; return r141, nil }(v.entries)
+		}, 0, len(v141))
+		for key, value := range v141 {
+			k, err := func(v142 [44]byte) ([44]byte, error) {
+				var r142 [44]byte
+				for i := range v142 {
+					item, err := func() (byte, error) { return v142[i], nil }()
+					if err != nil {
+						return r142, err
+					}
+					r142[i] = item
+				}
+				return r142, nil
+			}(key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := savehwsEntry(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r141 = append(r141, struct {
+				Key   [44]byte
+				Value int
+			}{k, val})
+		}
+		return r141, nil
+	}(v.entries)
 	if err != nil {
 		return r, err
 	}
 	r.Indexed, err = func(v143 map[uint32]*hwsEntry) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v143 == nil {
-		return nil, nil
-	}; r143 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v143)); for key, value := range v143 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v143 == nil {
+			return nil, nil
 		}
-		val, err := savehwsEntry(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r143 = append(r143, struct {
+		r143 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r143, nil }(v.indexed)
+		}, 0, len(v143))
+		for key, value := range v143 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := savehwsEntry(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r143 = append(r143, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r143, nil
+	}(v.indexed)
 	if err != nil {
 		return r, err
 	}
 	r.Slots, err = func(v144 map[uint32]*hwsEntry) ([]struct {
 		Key   uint32
 		Value int
-	}, error) { if v144 == nil {
-		return nil, nil
-	}; r144 := make([]struct {
-		Key   uint32
-		Value int
-	}, 0, len(v144)); for key, value := range v144 {
-		k, err := func() (uint32, error) { return key, nil }()
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v144 == nil {
+			return nil, nil
 		}
-		val, err := savehwsEntry(g, value)
-		if err != nil {
-			return nil, err
-		}
-		r144 = append(r144, struct {
+		r144 := make([]struct {
 			Key   uint32
 			Value int
-		}{k, val})
-	}; return r144, nil }(v.slots)
+		}, 0, len(v144))
+		for key, value := range v144 {
+			k, err := func() (uint32, error) { return key, nil }()
+			if err != nil {
+				return nil, err
+			}
+			val, err := savehwsEntry(g, value)
+			if err != nil {
+				return nil, err
+			}
+			r144 = append(r144, struct {
+				Key   uint32
+				Value int
+			}{k, val})
+		}
+		return r144, nil
+	}(v.slots)
 	if err != nil {
 		return r, err
 	}
@@ -7119,25 +7274,30 @@ func encoderesourceLifetime(g *checkpointEncoder, v resourceLifetime) (checkpoin
 	r.Outgoing, err = func(v179 map[resourceKey]uint32) ([]struct {
 		Key   checkpointresourceKey
 		Value uint32
-	}, error) { if v179 == nil {
-		return nil, nil
-	}; r179 := make([]struct {
-		Key   checkpointresourceKey
-		Value uint32
-	}, 0, len(v179)); for key, value := range v179 {
-		k, err := encoderesourceKey(g, key)
-		if err != nil {
-			return nil, err
+	}, error) {
+		if v179 == nil {
+			return nil, nil
 		}
-		val, err := func() (uint32, error) { return value, nil }()
-		if err != nil {
-			return nil, err
-		}
-		r179 = append(r179, struct {
+		r179 := make([]struct {
 			Key   checkpointresourceKey
 			Value uint32
-		}{k, val})
-	}; return r179, nil }(v.outgoing)
+		}, 0, len(v179))
+		for key, value := range v179 {
+			k, err := encoderesourceKey(g, key)
+			if err != nil {
+				return nil, err
+			}
+			val, err := func() (uint32, error) { return value, nil }()
+			if err != nil {
+				return nil, err
+			}
+			r179 = append(r179, struct {
+				Key   checkpointresourceKey
+				Value uint32
+			}{k, val})
+		}
+		return r179, nil
+	}(v.outgoing)
 	if err != nil {
 		return r, err
 	}

@@ -36,7 +36,8 @@ class SourceInputs(unittest.TestCase):
             (source / 'scripts').mkdir()
             for name in ('stage-go-source.py', 'image-build-go.sh'):
                 shutil.copy2(REPO / 'scripts' / name, source / 'scripts' / name)
-            for package in ('library/bmc/shims/virsh', 'internal/vsock', 'internal/diagnostic'):
+            for package in ('library/bmc/shims/virsh', 'internal/vsock', 'internal/diagnostic',
+                            'pkg/device'):
                 shutil.copytree(REPO / package, source / package)
             recipe = root / 'recipe'
             recipe.mkdir()

@@ -27,19 +27,16 @@ the daemon or modifies an existing service.
 
 ## Activation and fallback
 
-`RSHIM_VMCTL_DMA` is a daemon environment variable:
-
-| Value | Behavior |
-| --- | --- |
-| `auto` (default) | Enable DMA only after recognizing the capability and registering a buffer; otherwise select FIFO before the stream starts. |
-| `off` | Use the legacy FIFO with the same patched daemon. |
-| `required` | Reject device setup if DMA cannot be enabled; do not fall back to UIO/direct access. |
+Set the device parameter `dma_write_enabled: "false"` to use the PCI FIFO.
+It defaults to `"true"`: the PCI device advertises boot DMA and the driver
+uses it when VFIO mapping succeeds. The guest discovers the setting from the
+device. An unavailable extension falls back to FIFO before a stream starts.
 
 DMA needs the existing Linux `vfio-pci`/TYPE1 interface, a guest IOMMU, a viable
 IOMMU group and enough locked-memory allowance for the bounded
 buffer. It never unbinds sibling devices to make a group viable. Plain QEMU ARM
 `virt` has no guest IOMMU by default. UIO/direct access remains available to the
-automatic and off policies, but cannot activate this extension.
+PCI backend, but cannot activate this extension.
 
 The exact 32-byte PCI vendor capability and register definitions are validated
 before extension MMIO is accessed. Version 1, flag 1 guarantees a synchronous,

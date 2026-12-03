@@ -45,13 +45,10 @@ device does not issue. A zero result does not imply that its ordinary memory
 reads are non-coherent. See the [Linux VFIO implementation](https://github.com/torvalds/linux/blob/v6.18/drivers/vfio/vfio_iommu_type1.c#L2215-L2223)
 and [QEMU SMMUv3 coherency declaration](https://github.com/qemu/qemu/blob/v10.2.0/hw/arm/smmuv3.c#L258).
 
-The daemon accepts `RSHIM_VMCTL_DMA` in its environment:
-
-| Value | Behavior |
-| --- | --- |
-| `auto` (default) | Use DMA when the device advertises the supported extension and VFIO setup succeeds; otherwise use the ordinary FIFO. |
-| `off` | Use the ordinary FIFO, useful for comparison with the same daemon build. |
-| `required` | Refuse the attachment when DMA cannot be enabled; acceptance tests use this to detect silent fallback. |
+Set the device parameter `dma_write_enabled: "false"` to use the PCI FIFO.
+It defaults to `"true"`: the PCI device advertises boot DMA and the driver
+uses it when VFIO mapping succeeds. The guest discovers the setting from the
+device. An unavailable extension falls back to FIFO before a stream starts.
 
 There is no FIFO fallback after a DMA stream begins. A transfer error fails
 that stream; a new upload/reset starts a new session. Console and network
@@ -149,8 +146,8 @@ bash devices/rshim/standalone/dma-test.sh \
 
 Use a new artifact directory for each run. This workflow owns and removes its
 two fixture VMs. It builds the daemon inside
-the host guest, uploads the same checksum-verified stock BFB with DMA disabled
-and required, verifies malformed-BFB rejection and the genuine BFB kernel and
+the host guest, uploads the same checksum-verified stock BFB with device-side DMA enabled
+and disabled, verifies malformed-BFB rejection and the genuine BFB kernel and
 initramfs boot in each run, and reports measured upload times. It requires a
 successful DMA byte-count record for the complete BFB and verifies that the
 baseline used FIFO, so fallback cannot produce a passing DMA comparison. It

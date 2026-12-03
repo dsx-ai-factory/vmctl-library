@@ -53,6 +53,10 @@ The default OCI namespace for publishing artifacts is
 `nvcr.io/0494871591892252/devtech-core`. Build or acquire the parent images
 required by the selected recipe.
 
+## Continuous integration
+
+See [CI setup](docs/ci.md) for the host-safe checks and public source dependencies.
+
 ## Licensing and contributions
 
 First-party source is licensed under [MIT](LICENSE). This project is currently
