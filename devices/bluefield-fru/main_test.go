@@ -7,16 +7,29 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"fmt"
+	"strings"
 	"testing"
 )
 
-func TestFirmwareTrialImage(t *testing.T) {
+func TestInventoryImage(t *testing.T) {
 	e, err := newEEPROM("DANTE-FRU-01")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := fmt.Sprintf("%x", sha256.Sum256(e.data)); got != "d89a598856e2c02e016a78f5e0f7079bb7103f88fb83275437733570eea0e127" {
+	if got := fmt.Sprintf("%x", sha256.Sum256(e.data)); got != "97d544f3eca17d97fbe879eec5bbe2a61b11c36acb267c844caf0eaaf3871444" {
 		t.Fatalf("unexpected FRU image digest %s", got)
+	}
+}
+
+func TestOmittedManagementMAC(t *testing.T) {
+	for _, serial := range []string{"VMCTL-FRU-01", strings.Repeat("S", 63)} {
+		e, err := newEEPROM(serial)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := e.data[0x79:0x7f]; !bytes.Equal(got, bytes.Repeat([]byte{0xff}, 6)) {
+			t.Errorf("serial length %d: bootloader MAC = %x, want erased bytes", len(serial), got)
+		}
 	}
 }
 

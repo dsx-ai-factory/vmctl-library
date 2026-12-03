@@ -79,15 +79,17 @@ func newEEPROM(serial string) (*eeprom, error) {
 	if err != nil {
 		return nil, err
 	}
-	productBlock := 1 + len(board)/8
+	// Keep both inventory areas above the bootloader management MAC slot.
+	const boardStart = 0x100
+	productBlock := (boardStart + len(board)) / 8
 	if productBlock > 255 {
 		return nil, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "FRU product area offset is too large", Fields: []diagnostic.Field{{Label: "8-byte block", Value: fmt.Sprint(productBlock)}, {Label: "maximum block", Value: "255"}}}
 	}
 	data := bytes.Repeat([]byte{0xff}, capacity)
-	header := checksum([]byte{1, 0, 0, 1, byte(productBlock), 0, 0})
+	header := checksum([]byte{1, 0, 0, boardStart / 8, byte(productBlock), 0, 0})
 	copy(data, header)
-	copy(data[8:], board)
-	copy(data[8+len(board):], product)
+	copy(data[boardStart:], board)
+	copy(data[productBlock*8:], product)
 	return &eeprom{data: data}, nil
 }
 
@@ -97,21 +99,6 @@ func (e *eeprom) setManagementMAC(text string) error {
 	if err != nil {
 		return err
 	}
-	const boardStart = 0x100
-	oldBoard := int(e.data[3]) * 8
-	oldProduct := int(e.data[4]) * 8
-	end := oldProduct + int(e.data[oldProduct+1])*8
-	productBlock := (boardStart + oldProduct - oldBoard) / 8
-	if productBlock < 0 || productBlock > 255 {
-		return &diagnostic.Error{Code: diagnostic.CodeInternal, Summary: "FRU product area cannot be relocated", Fields: []diagnostic.Field{{Label: "8-byte block", Value: fmt.Sprint(productBlock)}}}
-	}
-	copy(e.data[boardStart:], e.data[oldBoard:end])
-	for i := oldBoard; i < boardStart; i++ {
-		e.data[i] = 0xff
-	}
-	e.data[3] = boardStart / 8
-	e.data[4] = byte(productBlock)
-	e.data[7] = checksum(e.data[:7])[7]
 	copy(e.data[0x79:], mac)
 	return nil
 }

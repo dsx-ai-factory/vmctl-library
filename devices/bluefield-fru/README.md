@@ -92,7 +92,7 @@ go -C devices/bluefield-fru test -race ./...
 go -C devices/bluefield-fru vet ./...
 ```
 
-The tests cover firmware-trial EEPROM bytes, FRU checksums, distinct MAC and
+The tests cover EEPROM image bytes, FRU checksums, distinct MAC and
 serial parameters, EEPROM transactions and wraparound, malformed IPMB requests,
 SDR/FRU discovery, clipped reads, reply sizes, and reset. The native test builds
 and opens the actual shared library through its C ABI, exercises both ports,
