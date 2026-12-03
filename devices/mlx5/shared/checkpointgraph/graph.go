@@ -10,11 +10,11 @@ import (
 	"time"
 )
 
-// Encoder assigns typed pointer identities before visiting children, preserving
-// aliases and cycles across process memory, queues and adapter backends.
-// The caller must quiesce the owning execution domain before encoding.
+// Encoder is a short-lived capture builder. Pointer identities preserve aliases
+// and cycles while the caller quiesces execution. Its callbacks return reviewed
+// plain data; no live pointers or callbacks survive into captured state.
 type Encoder interface {
-	SaveNode(kind string, pointer any, encode func() (json.RawMessage, error)) (int, error)
+	SaveDataNode(kind string, pointer any, capture func() (any, error)) (int, error)
 	SaveCapability(kind string, value any) (int, error)
 	TimeBase() time.Time
 	DiscardNetworkTraffic() bool

@@ -23,7 +23,7 @@ func (m *Model) prepareCounterASO(sq *nicObject, wqe []byte) (func(), bool, erro
 	pd := get32(sq.context[48:], "wq", "pd")
 	uid := sq.owner
 	index := binary.BigEndian.Uint32(wqe[12:16])
-	if index >= flowCounterIDLimit/4 || !m.counterASOKeyRange(uid, key, pd, address) {
+	if index >= (2*m.resourceLimit("max_flow_counters", flowCounterLimit))/4 || !m.counterASOKeyRange(uid, key, pd, address) {
 		return nil, false, nil
 	}
 	base := index * 4

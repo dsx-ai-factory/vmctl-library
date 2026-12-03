@@ -179,6 +179,18 @@ func (s *Space) checkpointReady(limit uint64, regions int) error {
 	return nil
 }
 
+// CheckpointDUMEM inspects the owned heap without entering the execution gate.
+// Like DUMEM, it rejects missing, foreign, exited, or heapless processes. The
+// adapter must quiesce its callbacks before relying on a stable checkpoint view.
+func (p *Processes) CheckpointDUMEM(owner uint16, id Handle) (uint32, uint64, uint64, error) {
+	if p == nil {
+		return 0, 0, 0, ErrClosed
+	}
+	p.mu.data.Lock()
+	defer p.mu.data.Unlock()
+	return p.dumemLocked(owner, id)
+}
+
 // CheckpointOwner authenticates an adapter's saved wire-to-process mapping.
 func (p *Processes) CheckpointOwner(id Handle) (uint16, error) {
 	if p == nil {

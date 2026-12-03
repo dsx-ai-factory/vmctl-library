@@ -51,9 +51,9 @@ func (m *Model) queryExtendedCaps(group uint16, in, out []byte) {
 		return
 	}
 	for name, value := range map[string]uint64{
-		"log_max_num_ste": hwsSTECountLog, "log_max_num_stc": hwsSTCCountLog, "log_max_num_rtc": 8,
-		"log_max_num_header_modify_pattern": 8, "stc_alloc_log_max": hwsSTCAllocLog,
-		"ste_alloc_log_max": hwsSTEAllocLog, "rtc_log_depth_max": 7,
+		"log_max_num_ste": m.resourceLog("max_ste", hwsSTELimit), "log_max_num_stc": m.resourceLog("max_stc", hwsSTCLimit), "log_max_num_rtc": m.resourceLog("max_rtc", hwsLeafLimit),
+		"log_max_num_header_modify_pattern": m.resourceLog("max_header_modify_patterns", hwsLeafLimit), "stc_alloc_log_max": uint64(m.steeringAllocationLog(hwsSTC)),
+		"ste_alloc_log_max": uint64(m.steeringAllocationLog(hwsSTE)), "rtc_log_depth_max": 7,
 		"rtc_hash_split_table": 1, "rtc_reparse_mode": 2, "rtc_index_mode": 3, "ste_format": 0x10,
 	} {
 		set(out[16:], "wqe_based_flow_table_cap", name, value)
@@ -74,6 +74,9 @@ func (m *Model) hostMaximumCaps() [256]byte {
 		set(caps[:], "cmd_hca_cap", "vhca_id", uint64(16+64*uint16(m.plane)+m.remoteVFNumber))
 	}
 	set(caps[:], "cmd_hca_cap", "native_port_num", 1+uint64(m.plane))
+	if len(m.resourceLimits) != 0 {
+		m.applyResourceCaps(caps[:])
+	}
 	return caps
 }
 
@@ -144,6 +147,7 @@ func (m *Model) maximumCaps() [256]byte {
 		// The embedded PCC command channel uses the owned local RC backend.
 		set(caps[:], "cmd_hca_cap", "rc", 1)
 	}
+	m.applyResourceCaps(caps[:])
 	return caps
 }
 
@@ -154,6 +158,9 @@ const managerTIRLog = 8
 const managerFTLog = 9
 
 func (m *Model) objectLimit(kind uint16) uint32 {
+	if value := m.resourceLimits[objectLimitName(kind)]; value != 0 {
+		return value
+	}
 	if m.sf != nil && kind == 0x400 {
 		return 1 << bits.Len32(1+2*MSIXVectors*4-1)
 	}
@@ -207,6 +214,6 @@ func (m *Model) general2Caps() [256]byte {
 		caps[0x2e] |= 0x80
 	}
 	caps[20] = maxHeaderInsertSize // Bounded IPv4/IPv6 VXLAN, IPv4 Geneve/tagged headers or one Geneve TLV.
-	set(caps[:], "cmd_hca_cap_2", "flow_counter_bulk_log_max_alloc", flowCounterMaxLog)
+	set(caps[:], "cmd_hca_cap_2", "flow_counter_bulk_log_max_alloc", m.resourceLog("max_flow_counters", flowCounterLimit))
 	return caps
 }

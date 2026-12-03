@@ -107,7 +107,8 @@
     "dpaThreads",
     "dpaWindows",
     "dpaProcessIDs",
-    "pccConfigs"
+    "pccConfigs",
+    "resourceLimits"
   ],
   "managedWireQueue": [
     "frames",

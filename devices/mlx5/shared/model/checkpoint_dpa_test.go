@@ -70,12 +70,13 @@ func TestCheckpointLargeDPASpaceRoundTrip(t *testing.T) {
 }
 
 func TestCheckpointGraphPayloadBound(t *testing.T) {
-	g := &checkpointEncoder{bytes: checkpointjson.ExpandedLimit - 1, nodes: make([]checkpointNode, 1)}
-	err := g.recordNode(1, json.RawMessage(`{}`))
+	nodes := make([]checkpointNode, 1)
+	total := checkpointjson.ExpandedLimit - 1
+	err := recordCapturedNode(nodes, &total, 1, json.RawMessage(`{}`))
 	if err == nil || err.Error() != "checkpoint graph exceeds 268435456 bytes" {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if g.nodes[0].Data != nil || g.bytes != checkpointjson.ExpandedLimit-1 {
+	if nodes[0].Data != nil || total != checkpointjson.ExpandedLimit-1 {
 		t.Fatal("over-limit node published")
 	}
 }

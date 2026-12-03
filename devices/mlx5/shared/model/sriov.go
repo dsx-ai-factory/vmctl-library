@@ -28,6 +28,7 @@ func (m *Model) NewVF(index uint16, memory device.Memory) (*Model, error) {
 		return nil, err
 	}
 	vf.parent, vf.function, vf.plane = m, index+1, m.plane
+	vf.resourceLimits = m.resourceLimits
 	vf.deviceGUID = m.deviceGUID
 	vf.managedHost = true
 	vf.hostAdmin = 2
