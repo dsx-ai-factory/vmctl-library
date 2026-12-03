@@ -68,6 +68,8 @@ func fruLocator(record, id byte, name string) ([]byte, error) {
 }
 
 func (p *inventoryIPMB) Start(read bool) bool {
+	// A busy frontend may have skipped the previous transaction's reply callback.
+	p.reply, p.dest = nil, 0
 	p.request = p.request[:0]
 	p.receiving = !read
 	return !read

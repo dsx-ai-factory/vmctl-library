@@ -189,3 +189,25 @@ func TestFRUEncodingBounds(t *testing.T) {
 		t.Fatal("reset changed inventory bytes")
 	}
 }
+
+func TestIPMBDiscardsUncollectedReplyOnStart(t *testing.T) {
+	p, err := newInventoryIPMB("02:00:00:02:00:02", "VMCTL-FRU-01")
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := requestFrame(0x0a, 0x10, fruID)
+	if !p.Start(false) {
+		t.Fatal("START rejected")
+	}
+	for _, b := range request {
+		if !p.Write(b) {
+			t.Fatal("request byte rejected")
+		}
+	}
+	p.Stop()
+	// A busy frontend skips the reply callback after this STOP.
+	request[len(request)-1]++
+	if _, reply := transactIPMB(t, p, request); len(reply) != 0 {
+		t.Fatalf("request with invalid checksum returned stale reply %x", reply)
+	}
+}
