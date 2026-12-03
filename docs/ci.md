@@ -7,14 +7,17 @@ SPDX-License-Identifier: MIT
 
 The required CI workflow runs host-safe device and source tests on pull
 requests, merge queues, and pushes to `main`. It builds the RShim EFI loader
-and the mlx5 ARM64 option ROM from their pinned sources before testing. It
-also runs the RShim guest transport tests. These checks do not start VMs or
+and both mlx5 ARM64 option ROM variants from their pinned sources, and
+prepares the checksum-pinned FlexIO application library before testing. It
+covers all nine device Go modules and the RShim guest transport tests. These checks do not start VMs or
 build library images.
 
-The core source is a separate private repository. Configure the repository
-Actions secret `VMCTL_CI_READ_TOKEN` with a read-only GitHub token that can
-read both this repository and its pinned `deps/vmctl` repository. The workflow
-checks out the recorded submodule commit recursively and does not retain the
-token in Git configuration. Rotate the token according to your organization's
-credential policy. Pull requests without access to this secret cannot run the
-checks.
+Core is a public source dependency. Checkout uses the recorded
+submodule commits recursively over HTTPS with the standard read-only
+`GITHUB_TOKEN`. No cross-repository personal access token or
+`VMCTL_CI_READ_TOKEN` secret is needed, including for fork pull requests.
+Credentials are not retained in Git configuration.
+
+The workflow tests the pinned public Core source rather than a moving branch
+or an unpinned binary download. A published binary alone does not provide the
+SDK and source files required by these checks.
