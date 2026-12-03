@@ -202,3 +202,62 @@ func TestCX9FourPlaneSharedFDB(t *testing.T) {
 		t.Fatal("foreign owner accepted")
 	}
 }
+
+func TestCX9SharedSwitchIdentityRequiresCompleteMultiport(t *testing.T) {
+	const board = uint64(0x020000095001)
+	for plane := uint8(0); plane < 4; plane++ {
+		m, _ := newTestModel(t)
+		m.connectX9 = true
+		if err := m.ConfigurePlane(plane); err != nil {
+			t.Fatal(err)
+		}
+		m.ConfigureFunction(true, true, board, nil)
+		m.ConfigureESwitchManager(true)
+		independent := board ^ (uint64(plane) << 56)
+		if get(m.port.context[:], "nic_vport_context", "system_image_guid") != independent {
+			t.Fatalf("plane %d shared a switch ID without multiport configuration", plane)
+		}
+		remaining := 3
+		for sibling := uint8(0); sibling < 4; sibling++ {
+			if sibling == plane {
+				continue
+			}
+			wire, err := multiport.NewWire(nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var packets [][]byte
+			if err := m.ConfigureMultiportUplink(2+2*uint16(sibling), &fdbPeer{wire: wire, queue: &packets}); err != nil {
+				t.Fatal(err)
+			}
+			remaining--
+			want := independent
+			if remaining == 0 {
+				want = board
+			}
+			if get(m.port.context[:], "nic_vport_context", "system_image_guid") != want {
+				t.Fatalf("plane %d peers remaining %d: wrong switch identity", plane, remaining)
+			}
+			if (m.multiportFDB != nil) != (remaining == 0) {
+				t.Fatal("shared FDB exposed before complete transport configuration")
+			}
+		}
+		m.Reset()
+		if get(m.port.context[:], "nic_vport_context", "system_image_guid") != board || get(m.port.context[:], "nic_vport_context", "node_guid") != board || m.deviceGUID != board {
+			t.Fatalf("plane %d reset lost configured shared switch or board identity", plane)
+		}
+		if err := m.DeclareSFs(); err != nil {
+			t.Fatal(err)
+		}
+		m.enabled, m.initialized = true, true
+		mustCommand(t, m, 0x113, sfRequest(SFBaseID, 16))
+		child := m.sfs[0].model
+		if get(child.port.context[:], "nic_vport_context", "system_image_guid") != board {
+			t.Fatalf("plane %d SF did not inherit the configured shared switch", plane)
+		}
+		child.Reset()
+		if get(child.port.context[:], "nic_vport_context", "system_image_guid") != board {
+			t.Fatalf("plane %d SF reset lost its parent switch identity", plane)
+		}
+	}
+}

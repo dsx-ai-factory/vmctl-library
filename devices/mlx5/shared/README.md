@@ -124,14 +124,20 @@ or execute the vendor payload. The bounded parser and date encoder live in
 `firmware`; `nvconfig.Identity` supplies read-only base MAC/GUID inventory from
 the model's existing identifiers and rejects writes.
 
-CX9 planes share the board's `system_image_guid`, exposed by Linux as
-`phys_switch_id`, so xPlane can group the physical switch's uplinks. BF4 retains
-a distinct switch identity per forwarding plane. Host functions and SFs inherit
-their parent's identity; node GUIDs and firmware base-GUID inventory retain the
-board identity. Forwarding resources remain plane-local, and explicit destination
-VHCA owners are validated independently of the reported switch identity.
+Independent BF4 and CX9 forwarding planes expose distinct `system_image_guid`
+values (Linux `phys_switch_id`). Otherwise, userspace can choose a proxy from
+another plane and resolve a repeated context-local uplink index to the wrong
+wire. Host functions and SFs inherit their plane's identity; node GUIDs and
+firmware base-GUID inventory retain the board identity.
+
+A common switch ID is exposed only when complete shared-FDB support is configured:
+all three sibling transports for four-plane CX9, or the BF4 multiport driver
+configuration. The driver still has to activate multiport forwarding; explicit
+destination VHCA owners and peer sessions remain validated. Independent one- and
+two-plane CX9 devices retain separate switch IDs.
 `TestPlaneSwitchDomainIdentity` checks manager, host, SF, reset and firmware
-inventory behavior; the FDB and HWS destination-owner tests check plane isolation.
+inventory behavior; the proxy regression and FDB/HWS destination-owner tests
+check plane isolation, and the multiport tests cover shared-FDB forwarding.
 
 RoCE capabilities advertise v1 and v2. Linux owns GID allocation; no device
 GID index is aliased or prefilled. Programmed address metadata selects v1
