@@ -127,10 +127,8 @@ func (m *Model) pumpHostCopy(id uint32, q *rdmaQP) error {
 		event[55] = 4
 		binary.BigEndian.PutUint32(event[56:], uint32(control[3])<<24|id)
 		binary.BigEndian.PutUint16(event[60:], uint16(q.localCopy.Consumer()))
-		cq := m.cqs[q.dpaSendCQ]
-		before := cq.producer
-		completeErr := m.completePacket(q.dpaSendCQ, event)
-		if cq.producer != before {
+		committed, completeErr := m.completeHostCopy(q.dpaSendCQ, event)
+		if committed {
 			q.retired = true
 			q.consumer = q.localCopy.Consumer() + hostCopyBlocks(control[:], (binary.BigEndian.Uint32(producer[:])-q.localCopy.Consumer())&0xffff)
 		}
@@ -149,6 +147,21 @@ func hostCopyBlocks(control []byte, pending uint32) uint32 {
 		blocks = max((uint32(control[7]&63)+3)/4, 1)
 	}
 	return min(blocks, pending)
+}
+
+func (m *Model) completeHostCopy(cqn uint32, event [64]byte) (bool, error) {
+	cq := m.cqs[cqn]
+	before := cq.producer
+	err := m.completePacket(cqn, event)
+	committed := cq.producer != before
+	if err != nil && committed {
+		// The CQE is already visible. EQ credit retries its notification;
+		// the queue retry resumes later work without republishing this CQE.
+		cq.pendingNotification = true
+		m.tracePacketDrop(err)
+		return true, queue.ErrReceive
+	}
+	return committed, err
 }
 
 // Once a queue errors, retire subsequent work with flush CQEs rather than
@@ -185,10 +198,8 @@ func (m *Model) flushHostCopy(id uint32, q *rdmaQP) error {
 		event[63], event[55] = 0xd0, 5
 		binary.BigEndian.PutUint32(event[56:], uint32(control[3])<<24|id)
 		binary.BigEndian.PutUint16(event[60:], uint16(q.consumer))
-		cq := m.cqs[q.dpaSendCQ]
-		before := cq.producer
-		err = m.completePacket(q.dpaSendCQ, event)
-		if cq.producer != before {
+		committed, err := m.completeHostCopy(q.dpaSendCQ, event)
+		if committed {
 			q.consumer += blocks
 			pending -= blocks
 		}

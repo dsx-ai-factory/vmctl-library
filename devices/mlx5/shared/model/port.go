@@ -52,7 +52,7 @@ func (m *Model) initPort() {
 		// Child functions belong to their parent's configured forwarding domain.
 		switchGUID = get(m.parent.port.context[:], "nic_vport_context", "system_image_guid")
 	}
-	set(m.port.context[:], "nic_vport_context", "system_image_guid", switchGUID)
+	m.setSwitchGUID(switchGUID)
 
 	set(m.port.context[:], "nic_vport_context", "node_guid", nodeGUID)
 	set(m.port.context[:], "nic_vport_context", "port_guid", nodeGUID)
@@ -62,6 +62,22 @@ func (m *Model) initPort() {
 	if m.sf != nil {
 		set(m.port.context[:], "nic_vport_context", "node_guid", previousNode)
 		set(m.port.context[:], "nic_vport_context", "port_guid", previousPort)
+	}
+}
+
+// Keep existing children in their parent's forwarding domain without resetting
+// their resources or their separately configured node and port GUIDs.
+func (m *Model) setSwitchGUID(guid uint64) {
+	set(m.port.context[:], "nic_vport_context", "system_image_guid", guid)
+	for _, sf := range m.sfs {
+		if sf.model != nil {
+			sf.model.setSwitchGUID(guid)
+		}
+	}
+	for _, vf := range m.vfs {
+		if vf != nil {
+			vf.setSwitchGUID(guid)
+		}
 	}
 }
 

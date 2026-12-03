@@ -4,6 +4,8 @@ package model
 
 import (
 	"encoding/binary"
+	"errors"
+	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"testing"
 )
@@ -136,5 +138,94 @@ func TestHostCopyRejectFlushesFollowingWorkWithCreditRetry(t *testing.T) {
 	before := c.producer
 	if err := m.pumpRDMA(); err != nil || c.producer != before {
 		t.Fatal("duplicate flush", err)
+	}
+}
+
+func TestHostCopyErrorCQERetriesEQNotification(t *testing.T) {
+	for _, phase := range []string{"reject", "flush"} {
+		for _, count := range []uint32{1, 2} {
+			t.Run(fmt.Sprintf("%s/%d-wqes", phase, count), func(t *testing.T) {
+				m, mem, owner, uar, sq, _, _, mid := counterASOFixture(t)
+				obj := m.objects[resourceKey{0x904, sq}]
+				pd, cqn := get32(obj.context[48:], "wq", "pd"), get32(obj.context, "sqc", "cqn")
+				id := addHostCopyQP(t, m, owner, uar, pd, cqn, mid, 0)
+				q := m.rdmaQPs[id]
+				q.retired = phase == "flush"
+				mem.data[0x60003], mem.data[0x60043] = 0xff, 0xff
+				binary.BigEndian.PutUint32(mem.data[0x64004:], count)
+				cq := m.cqs[cqn]
+				cq.armed = true
+				eqID := byte(get(cq.context[:], "cqc", "c_eqn_or_apu_element"))
+				eq := m.eqs[eqID]
+				eq.producer = 1 << eq.LogSize
+				before := eq.producer
+				m.SetNotifier(&eventCount{})
+				t.Cleanup(m.stopCheckpointTimers)
+
+				if err := m.pumpRDMA(); err != nil {
+					t.Fatalf("committed CQE notification stopped pump: %v", err)
+				}
+				if cq.producer != 1 || q.consumer != 1 || !q.retired {
+					t.Fatal("error completion did not commit exactly once")
+				}
+				if !cq.pendingNotification || !cq.armed || m.rdmaRetry == nil {
+					t.Fatal("EQ backpressure lost notification or scheduled queue retry")
+				}
+				// Credit recovery retries only the EQ event, never the committed CQE.
+				m.armEQ(eq.uar, uint32(eqID)<<24|1, false)
+				if eq.producer != before+1 || cq.armed || cq.pendingNotification || cq.producer != 1 || q.consumer != 1 {
+					t.Fatal("returning EQ credit lost notification or repeated completion")
+				}
+				if err := m.pumpRDMA(); err != nil {
+					t.Fatal(err)
+				}
+				if cq.producer != count || q.consumer != count || m.rdmaRetry != nil {
+					t.Fatal("retry duplicated completion or failed to flush remaining work")
+				}
+				for i := uint32(0); i < count; i++ {
+					event := mem.data[0x40000+i*64:][:64]
+					syndrome := byte(5)
+					if phase == "reject" && i == 0 {
+						syndrome = 4
+					}
+					if event[55] != syndrome || event[63]&0xf0 != 0xd0 || binary.BigEndian.Uint16(event[60:]) != uint16(i) {
+						t.Fatal("wrong error completion", i, event)
+					}
+				}
+				if err := m.pumpRDMA(); err != nil || cq.producer != count || eq.producer != before+1 {
+					t.Fatal("idle pump repeated a CQE or EQ event", err)
+				}
+			})
+		}
+	}
+}
+
+func TestHostCopyErrorCQEPublicationFailureDoesNotAdvance(t *testing.T) {
+	for _, phase := range []string{"reject", "flush"} {
+		t.Run(phase, func(t *testing.T) {
+			m, mem, owner, uar, sq, _, _, mid := counterASOFixture(t)
+			obj := m.objects[resourceKey{0x904, sq}]
+			pd, cqn := get32(obj.context[48:], "wq", "pd"), get32(obj.context, "sqc", "cqn")
+			id := addHostCopyQP(t, m, owner, uar, pd, cqn, mid, 0)
+			q := m.rdmaQPs[id]
+			q.retired = phase == "flush"
+			mem.data[0x60003] = 0xff
+			binary.BigEndian.PutUint32(mem.data[0x64004:], 1)
+			mem.failWrite = 0x40000
+			cq := m.cqs[cqn]
+			if err := m.pumpRDMA(); !errors.Is(err, errMemory) {
+				t.Fatal("CQ DMA failure was hidden", err)
+			}
+			if cq.producer != 0 || q.consumer != 0 || cq.pendingNotification || q.retired != (phase == "flush") {
+				t.Fatal("unpublished CQE advanced queue state or retained a notification")
+			}
+			mem.failWrite = ^uint64(0)
+			if err := m.pumpRDMA(); err != nil {
+				t.Fatal(err)
+			}
+			if cq.producer != 1 || q.consumer != 1 || !q.retired {
+				t.Fatal("publication failure did not recover")
+			}
+		})
 	}
 }
