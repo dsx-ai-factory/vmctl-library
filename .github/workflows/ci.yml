@@ -85,6 +85,8 @@ jobs:
           python3 scripts/test-go-module-paths.py
       - name: Test library sources
         run: |
+          # The child shell expands $dir inside the composed source workspace.
+          # shellcheck disable=SC2016
           ./source-workspace -- bash -e -c '
             for dir in library/bmc/tests/unit library/nvswitch/tests/unit library/nico/rms-arm64/tests/unit; do
               python3 -m unittest discover -s "$dir" -p "test_*.py"
