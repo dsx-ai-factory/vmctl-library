@@ -13,6 +13,7 @@ import (
 	"log"
 	"net"
 	"runtime/cgo"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -35,6 +36,19 @@ type usbNetworkNotifier struct{}
 
 func (usbNetworkNotifier) Notify() {}
 
+// Stock BF3 firmware assumes an 8 KiB FIFO when interpreting occupancy.
+func usbBootFIFOKiB(parameters map[string]string) (int, error) {
+	value, present := parameters["usb_boot_fifo_kib"]
+	if !present {
+		return 8, nil
+	}
+	size, err := strconv.Atoi(value)
+	if err != nil || size < 8 || size > 256 {
+		return 0, fmt.Errorf("usb_boot_fifo_kib must be an integer from 8 to 256 KiB, got %q", value)
+	}
+	return size, nil
+}
+
 func openUSBEndpoint(config, socket string) (*usbEndpoint, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	ep := &usbEndpoint{cancel: cancel}
@@ -44,6 +58,10 @@ func openUSBEndpoint(config, socket string) (*usbEndpoint, error) {
 		}
 		if value, present := parameters["usb_redirection"]; present && value != "true" {
 			return errors.New("USB RShim requires USB; remove the legacy usb_redirection parameter")
+		}
+		fifoKiB, err := usbBootFIFOKiB(parameters)
+		if err != nil {
+			return err
 		}
 		storage, err := vmd.FS()
 		if err != nil {
@@ -62,7 +80,7 @@ func openUSBEndpoint(config, socket string) (*usbEndpoint, error) {
 		if err != nil {
 			return fmt.Errorf("connect USB redirection: %w", err)
 		}
-		board := model.New("rshim/host")
+		board := model.NewUSB("rshim/host", fifoKiB)
 		t := endpoint.Transport{Board: board, Network: uplink, MAC: mac, FS: storage, State: &endpoint.StreamState{}, BootActive: &atomic.Bool{}, Warn: func(err error) { log.Printf("rshim: %v", err) }}
 		ep.workers.Go(func() {
 			superviseUSBController(ctx, func() error { return controlChip(ctx, vmd, t) })
