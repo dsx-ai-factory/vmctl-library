@@ -23,8 +23,7 @@ firmware files or a live DANTE deployment to build this device.
 
 Use a Core build with native I²C targets and `device.I2CResponder`, introduced
 by [vmctl MR 368](https://github.com/dsx-ai-factory/vmctl/pull/368). The library's
-`deps/vmctl` pin supplies those SDK APIs for checkout builds. Until that MR
-merges, this component depends on its candidate Core revision.
+`deps/vmctl` pin supplies those SDK APIs for checkout builds.
 
 Real VM operations require a client, daemon, and managed QEMU frontend from a
 compatible Core build. Install its native-device and device-build dependencies
@@ -73,6 +72,10 @@ device instance with its own inventory parameters for every DPU.
 | `management_mac` | Optional; nonzero unicast six-byte MAC used by the BF-26.04-8 bootloader. Match the BMC management NIC. Omitting it leaves the EEPROM's bootloader MAC bytes erased. |
 | `pf0_mac` | Required when `ipmb` is attached; nonzero unicast six-byte base MAC for the DPU. Match the paired mlx5 device's `mac` parameter. |
 
+The board area starts at 0x100 and the product area follows it, reserving the
+bootloader MAC slot for every serial length. This changes the EEPROM image
+digest from the original DANTE firmware trial.
+
 Reset clears the EEPROM cursor and pending IPMB request/reply state while
 preserving configured inventory. EEPROM data writes are NACKed after the
 two-byte offset. Repeated START reads preserve that offset, and reads wrap at
@@ -83,7 +86,7 @@ The frontend permits one reply queued or in flight per attachment. It can skip
 reply callbacks while busy and discard replies on invalid destinations, address
 NACK, reset, or close. There is no delivery acknowledgement to the model or
 automatic retry. Requesters must use timeouts and retries. I²C checkpointing is
-unsupported. See Core's [I²C interface contract](https://github.com/dsx-ai-factory/vmctl/blob/78d5aea561d1b16d48e726b69208cf7a71ce2e8f/docs/device-interfaces.md#i²c-targets).
+unsupported. See Core's [I²C interface contract](https://github.com/dsx-ai-factory/vmctl/blob/09202a8416a3cca8f8d3fd99bb2408a25ecc0117/docs/device-interfaces.md#i²c-targets).
 
 ## Validation
 

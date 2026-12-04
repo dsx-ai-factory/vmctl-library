@@ -96,6 +96,7 @@ func (p *inventoryIPMB) Stop() {
 		return
 	}
 	p.receiving = false
+	// The stock BMC uses requester 0x20 (wire byte 0x40). All responder LUNs share one inventory.
 	if len(r) < 6 || r[0]&4 != 0 || r[2] != 0x40 || !validSum(r[:2], ipmbAddress<<1) || !validSum(r[2:], 0) {
 		return
 	}
