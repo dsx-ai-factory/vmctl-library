@@ -37,6 +37,7 @@ var usbConfig = []byte{
 const (
 	usbConnectVersion    = 1 << 1
 	usbEndpointMaxPacket = 1 << 4
+	usbBulkLength32      = 1 << 6
 )
 
 func usbHello(w io.Writer, peer []byte) error {
@@ -50,7 +51,7 @@ func usbHello(w io.Writer, peer []byte) error {
 
 	hello := make([]byte, 68)
 	copy(hello, "vmctl RShim")
-	le.PutUint32(hello[64:], usbConnectVersion|usbEndpointMaxPacket)
+	le.PutUint32(hello[64:], usbConnectVersion|usbEndpointMaxPacket|(caps&usbBulkLength32))
 	if err := usbReply(w, 0, 0, hello); err != nil {
 		return err
 	}
@@ -129,11 +130,6 @@ func usbControl(b *model.Board, p []byte) ([]byte, error) {
 		if err != nil {
 			return reply, nil
 		}
-		// BF3 USB computes free words as 1024 minus occupancy. The model's
-		// legacy FIFO has 512 slots; reserve the difference on this interface.
-		if addr == model.BootFIFOCount {
-			v += 1024 - model.BootWords
-		}
 		var data [8]byte
 		le.PutUint64(data[:], v)
 		reply = append(reply, data[:size]...)
@@ -154,15 +150,24 @@ func usbControl(b *model.Board, p []byte) ([]byte, error) {
 	return reply, nil
 }
 
-func usbBulk(b *model.Board, p []byte) ([]byte, error) {
-	if len(p) < 8 {
+func usbBulk(b *model.Board, p []byte, wide bool) ([]byte, error) {
+	headerSize := 8
+	if wide {
+		headerSize = 10
+	}
+	if len(p) < headerSize {
 		return nil, io.ErrUnexpectedEOF
 	}
-	reply := append([]byte(nil), p[:8]...)
+	reply := append([]byte(nil), p[:headerSize]...)
 	reply[1] = 4
+	size := uint32(le.Uint16(p[2:]))
 	le.PutUint16(reply[2:], 0)
-	n := int(le.Uint16(p[2:]))
-	if n != len(p)-8 || n%8 != 0 {
+	if wide {
+		size |= uint32(le.Uint16(p[8:])) << 16
+		le.PutUint16(reply[8:], 0)
+	}
+	payload := p[headerSize:]
+	if uint64(size) != uint64(len(payload)) || size%8 != 0 {
 		return reply, nil
 	}
 	var addr uint64
@@ -174,11 +179,14 @@ func usbBulk(b *model.Board, p []byte) ([]byte, error) {
 	default:
 		return reply, nil
 	}
-	for off := 0; off < n; off += 8 {
-		if err := b.Write(addr, le.Uint64(p[8+off:]), 8); err != nil {
+	for off := 0; off < len(payload); off += 8 {
+		if err := b.Write(addr, le.Uint64(payload[off:]), 8); err != nil {
 			return reply, nil
 		}
 		le.PutUint16(reply[2:], uint16(off+8))
+		if wide {
+			le.PutUint16(reply[8:], uint16((off+8)>>16))
+		}
 	}
 	reply[1] = 0
 	return reply, nil
@@ -187,6 +195,7 @@ func usbBulk(b *model.Board, p []byte) ([]byte, error) {
 func serveUSB(conn io.ReadWriter, b *model.Board) error {
 	var hdr [12]byte
 	var configuration byte
+	var wide bool
 	for {
 		if _, err := io.ReadFull(conn, hdr[:]); err != nil {
 			return err
@@ -203,6 +212,7 @@ func serveUSB(conn io.ReadWriter, b *model.Board) error {
 		var err error
 		switch kind {
 		case 0:
+			wide = len(p) >= 68 && le.Uint32(p[64:])&usbBulkLength32 != 0
 			if err := usbHello(conn, p); err != nil {
 				return err
 			}
@@ -230,7 +240,7 @@ func serveUSB(conn io.ReadWriter, b *model.Board) error {
 		case 100:
 			reply, err = usbControl(b, p)
 		case 101:
-			reply, err = usbBulk(b, p)
+			reply, err = usbBulk(b, p, wide)
 		default:
 			continue
 		}
