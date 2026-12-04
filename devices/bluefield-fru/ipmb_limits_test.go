@@ -32,10 +32,10 @@ func TestIPMBReplyFitsNativeABI(t *testing.T) {
 			t.Fatal(err)
 		}
 		dest, reply := transactIPMB(t, p, requestFrame(0x0a, 0x11, id, 0, 0, 255))
-		if len(reply) > 255 {
-			t.Fatalf("FRU %d reply exceeds native ABI: %d bytes", id, len(reply))
+		if len(reply) != 255 {
+			t.Fatalf("FRU %d reply = %d bytes; want 255", id, len(reply))
 		}
-		if dest != 0x20 || len(reply) < 8 || reply[5] != 0 || int(reply[6]) != len(reply)-8 {
+		if dest != 0x20 || reply[5] != 0 || reply[6] != 247 {
 			t.Fatalf("invalid FRU read response: destination=%#x reply=%x", dest, reply)
 		}
 		if !validSum(reply[:2], dest<<1) || !validSum(reply[2:], 0) {

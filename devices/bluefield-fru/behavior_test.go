@@ -5,6 +5,8 @@ package main
 
 import (
 	"bytes"
+	"encoding/binary"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -86,11 +88,16 @@ func TestIPMBInvalidRequestsAndReset(t *testing.T) {
 		t.Fatal("IPMB target accepted an unsupported read")
 	}
 	p.Stop()
+	// A valid maximum-size request must reply before testing its overflow.
+	maximum := requestFrame(6, 1, make([]byte, 249)...)
+	if _, reply := transactIPMB(t, p, maximum); len(reply) != 18 || reply[5] != 0 {
+		t.Fatalf("maximum-size request reply = %x; want successful Device ID", reply)
+	}
 	if !p.Start(false) {
 		t.Fatal("START rejected")
 	}
-	for i := 0; i < 255; i++ {
-		if !p.Write(0) {
+	for _, b := range maximum {
+		if !p.Write(b) {
 			t.Fatal("request rejected before limit")
 		}
 	}
@@ -115,8 +122,14 @@ func TestIPMBInvalidRequestsAndReset(t *testing.T) {
 	if _, reply := p.I2CReply(); len(reply) != 0 {
 		t.Fatal("reply survived reset")
 	}
-	if _, reply := transactIPMB(t, p, frame); len(reply) == 0 {
-		t.Fatal("reset lost configured inventory")
+	for _, tc := range []struct {
+		id   byte
+		size uint16
+	}{{fruID, 1280}, {dmiID, 1310}} {
+		_, reply := transactIPMB(t, p, requestFrame(0x0a, 0x10, tc.id))
+		if len(reply) != 10 || reply[5] != 0 || binary.LittleEndian.Uint16(reply[6:8]) != tc.size || reply[8] != 0 {
+			t.Fatalf("FRU %d inventory after reset = %x; want success and size %d", tc.id, reply, tc.size)
+		}
 	}
 }
 
@@ -209,5 +222,67 @@ func TestIPMBDiscardsUncollectedReplyOnStart(t *testing.T) {
 	request[len(request)-1]++
 	if _, reply := transactIPMB(t, p, request); len(reply) != 0 {
 		t.Fatalf("request with invalid checksum returned stale reply %x", reply)
+	}
+}
+
+func TestDeviceSDRInfoCounts(t *testing.T) {
+	p, err := newInventoryIPMB("02:00:00:02:00:02", "VMCTL-FRU-01")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name  string
+		data  []byte
+		count byte
+	}{
+		{"default sensor count", nil, 0},
+		{"explicit sensor count", []byte{0}, 0},
+		{"SDR count", []byte{1}, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dest, reply := transactIPMB(t, p, requestFrame(4, 0x20, tc.data...))
+			if dest != 0x20 || len(reply) != 9 || reply[5] != 0 || reply[6] != tc.count || reply[7] != 0 {
+				t.Fatalf("SDR info reply = %x; want count %d and no sensor flags", reply, tc.count)
+			}
+			if !validSum(reply[:2], dest<<1) || !validSum(reply[2:], 0) {
+				t.Fatal("reply checksum is invalid")
+			}
+		})
+	}
+}
+
+func TestSDRRecordSelectors(t *testing.T) {
+	p, err := newInventoryIPMB("02:00:00:02:00:02", "VMCTL-FRU-01")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, command := range []struct {
+		name       string
+		netfn, cmd byte
+	}{
+		{"storage", 0x0a, 0x23},
+		{"device", 4, 0x21},
+	} {
+		for _, record := range []uint16{0, 1, 2, 3, 0xffff} {
+			t.Run(fmt.Sprintf("%s/%04x", command.name, record), func(t *testing.T) {
+				request := []byte{0, 0, byte(record & 0xff), byte(record >> 8), 0, 255}
+				dest, reply := transactIPMB(t, p, requestFrame(command.netfn, command.cmd, request...))
+				var want []byte
+				switch {
+				case record == 0 || record == 1:
+					want = append([]byte{0, 2, 0}, p.locators[0]...)
+				case record == 2 || record == 0xffff && command.netfn == 0x0a:
+					want = append([]byte{0, 0xff, 0xff}, p.locators[1]...)
+				default:
+					want = []byte{0xcb}
+				}
+				if dest != 0x20 || len(reply) != 6+len(want) || !bytes.Equal(reply[5:len(reply)-1], want) {
+					t.Fatalf("SDR reply = %x; want completion and data %x", reply, want)
+				}
+				if !validSum(reply[:2], dest<<1) || !validSum(reply[2:], 0) {
+					t.Fatal("reply checksum is invalid")
+				}
+			})
+		}
 	}
 }
