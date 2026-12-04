@@ -70,6 +70,7 @@ device instance with its own inventory parameters for every DPU.
 | --- | --- |
 | `serial_number` | Optional; defaults to `VMCTL-FRU-01`. Use 2–63 printable ASCII characters. For NICo inventory, match the DPU's SMBIOS serial. |
 | `management_mac` | Optional; nonzero unicast six-byte MAC used by the BF-26.04-8 bootloader. Match the BMC management NIC. Omitting it leaves the EEPROM's bootloader MAC bytes erased. |
+| `port0_mac` / `port1_mac` | Optional physical uplink MACs. Exported as BlueField IPMB FRUs 13 (`eth0`) and 14 (`eth1`). |
 | `oob_mac` | Optional DPU OS out-of-band interface MAC. Exposes the oob0 IPMB FRU for system Ethernet inventory. |
 | `pf0_mac` | Required when `ipmb` is attached; nonzero unicast six-byte base MAC for the DPU. Match the paired mlx5 device's `mac` parameter. |
 
