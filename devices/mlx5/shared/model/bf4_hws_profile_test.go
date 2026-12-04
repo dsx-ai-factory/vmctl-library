@@ -28,6 +28,12 @@ func TestBF4HWSCapabilitiesAndTopology(t *testing.T) {
 						in := steeringRequest(owner, 16)
 						binary.BigEndian.PutUint16(in[6:], group<<1|mode)
 						out := ownerStatus(t, m, 0x100, in, 4112, 0)
+						// KLM registration support is intentionally scoped to user contexts;
+						// the HWS capability payload must otherwise remain owner-invariant.
+						if group == 0 {
+							set(out[16:], "cmd_hca_cap", "log_max_klm_list_size", 0)
+							set(out[16:], "cmd_hca_cap", "umr_indirect_mkey_disabled", 1)
+						}
 						if previous != nil && !bytes.Equal(previous, out) {
 							t.Fatal("capabilities changed by UID or current/max query")
 						}

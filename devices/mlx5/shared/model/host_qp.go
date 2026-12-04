@@ -65,3 +65,23 @@ func (m *Model) hostQPCreate(in, out []byte, receive bool) error {
 	binary.BigEndian.PutUint32(out[8:], id)
 	return nil
 }
+
+// hostDMAQPCreate accepts an ordinary zero-RQ RC queue in the extended
+// mailbox form. Migration state and timestamp selection grant no DMA access.
+func (m *Model) hostDMAQPCreate(in, out []byte) error {
+	if len(in) != 464 || !allZero(in[272:]) || in[26] != 0x18 || in[35]&^byte(0x40) != 0 || in[25] != 0 {
+		m.resourceFailure(out, 3)
+		return nil
+	}
+	normalized := append([]byte(nil), in[:272]...)
+	normalized[26] = 0
+	normalized[35] = 0
+	if err := m.hostQPCreate(normalized, out, false); err != nil {
+		return err
+	}
+	if out[0] == 0 {
+		id := binary.BigEndian.Uint32(out[8:12])
+		copy(m.rdmaQPs[id].context[:], in[24:256])
+	}
+	return nil
+}

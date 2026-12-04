@@ -73,4 +73,19 @@ func TestHostCopyQPExecution(t *testing.T) {
 	if err := m.pumpRDMA(); err != nil || string(mem.data[0x60308:0x6030c]) != "copy" || m.cqs[cq].producer != 1 {
 		t.Fatal("duplicate copy", err)
 	}
+	// Malformed user work completes as a queue error rather than failing the VM.
+	bad := mem.data[0x60040:0x60080]
+	clear(bad)
+	bad[3] = 0xff
+	binary.BigEndian.PutUint32(mem.data[0x64004:], 2)
+	if err := m.pumpRDMA(); err != nil {
+		t.Fatalf("guest work escaped the queue boundary: %v", err)
+	}
+	if !m.rdmaQPs[id].retired || m.cqs[cq].producer != 2 || mem.data[0x4007f]&0xf0 != 0xd0 {
+		t.Fatal("missing local queue error completion")
+	}
+	if err := m.pumpRDMA(); err != nil || m.cqs[cq].producer != 2 {
+		t.Fatal("repeated error completion", err)
+	}
+
 }

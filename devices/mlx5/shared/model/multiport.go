@@ -56,7 +56,7 @@ func (m *Model) ConfigureMultiportUplink(owner uint16, link MultiportUplink) err
 	}
 	if complete {
 		m.multiportFDB = multiportBackend{m}
-		set(m.port.context[:], "nic_vport_context", "system_image_guid", get(m.port.context[:], "nic_vport_context", "node_guid"))
+		m.setSwitchGUID(get(m.port.context[:], "nic_vport_context", "node_guid"))
 	}
 	m.caps = m.maximumCaps()
 	return nil

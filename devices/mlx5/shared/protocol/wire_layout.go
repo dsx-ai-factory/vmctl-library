@@ -12,10 +12,19 @@ type wireLayout struct {
 }
 
 var wireLayouts = map[string]wireLayout{
+	"roce_cap": {size: 256, fields: map[string]Field{
+		"l3_type":                 {0x8c, 4},
+		"roce_version":            {0x98, 8},
+		"r_roce_dest_udp_port":    {0xb0, 16},
+		"roce_address_table_size": {0xf0, 16},
+	}},
 	// Linux v7.0 port-selection capability header.
 	"port_selection_cap": {size: 4096, fields: map[string]Field{"port_select_flow_table": {0x10, 1}}},
 	// OFED mlx5_ifc.h capability groups 0x20 and 0x1b.
 	"cmd_hca_cap_2": {size: 256, fields: map[string]Field{
+		"introspection_mkey":                    {0x91, 1},
+		"query_vuid":                            {0x92, 1},
+		"introspection_mkey_value":              {0x140, 32},
 		"cross_vhca_object_to_object_supported": {0xe0, 32},
 		"allowed_object_for_other_vhca_access":  {0x100, 64},
 		"flow_table_type_2_type":                {0x1a0, 8},
@@ -45,6 +54,10 @@ var wireLayouts = map[string]wireLayout{
 		"fdb_unified_en":      {0x1c2, 1},
 	}},
 	"cmd_hca_cap": {size: 256, fields: map[string]Field{
+		"access_register_user":                 {0xd2, 1},
+		"nic_cap_reg":                          {0x251, 1},
+		"local_dma":                            {578, 1},
+		"log_max_local_dma_size":               {579, 5},
 		"alloc_flow_counter_pd":                {1, 1},
 		"flow_counter_access_aso":              {2, 1},
 		"flow_access_aso_opc_mod":              {8, 8},

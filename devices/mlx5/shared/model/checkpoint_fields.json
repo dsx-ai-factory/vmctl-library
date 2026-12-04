@@ -404,7 +404,8 @@
     "device",
     "owner",
     "memory",
-    "offset"
+    "offset",
+    "klm"
   ],
   "userMemory": [
     "owner",

@@ -1,11 +1,4 @@
 {
-  "dpa.Thread": {
-    "dto": "dpa.CheckpointThread",
-    "encode": "dpa.EncodeCheckpointThread",
-    "decode": "dpa.DecodeCheckpointThread",
-    "save": "dpa.SaveCheckpointThread",
-    "load": "dpa.LoadCheckpointThread"
-  },
   "dpa.PCCEvents": {
     "dto": "dpa.CheckpointPCCEvents",
     "encode": "dpa.EncodeCheckpointPCCEvents",
@@ -13,12 +6,12 @@
     "save": "dpa.SaveCheckpointPCCEvents",
     "load": "dpa.LoadCheckpointPCCEvents"
   },
-  "dpa.PCCFlowTags": {
-    "dto": "dpa.CheckpointPCCFlowTags",
-    "encode": "dpa.EncodeCheckpointPCCFlowTags",
-    "decode": "dpa.DecodeCheckpointPCCFlowTags",
-    "save": "dpa.SaveCheckpointPCCFlowTags",
-    "load": "dpa.LoadCheckpointPCCFlowTags"
+  "dpa.PCCSlots": {
+    "dto": "dpa.CheckpointPCCSlots",
+    "encode": "dpa.EncodeCheckpointPCCSlots",
+    "decode": "dpa.DecodeCheckpointPCCSlots",
+    "save": "dpa.SaveCheckpointPCCSlots",
+    "load": "dpa.LoadCheckpointPCCSlots"
   },
   "dpa.Processes": {
     "dto": "dpa.CheckpointProcesses",
@@ -34,12 +27,12 @@
     "save": "dpa.SaveCheckpointPCCEvent",
     "load": "dpa.LoadCheckpointPCCEvent"
   },
-  "dpa.PCCProbeResult": {
-    "dto": "dpa.CheckpointPCCProbeResult",
-    "encode": "dpa.EncodeCheckpointPCCProbeResult",
-    "decode": "dpa.DecodeCheckpointPCCProbeResult",
-    "save": "dpa.SaveCheckpointPCCProbeResult",
-    "load": "dpa.LoadCheckpointPCCProbeResult"
+  "dpa.Space": {
+    "dto": "dpa.CheckpointSpace",
+    "encode": "dpa.EncodeCheckpointSpace",
+    "decode": "dpa.DecodeCheckpointSpace",
+    "save": "dpa.SaveCheckpointSpace",
+    "load": "dpa.LoadCheckpointSpace"
   },
   "dpa.PCCProbes": {
     "dto": "dpa.CheckpointPCCProbes",
@@ -48,33 +41,19 @@
     "save": "dpa.SaveCheckpointPCCProbes",
     "load": "dpa.LoadCheckpointPCCProbes"
   },
-  "dpa.PCCSlots": {
-    "dto": "dpa.CheckpointPCCSlots",
-    "encode": "dpa.EncodeCheckpointPCCSlots",
-    "decode": "dpa.DecodeCheckpointPCCSlots",
-    "save": "dpa.SaveCheckpointPCCSlots",
-    "load": "dpa.LoadCheckpointPCCSlots"
+  "dpa.PCCProbeResult": {
+    "dto": "dpa.CheckpointPCCProbeResult",
+    "encode": "dpa.EncodeCheckpointPCCProbeResult",
+    "decode": "dpa.DecodeCheckpointPCCProbeResult",
+    "save": "dpa.SaveCheckpointPCCProbeResult",
+    "load": "dpa.LoadCheckpointPCCProbeResult"
   },
-  "dpa.ControlChannel": {
-    "dto": "dpa.CheckpointControlChannel",
-    "encode": "dpa.EncodeCheckpointControlChannel",
-    "decode": "dpa.DecodeCheckpointControlChannel",
-    "save": "dpa.SaveCheckpointControlChannel",
-    "load": "dpa.LoadCheckpointControlChannel"
-  },
-  "dpa.Space": {
-    "dto": "dpa.CheckpointSpace",
-    "encode": "dpa.EncodeCheckpointSpace",
-    "decode": "dpa.DecodeCheckpointSpace",
-    "save": "dpa.SaveCheckpointSpace",
-    "load": "dpa.LoadCheckpointSpace"
-  },
-  "dpa.PCCSlot": {
-    "dto": "dpa.CheckpointPCCSlot",
-    "encode": "dpa.EncodeCheckpointPCCSlot",
-    "decode": "dpa.DecodeCheckpointPCCSlot",
-    "save": "dpa.SaveCheckpointPCCSlot",
-    "load": "dpa.LoadCheckpointPCCSlot"
+  "dpa.PCCCreate": {
+    "dto": "dpa.CheckpointPCCCreate",
+    "encode": "dpa.EncodeCheckpointPCCCreate",
+    "decode": "dpa.DecodeCheckpointPCCCreate",
+    "save": "dpa.SaveCheckpointPCCCreate",
+    "load": "dpa.LoadCheckpointPCCCreate"
   },
   "dpa.PCCProbeID": {
     "dto": "dpa.CheckpointPCCProbeID",
@@ -83,12 +62,33 @@
     "save": "dpa.SaveCheckpointPCCProbeID",
     "load": "dpa.LoadCheckpointPCCProbeID"
   },
-  "dpa.PCCCreate": {
-    "dto": "dpa.CheckpointPCCCreate",
-    "encode": "dpa.EncodeCheckpointPCCCreate",
-    "decode": "dpa.DecodeCheckpointPCCCreate",
-    "save": "dpa.SaveCheckpointPCCCreate",
-    "load": "dpa.LoadCheckpointPCCCreate"
+  "dpa.PCCSlot": {
+    "dto": "dpa.CheckpointPCCSlot",
+    "encode": "dpa.EncodeCheckpointPCCSlot",
+    "decode": "dpa.DecodeCheckpointPCCSlot",
+    "save": "dpa.SaveCheckpointPCCSlot",
+    "load": "dpa.LoadCheckpointPCCSlot"
+  },
+  "dpa.ControlChannel": {
+    "dto": "dpa.CheckpointControlChannel",
+    "encode": "dpa.EncodeCheckpointControlChannel",
+    "decode": "dpa.DecodeCheckpointControlChannel",
+    "save": "dpa.SaveCheckpointControlChannel",
+    "load": "dpa.LoadCheckpointControlChannel"
+  },
+  "dpa.Thread": {
+    "dto": "dpa.CheckpointThread",
+    "encode": "dpa.EncodeCheckpointThread",
+    "decode": "dpa.DecodeCheckpointThread",
+    "save": "dpa.SaveCheckpointThread",
+    "load": "dpa.LoadCheckpointThread"
+  },
+  "dpa.PCCFlowTags": {
+    "dto": "dpa.CheckpointPCCFlowTags",
+    "encode": "dpa.EncodeCheckpointPCCFlowTags",
+    "decode": "dpa.DecodeCheckpointPCCFlowTags",
+    "save": "dpa.SaveCheckpointPCCFlowTags",
+    "load": "dpa.LoadCheckpointPCCFlowTags"
   },
   "pcc.Transport": {
     "dto": "pcc.CheckpointTransport",
@@ -104,18 +104,18 @@
     "save": "queue.SaveCheckpointCopyQueue",
     "load": "queue.LoadCheckpointCopyQueue"
   },
-  "queue.SendQueue": {
-    "dto": "queue.CheckpointSendQueue",
-    "encode": "queue.EncodeCheckpointSendQueue",
-    "decode": "queue.DecodeCheckpointSendQueue",
-    "save": "queue.SaveCheckpointSendQueue",
-    "load": "queue.LoadCheckpointSendQueue"
-  },
   "queue.ReceiveQueue": {
     "dto": "queue.CheckpointReceiveQueue",
     "encode": "queue.EncodeCheckpointReceiveQueue",
     "decode": "queue.DecodeCheckpointReceiveQueue",
     "save": "queue.SaveCheckpointReceiveQueue",
     "load": "queue.LoadCheckpointReceiveQueue"
+  },
+  "queue.SendQueue": {
+    "dto": "queue.CheckpointSendQueue",
+    "encode": "queue.EncodeCheckpointSendQueue",
+    "decode": "queue.DecodeCheckpointSendQueue",
+    "save": "queue.SaveCheckpointSendQueue",
+    "load": "queue.LoadCheckpointSendQueue"
   }
 }

@@ -25,7 +25,7 @@ func TestRemoteGeneralCapabilities(t *testing.T) {
 		t.Fatal("absent host", out[0])
 	}
 	manager.SetRemoteVport(host.LocalVport(), true)
-	for _, mod := range []byte{0, 1, 0x40, 0x41} {
+	for _, mod := range []byte{0, 1, 8, 9, 0x40, 0x41} {
 		in[7] = mod
 		out := firmware(t, manager, 0x100, in, 4112)
 		local := make([]byte, 16)
@@ -58,7 +58,7 @@ func TestRemoteGeneralCapabilities(t *testing.T) {
 			t.Fatal("bad selector", index, out[0])
 		}
 	}
-	in[7] = 8
+	in[7] = 6
 	if out := firmware(t, manager, 0x100, in, 4112); out[0] != 2 {
 		t.Fatal("invented remote capability group")
 	}
@@ -128,7 +128,7 @@ func TestHostMaximumCapabilitiesBeforeBootAndAcrossDisconnect(t *testing.T) {
 	host, _ := newTestModel(t)
 	host.ConfigureFunction(false, true, 9, nil)
 	host.enabled = true
-	for _, mod := range []byte{0, 0x40} {
+	for _, mod := range []byte{0, 8, 0x40} {
 		local := make([]byte, 16)
 		local[7] = mod
 		expected := firmware(t, host, 0x100, local, 4112)

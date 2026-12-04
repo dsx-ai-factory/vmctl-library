@@ -9,6 +9,7 @@ import (
 )
 
 type registeredKey struct {
+	klm    []byte
 	device bool
 	owner  uint16
 	memory uint32
@@ -52,6 +53,18 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 		copy(out[16:80], m.mkeys[id])
 		return nil
 	}
+	// Owned remote-readable keys must also permit local source reads. This
+	// keeps local-copy and remote-copy execution on the same validated path.
+	if len(in) >= 272 && !ownedRemotePermissions(in[16:80]) {
+		m.resourceFailure(out, 3)
+		return nil
+	}
+	if len(in) >= 272 && crossingKey(in[16:80]) {
+		return m.crossingKeyCreate(uid, in, out)
+	}
+	if len(in) >= 272 && get(in[16:80], "mkc", "access_mode_1_0") == 2 {
+		return m.indirectKeyCreate(uid, in, out)
+	}
 	if len(in) == 272 && in[12] == 0x40 {
 		return m.deviceKeyCreate(uid, in, out)
 	}
@@ -61,7 +74,7 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	}
 	ctx := in[16:80]
 	clean := bytes.Clone(ctx)
-	for _, name := range []string{"access_mode_1_0", "lw", "lr", "qpn", "mkey_7_0", "pd", "start_addr", "len", "translations_octword_size", "log_page_size"} {
+	for _, name := range []string{"access_mode_1_0", "lw", "lr", "rw", "rr", "qpn", "mkey_7_0", "pd", "start_addr", "len", "translations_octword_size", "log_page_size"} {
 		set(clean, "mkc", name, 0)
 	}
 	pd := get32(ctx, "mkc", "pd")
@@ -80,7 +93,11 @@ func (m *Model) registeredKeyCommand(op uint16, in, out []byte) error {
 	}
 	Pages := ((mapped & ((1 << memory.PageShift) - 1)) + length + (1 << memory.PageShift) - 1) >> memory.PageShift
 	words := (Pages + 1) / 2
-	if uint64(binary.BigEndian.Uint32(in[96:100])) != words || get(ctx, "mkc", "translations_octword_size") != words {
+	// A UMEM reference may use one translation word; its page coverage is
+	// supplied by the owned UMEM and was checked above, not by inline MTTs.
+	actual := uint64(binary.BigEndian.Uint32(in[96:100]))
+	declared := get(ctx, "mkc", "translations_octword_size")
+	if (actual != 1 || declared != 1) && (actual != words || declared != words) {
 		m.resourceFailure(out, 3)
 		return nil
 	}
@@ -141,4 +158,9 @@ func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data
 func (m *Model) userKernelMTTWriteRange(uid uint16, key, pd uint32, address, length uint64) bool {
 	ctx := m.mkeys[key>>8]
 	return uid != 0 && m.userContexts[uid] && m.resources[resourceKey{0x800, pd}] && m.resourceOwners[resourceKey{0x800, pd}] == uid && ctx != nil && get(ctx, "mkc", "access_mode_1_0") == 1 && len(m.mkeyPages[key>>8]) != 0 && m.keyRange(key, pd, address, length, true)
+}
+
+// Kernel/InfiniBand registrations retain their existing permission contract.
+func ownedRemotePermissions(ctx []byte) bool {
+	return get(ctx, "mkc", "rr") == 0 || get(ctx, "mkc", "lr") != 0
 }
