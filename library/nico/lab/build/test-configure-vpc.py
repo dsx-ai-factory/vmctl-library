@@ -58,6 +58,7 @@ vpc_id=vpc
 prefix_id=prefix
 operating_system_id=os
 tenant_id=tenant
+management_user_data=${TEST_USER_DATA:-}
 instances_for_machine() { cat "$FIXTURE/current"; }
 refresh_allocation_token() { :; }
 wait_for_status() { :; }
@@ -74,7 +75,16 @@ rest() { printf '%s' "$3" > "$FIXTURE/payload"; printf '{"id":"instance"}'; }
         result, payload = self.run_allocate([], [])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("spectrumXAttachments", payload)
+        self.assertNotIn("userData", payload)
         self.assertEqual(payload["interfaces"], [{"vpcPrefixId": "prefix", "isPhysical": True}])
+
+    def test_management_user_data_is_forwarded_exactly(self):
+        from unittest.mock import patch
+        data = '#cloud-config\n{"users":["default",{"name":"vm"}]}\n'
+        with patch.dict(os.environ, {'TEST_USER_DATA': data}):
+            result, payload = self.run_allocate([], [])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(payload['userData'], data)
 
     def test_eight_physical_attachments(self):
         result, payload = self.run_allocate(ATTACHMENTS, [])
