@@ -159,3 +159,24 @@ func TestCheckpointDPANilQueueRejectedAtomically(t *testing.T) {
 		t.Fatal("failed restore changed destination")
 	}
 }
+
+func TestCaptureEnforcesCumulativeGraphBudget(t *testing.T) {
+	g := &checkpointEncoder{ids: map[any]int{}, capturedBytes: checkpointjson.ExpandedLimit - 3}
+	var first, second int
+	save := func(key *int) (int, error) {
+		return g.SaveDataNode("test", key, func() (any, error) { return "a", nil })
+	}
+	id, err := save(&first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := save(&second); err == nil {
+		t.Fatal("capture accepted a second node beyond the graph budget")
+	}
+	if len(g.data) != 1 || g.capturedBytes != checkpointjson.ExpandedLimit {
+		t.Fatal("capture retained the over-budget node or charged the wrong size")
+	}
+	if _, ok := g.data[id]; !ok {
+		t.Fatal("capture lost the in-budget node")
+	}
+}

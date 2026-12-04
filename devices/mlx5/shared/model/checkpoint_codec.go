@@ -33,6 +33,7 @@ type checkpointEncoder struct {
 	now               time.Time
 	configurationOnly bool
 	data              map[int]checkpointdata.Value
+	capturedBytes     int
 }
 type checkpointDecoder struct {
 	nodes  []checkpointNode

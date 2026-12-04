@@ -7,6 +7,7 @@ package checkpoint
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
 
@@ -132,11 +133,17 @@ func (c *NIC) Serialize() (json.RawMessage, error) {
 	}
 	// Compatibility for direct callers. Native checkpoint control calls Freeze
 	// first; its serialization path never reaches a live component.
-	if err := c.Freeze(context.Background()); err != nil {
-		return nil, err
+	ctx := context.Background()
+	var data json.RawMessage
+	err := c.Freeze(ctx)
+	if err == nil {
+		data, err = c.captured.Serialize()
 	}
-	defer c.Resume(context.Background())
-	return c.captured.Serialize()
+	// Even a rejected freeze may have paused clocks or stopped the worker.
+	if resumeErr := c.Resume(ctx); resumeErr != nil {
+		return nil, errors.Join(err, resumeErr)
+	}
+	return data, err
 }
 func (c *NIC) Deserialize(data json.RawMessage) error {
 	data, err := decodeState(data)

@@ -276,3 +276,23 @@ func TestRejectedFreezeStillGatesGatewayClock(t *testing.T) {
 		})
 	}
 }
+
+func TestDirectSerializeResumesAfterAdmissionFailure(t *testing.T) {
+	c := fixture(t)
+	c.Model.BeginFirmwareReset()
+	if _, err := c.Serialize(); err == nil {
+		t.Fatal("expected busy model to reject serialization")
+	}
+	after := time.Now()
+	data, err := c.Gateway.Serialize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var state struct{ CapturedAt time.Time }
+	if err := json.Unmarshal(data, &state); err != nil {
+		t.Fatal(err)
+	}
+	if state.CapturedAt.Before(after) {
+		t.Fatal("failed serialization left gateway clock frozen")
+	}
+}

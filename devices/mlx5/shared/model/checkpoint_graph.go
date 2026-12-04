@@ -39,6 +39,16 @@ func (g *checkpointEncoder) recordData(id int, data any) error {
 	if err != nil {
 		return err
 	}
+	// Charge the wire size of each detached node before retaining it. The
+	// final envelope check also accounts for metadata outside the node data.
+	encoded, err := value.MarshalJSON()
+	if err != nil {
+		return err
+	}
+	if len(encoded) > checkpointjson.ExpandedLimit-g.capturedBytes {
+		return fmt.Errorf("checkpoint graph exceeds %d bytes", checkpointjson.ExpandedLimit)
+	}
+	g.capturedBytes += len(encoded)
 	if g.data == nil {
 		g.data = make(map[int]checkpointdata.Value)
 	}

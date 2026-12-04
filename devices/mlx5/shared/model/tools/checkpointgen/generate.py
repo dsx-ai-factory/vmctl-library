@@ -88,7 +88,7 @@ def convert(t,x,decode=False):
 out=['// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n// SPDX-License-Identifier: MIT\n\n// Code generated from the reviewed checkpoint field selection; DO NOT EDIT.\npackage model\nimport("github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa";"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointdata";"github.com/NVIDIA/vmctl/devices/mlx5/shared/pcc";"github.com/NVIDIA/vmctl/devices/mlx5/shared/queue";"github.com/NVIDIA/vmctl/devices/mlx5/shared/rc";"github.com/NVIDIA/vmctl/devices/mlx5/shared/roce";"encoding/json";"fmt";"time"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"; sfstate "github.com/NVIDIA/vmctl/devices/mlx5/shared/subfunction"; "github.com/NVIDIA/vmctl/devices/mlx5/shared/functioncontrol")\n', '''
 type checkpointNode struct { Kind string; Data json.RawMessage }
 type checkpointGraph struct { Root int; Nodes []checkpointNode }
-type checkpointEncoder struct { nodes []checkpointNode; ids map[any]int; now time.Time; configurationOnly bool; data map[int]checkpointdata.Value }
+type checkpointEncoder struct { nodes []checkpointNode; ids map[any]int; now time.Time; configurationOnly bool; data map[int]checkpointdata.Value; capturedBytes int }
 type checkpointDecoder struct { nodes []checkpointNode; values map[int]any }
 ''']
 for n in sorted(used):
