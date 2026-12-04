@@ -11,7 +11,7 @@ firmware. It has two independently attached I²C ports:
 | Port | Placement | Contents |
 | --- | --- | --- |
 | `fru` | Bus 2, address `0x50` | A 16 KiB EEPROM with checksummed IPMI FRU board/product areas and an optional bootloader management MAC at offset `0x79`. |
-| `ipmb` | Bus 9, address `0x30` | IPMB device identification, SDR locators, FRU 18 (`bf_fru`) base-MAC inventory, and FRU 20 (`dmidecode_info`) card identity. Replies are controller writes to requester address `0x20`. |
+| `ipmb` | Bus 9, address `0x30` | IPMB device identification, SDR locators, FRU 18 (`bf_fru`) base-MAC inventory, optional FRU 1 (`fw_info`) firmware inventory, and FRU 20 (`dmidecode_info`) card identity. Replies are controller writes to requester address `0x20`. |
 
 The IPMB inventory advertises an Ethernet-only BlueField-3 with 256 MACs and no
 GUIDs. It implements the inventory operations used by the BF-26.04-8 firmware;
@@ -87,6 +87,12 @@ reply callbacks while busy and discard replies on invalid destinations, address
 NACK, reset, or close. There is no delivery acknowledgement to the model or
 automatic retry. Requesters must use timeouts and retries. I²C checkpointing is
 unsupported. See Core's [I²C interface contract](https://github.com/dsx-ai-factory/vmctl/blob/09202a8416a3cca8f8d3fd99bb2408a25ecc0117/docs/device-interfaces.md#i²c-targets).
+
+The IPMB port accepts optional string parameters `uefi_version`, `bsp_version`,
+`atf_version`, `nic_version`, `os_version`, `ofed_version`, `psid`,
+`node_guid`, and `system_image_guid`. It advertises the 2000-byte `fw_info`
+record when at least one value is supplied. These are simulated DPU inventory
+values. The BMC firmware supplies its own version and power and task state.
 
 ## Validation
 

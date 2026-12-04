@@ -18,7 +18,7 @@ var _ device.I2CResponder = (*inventoryIPMB)(nil)
 
 type inventoryIPMB struct {
 	areas          map[byte][]byte
-	locators       [2][]byte
+	locators       [][]byte
 	request, reply []byte
 	dest           byte
 	receiving      bool
@@ -53,8 +53,44 @@ func newInventoryIPMB(address, serial string) (*inventoryIPMB, error) {
 	}
 	return &inventoryIPMB{
 		areas:    map[byte][]byte{fruID: fru, dmiID: dmi},
-		locators: [2][]byte{fruRecord, dmiRecord},
+		locators: [][]byte{fruRecord, dmiRecord},
 	}, nil
+}
+
+// The stock BMC reads these labels from the DPU's fw_info IPMB FRU.
+func (p *inventoryIPMB) addFirmwareInfo(parameter func(string) (string, bool)) error {
+	var info strings.Builder
+	for _, field := range [][2]string{
+		{"atf_version", "BlueField ATF version: "}, {"uefi_version", "BlueField UEFI version: "},
+		{"bsp_version", "BlueField BSP version: "}, {"os_version", "OS Release Version: "},
+		{"ofed_version", "BlueField OFED Version: "}, {"nic_version", "connectx_fw_ver: "},
+		{"psid", "board_id: "}, {"node_guid", "node_guid: "}, {"system_image_guid", "sys_image_guid: "},
+	} {
+		v, ok := parameter(field[0])
+		if !ok || v == "" {
+			continue
+		}
+		if strings.IndexFunc(v, func(r rune) bool { return r < 32 || r > 126 }) >= 0 {
+			return fmt.Errorf("invalid non-printable character in %s", field[0])
+		}
+		fmt.Fprintf(&info, "%s%s\n", field[1], v)
+	}
+	if info.Len() == 0 {
+		return nil
+	}
+	const size = 2000
+	if info.Len() > size {
+		return fmt.Errorf("fw_info exceeds %d bytes", size)
+	}
+	area := make([]byte, size)
+	copy(area, info.String())
+	locator, err := fruLocator(3, 1, "fw_info")
+	if err != nil {
+		return err
+	}
+	p.areas[1] = area
+	p.locators = append(p.locators, locator)
+	return nil
 }
 
 func fruLocator(record, id byte, name string) ([]byte, error) {
