@@ -93,6 +93,25 @@ func (p *inventoryIPMB) addFirmwareInfo(parameter func(string) (string, bool)) e
 	return nil
 }
 
+// BlueField's set_emu_param.sh exports oob0 as a 3200-byte ifconfig/ip-link report.
+func (p *inventoryIPMB) addOOBInterface(address string) error {
+	mac, err := parseMAC("oob_mac", address)
+	if err != nil {
+		return err
+	}
+	record := byte(len(p.locators) + 1)
+	locator, err := fruLocator(record, 17, "oob0")
+	if err != nil {
+		return err
+	}
+	area := make([]byte, 3200)
+	const report = "LAN Interface:\noob_net0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500\n        ether %[1]s  txqueuelen 1000  (Ethernet)\noob_net0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    link/ether %[1]s brd ff:ff:ff:ff:ff:ff\n"
+	copy(area, fmt.Sprintf(report, mac.String()))
+	p.areas[17] = area
+	p.locators = append(p.locators, locator)
+	return nil
+}
+
 func fruLocator(record, id byte, name string) ([]byte, error) {
 	length := len(name)
 	if length > 63 {
