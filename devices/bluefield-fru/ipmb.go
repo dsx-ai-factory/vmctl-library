@@ -119,11 +119,8 @@ func (p *inventoryIPMB) command(netfn, cmd byte, d []byte) (byte, []byte) {
 	case netfn == 0x0a && cmd == 0x20: // Get SDR Repository Info
 		return 0, []byte{0x51, byte(len(p.locators)), 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 2}
 	case netfn == 4 && cmd == 0x20: // Get Device SDR Info
-		// FRU locators are SDRs, but this device implements no sensors.
-		if len(d) > 0 && d[0]&1 != 0 {
-			return 0, []byte{byte(len(p.locators)), 0}
-		}
-		return 0, []byte{0, 0}
+		// Preserve the DANTE firmware-trial response for every count selector.
+		return 0, []byte{byte(len(p.locators)), 1}
 	case (netfn == 4 || netfn == 0x0a) && cmd == 0x22:
 		return 0, []byte{1, 0}
 	case netfn == 0x0a && cmd == 0x23 || netfn == 4 && cmd == 0x21:
@@ -133,8 +130,6 @@ func (p *inventoryIPMB) command(netfn, cmd byte, d []byte) (byte, []byte) {
 		record := binary.LittleEndian.Uint16(d[2:4])
 		if record == 0 {
 			record = 1
-		} else if record == 0xffff && netfn == 0x0a {
-			record = uint16(len(p.locators))
 		}
 		if int(record) > len(p.locators) {
 			return 0xcb, nil

@@ -235,14 +235,14 @@ func TestDeviceSDRInfoCounts(t *testing.T) {
 		data  []byte
 		count byte
 	}{
-		{"default sensor count", nil, 0},
-		{"explicit sensor count", []byte{0}, 0},
+		{"default sensor count", nil, 2},
+		{"explicit sensor count", []byte{0}, 2},
 		{"SDR count", []byte{1}, 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dest, reply := transactIPMB(t, p, requestFrame(4, 0x20, tc.data...))
-			if dest != 0x20 || len(reply) != 9 || reply[5] != 0 || reply[6] != tc.count || reply[7] != 0 {
-				t.Fatalf("SDR info reply = %x; want count %d and no sensor flags", reply, tc.count)
+			if dest != 0x20 || len(reply) != 9 || reply[5] != 0 || reply[6] != tc.count || reply[7] != 1 {
+				t.Fatalf("SDR info reply = %x; want count %d and DANTE flags 0x01", reply, tc.count)
 			}
 			if !validSum(reply[:2], dest<<1) || !validSum(reply[2:], 0) {
 				t.Fatal("reply checksum is invalid")
@@ -271,7 +271,7 @@ func TestSDRRecordSelectors(t *testing.T) {
 				switch {
 				case record == 0 || record == 1:
 					want = append([]byte{0, 2, 0}, p.locators[0]...)
-				case record == 2 || record == 0xffff && command.netfn == 0x0a:
+				case record == 2:
 					want = append([]byte{0, 0xff, 0xff}, p.locators[1]...)
 				default:
 					want = []byte{0xcb}
