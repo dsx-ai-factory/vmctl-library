@@ -51,8 +51,18 @@ type Board struct {
 }
 
 func New(owner string) *Board {
-	return &Board{owner: owner, boot: newFIFO(BootWords), htt: newFIFO(TMWords),
-		tth: newFIFO(TMWords), bootMode: 1, session: 1, started: time.Now(), sp: [4]uint64{0, 1 << 4}, bootChanged: make(chan struct{}, 1)}
+	return newBoard(owner, BootWords)
+}
+
+// NewUSB constructs the BF3 USB endpoint with its larger boot FIFO.
+func NewUSB(owner string, fifoKiB int) *Board {
+	return newBoard(owner, fifoKiB*1024/8)
+}
+
+func newBoard(owner string, bootWords int) *Board {
+	return &Board{owner: owner, boot: newFIFO(bootWords), htt: newFIFO(TMWords),
+		bootOrder: bootQueue{segments: make([]bootSegment, bootWords+DMAQueueChunks)},
+		tth:       newFIFO(TMWords), bootMode: 1, session: 1, started: time.Now(), sp: [4]uint64{0, 1 << 4}, bootChanged: make(chan struct{}, 1)}
 }
 
 // BootChanged wakes the sole boot consumer. It is an edge notification; always
