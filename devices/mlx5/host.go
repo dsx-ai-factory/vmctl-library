@@ -26,6 +26,11 @@ import (
 	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
+const (
+	hostBAR1Size      = 64 << 10
+	hostVFMSIXBARSize = 64 << 10
+)
+
 // SetupHost declares an isolated BlueField-2 PF for native command tests.
 // Production packet transport and SR-IOV are installed by Setup.
 func SetupHost(s *native.Setup) error {
@@ -146,7 +151,13 @@ func setupClient(s *native.Setup, withControl bool) error {
 	}, counters); err != nil {
 		return err
 	}
-	if err := declareClientHardware(s, m, 0xa2dc, &timing, func() error {
+	var msixOptions native.MSIXOptions
+	controlBARSize := uint64(control.BARSize)
+	if withControl && s.Port() == "host" {
+		controlBARSize = hostBAR1Size
+		msixOptions.MinVFBarSize = hostVFMSIXBARSize
+	}
+	if err := declareClientHardware(s, m, 0xa2dc, msixOptions, &timing, func() error {
 		if err := boot.Check(); err != nil {
 			return err
 		}
@@ -254,7 +265,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 			return err
 		}
 		checkpoint.mailbox = mailbox
-		if err := s.BAR(control.BARSize, mailbox.Read, mailbox.Write); err != nil {
+		if err := s.BAR(controlBARSize, mailbox.Read, mailbox.Write); err != nil {
 			return err
 		}
 		if s.Port() == "dpu" || s.Port() == "dpu-b" {
@@ -371,14 +382,14 @@ func setupClient(s *native.Setup, withControl bool) error {
 				}); err != nil {
 					return err
 				}
-				if err := declareClientHardware(vf, child, 0x101e, nil); err != nil {
+				if err := declareClientHardware(vf, child, 0x101e, msixOptions, nil); err != nil {
 					return err
 				}
 				if err := vf.ManualPeerEvents(); err != nil {
 					return err
 				}
 				// VFs preserve BAR geometry but cannot issue PF management requests.
-				if err := vf.BAR(control.BARSize, func(uint64, uint32) uint64 { return 0 }, nil); err != nil {
+				if err := vf.BAR(controlBARSize, func(uint64, uint32) uint64 { return 0 }, nil); err != nil {
 					return err
 				}
 				client, err = functions.OpenPeer(index+1, index+1, "dpu")
@@ -471,7 +482,7 @@ func traceLoggerAt(dir, port string) (*log.Logger, error) {
 	return log.New(asynclog.New(f, 4096), "", log.LstdFlags|log.Lmicroseconds), nil
 }
 
-func declareClientHardware(s *native.Setup, m *model.Model, deviceID uint16, timingOut **eventTiming, checks ...func() error) error {
+func declareClientHardware(s *native.Setup, m *model.Model, deviceID uint16, msixOptions native.MSIXOptions, timingOut **eventTiming, checks ...func() error) error {
 	m.CaptureAttachment = s.Port()
 	tl, err := traceLogger(s)
 	if err != nil {
@@ -543,10 +554,7 @@ func declareClientHardware(s *native.Setup, m *model.Model, deviceID uint16, tim
 		notifier = timing
 	}
 	m.SetNotifier(notifier)
-	if err := s.MSIXWords(model.MSIXVectors, m.MSIXPendingWord); err != nil {
-		return err
-	}
-	return nil
+	return s.MSIXWordsWithOptions(model.MSIXVectors, m.MSIXPendingWord, msixOptions)
 }
 
 // registerAccessTimeout bounds an ACCESS_REG call into the local authority,
