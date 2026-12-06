@@ -161,6 +161,16 @@ func TestStandaloneControlAttachmentABI(t *testing.T) {
 		len(descriptor.Ports["dpu-b"].BARs) != 3 || !descriptor.Ports["dpu-b"].DMA || descriptor.Ports["dpu-b"].PCI.DeviceID != 0xa2dc {
 		t.Fatalf("control declaration: %s", data)
 	}
+	host := descriptor.Ports["host"]
+	if host.SRIOV == nil || host.BARs[1] != 64<<10 || host.VFMSIXBARMinSize != 64<<10 {
+		t.Fatalf("host must declare 64 KiB BAR1 and VF MSI-X apertures: %+v", host)
+	}
+	for _, port := range []string{"dpu", "dpu-b"} {
+		endpoint := descriptor.Ports[port]
+		if endpoint.BARs[1] != 4096 || endpoint.VFMSIXBARMinSize != 0 {
+			t.Fatalf("%s control or interrupt aperture changed: %+v", port, endpoint)
+		}
+	}
 	if descriptor.Ports["host"].PCIVPDBytes != 128 || descriptor.Ports["dpu"].PCIVPDBytes != 128 || descriptor.Ports["dpu-b"].PCIVPDBytes != 128 {
 		t.Fatalf("board VPD must be declared on all physical functions: %s", data)
 	}
