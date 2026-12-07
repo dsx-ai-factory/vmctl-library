@@ -78,3 +78,34 @@ func TestHostReceiveQPBackingLifecycle(t *testing.T) {
 		})
 	}
 }
+
+func TestExtendedDMASendQP(t *testing.T) {
+	m, _, uid, uar, sq, _, _, mid := counterASOFixture(t)
+	pd := get32(m.objects[resourceKey{0x904, sq}].context[48:], "wq", "pd")
+	cq := get32(m.objects[resourceKey{0x904, sq}].context, "sqc", "cqn")
+	in := steeringRequest(uid, 464)
+	in[26] = 0x18
+	in[34] = 2 << 3
+	in[35] = 0x40
+	in[196] = 3
+	in[232] = 0x10
+	in[268] = 0x80
+	for off, value := range map[int]uint32{28: pd, 36: uar, 148: cq, 252: mid, 264: mid} {
+		binary.BigEndian.PutUint32(in[off:], value)
+	}
+	binary.BigEndian.PutUint64(in[184:], 4096)
+	id := mustCommand(t, m, 0x500, in)
+	q := m.rdmaQPs[id]
+	if q == nil || q.hostEndpoint || q.ring.LogSize != 2 || q.dpaOwner != uid || q.context[11] != 0x40 {
+		t.Fatal("incorrect extended DMA queue")
+	}
+	in[272] = 1
+	if out := firmware(t, m, 0x500, in, 16); out[0] != 3 {
+		t.Fatal("unknown extension accepted")
+	}
+	in[272] = 0
+	binary.BigEndian.PutUint16(in[2:], steeringUID(t, m))
+	if out := firmware(t, m, 0x500, in, 16); out[0] != 5 {
+		t.Fatal("foreign queue resources accepted")
+	}
+}

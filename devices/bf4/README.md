@@ -112,3 +112,28 @@ See the [shared mlx5 checkpoint contract](../mlx5/shared/README.md#checkpoint-mo
 for preserved state, freeze/restore ordering, and execution-mode limits. Live
 qualification fixtures cover [multiport and tenant SFs](../mlx5/shared/tests/checkpoint/README.md)
 and [RDMA reconnection after checkpoint restore](../mlx5/shared/tests/checkpoint-rdma/README.md).
+
+## Optional paired-host introspection
+
+`parameters.host_introspection: "true"` explicitly enables read-only paired-host
+memory introspection for this device. It is disabled by default; both the host
+and DPU attachments must use the same enabled device configuration. Enabling
+it trusts software on the manager DPU with access to the paired host's DMA-readable
+RAM. Bus mastering, IOMMU mappings, function ownership and RAM-only access still
+apply. This is a broad device-level grant, not isolation between DPU processes.
+
+User QPs must register an owned crossing key and remain within that key's
+`start_addr`/`len` range (or its explicitly registered whole-address-space range).
+The advertised physical target key is for crossing-key registration; using it
+directly as a user-QP remote key is rejected. Host writes remain unsupported.
+Reads retry dropped frames every 100 ms and fail after a five-second operation
+deadline, producing an error completion and releasing the shared copy channel.
+
+Owned user registrations require local-read permission whenever remote-read is
+requested, including UMR permission updates. Kernel registration behavior is
+unchanged. Bounded indirect KLM support is advertised only in BF4 user-context
+capability queries, not kernel UID 0 or ConnectX-9 queries.
+
+VUIDs are stable software identities. The first VF uses the suffix `VF0`, matching
+the model's zero-based PCI VF index; this spelling is not a claim of identical
+physical-firmware VUID formatting.

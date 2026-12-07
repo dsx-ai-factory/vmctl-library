@@ -41,15 +41,18 @@ func (m *Model) initPort() {
 	m.port = portState{admin: 1, vportAdmin: 2, eswAdmin: 2, uplinkAdmin: 2, mtu: 1522}
 	m.SetMAC(mac)
 	set(m.port.context[:], "nic_vport_context", "mtu", 1522)
-	// CX9 planes belong to one physical switch: xPlane groups their uplinks
-	// by system_image_guid (Linux phys_switch_id). Forwarding resources remain
-	// plane-local and explicit destination VHCA owners are validated separately.
-	// Other profiles retain their independent E-Switch identities.
+	// A common switch ID lets userspace resolve destinations through one
+	// proxy context. Independent planes reuse context-local port indices, so
+	// they must have distinct IDs until complete shared-FDB support is wired.
 	switchGUID := nodeGUID
-	if !m.connectX9 && m.multiportFDB == nil && !m.multiportDriver {
+	if m.multiportFDB == nil && !m.multiportDriver {
 		switchGUID ^= uint64(m.plane) << 56
 	}
-	set(m.port.context[:], "nic_vport_context", "system_image_guid", switchGUID)
+	if m.parent != nil {
+		// Child functions belong to their parent's configured forwarding domain.
+		switchGUID = get(m.parent.port.context[:], "nic_vport_context", "system_image_guid")
+	}
+	m.setSwitchGUID(switchGUID)
 
 	set(m.port.context[:], "nic_vport_context", "node_guid", nodeGUID)
 	set(m.port.context[:], "nic_vport_context", "port_guid", nodeGUID)
@@ -59,6 +62,22 @@ func (m *Model) initPort() {
 	if m.sf != nil {
 		set(m.port.context[:], "nic_vport_context", "node_guid", previousNode)
 		set(m.port.context[:], "nic_vport_context", "port_guid", previousPort)
+	}
+}
+
+// Keep existing children in their parent's forwarding domain without resetting
+// their resources or their separately configured node and port GUIDs.
+func (m *Model) setSwitchGUID(guid uint64) {
+	set(m.port.context[:], "nic_vport_context", "system_image_guid", guid)
+	for _, sf := range m.sfs {
+		if sf.model != nil {
+			sf.model.setSwitchGUID(guid)
+		}
+	}
+	for _, vf := range m.vfs {
+		if vf != nil {
+			vf.setSwitchGUID(guid)
+		}
 	}
 }
 

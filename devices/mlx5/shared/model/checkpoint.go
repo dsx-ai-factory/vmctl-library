@@ -44,6 +44,12 @@ func (m *Model) checkpointReady(runtime *Model) error {
 	if err := m.pccResponder.CheckpointReady(); err != nil {
 		return checkpointFailure(err)
 	}
+	if err := m.validateCheckpointCrossingKeys(); err != nil {
+		return checkpointFailure(err)
+	}
+	if err := m.validateCheckpointIndirectKeys(); err != nil {
+		return checkpointFailure(err)
+	}
 	if err := m.validateCheckpointRDMA(); err != nil {
 		return checkpointFailure(err)
 	}
@@ -301,6 +307,8 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 	}
 	return func() {
 		m.resumeDPA()
+		m.releaseIntrospectionCopy()
+		m.hostCopyCursor = 0
 		applyCheckpointModel(m, restored)
 		m.checkpointDPA = restored.checkpointDPA
 		m.checkpointFrozenAt = time.Time{}
@@ -375,6 +383,12 @@ func (m *Model) rebindCheckpointChildren() {
 }
 
 func (m *Model) rebuildCheckpointIndexes() error {
+	if err := m.validateCheckpointCrossingKeys(); err != nil {
+		return checkpointFailure(err)
+	}
+	if err := m.validateCheckpointIndirectKeys(); err != nil {
+		return err
+	}
 	if err := m.validateCheckpointRDMA(); err != nil {
 		return err
 	}

@@ -11,11 +11,14 @@ import (
 )
 
 type CheckpointCopyQueue struct {
-	QPN      uint32   `json:"QPN"`
-	PD       uint32   `json:"PD"`
-	Ring     dma.Ring `json:"Ring"`
-	Consumer uint32   `json:"consumer"`
-	Copied   bool     `json:"copied"`
+	QPN           uint32   `json:"QPN"`
+	PD            uint32   `json:"PD"`
+	Ring          dma.Ring `json:"Ring"`
+	Consumer      uint32   `json:"consumer"`
+	Copied        bool     `json:"copied"`
+	PendingBlocks uint32   `json:"pendingBlocks"`
+	PendingOpcode byte     `json:"pendingOpcode"`
+	Unsignaled    bool     `json:"unsignaled"`
 }
 
 func EncodeCheckpointCopyQueue(g checkpointgraph.Encoder, v CopyQueue) (CheckpointCopyQueue, error) {
@@ -41,6 +44,18 @@ func EncodeCheckpointCopyQueue(g checkpointgraph.Encoder, v CopyQueue) (Checkpoi
 	if err != nil {
 		return r, err
 	}
+	r.PendingBlocks, err = func() (uint32, error) { return v.pendingBlocks, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.PendingOpcode, err = func() (byte, error) { return v.pendingOpcode, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.Unsignaled, err = func() (bool, error) { return v.unsignaled, nil }()
+	if err != nil {
+		return r, err
+	}
 	return r, nil
 }
 func DecodeCheckpointCopyQueue(g checkpointgraph.Decoder, v CheckpointCopyQueue) (CopyQueue, error) {
@@ -63,6 +78,18 @@ func DecodeCheckpointCopyQueue(g checkpointgraph.Decoder, v CheckpointCopyQueue)
 		return r, err
 	}
 	r.copied, err = func() (bool, error) { return v.Copied, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pendingBlocks, err = func() (uint32, error) { return v.PendingBlocks, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pendingOpcode, err = func() (byte, error) { return v.PendingOpcode, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.unsignaled, err = func() (bool, error) { return v.Unsignaled, nil }()
 	if err != nil {
 		return r, err
 	}

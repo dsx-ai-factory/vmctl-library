@@ -1,7 +1,9 @@
 {
   "CopyQueue": {
     "Copy": "Rebound to fresh owning model callbacks before restored execution",
-    "Complete": "Rebound to fresh owning model callbacks before restored execution"
+    "Complete": "Rebound to fresh owning model callbacks before restored execution",
+    "Update": "Rebound to fresh owning model callbacks before restored execution",
+    "RDMA": "Rebound to fresh owning model callbacks before restored execution"
   },
   "SendQueue": {
     "ReadKey": "Rebound to fresh owning model callbacks before restored execution",

@@ -71,6 +71,11 @@ func (e *Endpoint) Serialize() (json.RawMessage, error) {
 	return json.Marshal(s)
 }
 func (e *Endpoint) CheckpointReady() error {
+	if e.introspection != nil {
+		if err := e.introspection.CheckpointReady(); err != nil {
+			return err
+		}
+	}
 	for _, w := range e.multiport {
 		if w != nil {
 			if err := w.CheckpointReady(); err != nil {
@@ -190,6 +195,9 @@ func (e *Endpoint) ResumeCheckpoint() error {
 }
 
 func (e *Endpoint) beginCheckpointReconnect() {
+	if e.introspection != nil {
+		e.introspection.Bind(0)
+	}
 	e.checkpointPending = e.manager
 	e.checkpointPFWaiting = e.manager
 	e.checkpointVFWaiting = 0

@@ -46,6 +46,9 @@ type multiportPeer struct {
 }
 
 type Model struct {
+	introspectionCopy  *rdmaQP
+	hostCopyCursor     uint32
+	introspection      introspectionBackend
 	checkpointVFLink   func(uint16) PacketLink
 	checkpointFrozenAt time.Time
 	checkpointDPA      *dpa.FrozenProcesses
@@ -346,6 +349,8 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 }
 
 func (m *Model) Reset() {
+	m.releaseIntrospectionCopy()
+	m.hostCopyCursor = 0
 	m.resetMultiport()
 	m.preboot = prebootState{}
 	m.discardManagedWireQueue()

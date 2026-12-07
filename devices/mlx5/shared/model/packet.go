@@ -5,6 +5,8 @@ package model
 
 import (
 	"encoding/binary"
+	"errors"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/dpa"
 	"slices"
 
 	"github.com/NVIDIA/vmctl/pkg/device"
@@ -174,7 +176,12 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 			}
 		}
 		if err != nil {
-			return false, err
+			if sq.registrationOnly && errors.Is(err, dpa.ErrPermission) {
+				m.traceValidationError(err)
+				valid = false
+			} else {
+				return false, err
+			}
 		}
 		if valid {
 			if opcode == 0x0a || opcode == 0x0e {

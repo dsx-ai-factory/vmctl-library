@@ -4,7 +4,10 @@
     "PD",
     "Ring",
     "consumer",
-    "copied"
+    "copied",
+    "pendingBlocks",
+    "pendingOpcode",
+    "unsignaled"
   ],
   "SendQueue": [
     "QPN",
