@@ -93,7 +93,8 @@ func (p *inventoryIPMB) addFirmwareInfo(parameter func(string) (string, bool)) e
 	return nil
 }
 
-// BlueField's set_emu_param.sh exports network inventory as a 3200-byte ifconfig/ip-link report.
+// BlueField's set_emu_param.sh exports network inventory as an ifconfig/ip-link report in a
+// 3200-byte area. This device serves the same text in an area sized to it.
 func (p *inventoryIPMB) addNetworkInterface(parameter string, id byte, locatorName, interfaceName, address string) error {
 	mac, err := parseMAC(parameter, address)
 	if err != nil {
@@ -104,12 +105,15 @@ func (p *inventoryIPMB) addNetworkInterface(parameter string, id byte, locatorNa
 	if err != nil {
 		return err
 	}
-	area := make([]byte, 3200)
 	const report = "LAN Interface:\n%[2]s: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500\n        ether %[1]s  txqueuelen 1000  (Ethernet)\n%[2]s: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP\n    link/ether %[1]s brd ff:ff:ff:ff:ff:ff\n"
 	rendered := fmt.Sprintf(report, mac.String(), interfaceName)
 	if id == 13 || id == 14 {
 		rendered += "\tSpeed: 1000Mb/s\n"
 	}
+	// The stock BMC reads an area in 25-byte requests and does not retry one
+	// that fails, so the area ends with its text: one request block past it,
+	// which also terminates the text.
+	area := make([]byte, (len(rendered)/25+1)*25)
 	copy(area, rendered)
 	p.areas[id] = area
 	p.locators = append(p.locators, locator)
