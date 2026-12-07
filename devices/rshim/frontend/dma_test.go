@@ -81,12 +81,17 @@ func drainDMA(t *testing.T, b *model.Board, want ...uint64) {
 }
 
 func TestDMACapabilityDiscovery(t *testing.T) {
+	f, _, _ := newDMA(t)
+	disabled := New(model.New("disabled"))
+	if got := disabled.ReadDMACapability(4, 4); got != 0 {
+		t.Fatal(got)
+	}
 	want := []byte{0, 0, 0, 1, 'R', 'S', 'H', 'M', 0, 0, 0, 0, 0, 0, 0x70, 0,
 		0, 1, 0, 0, 0, 0, 0x10, 0, 1, 0, 0, 0, 0, 0, 0, 0}
 	for _, size := range []uint32{1, 2, 4} {
 		var got []byte
 		for offset := uint64(0); offset < 32; offset += uint64(size) {
-			value := ReadDMACapability(offset, size)
+			value := f.ReadDMACapability(offset, size)
 			for i := uint32(0); i < size; i++ {
 				got = append(got, byte(value>>(8*i)))
 			}
@@ -102,7 +107,7 @@ func TestDMACapabilityDiscovery(t *testing.T) {
 		offset uint64
 		size   uint32
 	}{{32, 4}, {31, 2}, {4, 8}, {^uint64(0), 1}, {0, 0}} {
-		if got := ReadDMACapability(access.offset, access.size); got != 0 {
+		if got := f.ReadDMACapability(access.offset, access.size); got != 0 {
 			t.Fatalf("invalid capability read returned %#x", got)
 		}
 	}

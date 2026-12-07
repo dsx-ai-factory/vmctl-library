@@ -19,15 +19,11 @@ type ArgumentRanges struct {
 }
 
 func (a *ArgumentRanges) Allocate(log byte) (uint32, bool) {
-	return a.AllocateWithin(log, ArgumentSlots)
-}
-
-func (a *ArgumentRanges) AllocateWithin(log byte, limit uint32) (uint32, bool) {
-	if log > 24 || limit == 0 || limit > 1<<24 || limit&(limit-1) != 0 || uint64(1)<<log > uint64(limit) {
+	if log > ArgumentCountLog {
 		return 0, false
 	}
 	count := uint32(1) << log
-	if a.used > limit || count > limit-a.used {
+	if count > ArgumentSlots-a.used {
 		return 0, false
 	}
 	base := count // Index zero is reserved; each allocation is count-aligned.
@@ -41,7 +37,7 @@ func (a *ArgumentRanges) AllocateWithin(log byte, limit uint32) (uint32, bool) {
 			base = (r.base + r.count + count - 1) &^ (count - 1)
 		}
 	}
-	if base+count > 2*limit+1 {
+	if base+count > 2*ArgumentSlots+1 {
 		return 0, false
 	}
 	a.ranges = slices.Insert(a.ranges, at, argumentRange{base, count})
@@ -77,11 +73,7 @@ func (a *ArgumentRanges) Reset() { *a = ArgumentRanges{} }
 // Restore reserves an exact saved allocation. It validates all geometry before
 // publishing and never renumbers an ARG referenced by a programmed action.
 func (a *ArgumentRanges) Restore(base, count uint32) error {
-	return a.RestoreWithin(base, count, ArgumentSlots)
-}
-
-func (a *ArgumentRanges) RestoreWithin(base, count, limit uint32) error {
-	if limit == 0 || limit > 1<<24 || limit&(limit-1) != 0 || count == 0 || count&(count-1) != 0 || count > limit || base == 0 || base%count != 0 || uint64(base)+uint64(count) > 2*uint64(limit)+1 || a.used > limit || count > limit-a.used {
+	if count == 0 || count&(count-1) != 0 || count > 1<<ArgumentCountLog || base == 0 || base%count != 0 || uint64(base)+uint64(count) > 2*uint64(ArgumentSlots)+1 || count > ArgumentSlots-a.used {
 		return fmt.Errorf("invalid saved HWS argument range base=%d count=%d", base, count)
 	}
 	at := sort.Search(len(a.ranges), func(i int) bool { return a.ranges[i].base >= base })

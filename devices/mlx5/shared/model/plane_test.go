@@ -67,12 +67,11 @@ func TestPlaneFDBOwnerIsolation(t *testing.T) {
 	}
 }
 
-// CX9 exposes one physical switch identity across its planes while each plane
-// retains its own VHCA owner and forwarding resources.
+// Independent planes expose distinct switch domains while preserving one
+// board identity and the same domain for each plane's host, manager and SFs.
 func TestPlaneSwitchDomainIdentity(t *testing.T) {
 	const board = uint64(0x020000095001)
 	var switches [4]uint64
-	var cx9 bool
 	for plane := uint8(0); plane < 4; plane++ {
 		m, _ := newTestModel(t)
 		if !m.connectX9 && plane > 1 {
@@ -95,10 +94,6 @@ func TestPlaneSwitchDomainIdentity(t *testing.T) {
 			t.Fatalf("local query: %x", local)
 		}
 		switches[plane] = get(local[16:], "nic_vport_context", "system_image_guid")
-		cx9 = m.connectX9
-		if cx9 && switches[plane] != board {
-			t.Fatal("CX9 plane is outside the physical switch group")
-		}
 		if get(local[16:], "nic_vport_context", "node_guid") != board {
 			t.Fatal("board identity changed")
 		}
@@ -137,7 +132,7 @@ func TestPlaneSwitchDomainIdentity(t *testing.T) {
 			continue
 		}
 		for j := 0; j < i; j++ {
-			if !cx9 && id == switches[j] {
+			if id == switches[j] {
 				t.Fatal("independent FDB planes advertise the same switch domain")
 			}
 		}

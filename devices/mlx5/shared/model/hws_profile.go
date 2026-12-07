@@ -40,14 +40,14 @@ func (m *Model) hwsFlowCaps(group uint16, out []byte) {
 		rx := section(out[16:], "flow_table_nic_cap", "flow_table_properties_nic_receive")
 		registers(rx)
 		set(rx, "flow_table_prop_layout", "max_modify_header_actions", 8)
-		set(rx, "flow_table_prop_layout", "log_max_modify_header_context", m.resourceLog("max_modify_headers", modifyHeaderLimit))
+		set(rx, "flow_table_prop_layout", "log_max_modify_header_context", 7)
 		set(rx, "flow_table_prop_layout", "log_max_ft_num", m.flowTableCountLog(0))
 		set(rx, "flow_table_prop_layout", "reparse", 1)
 		set(rx, "flow_table_prop_layout", "ignore_flow_level_rtc_valid", 1)
 		tx := out[272:336]
 		registers(tx)
 		set(tx, "flow_table_prop_layout", "max_modify_header_actions", 8)
-		set(tx, "flow_table_prop_layout", "log_max_modify_header_context", m.resourceLog("max_modify_headers", modifyHeaderLimit))
+		set(tx, "flow_table_prop_layout", "log_max_modify_header_context", 7)
 		for name, value := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": 128, "log_max_ft_num": m.flowTableCountLog(1), "log_max_flow": 12, "flow_counter": 1, "reparse": 1, "ignore_flow_level_rtc_valid": 1} {
 			set(tx, "flow_table_prop_layout", name, value)
 		}
@@ -58,16 +58,10 @@ func (m *Model) hwsFlowCaps(group uint16, out []byte) {
 			set(out[80:144], "flow_table_prop_layout", "log_max_ft_num", m.flowTableCountLog(4))
 			out[16+0x10f] |= 0xfc
 			set(out[80:144], "flow_table_prop_layout", "max_modify_header_actions", 8)
-			set(out[80:144], "flow_table_prop_layout", "log_max_modify_header_context", m.resourceLog("max_modify_headers", modifyHeaderLimit))
+			set(out[80:144], "flow_table_prop_layout", "log_max_modify_header_context", 7)
 			set(out[80:144], "flow_table_prop_layout", "reparse", 1)
 			set(out[80:144], "flow_table_prop_layout", "ignore_flow_level_rtc_valid", 1)
 		}
-	}
-	if group == 7 {
-		m.applyFlowResourceCaps(section(out[16:], "flow_table_nic_cap", "flow_table_properties_nic_receive"), 0)
-		m.applyFlowResourceCaps(out[272:336], 1)
-	} else if group == 8 && m.embedded && m.eswitchManager {
-		m.applyFlowResourceCaps(out[80:144], 4)
 	}
 }
 

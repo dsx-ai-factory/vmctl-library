@@ -18,7 +18,7 @@ const (
 	hwsSTECountLog = 20  // Multiport HBN needs more than 512K live matcher/action slots.
 	hwsSTELimit    = 1 << hwsSTECountLog
 	hwsSTCAllocLog = 10 // Fixed-size vendor action pools need more than 128 slots.
-	hwsSTCCountLog = 14 // Shared occupied slots across owners and table domains.
+	hwsSTCCountLog = 13 // Shared occupied slots across owners and table domains.
 	hwsSTCLimit    = 1 << hwsSTCCountLog
 )
 
@@ -73,9 +73,9 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 	if op == 0xa00 {
 		maxLog := byte(7)
 		if kind == hwsSTE {
-			maxLog = m.steeringAllocationLog(kind)
+			maxLog = hwsSTEAllocLog
 		} else if kind == hwsSTC {
-			maxLog = m.steeringAllocationLog(kind)
+			maxLog = hwsSTCAllocLog
 		}
 		if len(in) != 144 || kind != hwsDefiner && kind != hwsRTC && !m.hwsDirectionSupported(in[33]) || id != 0 || in[12] > maxLog || !allZero(in[13:16]) || (kind == hwsDefiner || kind == hwsRTC) && in[12] != 0 || kind != hwsRTC && !validHWSLeaf(kind, in[16:]) {
 			m.resourceFailure(out, 3)
@@ -103,7 +103,13 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 				used++
 			}
 		}
-		limit := m.steeringCapacity(kind)
+		limit := uint32(hwsLeafLimit)
+		if kind == hwsSTE {
+			limit = hwsSTELimit
+		}
+		if kind == hwsSTC {
+			limit = hwsSTCLimit
+		}
 		if used > limit || count > limit-used {
 			if m.ResourceTrace != nil {
 				m.ResourceTrace("mlx5 HWS capacity kind=%#x uid=%d used=%d requested=%d limit=%d", kind, uid, used, count, limit)

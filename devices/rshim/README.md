@@ -13,6 +13,10 @@ ignored build output; no EFI executable is checked in. Run that command before t
 The optional [bulk boot DMA extension](DMA.md) accelerates BFB uploads with a
 patched userspace RShim daemon and Linux VFIO. Stock daemons use the FIFO.
 
+The BFB boot adapter accepts uncompressed ARM64 EFI kernels and LZMA-compressed
+kernels, with a gzip-compressed initramfs. Both kernel formats receive the same
+EFI validation and 128 MiB size limit; the original BFB remains unchanged.
+
 The acceptance history below describes the original core repository workflows;
 some referenced example fixtures belong to that historical checkout.
 
@@ -267,7 +271,7 @@ Live network traffic is not guaranteed to survive a checkpoint.
 
 ## Current implementation
 
-- `model/`: bounded boot (512 words) and TMFIFO (256 words per direction)
+- `model/`: bounded boot (512 words for PCIe, configurable for USB) and TMFIFO (256 words per direction)
   queues; occupancy status; little-endian register accesses; scratchpads;
   log semaphore and scratch-buffer encoding; asynchronous reset requests with
   explicit completion; session invalidation on reset/disconnect. Boot FIFO and
@@ -1153,3 +1157,27 @@ results and outstanding acceptance gates.
 [package-bfb]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/build-provisioning.sh
 [raw-installer]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/src/firmware-installer/main.go
 [coverage]: https://github.com/NVIDIA-dev/vmctl/blob/daee228f4ecc515c52415b9766211eda7d81cac9/examples/dpf/test-configs/RESULTS.md
+
+### BMC USB boot channel (experimental)
+
+Set the device parameter `usb_only: "true"` to attach the host port to the
+BMC's USB bus. The BMC firmware enumerates USB ID `22dc:021c` and its RShim
+daemon exposes `/dev/rshim0/boot`. The chip port owns the DPU boot media and
+power control. USB supports control transfers and the bulk OUT boot path.
+
+Set `usb_boot_fifo_kib` in the device parameters to size the USB boot FIFO.
+It accepts integer KiB from 8 through 256 and defaults to 8 for stock BF3
+firmware. A daemon configured for larger writes needs at least its configured
+FIFO capacity on the device. Buffering in the application and the guest USB
+stack also affects transfer sizes. For a virtual daemon configured for 128 KiB:
+
+```yaml
+parameters:
+  usb_only: "true"
+  usb_boot_fifo_kib: "128"
+```
+
+On a PCI-capable board, omit `usb_only` or set it to `"false"` for PCIe.
+The device parameter `dma_write_enabled` defaults to `"true"`. Set it to
+`"false"` for PCIe FIFO writes. USB attachment uses the SDK from core #366
+and the BlueField board integration from core #359.

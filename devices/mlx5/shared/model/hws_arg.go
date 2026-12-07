@@ -28,7 +28,7 @@ func (m *Model) argLeaf(id uint32) *hwsLeaf {
 func (m *Model) argCommand(op, uid uint16, in, out []byte) error {
 	id := binary.BigEndian.Uint32(in[8:12])
 	if op == 0xa00 {
-		if len(in) != 36 || id != 0 || uint64(in[12]) > m.resourceLog("max_header_modify_arguments", hwsARGSlots) || !allZero(in[13:33]) {
+		if len(in) != 36 || id != 0 || in[12] > hwsARGLog || !allZero(in[13:33]) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -39,7 +39,7 @@ func (m *Model) argCommand(op, uid uint16, in, out []byte) error {
 			return nil
 		}
 		count := uint32(1) << in[12]
-		base, ok := m.hwsArguments.AllocateWithin(in[12], m.resourceLimit("max_header_modify_arguments", hwsARGSlots))
+		base, ok := m.hwsArguments.Allocate(in[12])
 		if !ok {
 			m.resourceFailure(out, 0xf)
 			return nil

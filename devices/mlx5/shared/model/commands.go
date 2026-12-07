@@ -31,6 +31,7 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	}
 	opcode := binary.BigEndian.Uint16(input[:2])
 	modifier := binary.BigEndian.Uint16(input[6:8])
+	queryOwner := binary.BigEndian.Uint16(input[2:4])
 	defer func() {
 		if err == nil && output[0] == 0 {
 			m.recordResourceMutation(opcode, modifier, input, output)
@@ -88,6 +89,12 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			m.resourceFailure(output, status)
 		}
 		return nil
+	}
+	if opcode == 0xb22 {
+		return m.queryVUID(input, output)
+	}
+	if opcode == 0xb0c {
+		return m.userNICIdentity(input, output)
 	}
 	if opcode >= 0x500 && opcode <= 0x504 || opcode == 0x50a {
 		if opcode == 0x500 && len(input) >= 256 && input[25] == 12 || opcode != 0x500 && m.objects[resourceKey{0x500, binary.BigEndian.Uint32(input[8:12])}] != nil {
@@ -428,12 +435,18 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			if modifier&1 == 0 {
 				caps = m.maximumCaps()
 			}
+			set(caps[:], "cmd_hca_cap", "umr_indirect_mkey_disabled", 1)
+			set(caps[:], "cmd_hca_cap", "log_max_klm_list_size", 0)
+			// Only the owned user-registration path implements KLM mkeys.
+			// Kernel UID 0, foreign functions and CX9 must not advertise them.
+			if !m.connectX9 && queryOwner != 0 && m.userContexts[queryOwner] && !m.toolsContexts[queryOwner] {
+				set(caps[:], "cmd_hca_cap", "umr_indirect_mkey_disabled", 0)
+				set(caps[:], "cmd_hca_cap", "log_max_klm_list_size", 9)
+			}
 			copy(output[16:], caps[:])
 		case 4:
-			output[16+17] = 0x06 // IPv4 and IPv6
-			output[16+19] = 5    // Version encodings 0 (v1) and 2 (v2): capability bits 1 and 4.
-			binary.BigEndian.PutUint16(output[16+22:], 4791)
-			binary.BigEndian.PutUint16(output[16+30:], 128)
+			caps := roceCapabilities()
+			copy(output[16:], caps[:])
 		case 1:
 			for name, value := range map[string]uint64{"csum_cap": 1, "vlan_cap": 1, "max_lso_cap": 11, "rss_ind_tbl_cap": 1} {
 				set(output[16:], "per_protocol_networking_offload_caps", name, value)
@@ -460,8 +473,8 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			}
 			// Querying allocation bounds does not enable HWS ASO policing.
 			// These limits are enforced by meterCommand for every owner.
-			output[16+37] = byte(m.resourceLog("max_meters", meterObjectLimit))
-			output[16+38] = byte(m.resourceLog("max_meters", meterObjectLimit))
+			output[16+37] = meterObjectMaxLog
+			output[16+38] = meterObjectMaxLog
 		case 0x25:
 			if m.multiportFDB == nil && !m.multiportDriver {
 				m.resourceFailure(output, 2)
@@ -585,7 +598,10 @@ func generalCaps() [256]byte {
 		"alloc_flow_counter_pd":  1, "flow_counter_access_aso": 1, "flow_access_aso_opc_mod": uint64(flowCounterASOOpmod),
 		"wqe_based_flow_table_update_cap": 1, "match_definer_format_supported": uint64(1) << 61,
 		"general_obj_types": uint64(1) << hwsARG, "log_max_num_header_modify_argument": hwsARGLog, "log_header_modify_argument_max_alloc": hwsARGLog,
-		"roce": 1, "rc": 1, "hca_cap_2": 1, "port_type": 1, "num_ports": 1, "log_max_eq": 8, "log_max_eq_sz": 15,
+		// Kernel registrations implement MTT UMR only. Owned BF4 queries
+		// opt in to bounded KLM support at the command boundary.
+		"umr_indirect_mkey_disabled": 1,
+		"roce":                       1, "rc": 1, "hca_cap_2": 1, "port_type": 1, "num_ports": 1, "log_max_eq": 8, "log_max_eq_sz": 15,
 		"log_max_pd": 6, "log_max_transport_domain": 6, "log_max_qp": 6,
 		"num_of_uars_per_page": 1,
 		"eth_net_offloads":     1, "nic_flow_table": 1, "log_max_cq": 6, "log_max_cq_sz": 15,
@@ -786,9 +802,9 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 		delete(m.resourceOwners, key)
 		return
 	}
-	limit := m.resourceLimit(objectLimitName(kind), 64)
+	limit := uint32(64)
 	if kind == 0x802 {
-		limit = min(m.resourceLimit("max_uar", BARSize>>12), uint32(BARSize>>(12+get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))))
+		limit = BARSize >> (12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
 	}
 	first := uint32(1)
 	if kind == 0x802 {
@@ -831,7 +847,7 @@ func (m *Model) managePages(modifier uint16, input, output []byte) {
 			m.resourceFailure(output, 0x50)
 			return
 		}
-		if len(m.givenPages)+entries > int(m.resourceLimit("max_given_pages", maxGivenPages)) {
+		if len(m.givenPages)+entries > maxGivenPages {
 			m.resourceFailure(output, 3)
 			return
 		}

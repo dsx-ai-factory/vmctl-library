@@ -4,12 +4,24 @@
 # Run with vm matching the active daemon. Owns and cleans up both fixture VMs.
 set -euo pipefail
 readonly fixture=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-readonly stack="$fixture/dma.yaml"
 readonly artifacts=${1:?usage: dma-test.sh artifacts official-bfb}
 readonly bfb=${2:?official BFB required}
 [[ ! -e $artifacts ]] || { echo "Artifact directory already exists: $artifacts" >&2; exit 2; }
 mkdir -p -- "$artifacts"
 readonly staging=$(mktemp -d)
+readonly stack="$staging/dma.yaml"
+write_stack() {
+    python3 - "$fixture" "$stack" "$1" <<'PYTHON'
+import json, sys
+from pathlib import Path
+fixture, dest, enabled = sys.argv[1:]
+src = Path(fixture, "dma.yaml").read_text()
+anchor = "    build: ..\n"
+assert src.count(anchor) == 1
+Path(dest).write_text(src.replace(anchor, "    build: " + json.dumps(str(Path(fixture).parent)) +
+                                  "\n    parameters: {dma_write_enabled: " + json.dumps(enabled) + "}\n"))
+PYTHON
+}
 started=false
 cleanup() {
     local status=$?
@@ -59,6 +71,7 @@ trap cleanup EXIT
 # The guest helper is a self-contained source build; compilation happens in
 # the disposable guest and never installs software on the development host.
 tar -C "$fixture/../guest" -czf "$staging/guest.tar.gz" .
+write_stack true
 started=true
 vm stack up -f "$stack"
 vm cp "$staging/guest.tar.gz" rshim-host:/tmp/rshim-guest.tar.gz
@@ -83,7 +96,6 @@ cat >/etc/systemd/system/rshim-dma-test.service <<'UNIT'
 [Unit]
 Description=RShim DMA acceptance daemon
 [Service]
-EnvironmentFile=/etc/rshim-dma-test.env
 ExecStart=/usr/bin/stdbuf -oL -eL /usr/local/sbin/rshim --force --foreground --backend pcie
 TimeoutStopSec=20
 UNIT
@@ -94,14 +106,12 @@ vm cp "$fixture/boot.py" rshim-host:/tmp/rshim-boot.py
 
 # Exercise the feature first so setup regressions fail before the slow baseline.
 for mode in dma fifo; do
-    setting=off
-    [[ $mode != dma ]] || setting=required
-    vm shell rshim-host -- sudo bash -s -- "$setting" <<'GUEST'
-set -euo pipefail
-systemctl stop rshim-dma-test
-printf 'RSHIM_VMCTL_DMA=%s\n' "$1" >/etc/rshim-dma-test.env
-systemctl start rshim-dma-test
-GUEST
+    if [[ $mode == fifo ]]; then
+        vm shell rshim-host -- sudo systemctl stop rshim-dma-test
+        write_stack false
+        vm stack up --force -f "$stack"
+    fi
+    vm shell rshim-host -- sudo systemctl start rshim-dma-test
     vm shell rshim-host -- sudo timeout 2400 python3 /tmp/rshim-boot.py /tmp/official.bfb \
         >"$artifacts/$mode-boot.log" 2>&1
     # Save just this invocation: repeated runs cannot accidentally supply the

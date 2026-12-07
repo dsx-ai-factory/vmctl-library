@@ -335,7 +335,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				return nil
 			}
 		}
-		for group := uint32(1); group <= m.resourceLimit("max_flow_groups", 64); group++ {
+		for group := uint32(1); group <= 64; group++ {
 			if ft.groups[group] == nil {
 				cloned := bytes.Clone(mask)
 				ft.groups[group] = &flowGroup{start, end, cloned, significantWords(cloned)}
@@ -382,7 +382,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 4)
 			return nil
 		}
-		if ft.entries[index] == nil && len(ft.entries) >= int(m.resourceLimit("max_flow_entries", 4096)) {
+		if ft.entries[index] == nil && len(ft.entries) >= 4096 {
 			m.resourceFailure(out, 0xf)
 			return nil
 		}

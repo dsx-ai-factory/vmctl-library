@@ -51,9 +51,9 @@ func (m *Model) queryExtendedCaps(group uint16, in, out []byte) {
 		return
 	}
 	for name, value := range map[string]uint64{
-		"log_max_num_ste": m.resourceLog("max_ste", hwsSTELimit), "log_max_num_stc": m.resourceLog("max_stc", hwsSTCLimit), "log_max_num_rtc": m.resourceLog("max_rtc", hwsLeafLimit),
-		"log_max_num_header_modify_pattern": m.resourceLog("max_header_modify_patterns", hwsLeafLimit), "stc_alloc_log_max": uint64(m.steeringAllocationLog(hwsSTC)),
-		"ste_alloc_log_max": uint64(m.steeringAllocationLog(hwsSTE)), "rtc_log_depth_max": 7,
+		"log_max_num_ste": hwsSTECountLog, "log_max_num_stc": hwsSTCCountLog, "log_max_num_rtc": 8,
+		"log_max_num_header_modify_pattern": 8, "stc_alloc_log_max": hwsSTCAllocLog,
+		"ste_alloc_log_max": hwsSTEAllocLog, "rtc_log_depth_max": 7,
 		"rtc_hash_split_table": 1, "rtc_reparse_mode": 2, "rtc_index_mode": 3, "ste_format": 0x10,
 	} {
 		set(out[16:], "wqe_based_flow_table_cap", name, value)
@@ -69,19 +69,25 @@ func (m *Model) queryExtendedCaps(group uint16, in, out []byte) {
 // of whether its guest frontend has booted or enabled the HCA.
 func (m *Model) hostMaximumCaps() [256]byte {
 	caps := generalCaps()
+	// Read-only ACCESS_REGISTER_USER NIC identity discovery.
+	set(caps[:], "cmd_hca_cap", "access_register_user", 1)
+	set(caps[:], "cmd_hca_cap", "nic_cap_reg", 1)
+	// DOCA treats a zero log_max_msg as unlimited. Report the actual bounded
+	// RC transfer size instead of letting its fallback assume a 1 GiB copy.
+	set(caps[:], "cmd_hca_cap", "log_max_msg", uint64(bits.Len32(maxRDMAWrite)-1))
 	set(caps[:], "cmd_hca_cap", "vhca_id", 1+2*uint64(m.plane))
 	if m.remoteVFNumber != 0 {
 		set(caps[:], "cmd_hca_cap", "vhca_id", uint64(16+64*uint16(m.plane)+m.remoteVFNumber))
 	}
 	set(caps[:], "cmd_hca_cap", "native_port_num", 1+uint64(m.plane))
-	if len(m.resourceLimits) != 0 {
-		m.applyResourceCaps(caps[:])
-	}
 	return caps
 }
 
 func (m *Model) maximumCaps() [256]byte {
 	caps := m.hostMaximumCaps()
+	if m.introspectionRole() {
+		set(caps[:], "cmd_hca_cap", "crossing_vhca_mkey", 1)
+	}
 	if (m.multiportFDB != nil || m.multiportDriver) && m.embedded && m.eswitchManager && m.sf == nil {
 		for name, value := range map[string]uint64{"num_lag_ports": uint64(m.multiportPortCount()), "lag_master": 1, "lag_native_fdb_selection": 1, "create_lag_when_not_master_up": 1, "port_selection_cap": 1} {
 			set(caps[:], "cmd_hca_cap", name, value)
@@ -92,7 +98,8 @@ func (m *Model) maximumCaps() [256]byte {
 		set(caps[:], "cmd_hca_cap", "event_cap", 1)
 		set(caps[:], "cmd_hca_cap", "log_max_qp_sz", 11)
 		// Public cmd_hca_cap local_dma(578), log_max_local_dma_size(579:5).
-		caps[72] |= 0x20 | 20 // bounded 1 MiB local copy work requests.
+		set(caps[:], "cmd_hca_cap", "local_dma", 1)
+		set(caps[:], "cmd_hca_cap", "log_max_local_dma_size", 20)
 		set(caps[:], "cmd_hca_cap", "log_max_mkey", uint64(bits.Len32(m.mkeyBudget().Total)-1))
 		objects := get(caps[:], "cmd_hca_cap", "general_obj_types")
 		for _, kind := range []uint16{dpa.ProcessObject, dpa.MemoryObject, dpa.ThreadObject, dpa.OutboxObject, dpa.WindowObject} {
@@ -147,7 +154,6 @@ func (m *Model) maximumCaps() [256]byte {
 		// The embedded PCC command channel uses the owned local RC backend.
 		set(caps[:], "cmd_hca_cap", "rc", 1)
 	}
-	m.applyResourceCaps(caps[:])
 	return caps
 }
 
@@ -158,9 +164,6 @@ const managerTIRLog = 8
 const managerFTLog = 9
 
 func (m *Model) objectLimit(kind uint16) uint32 {
-	if value := m.resourceLimits[objectLimitName(kind)]; value != 0 {
-		return value
-	}
 	if m.sf != nil && kind == 0x400 {
 		return 1 << bits.Len32(1+2*MSIXVectors*4-1)
 	}
@@ -204,6 +207,10 @@ const sharedSteeringUID uint16 = 0xffff
 
 func (m *Model) general2Caps() [256]byte {
 	var caps [256]byte
+	m.introspectionCaps(caps[:])
+	if m.hasVUID() {
+		set(caps[:], "cmd_hca_cap_2", "query_vuid", 1)
+	}
 	if m.pccReactionPoint && m.sf == nil {
 		caps[92] |= 0x80 | 6 // At most 64 QPs with internal SEND doorbells.
 		caps[128] |= 0x80    // Public hca_caps_2 cqc_create_armed bit1024.
@@ -214,6 +221,6 @@ func (m *Model) general2Caps() [256]byte {
 		caps[0x2e] |= 0x80
 	}
 	caps[20] = maxHeaderInsertSize // Bounded IPv4/IPv6 VXLAN, IPv4 Geneve/tagged headers or one Geneve TLV.
-	set(caps[:], "cmd_hca_cap_2", "flow_counter_bulk_log_max_alloc", m.resourceLog("max_flow_counters", flowCounterLimit))
+	set(caps[:], "cmd_hca_cap_2", "flow_counter_bulk_log_max_alloc", flowCounterMaxLog)
 	return caps
 }

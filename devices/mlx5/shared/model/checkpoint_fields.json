@@ -107,8 +107,7 @@
     "dpaThreads",
     "dpaWindows",
     "dpaProcessIDs",
-    "pccConfigs",
-    "resourceLimits"
+    "pccConfigs"
   ],
   "managedWireQueue": [
     "frames",
@@ -405,7 +404,8 @@
     "device",
     "owner",
     "memory",
-    "offset"
+    "offset",
+    "klm"
   ],
   "userMemory": [
     "owner",

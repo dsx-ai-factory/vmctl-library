@@ -3,8 +3,8 @@ module github.com/NVIDIA/vmctl/devices/rshim
 go 1.26.10
 
 require (
-	github.com/diskfs/go-diskfs v1.9.2
 	github.com/NVIDIA/vmctl v0.0.0
+	github.com/diskfs/go-diskfs v1.9.2
 	github.com/ulikunitz/xz v0.5.15
 )
 

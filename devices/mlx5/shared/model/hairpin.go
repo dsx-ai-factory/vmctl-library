@@ -108,7 +108,7 @@ func (m *Model) hairpinCommand(kind uint16, action int, layout string, uid uint1
 		data, packets := get(ctx[48:], "wq", "log_hairpin_data_sz"), get(ctx[48:], "wq", "log_hairpin_num_packets")
 		set(clean[48:], "wq", "log_hairpin_data_sz", 0)
 		set(clean[48:], "wq", "log_hairpin_num_packets", 0)
-		if !allZero(clean) || data < hairpinMinDataLog || data > m.resourceLog("max_hairpin_bytes", 1<<hairpinDataLog) || packets > m.resourceLog("max_hairpin_packets", 1<<hairpinPacketLog) {
+		if !allZero(clean) || data < hairpinMinDataLog || data > hairpinDataLog || packets > hairpinPacketLog {
 			m.resourceFailure(out, 3)
 			return true
 		}
@@ -123,7 +123,7 @@ func (m *Model) hairpinCommand(kind uint16, action int, layout string, uid uint1
 				used++
 			}
 		}
-		if used >= int(m.resourceLimit("max_hairpin_queues", 1<<hairpinQueueLog)) {
+		if used >= 1<<hairpinQueueLog {
 			m.resourceFailure(out, 0xf)
 			return true
 		}

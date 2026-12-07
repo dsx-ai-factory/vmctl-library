@@ -132,7 +132,6 @@ func (m *Model) sfCommand(op uint16, in, out []byte) error {
 			return err
 		}
 		child.parent, child.function, child.sf = m, function, sf
-		child.resourceLimits = m.resourceLimits
 		// Derive SF defaults from the full parent/function identity so nearby
 		// cards and CX9 plane bits do not create overlapping address ranges.
 		// Resets retain MACs programmed through MODIFY_NIC_VPORT_CONTEXT.

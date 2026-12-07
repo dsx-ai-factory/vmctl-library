@@ -132,7 +132,7 @@ func (m *Model) devxQueueCommand(op uint16, in, out []byte) error {
 	ringID, dbID := binary.BigEndian.Uint32(wq[44:48]), binary.BigEndian.Uint32(wq[40:44])
 	ringMem, dbMem := m.userMemory[ringID], m.userMemory[dbID]
 	LogSize := uint(get(wq, "wq", "log_wq_sz"))
-	if ringMem == nil || dbMem == nil || ringMem.owner != uid || dbMem.owner != uid || uint64(LogSize) > m.resourceLog("max_wq_size", 1<<15) {
+	if ringMem == nil || dbMem == nil || ringMem.owner != uid || dbMem.owner != uid || LogSize > 15 {
 		m.resourceFailure(out, 3)
 		return nil
 	}

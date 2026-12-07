@@ -58,7 +58,10 @@
     "Trace": "Bound to the new process or configured by the pinned attachment setup",
     "memory": "Bound to the new process or configured by the pinned attachment setup",
     "checkpointFrozenAt": "Runtime checkpoint clock origin; saved in CapturedAt and rebased on Resume",
-    "checkpointDPA": "Process-local freeze lease, released on resume or cleanup."
+    "checkpointDPA": "Process-local freeze lease, released on resume or cleanup.",
+    "introspection": "Fresh authenticated paired-host backend; pending work is rejected by NativePeers checkpoint readiness",
+    "introspectionCopy": "Process-local shared-channel lease; NativePeers rejects pending reads and reconnect discards unconsumed results",
+    "hostCopyCursor": "Expendable round-robin retry scheduling cursor"
   },
   "managedWireQueue": {},
   "vfVport": {

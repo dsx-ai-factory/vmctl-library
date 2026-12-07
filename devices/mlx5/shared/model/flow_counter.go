@@ -45,7 +45,7 @@ func (m *Model) flowCounterCommand(op uint16, in, out []byte) error {
 	if op == 0x939 {
 		pd := binary.BigEndian.Uint32(in[8:12])
 		log := in[14]
-		if pd > 0xffffff || !allZero(in[12:14]) || uint64(log) > m.resourceLog("max_flow_counters", flowCounterLimit) || in[15] > 1 || log != 0 && in[15] != 0 || pd != 0 && (!m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != uid) {
+		if pd > 0xffffff || !allZero(in[12:14]) || log > flowCounterMaxLog || in[15] > 1 || log != 0 && in[15] != 0 || pd != 0 && (!m.resources[resourceKey{0x800, pd}] || m.resourceOwners[resourceKey{0x800, pd}] != uid) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -68,12 +68,12 @@ func (m *Model) flowCounterCommand(op uint16, in, out []byte) error {
 				protected = append(protected, [2]uint32{id, id + n})
 			}
 		}
-		if occupied+int(span) > int(m.resourceLimit("max_flow_counters", flowCounterLimit)) {
+		if occupied+int(span) > flowCounterLimit {
 			m.resourceFailure(out, 0xf)
 			return nil
 		}
 		// Reserve ID zero, which represents no counter in flow entries.
-		for base := span; base+span <= (2 * m.resourceLimit("max_flow_counters", flowCounterLimit)); base += span {
+		for base := span; base+span <= flowCounterIDLimit; base += span {
 			free := true
 			for _, extent := range protected {
 				if base < extent[1] && extent[0] < base+span {
@@ -150,7 +150,7 @@ func (m *Model) flowCounterCommand(op uint16, in, out []byte) error {
 		}
 		count = 1
 	} else {
-		if id%4 != 0 || id >= (2*m.resourceLimit("max_flow_counters", flowCounterLimit)) || count > (2*m.resourceLimit("max_flow_counters", flowCounterLimit))-id {
+		if id%4 != 0 || id >= flowCounterIDLimit || count > flowCounterIDLimit-id {
 			m.resourceFailure(out, 3)
 			return nil
 		}

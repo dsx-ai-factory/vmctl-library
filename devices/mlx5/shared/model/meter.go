@@ -50,7 +50,7 @@ func (m *Model) meterCommand(op uint16, in, out []byte) error {
 		}
 		// Bounded, aligned ranges; aliases and cross-VHCA access are absent.
 		log := param >> 24
-		if id != 0 || uint64(log) > m.resourceLog("max_meters", meterObjectLimit) || param&0xffffff != 0 || !allZero(in[16:32]) || in[32] != 0 || !allZero(in[36:]) {
+		if id != 0 || log > meterObjectMaxLog || param&0xffffff != 0 || !allZero(in[16:32]) || in[32] != 0 || !allZero(in[36:]) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -64,7 +64,7 @@ func (m *Model) meterCommand(op uint16, in, out []byte) error {
 			return nil
 		}
 		count := uint32(1) << log
-		for base := uint32(0); base+count <= m.resourceLimit("max_meters", meterObjectLimit); base += count {
+		for base := uint32(0); base+count <= meterObjectLimit; base += count {
 			free := true
 			for n := uint32(0); n < count; n++ {
 				if m.meters[base+n] != nil {

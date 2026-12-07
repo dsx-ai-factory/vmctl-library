@@ -42,7 +42,7 @@ func (m *Model) qCounterCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		for id := uint32(1); id <= m.resourceLimit("max_q_counters", qCounterLimit); id++ {
+		for id := uint32(1); id <= qCounterLimit; id++ {
 			if !m.qCounters[id] {
 				m.qCounters[id] = true
 				out[11] = byte(id)

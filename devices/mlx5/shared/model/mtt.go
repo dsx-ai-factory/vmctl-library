@@ -12,6 +12,9 @@ func (m *Model) applyUMR(sq *nicObject, w []byte) (bool, error) {
 	if !sq.registrationOnly {
 		return false, nil
 	}
+	if sq.owner != 0 {
+		return m.applyIndirectUMR(sq, w)
+	}
 	ctx, pages, ok, err := (dma.Keys{Contexts: m.mkeys, Pages: m.mkeyPages}).Update(w,
 		func(pd uint32) bool { return m.resources[resourceKey{0x800, pd}] },
 		func(key uint32, address uint64, data []byte) (bool, error) {

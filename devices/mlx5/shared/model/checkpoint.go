@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"maps"
 	"time"
 
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointdata"
@@ -44,6 +43,12 @@ func (m *Model) checkpointReady(runtime *Model) error {
 		return checkpointFailure(err)
 	}
 	if err := m.pccResponder.CheckpointReady(); err != nil {
+		return checkpointFailure(err)
+	}
+	if err := m.validateCheckpointCrossingKeys(); err != nil {
+		return checkpointFailure(err)
+	}
+	if err := m.validateCheckpointIndirectKeys(); err != nil {
 		return checkpointFailure(err)
 	}
 	if err := m.validateCheckpointRDMA(); err != nil {
@@ -166,6 +171,9 @@ func (m *Model) captureCheckpoint(ctx context.Context, configurationOnly bool) (
 		}
 		defer m.Resume(context.WithoutCancel(ctx))
 	}
+	// Core pauses guest CPUs and gates this attachment before Freeze joins its worker.
+	// Peer epochs, roots and forwarding counters here belong to this endpoint;
+	// sibling messages update them through its gated event callback.
 	capturedAt := m.checkpointFrozenAt
 	if capturedAt.IsZero() {
 		return nil, checkpointFailure(fmt.Errorf("capture requires a frozen clock"))
@@ -265,9 +273,6 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 	if err != nil {
 		return nil, checkpointFailure(err)
 	}
-	if !maps.Equal(restored.resourceLimits, m.resourceLimits) {
-		return nil, checkpointFailure(fmt.Errorf("checkpoint resource limits differ: saved %v, configured %v", restored.resourceLimits, m.resourceLimits))
-	}
 	if restored.deviceGUID != m.deviceGUID || restored.nvSRIOV != m.nvSRIOV || restored.connectX9 != m.connectX9 || restored.vfCount != m.vfCount || restored.vfLimit != m.vfLimit || restored.hostVFMax != m.hostVFMax || restored.sfCount != m.sfCount || restored.sfLogSizeKiB != m.sfLogSizeKiB || restored.embedded != m.embedded || restored.plane != m.plane || restored.managedHost != m.managedHost || restored.eswitchManager != m.eswitchManager || restored.sfSupported != m.sfSupported || restored.function != m.function {
 		return nil, checkpointFailure(fmt.Errorf("checkpoint function profile differs from configured attachment"))
 	}
@@ -347,6 +352,8 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 	}
 	return func() {
 		m.resumeDPA()
+		m.releaseIntrospectionCopy()
+		m.hostCopyCursor = 0
 		applyCheckpointModel(m, restored)
 		m.checkpointDPA = restored.checkpointDPA
 		m.checkpointFrozenAt = time.Time{}
@@ -380,7 +387,7 @@ func validateCheckpointChildren(m *Model, seen map[*Model]bool) error {
 			return fmt.Errorf("invalid SF state at slot %d", i)
 		}
 		if child := sf.model; child != nil {
-			if seen[child] || child.function != SFBaseID+uint16(i) || sf.Value == sfInvalid || child.sfSupported || !maps.Equal(child.resourceLimits, m.resourceLimits) || child.connectX9 != m.connectX9 || child.plane != m.plane || child.deviceGUID != m.deviceGUID {
+			if seen[child] || child.function != SFBaseID+uint16(i) || sf.Value == sfInvalid || child.sfSupported || child.connectX9 != m.connectX9 || child.plane != m.plane || child.deviceGUID != m.deviceGUID {
 				return fmt.Errorf("invalid SF topology at slot %d", i)
 			}
 			seen[child] = true
@@ -421,6 +428,12 @@ func (m *Model) rebindCheckpointChildren() {
 }
 
 func (m *Model) rebuildCheckpointIndexes() error {
+	if err := m.validateCheckpointCrossingKeys(); err != nil {
+		return checkpointFailure(err)
+	}
+	if err := m.validateCheckpointIndirectKeys(); err != nil {
+		return err
+	}
 	if err := m.validateCheckpointRDMA(); err != nil {
 		return err
 	}
@@ -432,7 +445,7 @@ func (m *Model) rebuildCheckpointIndexes() error {
 			return fmt.Errorf("nil steering allocation")
 		}
 		if key.kind == hwsARG {
-			if err := m.hwsArguments.RestoreWithin(key.id, leaf.count, m.resourceLimit("max_header_modify_arguments", hwsARGSlots)); err != nil {
+			if err := m.hwsArguments.Restore(key.id, leaf.count); err != nil {
 				return err
 			}
 		}

@@ -6,16 +6,14 @@ package model
 import "encoding/binary"
 
 // A nil data slice represents one word in the legacy FIFO. Each DMA segment
-// owns its copied payload. There can be at most BootWords legacy markers and
-// DMAQueueChunks DMA segments, including a partially consumed segment. Keeping
-// separate legacy storage preserves the stock 512-word FIFO count contract.
+// owns its copied payload. The queue has one slot per FIFO word and DMA chunk.
 type bootSegment struct {
 	data     []byte
 	position int
 }
 
 type bootQueue struct {
-	segments              [BootWords + DMAQueueChunks]bootSegment
+	segments              []bootSegment
 	head, count, dmaCount int
 }
 
@@ -36,7 +34,10 @@ func (q *bootQueue) pop() {
 	q.count--
 }
 
-func (q *bootQueue) reset() { *q = bootQueue{} }
+func (q *bootQueue) reset() {
+	clear(q.segments)
+	q.head, q.count, q.dmaCount = 0, 0, 0
+}
 
 func (q *bootQueue) drainWords(legacy *wordFIFO, words []uint64) int {
 	n := 0

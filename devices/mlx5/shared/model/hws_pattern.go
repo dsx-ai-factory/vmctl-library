@@ -37,7 +37,7 @@ func (m *Model) patternCommand(op, uid uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
-		for id := uint32(1); id <= m.steeringCapacity(hwsPattern); id++ {
+		for id := uint32(1); id <= hwsLeafLimit; id++ {
 			key := resourceKey{hwsPattern, id}
 			if m.hwsLeaves[key] == nil {
 				m.hwsLeaves[key] = &hwsLeaf{owner: uid, count: 1, pattern: ops}

@@ -43,6 +43,10 @@ func setup(s *native.Setup) error {
 	if err := s.UseFilesystem(); err != nil {
 		return err
 	}
+	hostIntrospection, err := hostIntrospectionParameter(s)
+	if err != nil {
+		return err
+	}
 	psid, _ := s.Parameter("firmware_psid")
 	var firmwareReady atomic.Bool
 	firmwareReady.Store(psid == "")
@@ -100,9 +104,6 @@ func setup(s *native.Setup) error {
 	}
 	m, err := model.New(memory)
 	if err != nil {
-		return err
-	}
-	if err := m.ConfigureResourceLimits(s.Parameter); err != nil {
 		return err
 	}
 	counters, err := profiling.StatisticsFor(s)
@@ -207,6 +208,12 @@ func setup(s *native.Setup) error {
 		})
 	}
 	m.ConfigureESwitchManager(eswitch == "true")
+	if control != nil && hostIntrospection {
+		control.EnableIntrospection(m.ReadIntrospectionMemory)
+		if manager {
+			m.ConfigureIntrospection(control)
+		}
+	}
 	gateway := vsc.New(model.ChipID)
 	if !manager {
 		gateway.PrebootRead, gateway.PrebootWrite = m.ReadPreboot, m.WritePreboot

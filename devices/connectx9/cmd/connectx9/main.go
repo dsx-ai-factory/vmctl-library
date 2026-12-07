@@ -92,9 +92,6 @@ func setup(s *native.Setup) error {
 	if err != nil {
 		return err
 	}
-	if err := m.ConfigureResourceLimits(s.Parameter); err != nil {
-		return err
-	}
 	counters, err := profiling.StatisticsFor(s)
 	if err != nil {
 		return err

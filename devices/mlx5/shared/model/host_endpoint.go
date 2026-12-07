@@ -26,7 +26,7 @@ func (m *Model) hostEndpointQPCreate(in, out []byte) error {
 	if !ok || !dbOK || len(db.Pages) != 1 {
 		return fail(3)
 	}
-	if len(m.rdmaQPs) >= int(m.resourceLimit("max_qp", 64)) || m.nextRDMAQP >= 0xffffff {
+	if len(m.rdmaQPs) >= 64 || m.nextRDMAQP >= 0xffffff {
 		return fail(0xf)
 	}
 	if m.nextRDMAQP < 0x400000 {
