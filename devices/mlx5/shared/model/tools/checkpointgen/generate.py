@@ -92,7 +92,7 @@ type checkpointEncoder struct { nodes []checkpointNode; ids map[any]int; now tim
 type checkpointDecoder struct { nodes []checkpointNode; values map[int]any }
 ''']
 for n in sorted(used):
- out.append('type checkpoint'+n+' struct {\n'+'\n'.join(f['name'][0].upper()+f['name'][1:]+' '+dt(f['type'])+' `json:"'+f['name']+'"`' for f in fields(n))+'\n}\n')
+ out.append('type checkpoint'+n+' struct {\n'+'\n'.join(f['name'][0].upper()+f['name'][1:]+' '+dt(f['type'])+' `json:"'+f['name']+(',omitempty' if (n,f['name'])==('Model','resourceLimits') else '')+'"`' for f in fields(n))+'\n}\n')
  for decode in [False,True]:
   fn='decode' if decode else 'encode';src='checkpoint'+n if decode else ('*'+n if n in ('meterObject','Model') else n);dst=('*'+n if n in ('meterObject','Model') else n) if decode else 'checkpoint'+n;ctx='checkpointDecoder' if decode else 'checkpointEncoder'
   initial=f'r:=new({n})' if decode and n in ('meterObject','Model') else f'var r {dst}'

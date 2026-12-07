@@ -162,7 +162,7 @@ func (m *Model) eqCommand(op uint16, in, out []byte) error {
 	}
 	ctx := in[16:80]
 	eq := &eventQueue{LogSize: uint(get(ctx, "eqc", "log_eq_size")), PageShift: uint(12 + get(ctx, "eqc", "log_page_size")), uar: get32(ctx, "eqc", "uar_page"), vector: uint(get(ctx, "eqc", "intr"))}
-	if eq.LogSize < 1 || eq.LogSize > 15 || eq.PageShift > 30 || eq.vector >= MSIXVectors || !m.resources[resourceKey{0x802, eq.uar}] || get(ctx, "eqc", "page_offset") != 0 || get(ctx, "eqc", "consumer_counter") != 0 || get(ctx, "eqc", "producer_counter") != 0 {
+	if eq.LogSize < 1 || uint64(eq.LogSize) > m.resourceLog("max_eq_size", 1<<15) || eq.PageShift > 30 || eq.vector >= MSIXVectors || !m.resources[resourceKey{0x802, eq.uar}] || get(ctx, "eqc", "page_offset") != 0 || get(ctx, "eqc", "consumer_counter") != 0 || get(ctx, "eqc", "producer_counter") != 0 {
 		m.resourceFailure(out, 3)
 		return nil
 	}
@@ -184,7 +184,7 @@ func (m *Model) eqCommand(op uint16, in, out []byte) error {
 		eq.mask[i] = binary.BigEndian.Uint64(in[88+i*8:])
 	}
 	copy(eq.context[:], ctx)
-	for index := 1; index <= MSIXVectors; index++ {
+	for index := 1; index <= int(m.resourceLimit("max_eq", MSIXVectors)); index++ {
 		id := byte(index)
 		if m.eqs[id] == nil {
 			m.eqs[id] = eq
@@ -236,7 +236,7 @@ func (m *Model) notifyEQ(eq *eventQueue) {
 }
 
 func (m *Model) postEventSubtype(kind, subtype byte, data [32]byte) error {
-	for index := 1; index <= MSIXVectors; index++ {
+	for index := 1; index <= int(m.resourceLimit("max_eq", MSIXVectors)); index++ {
 		id := byte(index)
 		eq := m.eqs[id]
 		if eq == nil || eq.mask[int(kind)/64]&(uint64(1)<<(kind%64)) == 0 {

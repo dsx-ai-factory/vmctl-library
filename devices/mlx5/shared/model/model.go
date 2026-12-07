@@ -49,6 +49,7 @@ type Model struct {
 	introspectionCopy  *rdmaQP
 	hostCopyCursor     uint32
 	introspection      introspectionBackend
+	resourceLimits     map[string]uint32
 	checkpointVFLink   func(uint16) PacketLink
 	checkpointFrozenAt time.Time
 	checkpointDPA      *dpa.FrozenProcesses

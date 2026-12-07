@@ -27,6 +27,12 @@ The local `model` package selects this device’s profile of `devices/mlx5/share
 Run `scripts/test-weave-devices.sh` with compatible Core sources to exercise
 both profiles, shared peer transport and staged native builds.
 
+### Resource capacities
+
+The [shared resource parameters](../mlx5/shared/RESOURCE_LIMITS.md) configure
+steering pools, counters, queues, memory registrations, and table capacities.
+STC capacity defaults to 8,192 slots.
+
 ### Hardware planes
 
 Set `planes: "4"` with `management: ecpf` for four independently owned

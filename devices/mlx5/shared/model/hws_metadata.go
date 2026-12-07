@@ -109,12 +109,12 @@ func (m *Model) modifyHeaderCommand(op uint16, in, out []byte) error {
 				count++
 			}
 		}
-		if count >= ingressMetadataLimit {
+		if count >= int(m.resourceLimit("max_ingress_metadata", ingressMetadataLimit)) {
 			m.resourceFailure(out, 0xf)
 			return nil
 		}
 	}
-	for id := uint32(1); id <= modifyHeaderLimit; id++ {
+	for id := uint32(1); id <= m.resourceLimit("max_modify_headers", modifyHeaderLimit); id++ {
 		if m.modifyHeaders[id] == nil {
 			m.modifyHeaders[id] = &modifyHeader{owner: uid, kind: in[12], actions: actions}
 			binary.BigEndian.PutUint32(out[8:12], id)
