@@ -160,8 +160,10 @@ before it starts the simulator, so no reset can be accepted before it. A BMC
 with no saved state yet starts from 0. A BMC whose saved count is already above
 0 when the setting is first turned on starts from that count: those resets came
 before the service and are not replayed. After that the recorded count is the
-last reset handled, so a reset that was saved while the service was not running
-is handled when it next starts.
+last reset whose restart went through every interface. A reset that was saved
+while the service was not running, or whose restart was interrupted by a stop,
+is handled when the service next starts; an interface that had already been
+restarted may then be restarted a second time.
 
 Each reset appends one line per interface to
 `/var/lib/vm-bmc-reset-network/events.log`: the count, when it was seen, the

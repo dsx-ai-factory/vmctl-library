@@ -143,8 +143,8 @@ restart() {
 # The count to start from, recorded once. Resets counted before this service
 # was first enabled are not replayed. A BMC with no saved state yet has never
 # been reset, so its count starts at 0. On later starts the recorded count is
-# the last reset handled, so one that was saved while this service was not
-# running is handled then.
+# the last reset whose restart completed, so one that was saved while this
+# service was not running, or whose restart was interrupted, is handled then.
 baseline() {
   [ ! -s "$record/generation" ] || return 0
   current=$(generation)
@@ -168,10 +168,12 @@ while :; do
     known=$(cat "$record/generation")
     case "$known" in *[!0-9]*|'') known=$current ;; esac
     if [ "$current" -ne "$known" ]; then
-      # Recorded before the restart: an interrupted one is finished by restore,
-      # not repeated. A lower count means the BMC's state was replaced.
-      printf '%s\n' "$current" >"$record/generation"
+      # A lower count means the BMC's state was replaced; follow it. A reset is
+      # recorded only after its restart has gone through every interface, so one
+      # that was interrupted is run again: a second restart of an interface is
+      # harmless, a missed one is not.
       [ "$current" -lt "$known" ] || restart "$current"
+      printf '%s\n' "$current" >"$record/generation"
     fi
   fi
   read_count=$((read_count + 1))

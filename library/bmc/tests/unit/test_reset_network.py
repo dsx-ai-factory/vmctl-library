@@ -314,23 +314,61 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse((self.root / 'state/vm-bmc-reset-network').exists())
 
-    def test_a_stop_during_the_outage_brings_the_interface_back_up(self):
+    def test_a_stop_during_the_outage_brings_the_interface_back_up_and_the_reset_runs_again(self):
         self.save(0)
         self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.lease('eth2', '203.0.113.9/24 dynamic')
         self.run_once()
         (self.root / 'fake/stop-during-5').touch()
         self.save(1)
         result = self.run_once('0')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls()[-2:], ['ip link set dev eth0 up', 'networkctl reconfigure eth0'])
+        self.assertNotIn('ip link set dev eth2 down', self.calls())
         self.assertRegex(self.events()[-1], r'^seen=\S+ interface=eth0 action=restore$')
         self.assertEqual(self.pending(), [])
-        # The reset was recorded before the restart began, so it is not repeated.
+        # The reset is recorded only once every interface has been through its restart.
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
+        (self.root / 'fake/stop-during-5').unlink()
+        self.lease('eth0', '192.0.2.11/24 dynamic')  # the lease the restored interface got meanwhile
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertIn('ip link set dev eth2 down', self.calls())
+        self.assertEqual(self.calls().count('ip link set dev eth0 down'), 2)
         self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '1\n')
         calls = len(self.calls())
-        (self.root / 'fake/stop-during-5').unlink()
         self.run_once()
         self.assertEqual(len(self.calls()), calls)
+
+    def test_a_stop_during_the_grace_period_leaves_the_reset_to_the_next_start(self):
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.run_once()
+        (self.root / 'fake/stop-during-3').touch()
+        self.save(1)
+        result = self.run_once('0')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), ['sleep 3'])
+        self.assertEqual(self.events(), [])
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
+        (self.root / 'fake/stop-during-3').unlink()
+        self.assertEqual(self.run_once('baseline').returncode, 0)  # the pre-start step keeps the recorded count
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertIn('networkctl reconfigure eth0', self.calls())
+        self.assertRegex(self.events()[0], r'^generation=1 \S+ interface=eth0 action=dhcp-restart ')
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '1\n')
+
+    def test_an_interface_that_keeps_failing_does_not_repeat_the_reset(self):
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.run_once()
+        (self.root / 'fake/fail-link-eth0-up').touch()
+        self.save(1)
+        result = self.run_once('4')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '1\n')
+        self.assertEqual(self.calls().count('ip link set dev eth0 down'), 1)
+        self.assertEqual(self.pending(), ['eth0'])
 
     def test_an_interface_left_down_by_a_killed_run_is_brought_up_at_start(self):
         self.save(1)
