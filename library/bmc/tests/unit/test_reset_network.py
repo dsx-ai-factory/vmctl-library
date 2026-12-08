@@ -190,7 +190,7 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertNotIn('ip link set dev eth0 up', self.calls())
         self.assertIn('networkctl reconfigure eth2', self.calls())
         self.assertIn(' interface=eth0 action=failed reason=link-down before=192.0.2.10/24', self.events()[0])
-        self.assertFalse((self.root / 'state/vm-bmc-reset-network/pending').exists())
+        self.assertEqual(self.pending(), [])
 
     def test_a_static_address_beside_a_lease_survives_the_restart(self):
         self.save(0)
@@ -224,22 +224,95 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertIn('ip link set dev eth0 down', self.calls())
         self.assertIn(' action=dhcp-restart ', self.events()[0])
 
-    def test_a_failed_restart_is_recorded_as_failed(self):
-        for marker, reason in (('fail-link-eth0-up', 'link-up'), ('fail-networkctl', 'dhcp-client')):
+    def pending(self):
+        path = self.root / 'state/vm-bmc-reset-network/pending'
+        return path.read_text().split() if path.exists() else []
+
+    def test_a_failed_restart_is_recorded_as_failed_and_stays_pending(self):
+        for reset, (marker, reason) in enumerate((('fail-link-eth0-up', 'link-up'),
+                                                  ('fail-networkctl', 'dhcp-client')), start=1):
             with self.subTest(reason=reason):
                 (self.root / 'fake' / marker).touch()
-                self.save(0)
+                self.save(reset - 1)
                 self.lease('eth0', '192.0.2.10/24 dynamic')
                 self.run_once()
                 count = len(self.events())
-                self.save(len(self.events()) + 1)
+                self.save(reset)
                 result = self.run_once()
                 self.assertEqual(result.returncode, 0, result.stderr)
                 event = self.events()[count]
                 self.assertRegex(event, r' interface=eth0 action=failed reason=%s before=192\.0\.2\.10/24 '
                                         r'down=\S+$' % reason)
                 self.assertNotIn(' up=', event)
+                self.assertEqual(self.pending(), ['eth0'])
+                # Once the step works again, the next read finishes the restart.
                 (self.root / 'fake' / marker).unlink()
+                self.assertEqual(self.run_once().returncode, 0)
+                self.assertEqual(self.pending(), [])
+                self.assertRegex(self.events()[-1], r'^seen=\S+ interface=eth0 action=restore$')
+
+    def test_a_recovery_that_fails_keeps_the_interface_pending_and_retries(self):
+        self.save(1)
+        self.run_once()
+        (self.root / 'state/vm-bmc-reset-network/pending').write_text('eth0\neth2\n')
+        (self.root / 'fake/fail-link-eth0-up').touch()
+        result = self.run_once('3')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # eth2 recovered on the first read; eth0 was tried on each read and recorded once.
+        self.assertEqual(self.pending(), ['eth0'])
+        self.assertEqual(self.calls().count('networkctl reconfigure eth0'), 3)
+        self.assertEqual(self.calls().count('networkctl reconfigure eth2'), 1)
+        events = self.events()
+        self.assertEqual(len(events), 2)
+        self.assertRegex(events[0], r'^seen=\S+ interface=eth0 action=failed-restore reason=link-up$')
+        self.assertRegex(events[1], r'^seen=\S+ interface=eth2 action=restore$')
+        (self.root / 'fake/fail-link-eth0-up').unlink()
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertEqual(self.pending(), [])
+        self.assertRegex(self.events()[-1], r'^seen=\S+ interface=eth0 action=restore$')
+
+    def test_the_baseline_is_recorded_before_the_simulator_starts(self):
+        unit = (ROOT / 'vm-bmc-mock.service').read_text()
+        pre = unit.index('ExecStartPre=-/usr/local/libexec/vm-bmc-reset-network baseline\n')
+        self.assertLess(pre, unit.index('ExecStart=/usr/local/libexec/vm-run-bmc-mock\n'))
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.save(missing=True)
+        result = self.run_once('baseline')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
+        self.assertEqual(self.calls(), [])
+        # The simulator starts, saves its state and accepts a reset before this service's first read.
+        self.save(1)
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertIn('networkctl reconfigure eth0', self.calls())
+        self.assertIn('generation=1 ', self.events()[0])
+
+    def test_a_count_from_before_the_service_was_enabled_is_the_baseline(self):
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.save(3)
+        self.assertEqual(self.run_once('baseline').returncode, 0)
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '3\n')
+
+    def test_a_reset_saved_while_the_service_was_not_running_is_handled_at_the_next_start(self):
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.save(1)
+        self.run_once('baseline')
+        self.run_once()
+        self.save(2)  # saved, then the guest stopped before this service read it
+        self.assertEqual(self.run_once('baseline').returncode, 0)
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '1\n')
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertIn('ip link set dev eth0 down', self.calls())
+        self.assertIn('generation=2 ', self.events()[0])
+
+    def test_the_baseline_step_does_nothing_when_the_setting_is_off(self):
+        self.environment('')
+        self.save(2)
+        result = self.run_once('baseline')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / 'state/vm-bmc-reset-network').exists())
 
     def test_a_stop_during_the_outage_brings_the_interface_back_up(self):
         self.save(0)
@@ -251,7 +324,7 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls()[-2:], ['ip link set dev eth0 up', 'networkctl reconfigure eth0'])
         self.assertRegex(self.events()[-1], r'^seen=\S+ interface=eth0 action=restore$')
-        self.assertFalse((self.root / 'state/vm-bmc-reset-network/pending').exists())
+        self.assertEqual(self.pending(), [])
         # The reset was recorded before the restart began, so it is not repeated.
         self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '1\n')
         calls = len(self.calls())
@@ -267,7 +340,7 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls(), ['ip link set dev eth0 up', 'networkctl reconfigure eth0'])
         self.assertRegex(self.events()[0], r'^seen=\S+ interface=eth0 action=restore$')
-        self.assertFalse((self.root / 'state/vm-bmc-reset-network/pending').exists())
+        self.assertEqual(self.pending(), [])
 
     def test_account_data_is_never_printed_or_recorded(self):
         self.save(0)
