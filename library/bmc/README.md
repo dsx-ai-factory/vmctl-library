@@ -146,18 +146,26 @@ count rises:
 - every interface that holds a DHCPv4 lease stays up for
   `BMC_FACTORY_RESET_NETWORK_GRACE` seconds (default 3), so the reset's own
   HTTP exchange can finish;
-- it is taken down, loses its addresses and stays down for
+- it is taken down, loses its leased addresses and stays down for
   `BMC_FACTORY_RESET_NETWORK_OUTAGE` seconds (default 5);
-- it comes back up with a new `systemd-networkd` DHCP client. With no address
-  and no lease left, its next DHCP message is a new request, not a renewal.
+- it comes back up with a new `systemd-networkd` DHCP client. With no leased
+  address and no lease left, its next DHCP message is a new request, not a
+  renewal.
 
-Interfaces with static addresses are not touched, and a BMC with no lease is
-left as it is. The count found when the service first runs is only recorded,
-so earlier resets are not replayed. Each reset appends one line per interface
-to `/var/lib/vm-bmc-reset-network/events.log`: the count, when it was seen,
-the address held before, when the interface went down and came up, and its
-addresses right after the restart. The default is `false`, which leaves a
-factory reset exactly as before.
+Static addresses are not touched, on an interface of their own or beside a
+lease, and a BMC with no lease is left as it is. The count found when the
+service first runs is only recorded, so earlier resets are not replayed; a BMC
+with no saved state yet starts from 0, so its first reset is not missed. Each
+reset appends one line per interface to
+`/var/lib/vm-bmc-reset-network/events.log`: the count, when it was seen, the
+lease held before, when the interface went down and came up, and its leased
+addresses right after the restart. An interface that could not be taken down,
+brought up or given a new DHCP client is recorded as `action=failed` with the
+step that failed. While an interface is down it is named in
+`/var/lib/vm-bmc-reset-network/pending`; stopping the service then, or starting
+it after it was killed, brings the interface up again and records
+`action=restore`. The default is `false`, which leaves a factory reset exactly
+as before.
 
 ## Verification
 

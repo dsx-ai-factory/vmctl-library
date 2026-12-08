@@ -21,18 +21,25 @@ case "$*" in
         echo "2: $name    inet ${address% dynamic} brd 192.0.2.255 scope global dynamic $name"
       done
     done ;;
-  "-4 -o address show dev "*" scope global")
+  "-4 -o address show dev "*" scope global dynamic")
     [ -e "$FAKE/address.$6" ] || exit 0
-    while read -r address; do echo "2: $6    inet ${address% dynamic} scope global $6"; done <"$FAKE/address.$6" ;;
+    grep dynamic "$FAKE/address.$6" | while read -r address; do
+      echo "2: $6    inet ${address% dynamic} scope global dynamic $6"
+    done ;;
   "link set dev "*)
     [ ! -e "$FAKE/fail-link-$4-$5" ] || exit 1
     echo "ip $*" >>"$CALL_LOG" ;;
-  "-4 address flush dev "*" scope global")
-    echo "ip $*" >>"$CALL_LOG"; : >"$FAKE/address.$5" ;;
+  "-4 address flush dev "*" scope global dynamic")
+    echo "ip $*" >>"$CALL_LOG"
+    grep -v dynamic "$FAKE/address.$5" >"$FAKE/address.$5.kept" || true
+    mv "$FAKE/address.$5.kept" "$FAKE/address.$5" ;;
   *) echo "unexpected ip $*" >>"$CALL_LOG"; exit 1 ;;
 esac
 '''
 OTHER = '#!/bin/sh\necho "{name} $*" >>"$CALL_LOG"\n'
+NETWORKCTL = '#!/bin/sh\necho "networkctl $*" >>"$CALL_LOG"\n[ ! -e "$FAKE/fail-networkctl" ]\n'
+# The outage sleep can stop the service, as a unit stop would.
+SLEEP = '#!/bin/sh\necho "sleep $*" >>"$CALL_LOG"\n[ ! -e "$FAKE/stop-during-$1" ] || kill -TERM "$PPID"\n'
 
 
 class ResetNetworkTests(unittest.TestCase):
@@ -45,8 +52,7 @@ class ResetNetworkTests(unittest.TestCase):
         (self.root / 'bin').mkdir()
         (self.root / 'etc/vm/bmc-defaults').write_text((ROOT / 'defaults.env').read_text())
         self.environment('BMC_FACTORY_RESET_NETWORK=true\n')
-        for name, text in [('ip', IP), ('networkctl', OTHER.format(name='networkctl')),
-                           ('sleep', OTHER.format(name='sleep'))]:
+        for name, text in [('ip', IP), ('networkctl', NETWORKCTL), ('sleep', SLEEP)]:
             path = self.root / 'bin' / name
             path.write_text(text)
             path.chmod(0o755)
@@ -118,9 +124,9 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls(), [
             'sleep 3',
-            'ip link set dev eth0 down', 'ip -4 address flush dev eth0 scope global', 'sleep 5',
+            'ip link set dev eth0 down', 'ip -4 address flush dev eth0 scope global dynamic', 'sleep 5',
             'ip link set dev eth0 up', 'networkctl reconfigure eth0',
-            'ip link set dev eth2 down', 'ip -4 address flush dev eth2 scope global', 'sleep 5',
+            'ip link set dev eth2 down', 'ip -4 address flush dev eth2 scope global dynamic', 'sleep 5',
             'ip link set dev eth2 up', 'networkctl reconfigure eth2',
             'sleep 2'])
         events = self.events()
@@ -153,12 +159,12 @@ class ResetNetworkTests(unittest.TestCase):
 
     def test_only_a_rising_saved_count_is_a_reset(self):
         self.lease('eth0', '192.0.2.10/24 dynamic')
-        self.save(missing=True)
-        self.assertEqual(self.run_once().returncode, 0)
-        self.assertFalse((self.root / 'state/vm-bmc-reset-network/generation').exists())
         self.save()  # a state saved before bmc-mock counted resets
-        self.run_once()
+        self.assertEqual(self.run_once().returncode, 0)
         self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
+        self.save(missing=True)  # an unreadable state is not a reset
+        self.run_once()
+        self.assertEqual(self.calls(), [])
         self.save(5)
         self.run_once()
         self.assertEqual(len(self.events()), 1)
@@ -183,7 +189,85 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn('ip link set dev eth0 up', self.calls())
         self.assertIn('networkctl reconfigure eth2', self.calls())
-        self.assertIn(' interface=eth0 action=failed before=192.0.2.10/24', self.events()[0])
+        self.assertIn(' interface=eth0 action=failed reason=link-down before=192.0.2.10/24', self.events()[0])
+        self.assertFalse((self.root / 'state/vm-bmc-reset-network/pending').exists())
+
+    def test_a_static_address_beside_a_lease_survives_the_restart(self):
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic', '198.51.100.7/24')
+        self.run_once()
+        self.save(1)
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertEqual((self.root / 'fake/address.eth0').read_text(), '198.51.100.7/24\n')
+        self.assertRegex(self.events()[0], r' action=dhcp-restart before=192\.0\.2\.10/24 down=\S+ up=\S+ '
+                                           r'after-restart=none$')
+
+    def test_a_reset_before_the_first_saved_state_is_not_missed(self):
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.save(missing=True)
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
+        self.save(0)  # the simulator's first save, with no reset yet
+        self.run_once()
+        self.assertEqual(self.calls(), [])
+        self.save(1)
+        self.run_once()
+        self.assertIn('networkctl reconfigure eth0', self.calls())
+        self.assertEqual(len(self.events()), 1)
+
+    def test_a_reset_between_start_and_the_first_saved_state_restarts_dhcp(self):
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.save(missing=True)
+        self.run_once()
+        self.save(1)  # the first state this service sees already counts a reset
+        self.run_once()
+        self.assertIn('ip link set dev eth0 down', self.calls())
+        self.assertIn(' action=dhcp-restart ', self.events()[0])
+
+    def test_a_failed_restart_is_recorded_as_failed(self):
+        for marker, reason in (('fail-link-eth0-up', 'link-up'), ('fail-networkctl', 'dhcp-client')):
+            with self.subTest(reason=reason):
+                (self.root / 'fake' / marker).touch()
+                self.save(0)
+                self.lease('eth0', '192.0.2.10/24 dynamic')
+                self.run_once()
+                count = len(self.events())
+                self.save(len(self.events()) + 1)
+                result = self.run_once()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                event = self.events()[count]
+                self.assertRegex(event, r' interface=eth0 action=failed reason=%s before=192\.0\.2\.10/24 '
+                                        r'down=\S+$' % reason)
+                self.assertNotIn(' up=', event)
+                (self.root / 'fake' / marker).unlink()
+
+    def test_a_stop_during_the_outage_brings_the_interface_back_up(self):
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.run_once()
+        (self.root / 'fake/stop-during-5').touch()
+        self.save(1)
+        result = self.run_once('0')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls()[-2:], ['ip link set dev eth0 up', 'networkctl reconfigure eth0'])
+        self.assertRegex(self.events()[-1], r'^seen=\S+ interface=eth0 action=restore$')
+        self.assertFalse((self.root / 'state/vm-bmc-reset-network/pending').exists())
+        # The reset was recorded before the restart began, so it is not repeated.
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '1\n')
+        calls = len(self.calls())
+        (self.root / 'fake/stop-during-5').unlink()
+        self.run_once()
+        self.assertEqual(len(self.calls()), calls)
+
+    def test_an_interface_left_down_by_a_killed_run_is_brought_up_at_start(self):
+        self.save(1)
+        self.run_once()
+        (self.root / 'state/vm-bmc-reset-network/pending').write_text('eth0\n')
+        result = self.run_once()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), ['ip link set dev eth0 up', 'networkctl reconfigure eth0'])
+        self.assertRegex(self.events()[0], r'^seen=\S+ interface=eth0 action=restore$')
+        self.assertFalse((self.root / 'state/vm-bmc-reset-network/pending').exists())
 
     def test_account_data_is_never_printed_or_recorded(self):
         self.save(0)
