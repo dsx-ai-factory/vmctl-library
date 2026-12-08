@@ -128,6 +128,56 @@ When the adapter's dependencies change, regenerate
 [`adapter/Cargo.lock.patch`](adapter/Cargo.lock.patch) as the diff between the
 pinned archive's `Cargo.lock` and the workspace's.
 
+## Factory reset and the BMC's network
+
+A factory reset (`Manager.ResetToDefaults`) restores the BMC's accounts and
+settings. bmc-mock's libvirt backend changes nothing else: the guest keeps its
+addresses and DHCP leases, and sends no DHCP until a lease's ordinary renewal.
+A real BMC restarts, so a client that withholds DHCP from a BMC it has just
+reset and waits for the BMC to ask again would wait for that renewal.
+
+Set `BMC_FACTORY_RESET_NETWORK=true` in the deployment's guest environment to
+model the restart. `vm-bmc-reset-network.service`
+([`reset-network.sh`](reset-network.sh)), which `vm-bmc-mock.service` brings up
+with it, then watches the factory reset count that bmc-mock saves with its
+account state. It reads the count and nothing else from that file. When the
+count rises:
+
+- every interface that holds a DHCPv4 lease stays up for
+  `BMC_FACTORY_RESET_NETWORK_GRACE` seconds (default 3), so the reset's own
+  HTTP exchange can finish;
+- it is taken down, loses its leased addresses and stays down for
+  `BMC_FACTORY_RESET_NETWORK_OUTAGE` seconds (default 5);
+- it comes back up with a new `systemd-networkd` DHCP client. With no leased
+  address and no lease left, its next DHCP message is a new request, not a
+  renewal.
+
+Static addresses are not touched, on an interface of their own or beside a
+lease, and a BMC with no lease is left as it is.
+
+The count to start from is recorded once, by a step `vm-bmc-mock.service` runs
+before it starts the simulator, so no reset can be accepted before it. A BMC
+with no saved state yet starts from 0. A BMC whose saved count is already above
+0 when the setting is first turned on starts from that count: those resets came
+before the service and are not replayed. After that the recorded count is the
+last reset whose restart went through every interface. A reset that was saved
+while the service was not running, or whose restart was interrupted by a stop,
+is handled when the service next starts; an interface that had already been
+restarted may then be restarted a second time.
+
+Each reset appends one line per interface to
+`/var/lib/vm-bmc-reset-network/events.log`: the count, when it was seen, the
+lease held before, when the interface went down and came up, and its leased
+addresses right after the restart. An interface that could not be taken down,
+brought up or given a new DHCP client is recorded as `action=failed` with the
+step that failed. From the moment an interface goes down until it is up with a
+new DHCP client it is named in `/var/lib/vm-bmc-reset-network/pending`.
+Stopping the service, starting it again and every later read of the count try
+to bring a pending interface up; success is recorded as `action=restore`, and
+an interface that still fails stays pending and is recorded once per run as
+`action=failed-restore`. The default is `false`, which leaves a factory reset
+exactly as before.
+
 ## Verification
 
 ```sh
