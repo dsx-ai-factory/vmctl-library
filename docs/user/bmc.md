@@ -23,6 +23,12 @@ supported boot and virtual-media operations.
 
 ![BMC Mock runs inside the BMC VM, accepts Redfish HTTPS, and invokes a guest adapter that asks vmctl to operate on the bound target.](diagrams/bmc-runtime.svg)
 
+A factory reset changes only the BMC's own state by default. A deployment that
+needs the BMC to ask for DHCP again afterwards, as a restarting BMC does, sets
+`BMC_FACTORY_RESET_NETWORK=true`; the
+[component instructions](../../library/bmc/README.md#factory-reset-and-the-bmcs-network)
+describe what the guest then does.
+
 ## How it controls its target
 
 The stack's `power_target` binds the BMC to one compute or DPU VM. BMC Mock calls

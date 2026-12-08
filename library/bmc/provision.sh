@@ -16,6 +16,8 @@ install -d -m 0755 /etc/containers/registries.conf.d /usr/local/libexec
 install -m 0755 /tmp/vm-bmc-virsh /usr/local/libexec/vm-bmc-virsh
 install -m 0755 /tmp/bmc-source/run-bmc-mock.sh /usr/local/libexec/vm-run-bmc-mock
 install -m 0644 /tmp/bmc-source/vm-bmc-mock.service /etc/systemd/system/vm-bmc-mock.service
+install -m 0755 /tmp/bmc-source/reset-network.sh /usr/local/libexec/vm-bmc-reset-network
+install -m 0644 /tmp/bmc-source/vm-bmc-reset-network.service /etc/systemd/system/vm-bmc-reset-network.service
 
 # The pinned application was compiled inside this image build.
 . /tmp/bmc-image.env

@@ -3,7 +3,7 @@
 
 [Unit]
 Description=Redfish BMC simulator with vm power control
-Wants=network-online.target
+Wants=network-online.target vm-bmc-reset-network.service
 After=network-online.target
 
 [Service]

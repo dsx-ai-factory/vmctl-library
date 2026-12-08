@@ -1,0 +1,213 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+"""Run the factory reset network service against stand-ins for ip and networkctl."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# Addresses live in one file per interface; a line marked dynamic is a DHCP lease.
+IP = r'''#!/bin/sh
+case "$*" in
+  "-4 -o address show scope global dynamic")
+    for file in "$FAKE"/address.*; do
+      [ -e "$file" ] || continue
+      name=${file##*.}
+      grep dynamic "$file" | while read -r address; do
+        echo "2: $name    inet ${address% dynamic} brd 192.0.2.255 scope global dynamic $name"
+      done
+    done ;;
+  "-4 -o address show dev "*" scope global")
+    [ -e "$FAKE/address.$6" ] || exit 0
+    while read -r address; do echo "2: $6    inet ${address% dynamic} scope global $6"; done <"$FAKE/address.$6" ;;
+  "link set dev "*)
+    [ ! -e "$FAKE/fail-link-$4-$5" ] || exit 1
+    echo "ip $*" >>"$CALL_LOG" ;;
+  "-4 address flush dev "*" scope global")
+    echo "ip $*" >>"$CALL_LOG"; : >"$FAKE/address.$5" ;;
+  *) echo "unexpected ip $*" >>"$CALL_LOG"; exit 1 ;;
+esac
+'''
+OTHER = '#!/bin/sh\necho "{name} $*" >>"$CALL_LOG"\n'
+
+
+class ResetNetworkTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name)
+        (self.root / 'etc/vm').mkdir(parents=True)
+        (self.root / 'fake').mkdir()
+        (self.root / 'bin').mkdir()
+        (self.root / 'etc/vm/bmc-defaults').write_text((ROOT / 'defaults.env').read_text())
+        self.environment('BMC_FACTORY_RESET_NETWORK=true\n')
+        for name, text in [('ip', IP), ('networkctl', OTHER.format(name='networkctl')),
+                           ('sleep', OTHER.format(name='sleep'))]:
+            path = self.root / 'bin' / name
+            path.write_text(text)
+            path.chmod(0o755)
+        self.script = (ROOT / 'reset-network.sh').read_text() \
+            .replace('/etc/', str(self.root) + '/etc/') \
+            .replace('/var/lib/', str(self.root) + '/state/')
+
+    def environment(self, text):
+        (self.root / 'etc/vm/environment').write_text(text)
+
+    def lease(self, interface, *addresses):
+        (self.root / 'fake' / f'address.{interface}').write_text(''.join(a + '\n' for a in addresses))
+
+    def save(self, count=None, missing=False):
+        path = self.root / 'state/vm-bmc-mock/accounts.json'
+        if missing:
+            path.unlink(missing_ok=True)
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        state = {'version': 1, 'accounts': [{'username': 'root', 'password': 'test-only-secret'}]}
+        if count is not None:
+            state['factory_reset_generation'] = count
+        path.write_text(json.dumps(state, indent=2))
+
+    def run_once(self, passes='1'):
+        return subprocess.run(['sh', '-c', self.script, 'vm-bmc-reset-network', passes], text=True,
+                              capture_output=True,
+                              env={**os.environ, 'PATH': str(self.root / 'bin') + ':' + os.environ['PATH'],
+                                   'CALL_LOG': str(self.root / 'calls'), 'FAKE': str(self.root / 'fake')})
+
+    def calls(self):
+        path = self.root / 'calls'
+        return path.read_text().splitlines() if path.exists() else []
+
+    def events(self):
+        path = self.root / 'state/vm-bmc-reset-network/events.log'
+        return path.read_text().splitlines() if path.exists() else []
+
+    def test_off_by_default_and_rejects_other_values(self):
+        self.save(3)
+        self.environment('')
+        result = self.run_once()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), [])
+        self.assertFalse((self.root / 'state/vm-bmc-reset-network').exists())
+        self.environment('BMC_FACTORY_RESET_NETWORK=yes\n')
+        self.assertEqual(self.run_once().returncode, 2)
+        self.environment('BMC_FACTORY_RESET_NETWORK=true\nBMC_FACTORY_RESET_NETWORK_OUTAGE=soon\n')
+        self.assertEqual(self.run_once().returncode, 2)
+        self.assertEqual(self.calls(), [])
+
+    def test_first_read_records_the_count_without_touching_the_network(self):
+        self.save(4)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        result = self.run_once()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), [])
+        self.assertEqual(self.events(), [])
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '4\n')
+
+    def test_a_reset_restarts_each_leased_interface_once(self):
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.lease('eth1', '198.51.100.7/24')
+        self.lease('eth2', '203.0.113.9/24 dynamic')
+        self.assertEqual(self.run_once().returncode, 0)
+        self.save(1)
+        result = self.run_once('2')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls(), [
+            'sleep 3',
+            'ip link set dev eth0 down', 'ip -4 address flush dev eth0 scope global', 'sleep 5',
+            'ip link set dev eth0 up', 'networkctl reconfigure eth0',
+            'ip link set dev eth2 down', 'ip -4 address flush dev eth2 scope global', 'sleep 5',
+            'ip link set dev eth2 up', 'networkctl reconfigure eth2',
+            'sleep 2'])
+        events = self.events()
+        self.assertEqual(len(events), 2)
+        self.assertRegex(events[0], r'^generation=1 seen=\S+ interface=eth0 action=dhcp-restart '
+                                    r'before=192\.0\.2\.10/24 down=\S+ up=\S+ after-restart=none$')
+        self.assertIn(' interface=eth2 action=dhcp-restart before=203.0.113.9/24 ', events[1])
+        # The statically addressed interface keeps its address and is never named.
+        self.assertEqual((self.root / 'fake/address.eth1').read_text(), '198.51.100.7/24\n')
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '1\n')
+
+    def test_static_addressing_is_left_alone(self):
+        self.save(0)
+        self.lease('eth0', '198.51.100.7/24')
+        self.assertEqual(self.run_once().returncode, 0)
+        self.save(1)
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertEqual(self.calls(), [])
+        self.assertRegex(self.events()[0], r'^generation=1 seen=\S+ action=none reason=no-dhcp-lease$')
+
+    def test_timings_come_from_the_guest_environment(self):
+        self.environment('BMC_FACTORY_RESET_NETWORK=true\nBMC_FACTORY_RESET_NETWORK_GRACE=1\n'
+                         'BMC_FACTORY_RESET_NETWORK_OUTAGE=9\n')
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.run_once()
+        self.save(2)
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertEqual([c for c in self.calls() if c.startswith('sleep')], ['sleep 1', 'sleep 9'])
+
+    def test_only_a_rising_saved_count_is_a_reset(self):
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.save(missing=True)
+        self.assertEqual(self.run_once().returncode, 0)
+        self.assertFalse((self.root / 'state/vm-bmc-reset-network/generation').exists())
+        self.save()  # a state saved before bmc-mock counted resets
+        self.run_once()
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
+        self.save(5)
+        self.run_once()
+        self.assertEqual(len(self.events()), 1)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        calls = len(self.calls())
+        self.save(5)
+        self.run_once()
+        self.save(2)  # the BMC's state was replaced
+        self.run_once()
+        self.assertEqual(len(self.calls()), calls)
+        self.assertEqual(len(self.events()), 1)
+        self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '2\n')
+
+    def test_an_interface_that_cannot_go_down_is_recorded_and_the_rest_restart(self):
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        self.lease('eth2', '203.0.113.9/24 dynamic')
+        (self.root / 'fake/fail-link-eth0-down').touch()
+        self.run_once()
+        self.save(1)
+        result = self.run_once()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('ip link set dev eth0 up', self.calls())
+        self.assertIn('networkctl reconfigure eth2', self.calls())
+        self.assertIn(' interface=eth0 action=failed before=192.0.2.10/24', self.events()[0])
+
+    def test_account_data_is_never_printed_or_recorded(self):
+        self.save(0)
+        self.lease('eth0', '192.0.2.10/24 dynamic')
+        first = self.run_once()
+        self.save(1)
+        second = self.run_once()
+        text = first.stdout + first.stderr + second.stdout + second.stderr + '\n'.join(self.events())
+        self.assertNotIn('test-only-secret', text)
+        self.assertNotIn('root', text)
+
+    def test_the_image_installs_the_service_and_starts_it_with_the_simulator(self):
+        provision = (ROOT / 'provision.sh').read_text()
+        self.assertIn('install -m 0755 /tmp/bmc-source/reset-network.sh /usr/local/libexec/vm-bmc-reset-network\n',
+                      provision)
+        self.assertIn('install -m 0644 /tmp/bmc-source/vm-bmc-reset-network.service '
+                      '/etc/systemd/system/vm-bmc-reset-network.service\n', provision)
+        staged = (ROOT / 'stage-source.py').read_text()
+        self.assertIn("'reset-network.sh'", staged)
+        self.assertIn("'vm-bmc-reset-network.service'", staged)
+        unit = (ROOT / 'vm-bmc-reset-network.service').read_text()
+        self.assertIn('ExecStart=/usr/local/libexec/vm-bmc-reset-network\n', unit)
+        self.assertIn('Restart=on-failure\n', unit)
+        # First boot starts only the simulator; that unit brings this one along.
+        self.assertIn('Wants=network-online.target vm-bmc-reset-network.service\n',
+                      (ROOT / 'vm-bmc-mock.service').read_text())
+        self.assertIn('\nBMC_FACTORY_RESET_NETWORK=false\n', (ROOT / 'defaults.env').read_text())
