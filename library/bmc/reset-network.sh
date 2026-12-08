@@ -116,6 +116,7 @@ restart() {
     before=$(leases "$interface")
     pend "$interface"
     if ! ip link set dev "$interface" down; then
+      # Final for this reset: it is recorded and not retried.
       unpend "$interface"
       echo "factory reset $reset: could not take $interface down; left as is" >&2
       event "generation=$reset seen=$seen interface=$interface action=failed reason=link-down before=${before:-none}"
@@ -143,7 +144,7 @@ restart() {
 # The count to start from, recorded once. Resets counted before this service
 # was first enabled are not replayed. A BMC with no saved state yet has never
 # been reset, so its count starts at 0. On later starts the recorded count is
-# the last reset whose restart completed, so one that was saved while this
+# the last reset whose restart was attempted on every interface, so one that was saved while this
 # service was not running, or whose restart was interrupted, is handled then.
 baseline() {
   [ ! -s "$record/generation" ] || return 0
@@ -169,9 +170,11 @@ while :; do
     case "$known" in *[!0-9]*|'') known=$current ;; esac
     if [ "$current" -ne "$known" ]; then
       # A lower count means the BMC's state was replaced; follow it. A reset is
-      # recorded only after its restart has gone through every interface, so one
-      # that was interrupted is run again: a second restart of an interface is
-      # harmless, a missed one is not.
+      # recorded once its restart has been attempted on every interface, so one
+      # that a stop interrupted is run again: a second restart of an interface is
+      # harmless, a missed one is not. Failures do not hold the record back: an
+      # interface that could not be taken down is final for this reset and is
+      # not retried, and one that could not be brought up stays pending.
       [ "$current" -lt "$known" ] || restart "$current"
       printf '%s\n' "$current" >"$record/generation"
     fi

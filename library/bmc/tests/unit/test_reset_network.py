@@ -327,7 +327,7 @@ class ResetNetworkTests(unittest.TestCase):
         self.assertNotIn('ip link set dev eth2 down', self.calls())
         self.assertRegex(self.events()[-1], r'^seen=\S+ interface=eth0 action=restore$')
         self.assertEqual(self.pending(), [])
-        # The reset is recorded only once every interface has been through its restart.
+        # The reset is recorded only once its restart has been attempted on every interface.
         self.assertEqual((self.root / 'state/vm-bmc-reset-network/generation').read_text(), '0\n')
         (self.root / 'fake/stop-during-5').unlink()
         self.lease('eth0', '192.0.2.11/24 dynamic')  # the lease the restored interface got meanwhile

@@ -160,23 +160,25 @@ before it starts the simulator, so no reset can be accepted before it. A BMC
 with no saved state yet starts from 0. A BMC whose saved count is already above
 0 when the setting is first turned on starts from that count: those resets came
 before the service and are not replayed. After that the recorded count is the
-last reset whose restart went through every interface. A reset that was saved
-while the service was not running, or whose restart was interrupted by a stop,
-is handled when the service next starts; an interface that had already been
-restarted may then be restarted a second time.
+last reset whose restart was attempted on every interface. A reset that was
+saved while the service was not running, or whose restart was interrupted by a
+stop, is handled when the service next starts; an interface that had already
+been restarted may then be restarted a second time.
 
 Each reset appends one line per interface to
 `/var/lib/vm-bmc-reset-network/events.log`: the count, when it was seen, the
 lease held before, when the interface went down and came up, and its leased
 addresses right after the restart. An interface that could not be taken down,
 brought up or given a new DHCP client is recorded as `action=failed` with the
-step that failed. From the moment an interface goes down until it is up with a
-new DHCP client it is named in `/var/lib/vm-bmc-reset-network/pending`.
-Stopping the service, starting it again and every later read of the count try
-to bring a pending interface up; success is recorded as `action=restore`, and
-an interface that still fails stays pending and is recorded once per run as
-`action=failed-restore`. The default is `false`, which leaves a factory reset
-exactly as before.
+step that failed. A failure to take an interface down (`reason=link-down`) is
+final for that reset: the reset is still counted and the interface is not
+retried, so it keeps its lease. From the moment an interface goes down until it
+is up with a new DHCP client it is named in
+`/var/lib/vm-bmc-reset-network/pending`. Stopping the service, starting it
+again and every later read of the count try to bring a pending interface up;
+success is recorded as `action=restore`, and an interface that still fails
+stays pending and is recorded once per run as `action=failed-restore`. The
+default is `false`, which leaves a factory reset exactly as before.
 
 ## Verification
 
