@@ -20,6 +20,9 @@ func (m *Model) maximumCaps() [256]byte {
 		return infiniBandCaps()
 	}
 	caps := generalCaps()
+	if m.nativePort != 0 {
+		set(caps[:], "cmd_hca_cap", "native_port_num", uint64(m.nativePort))
+	}
 	set(caps[:], "cmd_hca_cap", "vhca_id", uint64(m.function)+1)
 	if m.embedded {
 		// Host PF/VFs own IDs 1 through MaxVFs+1. Keep the manager's ID

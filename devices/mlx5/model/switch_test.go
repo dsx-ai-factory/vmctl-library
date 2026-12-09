@@ -78,3 +78,29 @@ func TestSwitchManagerUnavailableToHostAndVFs(t *testing.T) {
 		}
 	}
 }
+
+func TestNativePortCapabilities(t *testing.T) {
+	_, memory := newTestModel(t)
+	for _, port := range []uint8{1, 2} {
+		m, err := NewOnPort(memory, port)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, stage := range []string{"initial", "reset"} {
+			if stage == "reset" {
+				m.Reset()
+			}
+			firmware(t, m, opEnableHCA, make([]byte, 16), 12)
+			for _, mode := range []uint16{0, 1} {
+				in := make([]byte, 16)
+				binary.BigEndian.PutUint16(in[6:], mode)
+				out := firmware(t, m, 0x100, in, 4112)
+				native := get(out[16:], "cmd_hca_cap", "native_port_num")
+				count := get(out[16:], "cmd_hca_cap", "num_ports")
+				if out[0] != 0 || native != uint64(port) || count != 1 {
+					t.Fatalf("port %d (%s), mode %d: status %d, native port %d, count %d", port, stage, mode, out[0], native, count)
+				}
+			}
+		}
+	}
+}

@@ -65,7 +65,11 @@ func setupClient(s *native.Setup, withControl bool) error {
 	if err != nil {
 		return err
 	}
-	m, err := model.New(memory)
+	port := uint8(1)
+	if s.Port() == "dpu-b" {
+		port = 2
+	}
+	m, err := model.NewOnPort(memory, port)
 	if err != nil {
 		return err
 	}
