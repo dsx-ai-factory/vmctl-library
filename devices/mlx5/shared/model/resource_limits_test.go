@@ -290,3 +290,34 @@ func TestHistoricalCheckpointWithExplicitDefaultLimits(t *testing.T) {
 		t.Fatal("accepted different effective limit")
 	}
 }
+
+func TestCheckpointConfiguredQPCount(t *testing.T) {
+	m, _ := newTestModel(t)
+	configureTestResourceLimits(t, m, map[string]string{"max_qp": "128"})
+	m.rdmaQPs = make(map[uint32]*rdmaQP)
+	for id := uint32(1); id <= 128; id++ {
+		m.rdmaQPs[id] = &rdmaQP{}
+	}
+	if err := m.validateCheckpointRDMA(); err != nil {
+		t.Fatal(err)
+	}
+	m.rdmaQPs[129] = &rdmaQP{}
+	if err := m.validateCheckpointRDMA(); err == nil {
+		t.Fatal("accepted 129 queues with max_qp=128")
+	}
+}
+
+func TestCheckpointClampedSteeringAllocation(t *testing.T) {
+	for _, pool := range []string{"max_stc", "max_ste"} {
+		t.Run(pool, func(t *testing.T) {
+			m, _ := newTestModel(t)
+			configureTestResourceLimits(t, m, map[string]string{pool: "32"})
+			if err := m.restoreCheckpointLimits(map[string]uint32{pool: 32, pool + "_alloc": 32}); err != nil {
+				t.Fatal(err)
+			}
+			if err := m.restoreCheckpointLimits(map[string]uint32{pool: 32, pool + "_alloc": 16}); err == nil {
+				t.Fatal("accepted a different allocation limit")
+			}
+		})
+	}
+}

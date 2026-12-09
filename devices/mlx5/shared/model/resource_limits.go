@@ -218,8 +218,8 @@ func (m *Model) effectiveResourceLimits() map[string]uint32 {
 	limits := map[string]uint32{
 		"max_stc": hwsSTCLimit, "max_ste": hwsSTELimit, "max_rtc": hwsLeafLimit,
 		"max_definers": hwsLeafLimit, "max_header_modify_patterns": hwsLeafLimit,
-		"max_header_modify_arguments": hwsARGSlots, "max_stc_alloc": 1 << hwsSTCAllocLog,
-		"max_ste_alloc": 1 << hwsSTEAllocLog, "max_flow_counters": flowCounterLimit,
+		"max_header_modify_arguments": hwsARGSlots,
+		"max_flow_counters": flowCounterLimit,
 		"max_meters": meterObjectLimit, "max_umem": userMemoryLimit,
 		"max_modify_headers": modifyHeaderLimit, "max_ingress_metadata": ingressMetadataLimit,
 		"max_q_counters": qCounterLimit, "max_uctx": 64, "max_pd": 64, "max_td": 64,
@@ -240,6 +240,8 @@ func (m *Model) effectiveResourceLimits() map[string]uint32 {
 	for name, value := range m.resourceLimits {
 		limits[name] = value
 	}
+	limits["max_stc_alloc"] = 1 << m.steeringAllocationLog(hwsSTC)
+	limits["max_ste_alloc"] = 1 << m.steeringAllocationLog(hwsSTE)
 	return limits
 }
 
