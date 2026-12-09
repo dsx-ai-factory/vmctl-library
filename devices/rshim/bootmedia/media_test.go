@@ -92,7 +92,7 @@ func TestBuildPreservesUncompressedEFIAndCompressedInitramfs(t *testing.T) {
 func assertPackagedEFI(t *testing.T, raw, initrd []byte) {
 	t.Helper()
 	storage := testFS(t)
-	media, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), "boot.raw")
+	media, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), nil, "boot.raw")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +165,7 @@ func TestRejectedImagesLeaveNoStaging(t *testing.T) {
 	for name, raw := range map[string][]byte{"checksum": corrupt, "truncated": valid[:len(valid)-8], "invalid EFI": invalidEFI, "invalid raw EFI": invalidRawEFI, "raw EFI architecture": wrongArchitectureBFB, "dictionary bound": largeDictionary, "missing kernel": record(63, make([]byte, 10)), "duplicate": append(append([]byte(nil), valid...), valid...)} {
 		t.Run(name, func(t *testing.T) {
 			storage := testFS(t)
-			if _, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), "boot.raw"); err == nil {
+			if _, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), nil, "boot.raw"); err == nil {
 				t.Fatal("accepted invalid BFB")
 			}
 			entries, err := fs.ReadDir(storage, ".")
@@ -184,7 +184,7 @@ func TestCancelledBuildDoesNotCreateMedia(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	storage := testFS(t)
-	if _, err := Build(ctx, storage, bytes.NewReader(raw), int64(len(raw)), "boot.raw"); !errors.Is(err, context.Canceled) {
+	if _, err := Build(ctx, storage, bytes.NewReader(raw), int64(len(raw)), nil, "boot.raw"); !errors.Is(err, context.Canceled) {
 		t.Fatal(err)
 	}
 	entries, err := fs.ReadDir(storage, ".")

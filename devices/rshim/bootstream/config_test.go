@@ -5,6 +5,7 @@ package bootstream
 import (
 	"bytes"
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -38,5 +39,32 @@ func TestIndexBootPreservesConfigurationAndRejectsBinaryTail(t *testing.T) {
 	images, got, err := IndexBoot(t.Context(), bytes.NewReader(raw), int64(len(raw)), Limits{Bytes: 2 << 20, Images: 8})
 	if err != nil || len(images) != 2 || got != nil {
 		t.Fatalf("plain BFB: %v %q %v", images, got, err)
+	}
+}
+
+func TestValidateConfig(t *testing.T) {
+	for name, config := range map[string][]byte{"absent": nil, "text": []byte("# comment\r\n\tNAME='résumé'\n"), "largest": bytes.Repeat([]byte("a"), MaxConfig)} {
+		if err := ValidateConfig(config); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+	}
+	secret := "guest-only-text"
+	for name, tc := range map[string]struct {
+		config []byte
+		cause  error
+	}{
+		"oversize":     {bytes.Repeat([]byte("a"), MaxConfig+1), ErrLimit},
+		"invalid utf8": {[]byte(secret + "\xff"), ErrFormat},
+		"nul":          {[]byte(secret + "\x00"), ErrFormat},
+		"escape":       {[]byte(secret + "\x1b[0m"), ErrFormat},
+		"delete":       {[]byte(secret + "\x7f"), ErrFormat},
+	} {
+		err := ValidateConfig(tc.config)
+		if !errors.Is(err, tc.cause) {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if strings.Contains(err.Error(), secret) {
+			t.Fatalf("%s: diagnostic repeats the configuration", name)
+		}
 	}
 }

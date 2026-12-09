@@ -11,6 +11,7 @@ import (
 	"os"
 	"sync/atomic"
 
+	"github.com/NVIDIA/vmctl/devices/rshim/bootstream"
 	"github.com/NVIDIA/vmctl/devices/rshim/endpoint"
 	"github.com/NVIDIA/vmctl/devices/rshim/frontend"
 	"github.com/NVIDIA/vmctl/devices/rshim/model"
@@ -99,6 +100,10 @@ func setup(d *native.Setup) error {
 	if err := d.UseFilesystem(); err != nil {
 		return err
 	}
+	defaultConfig, err := rshimDefaultConfig(d.Parameter("default_config"))
+	if err != nil {
+		return err
+	}
 	stream := &endpoint.StreamState{}
 	activeBoot := &atomic.Bool{}
 	var cancel context.CancelFunc
@@ -135,7 +140,7 @@ func setup(d *native.Setup) error {
 		done = make(chan struct{})
 		go func() {
 			defer close(done)
-			transport := endpoint.Transport{BootActive: activeBoot, State: stream, Board: board, Network: uplink, MAC: peerMAC, FS: storage, Warn: func(err error) { log.Printf("rshim: %v", err) }}
+			transport := endpoint.Transport{BootActive: activeBoot, State: stream, Board: board, Network: uplink, MAC: peerMAC, FS: storage, DefaultConfig: defaultConfig, Warn: func(err error) { log.Printf("rshim: %v", err) }}
 			err := controlChip(ctx, d.VMD(), transport)
 			if err != nil && !errors.Is(err, context.Canceled) {
 				f.Fail(err)
@@ -168,6 +173,19 @@ func rshimPeerMAC(text string, present bool) ([6]byte, error) {
 	}
 	copy(address[:], mac)
 	return address, nil
+}
+
+// rshimDefaultConfig validates the bf.cfg text used when a boot stream carries
+// none. The text is opaque guest data, so the diagnostic never repeats it.
+func rshimDefaultConfig(text string, present bool) ([]byte, error) {
+	if !present || text == "" {
+		return nil, nil
+	}
+	config := []byte(text)
+	if err := bootstream.ValidateConfig(config); err != nil {
+		return nil, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "RShim default_config must be bf.cfg text of at most 1 MiB", Cause: err}
+	}
+	return config, nil
 }
 
 func controlChip(ctx context.Context, vmd device.VMD, t endpoint.Transport) error {
