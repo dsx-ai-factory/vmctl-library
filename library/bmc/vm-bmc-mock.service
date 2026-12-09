@@ -3,10 +3,13 @@
 
 [Unit]
 Description=Redfish BMC simulator with vm power control
-Wants=network-online.target
+Wants=network-online.target vm-bmc-reset-network.service
 After=network-online.target
 
 [Service]
+# Record the factory reset count before the simulator can accept a reset. A no-op
+# unless BMC_FACTORY_RESET_NETWORK is true; a failure does not stop the simulator.
+ExecStartPre=-/usr/local/libexec/vm-bmc-reset-network baseline
 ExecStart=/usr/local/libexec/vm-run-bmc-mock
 Restart=always
 RestartSec=5

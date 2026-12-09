@@ -17,7 +17,8 @@ def stage(recipe):
         inputs = Path(directory) / 'inputs'
         inputs.mkdir()
         for name in ('provision.sh', 'build-guest.sh',
-                     'run-bmc-mock.sh', 'vm-bmc-mock.service', 'defaults.env', 'first-boot.sh'):
+                     'run-bmc-mock.sh', 'vm-bmc-mock.service', 'defaults.env', 'first-boot.sh',
+                     'reset-network.sh', 'vm-bmc-reset-network.service'):
             shutil.copy2(BMC / name, inputs / name)
         mock = inputs / 'bmc-mock'
         mock.mkdir()

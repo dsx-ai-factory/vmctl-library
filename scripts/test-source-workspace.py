@@ -66,6 +66,11 @@ class WorkspaceTests(unittest.TestCase):
         files = self.plan("examples")
         self.assertEqual(files["library/nvswitch/arm64/build-inputs.sh"].read_text(), "stage")
 
+    def test_examples_include_bluefield_fru_device(self):
+        self.add(self.library, "devices/bluefield-fru/main.go", "fru")
+        files = self.plan("examples")
+        self.assertEqual(files["devices/bluefield-fru/main.go"].read_text(), "fru")
+
     def test_standalone_example_replaces_its_entire_core_tree(self):
         self.add(self.core, "examples/nico-netris/retired/recipe", "old")
         self.add(self.example, "run-demo.py", "current")
