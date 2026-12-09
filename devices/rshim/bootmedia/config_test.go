@@ -6,10 +6,12 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"io/fs"
 	"os"
 	"strconv"
 	"testing"
 
+	"github.com/NVIDIA/vmctl/devices/rshim/bootstream"
 	filebackend "github.com/diskfs/go-diskfs/backend/file"
 	"github.com/diskfs/go-diskfs/filesystem/fat32"
 	"github.com/diskfs/go-diskfs/partition/gpt"
@@ -20,8 +22,47 @@ func TestBuildDeliversGuestConfigWithoutChangingOriginalInitramfs(t *testing.T) 
 	config := []byte("# guest-only script\nNAME='résumé'\nTOKEN='$(never-on-host)'\n")
 	raw = append(raw, config...)
 	raw = append(raw, make([]byte, (-len(raw))&7)...)
+	data := builtInitrd(t, raw, nil)
+	if !bytes.HasPrefix(data, original) {
+		t.Fatal("original compressed initramfs changed")
+	}
+	validateConfigArchive(t, data[len(original):], len(original), config)
+}
+
+func TestBuildDeliversDefaultConfigOnlyWithoutStreamConfig(t *testing.T) {
+	plain, original := fixture(t, loader)
+	fallback := []byte("# site default\nNAME='résumé'\nTOKEN='$(never-on-host)'\n")
+	data := builtInitrd(t, plain, fallback)
+	if !bytes.HasPrefix(data, original) {
+		t.Fatal("original compressed initramfs changed")
+	}
+	validateConfigArchive(t, data[len(original):], len(original), fallback)
+
+	own := []byte("# stream configuration\n")
+	configured := append(append([]byte(nil), plain...), own...)
+	configured = append(configured, make([]byte, (-len(configured))&7)...)
+	data = builtInitrd(t, configured, fallback)
+	validateConfigArchive(t, data[len(original):], len(original), own)
+
+	if data = builtInitrd(t, plain, nil); !bytes.Equal(data, original) {
+		t.Fatal("initramfs changed without any configuration")
+	}
+
+	for name, invalid := range map[string][]byte{"oversize": bytes.Repeat([]byte("a"), bootstream.MaxConfig+1), "control byte": []byte("a\x00b")} {
+		storage := testFS(t)
+		if _, err := Build(t.Context(), storage, bytes.NewReader(plain), int64(len(plain)), invalid, "boot.raw"); err == nil {
+			t.Fatalf("%s default was accepted", name)
+		}
+		if entries, err := fs.ReadDir(storage, "."); err != nil || len(entries) != 0 {
+			t.Fatalf("%s default left staging: %v %v", name, entries, err)
+		}
+	}
+}
+
+func builtInitrd(t *testing.T, raw, defaultConfig []byte) []byte {
+	t.Helper()
 	storage := testFS(t)
-	if _, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), "boot.raw"); err != nil {
+	if _, err := Build(t.Context(), storage, bytes.NewReader(raw), int64(len(raw)), defaultConfig, "boot.raw"); err != nil {
 		t.Fatal(err)
 	}
 	file, err := storage.OpenFile("boot.raw", os.O_RDONLY, 0)
@@ -50,10 +91,7 @@ func TestBuildDeliversGuestConfigWithoutChangingOriginalInitramfs(t *testing.T) 
 	if err := errors.Join(readErr, entry.Close()); err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.HasPrefix(data, original) {
-		t.Fatal("original compressed initramfs changed")
-	}
-	validateConfigArchive(t, data[len(original):], len(original), config)
+	return data
 }
 
 func validateConfigArchive(t *testing.T, data []byte, offset int, config []byte) {

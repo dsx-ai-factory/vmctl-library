@@ -293,7 +293,9 @@ Live network traffic is not guaranteed to survive a checkpoint.
 - `bootmedia/`: bounded extraction of the ARM64 EFI kernel and compressed
   initramfs, preserving their contents in device-owned EFI boot media. Optional
   `bf.cfg` is delivered as `/etc/bf.cfg` in an appended initramfs archive; it is
-  interpreted only by the guest installer. This virtual-platform handoff does
+  interpreted only by the guest installer. A stream without `bf.cfg` receives
+  the device's `default_config` parameter instead, when one is set; an appended
+  `bf.cfg` always takes precedence. This virtual-platform handoff does
   not implement the physical BlueField boot FIFO sysfs driver. The
   adapter supplies the virtual UART command line; it does not execute or
   authenticate BlueField ROM/ATF firmware.
@@ -1175,6 +1177,22 @@ stack also affects transfer sizes. For a virtual daemon configured for 128 KiB:
 parameters:
   usb_only: "true"
   usb_boot_fifo_kib: "128"
+```
+
+The optional device parameter `default_config` holds `bf.cfg` text for boot
+streams that carry none, on both the PCIe and USB boot paths. A `bf.cfg`
+appended to the stream always takes precedence, and an empty or absent
+parameter delivers nothing. The text follows the rules for appended
+configuration: at most 1 MiB of UTF-8 with no control bytes other than
+newline, carriage return and tab. An invalid value fails device setup. The
+device never evaluates or logs the text; only the guest installer reads it,
+as `/etc/bf.cfg`:
+
+```yaml
+parameters:
+  default_config: |
+    # bf.cfg for the virtual board
+    NAME='value'
 ```
 
 On a PCI-capable board, omit `usb_only` or set it to `"false"` for PCIe.

@@ -7,6 +7,8 @@ import (
 	"encoding/binary"
 	"io"
 	"unicode/utf8"
+
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
 const MaxConfig = 1 << 20
@@ -70,17 +72,38 @@ func IndexBoot(ctx context.Context, source io.ReaderAt, size int64, limits Limit
 	for end > 0 && config[end-1] == 0 {
 		end--
 	}
-	if len(config)-end > 7 || end == 0 || end > MaxConfig {
+	if len(config)-end > 7 || end == 0 {
 		return nil, nil, invalid(offset, "configuration or FIFO padding is invalid", ErrFormat)
 	}
 	config = config[:end]
+	if condition, cause := configViolation(config); cause != nil {
+		return nil, nil, invalid(offset, condition, cause)
+	}
+	return images, config, nil
+}
+
+// configViolation is the single statement of the rules for bf.cfg text.
+func configViolation(config []byte) (string, error) {
+	if len(config) > MaxConfig {
+		return "configuration exceeds the 1 MiB limit", ErrLimit
+	}
 	if !utf8.Valid(config) {
-		return nil, nil, invalid(offset, "configuration must be UTF-8 text", ErrFormat)
+		return "configuration must be UTF-8 text", ErrFormat
 	}
 	for _, b := range config {
 		if (b < 32 && b != '\n' && b != '\r' && b != '\t') || b == 127 {
-			return nil, nil, invalid(offset, "configuration contains a control byte", ErrFormat)
+			return "configuration contains a control byte", ErrFormat
 		}
 	}
-	return images, config, nil
+	return "", nil
+}
+
+// ValidateConfig applies the rules IndexBoot enforces on appended bf.cfg text
+// to configuration supplied by other means. The diagnostic names the violated
+// rule and never includes the text.
+func ValidateConfig(config []byte) error {
+	if condition, cause := configViolation(config); cause != nil {
+		return &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "RShim configuration is invalid", Fields: []diagnostic.Field{{Label: "condition", Value: condition}}, Cause: cause}
+	}
+	return nil
 }

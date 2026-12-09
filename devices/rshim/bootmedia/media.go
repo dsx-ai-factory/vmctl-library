@@ -75,10 +75,18 @@ func (r contextReader) Read(p []byte) (int, error) {
 // Build requires exclusive ownership of source until it returns. Output is
 // created exclusively and removed on failure. The caller owns successful
 // output and must remove it after managed BootMedia has taken its own copy.
-func Build(ctx context.Context, fs device.FileSystem, source io.ReaderAt, size int64, output string) (media device.BootMedia, result error) {
+// defaultConfig is delivered only when the stream carries no configuration;
+// like appended configuration it is opaque guest data.
+func Build(ctx context.Context, fs device.FileSystem, source io.ReaderAt, size int64, defaultConfig []byte, output string) (media device.BootMedia, result error) {
 	images, config, err := bootstream.IndexBoot(ctx, source, size, bootstream.Limits{Bytes: MaxBFB, Images: MaxImages})
 	if err != nil {
 		return media, err
+	}
+	if len(config) == 0 {
+		if err := bootstream.ValidateConfig(defaultConfig); err != nil {
+			return media, err
+		}
+		config = defaultConfig
 	}
 	kernelImage, initrdImage, err := selectImages(images)
 	if err != nil {
