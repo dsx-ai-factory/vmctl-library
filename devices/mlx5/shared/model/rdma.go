@@ -61,6 +61,13 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 	}
 	id := binary.BigEndian.Uint32(in[8:12]) & 0xffffff
 	if op == 0x500 {
+		if m.resourceLimits["max_qp_size"] != 0 && len(in) >= 256 {
+			c := in[24:256]
+			if qpGet(c, 0x49, 4) > m.resourceLog("max_qp_size", 1<<15) || qpGet(c, 0x51, 4) > m.resourceLog("max_qp_size", 1<<15) {
+				m.resourceFailure(out, 3)
+				return nil
+			}
+		}
 		if len(in) == 464 && in[268]&0x80 != 0 {
 			if in[34]&0x80 == 0 {
 				return m.hostDMAQPCreate(in, out)
@@ -120,7 +127,7 @@ func (m *Model) rdmaQPCommand(op uint16, in, out []byte) error {
 		if m.nextRDMAQP < 0x400000 {
 			m.nextRDMAQP = 0x400000
 		}
-		if len(m.rdmaQPs) < 64 && m.nextRDMAQP < 0xffffff {
+		if len(m.rdmaQPs) < int(m.resourceLimit("max_qp", 64)) && m.nextRDMAQP < 0xffffff {
 			id = m.nextRDMAQP
 			m.nextRDMAQP++
 			m.rdmaQPs[id] = qp

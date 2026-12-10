@@ -14,7 +14,7 @@ const (
 	RTC     uint16 = 0x41
 )
 
-// ArgumentCountLog bounds both the advertised capacity and real ARG storage.
+// ArgumentCountLog sets the default advertised capacity and ARG storage budget.
 // DOCA reserves 512 64-byte slots in addition to its 64 MiB core action pool.
 const ArgumentCountLog = 21
 const ArgumentSlots = 1 << ArgumentCountLog
