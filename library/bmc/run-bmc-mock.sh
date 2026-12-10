@@ -90,6 +90,22 @@ fi
 # The image runs the vm-bmc-mock adapter (adapter/): upstream bmc-mock's options
 # plus the VM's Redfish media extensions. Name it, so an image built without the
 # adapter fails to start instead of serving without those extensions.
+# Expose only this BMC's board-control register to its shim.
+if [ "$BMC_MACHINE_ROLE" = host ]; then
+  board_bar=
+  for pci in /sys/bus/pci/devices/*; do
+    [ -r "$pci/vendor" ] && [ "$(cat "$pci/vendor")" = 0x1234 ] &&
+      [ "$(cat "$pci/device")" = 0x11f2 ] || continue
+    [ -z "$board_bar" ] || { echo "ambiguous board-power attachment" >&2; exit 1; }
+    board_bar=$(readlink -f "$pci/resource0")
+    if [ "$(cat "$pci/enable")" = 0 ]; then echo 1 > "$pci/enable"; fi
+  done
+fi
+if [ -n "${board_bar:-}" ]; then set -- "$@" --board-power; fi
+set -- "$BMC_MOCK_IMAGE" "$@"
+if [ -n "${board_bar:-}" ]; then
+  set -- --mount "type=bind,src=$board_bar,target=/run/vm-board-power" "$@"
+fi
 exec podman run --pull=never \
   --rm \
   --replace \
@@ -100,4 +116,4 @@ exec podman run --pull=never \
   --volume /var/lib/vm-bmc-mock:/var/lib/vm-bmc-mock:rw \
   --volume vm-bmc-virsh-media:/var/lib/vm-bmc-virsh:rw \
   --volume /usr/local/libexec/vm-bmc-virsh:/usr/local/libexec/vm-bmc-virsh:ro \
-  "$BMC_MOCK_IMAGE" "$@"
+  "$@"
