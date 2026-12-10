@@ -26,8 +26,8 @@ func (m *Model) validateCheckpointRDMA() error {
 	if err := m.checkpointRDMAReady(); err != nil {
 		return err
 	}
-	if len(m.rdmaQPs) > 64 {
-		return fmt.Errorf("RDMA checkpoint exceeds 64 queues")
+	if limit := m.resourceLimit("max_qp", 64); len(m.rdmaQPs) > int(limit) {
+		return fmt.Errorf("RDMA checkpoint exceeds %d queues", limit)
 	}
 	sends := map[*rdmaSend]bool{}
 	for id, q := range m.rdmaQPs {

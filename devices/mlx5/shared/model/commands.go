@@ -473,8 +473,8 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			}
 			// Querying allocation bounds does not enable HWS ASO policing.
 			// These limits are enforced by meterCommand for every owner.
-			output[16+37] = meterObjectMaxLog
-			output[16+38] = meterObjectMaxLog
+			output[16+37] = byte(m.resourceLog("max_meters", meterObjectLimit))
+			output[16+38] = byte(m.resourceLog("max_meters", meterObjectLimit))
 		case 0x25:
 			if m.multiportFDB == nil && !m.multiportDriver {
 				m.resourceFailure(output, 2)
@@ -802,9 +802,9 @@ func (m *Model) resourceCommand(op uint16, in, out []byte) {
 		delete(m.resourceOwners, key)
 		return
 	}
-	limit := uint32(64)
+	limit := m.resourceLimit(objectLimitName(kind), 64)
 	if kind == 0x802 {
-		limit = BARSize >> (12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
+		limit = min(m.resourceLimit("max_uar", BARSize>>12), uint32(BARSize>>(12+get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))))
 	}
 	first := uint32(1)
 	if kind == 0x802 {
@@ -847,7 +847,7 @@ func (m *Model) managePages(modifier uint16, input, output []byte) {
 			m.resourceFailure(output, 0x50)
 			return
 		}
-		if len(m.givenPages)+entries > maxGivenPages {
+		if len(m.givenPages)+entries > int(m.resourceLimit("max_given_pages", maxGivenPages)) {
 			m.resourceFailure(output, 3)
 			return
 		}

@@ -6,9 +6,9 @@ func (m *Model) flowTableMaxLogSize(kind byte) uint64 {
 	// Stock bridge groups partition a 2^20-slot FDB address space. Tables are
 	// sparse maps; this does not raise the 4096 installed-rule budget.
 	if kind == 4 && m.embedded {
-		return 20
+		return m.resourceLog("max_fdb_table_size", 1<<20)
 	}
-	return 16
+	return m.resourceLog("max_flow_table_size", 1<<16)
 }
 
 func (m *Model) freeFlowTableID(kind byte) uint32 {
@@ -31,7 +31,7 @@ func (m *Model) freeFlowTableID(kind byte) uint32 {
 		return 0
 	}
 
-	for id := uint32(1); id <= 4*m.objectLimit(0x930); id++ {
+	for id := uint32(1); id <= 5*max(m.objectLimit(0x930), m.resourceLimit("max_fdb_tables", 1<<managerFTLog)); id++ {
 		if m.tables[id] == nil && !m.resourceRetired(resourceKey{0x930, id}) {
 			return id
 		}
@@ -50,7 +50,10 @@ func (m *Model) flowTableLevelLimit(kind byte) uint64 {
 
 func (m *Model) flowTableCountLog(kind byte) uint64 {
 	if m.embedded && m.eswitchManager && kind != 3 {
-		return managerFTLog
+		if kind == 4 {
+			return m.resourceLog("max_fdb_tables", m.resourceLimit("max_flow_tables", 1<<managerFTLog))
+		}
+		return m.resourceLog("max_flow_tables", 1<<managerFTLog)
 	}
-	return 6
+	return m.resourceLog("max_flow_tables", 64)
 }

@@ -527,3 +527,79 @@ async fn state_file_loads_a_legacy_account_snapshot() {
     let saved = serde_json::from_slice::<Value>(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(saved["accounts"], legacy["accounts"], "{saved}");
 }
+
+/// `--chassis-serial` is the serial an HPE host BMC's Redfish system and chassis
+/// report, such as its VM's SMBIOS serial. Without it the serial stays derived
+/// from the BMC's MAC address, and the host's DPUs keep theirs either way.
+#[tokio::test]
+async fn chassis_serial_replaces_the_mac_derived_serial() {
+    const SERIAL: &str = "DSX-CSC-0001";
+    let host = [
+        "--hardware-profile",
+        "hpe_proliant_dl380a_gen11",
+        "--dpu-count",
+        "1",
+    ];
+    let configured = [&host[..], &["--chassis-serial", SERIAL]].concat();
+    let directory = tempfile::tempdir().unwrap();
+    let host_info = |options: &[&str]| match args(options, directory.path()).machine_info().unwrap()
+    {
+        MachineInfo::Host(host) => host,
+        MachineInfo::Dpu(_) => panic!("{options:?}: not a host"),
+    };
+    let default = host_info(&host);
+    assert_eq!(
+        default.serial,
+        default.bmc_mac_address.to_string().replace(':', "")
+    );
+    let overridden = host_info(&configured);
+    assert_eq!(overridden.serial, SERIAL);
+    assert_eq!(overridden.bmc_mac_address, default.bmc_mac_address);
+    assert_eq!(overridden.dpus.len(), 1);
+    assert_eq!(overridden.dpus[0].serial, default.dpus[0].serial);
+
+    let bmc = Fixture::start(&configured).await;
+    for path in ["/redfish/v1/Systems/1", "/redfish/v1/Chassis/1"] {
+        let (status, body) = bmc.request("GET", path, json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+        assert_eq!(body["SerialNumber"], SERIAL, "{path}");
+    }
+    bmc.stop().await;
+
+    // A DPU BMC, and host profiles whose system or chassis reports another
+    // serial, refuse it before the BMC starts.
+    for options in [
+        &[
+            "--machine-role",
+            "dpu",
+            "--hardware-profile",
+            "hpe_proliant_dl380a_gen11",
+        ][..],
+        &["--hardware-profile", "generic_ami"][..],
+        &["--hardware-profile", "nvidia_switch_n5700_ld"][..],
+    ] {
+        assert!(
+            args(options, directory.path()).machine_info().is_ok(),
+            "{options:?}"
+        );
+        let options = [options, &["--chassis-serial", SERIAL]].concat();
+        assert!(
+            args(&options, directory.path()).machine_info().is_err(),
+            "{options:?}"
+        );
+    }
+
+    for invalid in ["", "DSX CSC", "DSX;CSC", "DSX/CSC"] {
+        assert!(
+            Args::try_parse_from([
+                "vm-bmc-mock",
+                "--chassis-serial",
+                invalid,
+                "--libvirt-domain",
+                "power-target",
+            ])
+            .is_err(),
+            "{invalid:?}"
+        );
+    }
+}

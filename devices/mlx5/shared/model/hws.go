@@ -73,9 +73,9 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 	if op == 0xa00 {
 		maxLog := byte(7)
 		if kind == hwsSTE {
-			maxLog = hwsSTEAllocLog
+			maxLog = m.steeringAllocationLog(kind)
 		} else if kind == hwsSTC {
-			maxLog = hwsSTCAllocLog
+			maxLog = m.steeringAllocationLog(kind)
 		}
 		if len(in) != 144 || kind != hwsDefiner && kind != hwsRTC && !m.hwsDirectionSupported(in[33]) || id != 0 || in[12] > maxLog || !allZero(in[13:16]) || (kind == hwsDefiner || kind == hwsRTC) && in[12] != 0 || kind != hwsRTC && !validHWSLeaf(kind, in[16:]) {
 			m.resourceFailure(out, 3)
@@ -103,13 +103,7 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 				used++
 			}
 		}
-		limit := uint32(hwsLeafLimit)
-		if kind == hwsSTE {
-			limit = hwsSTELimit
-		}
-		if kind == hwsSTC {
-			limit = hwsSTCLimit
-		}
+		limit := m.steeringCapacity(kind)
 		if used > limit || count > limit-used {
 			if m.ResourceTrace != nil {
 				m.ResourceTrace("mlx5 HWS capacity kind=%#x uid=%d used=%d requested=%d limit=%d", kind, uid, used, count, limit)

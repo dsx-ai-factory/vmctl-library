@@ -78,7 +78,7 @@ func (m *Model) userMemoryCommand(op uint16, in, out []byte) error {
 	count := binary.BigEndian.Uint64(in[40:48])
 	shift := uint(in[35]) + 12
 	offset := binary.BigEndian.Uint32(in[36:40])
-	if !allZero(in[4:35]) || in[35] > 18 || count == 0 || count > 4096 ||
+	if !allZero(in[4:35]) || in[35] > 18 || count == 0 || count > uint64(m.resourceLimit("max_umem_pages", 4096)) ||
 		uint64(len(in))-48 != count*8 || uint64(offset) >= uint64(1)<<shift {
 		m.resourceFailure(out, 3)
 		return nil
@@ -93,7 +93,7 @@ func (m *Model) userMemoryCommand(op uint16, in, out []byte) error {
 		}
 		Pages[i] = page
 	}
-	for id := uint32(1); id <= userMemoryLimit; id++ {
+	for id := uint32(1); id <= m.resourceLimit("max_umem", userMemoryLimit); id++ {
 		if m.userMemory[id] == nil {
 			m.userMemory[id] = &userMemory{owner: uid, PageShift: shift, offset: offset, Pages: Pages}
 			binary.BigEndian.PutUint32(out[8:12], id)
