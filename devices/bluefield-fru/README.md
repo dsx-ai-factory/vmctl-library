@@ -74,6 +74,12 @@ device instance with its own inventory parameters for every DPU.
 | `oob_mac` | Optional DPU OS out-of-band interface MAC. Exposes the oob0 IPMB FRU for system Ethernet inventory. |
 | `pf0_mac` | Required when `ipmb` is attached; nonzero unicast six-byte base MAC for the DPU. Match the paired mlx5 device's `mac` parameter. |
 
+For IPMB diagnostics, set `probe_bmc_device_id=true` on one test board. On its first
+inventory request the FRU uses the STOP callback to send Get Device ID back
+to the BMC at address `0x20`. It returns the deferred inventory reply when
+the BMC responds. If the BMC retries inventory first, it answers the retry
+normally. A correlated success is recorded in the VM runtime log.
+
 The board area starts at 0x100 and the product area follows it, reserving the
 bootloader MAC slot for every serial length. This changes the EEPROM image
 digest from the original DANTE firmware trial.

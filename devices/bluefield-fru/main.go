@@ -177,6 +177,13 @@ func setup(s *native.Setup) error {
 		if err := s.OnReset(handler.Reset); err != nil {
 			return err
 		}
+		if enabled, _ := s.Parameter("probe_bmc_device_id"); enabled == "true" {
+			probe := &deviceIDProbe{inventoryIPMB: handler}
+			if err := s.I2CTarget(9, ipmbAddress, probe); err != nil {
+				return err
+			}
+			return s.Attach()
+		}
 		if err := s.I2CTarget(9, ipmbAddress, handler); err != nil {
 			return err
 		}
