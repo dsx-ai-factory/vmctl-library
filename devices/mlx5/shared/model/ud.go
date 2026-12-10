@@ -57,7 +57,7 @@ func (m *Model) createUDQP(in, out []byte) error {
 			return fail(3)
 		}
 	}
-	if len(m.rdmaQPs) >= 64 || m.nextRDMAQP >= 0xffffff {
+	if len(m.rdmaQPs) >= int(m.resourceLimit("max_qp", 64)) || m.nextRDMAQP >= 0xffffff {
 		return fail(0xf)
 	}
 	q := &rdmaQP{ud: &udQP{owner: uid, receive: dmaRing{Pages: pas, BaseOffset: offset, PageShift: page, LogSize: rqlog, LogStride: stride}}, ring: dmaRing{Pages: pas, BaseOffset: offset + rqsize, PageShift: page, LogSize: sqlog, LogStride: 6}}

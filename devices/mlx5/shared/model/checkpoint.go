@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"time"
 
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
@@ -241,6 +242,10 @@ func (m *Model) PrepareRestore(data json.RawMessage) (func(), error) {
 	if err := validateCheckpointChildren(restored, seen); err != nil {
 		return nil, checkpointFailure(err)
 	}
+	// Keep the destination configuration, including explicit defaults, across reset.
+	if err := restored.restoreCheckpointLimits(m.resourceLimits); err != nil {
+		return nil, checkpointFailure(err)
+	}
 	locked := map[*meterObject]bool{}
 	for _, v := range g.values {
 		if e, ok := v.(*flowEvaluation); ok {
@@ -342,7 +347,7 @@ func validateCheckpointChildren(m *Model, seen map[*Model]bool) error {
 			return fmt.Errorf("invalid SF state at slot %d", i)
 		}
 		if child := sf.model; child != nil {
-			if seen[child] || child.function != SFBaseID+uint16(i) || sf.Value == sfInvalid || child.sfSupported || child.connectX9 != m.connectX9 || child.plane != m.plane || child.deviceGUID != m.deviceGUID {
+			if seen[child] || child.function != SFBaseID+uint16(i) || sf.Value == sfInvalid || child.sfSupported || !maps.Equal(child.resourceLimits, m.resourceLimits) || child.connectX9 != m.connectX9 || child.plane != m.plane || child.deviceGUID != m.deviceGUID {
 				return fmt.Errorf("invalid SF topology at slot %d", i)
 			}
 			seen[child] = true
@@ -400,7 +405,7 @@ func (m *Model) rebuildCheckpointIndexes() error {
 			return fmt.Errorf("nil steering allocation")
 		}
 		if key.kind == hwsARG {
-			if err := m.hwsArguments.Restore(key.id, leaf.count); err != nil {
+			if err := m.hwsArguments.RestoreWithin(key.id, leaf.count, m.resourceLimit("max_header_modify_arguments", hwsARGSlots)); err != nil {
 				return err
 			}
 		}
