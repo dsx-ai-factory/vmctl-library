@@ -42,6 +42,9 @@ type Transport struct {
 	MAC        [6]byte
 	Warn       func(error)
 	FS         device.FileSystem
+	// DefaultConfig is bf.cfg text for boot streams that carry none. It is
+	// opaque guest data: never evaluate or log it on the host.
+	DefaultConfig []byte
 }
 
 func (t Transport) Run(ctx context.Context, console io.ReadWriteCloser, session uint64) (returnErr error) {
