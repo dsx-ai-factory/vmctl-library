@@ -76,12 +76,16 @@ func openUSBEndpoint(config, socket string) (*usbEndpoint, error) {
 		if err != nil {
 			return err
 		}
+		defaultConfig, err := rshimDefaultConfig(parameters["default_config"], true)
+		if err != nil {
+			return err
+		}
 		conn, err := net.Dial("unix", socket)
 		if err != nil {
 			return fmt.Errorf("connect USB redirection: %w", err)
 		}
 		board := model.NewUSB("rshim/host", fifoKiB)
-		t := endpoint.Transport{Board: board, Network: uplink, MAC: mac, FS: storage, State: &endpoint.StreamState{}, BootActive: &atomic.Bool{}, Warn: func(err error) { log.Printf("rshim: %v", err) }}
+		t := endpoint.Transport{Board: board, Network: uplink, MAC: mac, FS: storage, DefaultConfig: defaultConfig, State: &endpoint.StreamState{}, BootActive: &atomic.Bool{}, Warn: func(err error) { log.Printf("rshim: %v", err) }}
 		ep.workers.Go(func() {
 			superviseUSBController(ctx, func() error { return controlChip(ctx, vmd, t) })
 		})
