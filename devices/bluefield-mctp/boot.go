@@ -96,7 +96,7 @@ func setupBoot(s *native.Setup) error {
 		return err
 	}
 	if err := s.ArmPlatform(device.ArmPlatform{
-		Name: "BFCT", HID: "MLNXBF04", Base: 0x0b000000, Regions: 4,
+		Name: "BFCT", HID: "MLNXBF04", Base: 0x0b000000, Regions: 4, PlatformBus: true,
 		Functions: []uint32{bootServiceUID, bootOSUp},
 	}, b.firmware); err != nil {
 		return err
