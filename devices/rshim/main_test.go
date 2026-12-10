@@ -6,9 +6,12 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
@@ -28,5 +31,38 @@ func TestDiscoveryDescriptor(t *testing.T) {
 	}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("descriptor = %s", data.Bytes())
+	}
+}
+
+// The PCI and USB attachments both read default_config through this function.
+func TestDefaultConfigParameter(t *testing.T) {
+	for _, tc := range []struct {
+		text    string
+		present bool
+	}{{"", false}, {"", true}} {
+		if got, err := rshimDefaultConfig(tc.text, tc.present); err != nil || got != nil {
+			t.Fatalf("%q present=%v: %q %v", tc.text, tc.present, got, err)
+		}
+	}
+	text := "# comment\r\n\tNAME='résumé'\nTOKEN='$(never-on-host)'\n"
+	if got, err := rshimDefaultConfig(text, true); err != nil || string(got) != text {
+		t.Fatalf("valid default: %q %v", got, err)
+	}
+	secret := "guest-only-text"
+	for name, text := range map[string]string{
+		"oversize":     strings.Repeat(secret, 1<<20/len(secret)+1),
+		"invalid utf8": secret + "\xff",
+		"nul":          secret + "\x00",
+		"escape":       secret + "\x1b[0m",
+		"delete":       secret + "\x7f",
+	} {
+		got, err := rshimDefaultConfig(text, true)
+		var detail *diagnostic.Error
+		if got != nil || !errors.As(err, &detail) || detail.Code != diagnostic.CodeInvalidInput {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if strings.Contains(err.Error(), secret) {
+			t.Fatalf("%s: diagnostic repeats the configuration", name)
+		}
 	}
 }

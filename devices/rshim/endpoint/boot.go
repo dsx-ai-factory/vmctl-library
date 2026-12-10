@@ -58,7 +58,7 @@ func (t Transport) bootLocked(ctx context.Context, chip device.ChipBootControlle
 	if err := stream.Sync(); err != nil {
 		return failure("RShim boot stream cannot be synchronized", err)
 	}
-	media, err := bootmedia.Build(ctx, t.FS, stream, size, mediaName)
+	media, err := bootmedia.Build(ctx, t.FS, stream, size, t.DefaultConfig, mediaName)
 	if err != nil {
 		return err
 	}
