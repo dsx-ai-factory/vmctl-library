@@ -21,6 +21,12 @@ BMC_DPU_COUNT=${BMC_DPU_COUNT:-1}
 BMC_DPU_INDEX=${BMC_DPU_INDEX:-0}
 BMC_PORT=${BMC_PORT:-443}
 BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART=${BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART:-false}
+# The serial a host BMC reports for its host (Redfish system and chassis
+# SerialNumber), for example the serial in the VM's SMBIOS. The adapter accepts
+# it only for a host BMC with the hpe_proliant_dl380a_gen11 profile. Unset or
+# empty passes nothing, which keeps bmc-mock's serial derived from the BMC's
+# MAC address.
+BMC_CHASSIS_SERIAL=${BMC_CHASSIS_SERIAL:-}
 
 case "$BMC_MOCK_IMAGE" in *[!A-Za-z0-9._:/@-]*|'') echo "invalid BMC_MOCK_IMAGE" >&2; exit 2 ;; esac
 case "$BMC_HARDWARE_PROFILE" in *[!A-Za-z0-9_-]*|'') echo "invalid BMC_HARDWARE_PROFILE" >&2; exit 2 ;; esac
@@ -28,6 +34,9 @@ case "$BMC_MACHINE_ROLE" in host|dpu) ;; *) echo "invalid BMC_MACHINE_ROLE" >&2;
 case "$BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART" in
   true|false) ;;
   *) echo "invalid BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART" >&2; exit 2 ;;
+esac
+case "$BMC_CHASSIS_SERIAL" in
+  *[!A-Za-z0-9._-]*|-*) echo "invalid BMC_CHASSIS_SERIAL" >&2; exit 2 ;;
 esac
 for numeric in "$BMC_INSTANCE_INDEX" "$BMC_DPU_COUNT" "$BMC_DPU_INDEX" "$BMC_PORT"; do
   case "$numeric" in *[!0-9]*|'') echo "invalid numeric BMC configuration" >&2; exit 2 ;; esac
@@ -69,6 +78,9 @@ if [ "$BMC_DPU_COUNT" -gt 0 ]; then
 fi
 if [ "$BMC_MACHINE_ROLE" = dpu ]; then
   set -- "$@" --dpu-index "$BMC_DPU_INDEX"
+fi
+if [ -n "$BMC_CHASSIS_SERIAL" ]; then
+  set -- "$@" --chassis-serial "$BMC_CHASSIS_SERIAL"
 fi
 # Opt-in emulation of HPE iLO 5 firmware before 2.90; see bmc-mock/README.md.
 if [ "$BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART" = true ]; then
