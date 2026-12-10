@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+// SPDX-License-Identifier: MIT
+package virsh
+
+import (
+	"context"
+	"fmt"
+	"golang.org/x/sys/unix"
+	"os"
+
+	"time"
+	"unsafe"
+)
+
+const (
+	boardCycle        uint32 = 5
+	boardPrepareReset uint32 = 6
+)
+
+func runBoardCommand(ctx context.Context, command uint32) error {
+	// Serialize the off/on transaction across shim invocations.
+	lock, err := os.OpenFile("/var/lib/vm-bmc-virsh/board-power.lock", os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return err
+	}
+	defer lock.Close()
+	if err := unix.Flock(int(lock.Fd()), unix.LOCK_EX|unix.LOCK_NB); err != nil {
+		return fmt.Errorf("board power cycle busy: %w", err)
+	}
+	bar, err := os.OpenFile("/run/vm-board-power", os.O_RDWR|unix.O_SYNC, 0)
+	if err != nil {
+		return err
+	}
+	defer bar.Close()
+	page, err := unix.Mmap(int(bar.Fd()), 0, 4096, unix.PROT_READ|unix.PROT_WRITE, unix.MAP_SHARED)
+	if err != nil {
+		return err
+	}
+	defer unix.Munmap(page)
+	reg := (*uint32)(unsafe.Pointer(&page[0]))
+	ctx, cancel := context.WithTimeout(ctx, 3*time.Minute)
+	defer cancel()
+	ticker := time.NewTicker(50 * time.Millisecond)
+	defer ticker.Stop()
+	if *reg == 3 {
+		return fmt.Errorf("previous board operation is still in progress")
+	}
+	// One naturally aligned MMIO store. The device owns both halves of a
+	// cycle, even if this process exits before acknowledgement.
+	*reg = command
+	want := command
+	if command == boardCycle {
+		want = 2
+	}
+	for {
+		status := *reg
+		if status == want {
+			return nil
+		}
+		if status != 3 {
+			return fmt.Errorf("board command %d returned status %d", command, status)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-ticker.C:
+		}
+	}
+}
