@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/NVIDIA/vmctl/pkg/device"
@@ -43,9 +44,9 @@ func TestBoardCycle(t *testing.T) {
 		steps int
 	}{{"", 6}, {"dpu off", 3}, {"dpu_bmc on", 4}, {"dpu on", 5}} {
 		board := &testBoard{fail: tc.fail}
-		err := setBoardPower(t.Context(), board, railOff)
+		err := setBoardPower(t.Context(), board, railOff, legacyPorts)
 		if err == nil {
-			err = setBoardPower(t.Context(), board, railOn)
+			err = setBoardPower(t.Context(), board, railOn, legacyPorts)
 		}
 		if (err != nil) != (tc.fail != "") || !slices.Equal(board.actions, actions[:tc.steps]) {
 			t.Errorf("failure %q: %v, %v", tc.fail, board.actions, err)
@@ -64,5 +65,35 @@ func TestRegisterAcceptsOnlyAlignedLevelRequests(t *testing.T) {
 	r.write(0, 2, 4)
 	if r.read(0, 4) != uint64(railBusy) || len(r.request) != 1 || <-r.request != railOff {
 		t.Fatal("expected only pending off request")
+	}
+}
+
+func TestOrderedHosts(t *testing.T) {
+	for n := 1; n <= 8; n++ {
+		ports, err := powerPorts(strconv.Itoa(n), true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		board := &testBoard{}
+		var want []string
+		for i := n; i >= 1; i-- {
+			want = append(want, "host"+strconv.Itoa(i)+" off")
+		}
+		for i := 1; i <= n; i++ {
+			want = append(want, "host"+strconv.Itoa(i)+" on")
+		}
+		for _, level := range []uint32{railOff, railOn} {
+			if err := setBoardPower(t.Context(), board, level, ports); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if !slices.Equal(board.actions, want) {
+			t.Fatalf("count %d: %v", n, board.actions)
+		}
+	}
+	for _, bad := range []string{"", "0", "9", "x"} {
+		if _, err := powerPorts(bad, true); err == nil {
+			t.Errorf("accepted %q", bad)
+		}
 	}
 }
