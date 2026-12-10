@@ -10,11 +10,13 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 	"github.com/NVIDIA/vmctl/pkg/device"
 )
 
 type testBoard struct {
 	device.VMD
+	bound   []string
 	actions []string
 	fail    string
 }
@@ -26,6 +28,25 @@ type testRail struct {
 
 func (b *testBoard) Chip(_ context.Context, port string) (device.ChipPower, error) {
 	return testRail{board: b, port: port}, nil
+}
+func (p testRail) State(context.Context) (device.ChipState, error) {
+	ports := p.board.bound
+	if ports == nil {
+		ports = legacyPorts
+	}
+	if !slices.Contains(ports, p.port) {
+		return device.ChipState{}, &diagnostic.Error{Code: diagnostic.CodePermission, Summary: "unbound"}
+	}
+	return device.ChipState{Power: "off"}, nil
+}
+
+func TestInvalidBoardWiringHasNoPowerSideEffects(t *testing.T) {
+	for _, bound := range [][]string{{"host1"}, {"host1", "host2", "compute"}} {
+		board := &testBoard{bound: bound}
+		if _, err := applyRequest(t.Context(), board, boardCycle, hostPorts[:2]); err == nil || len(board.actions) != 0 {
+			t.Fatalf("bindings %v: actions %v, error %v", bound, board.actions, err)
+		}
+	}
 }
 func (p testRail) apply(action string) error {
 	step := p.port + " " + action

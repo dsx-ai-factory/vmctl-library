@@ -58,6 +58,8 @@ case "$1" in
     [ "$#" = 2 ] && [ "$2" = power-target ] || reject "$@"
     while [ -e "$directory/hold-board" ]; do sleep 0.02; done
     ;;
-  start|reset|reboot|shutdown|destroy) ;;
+  destroy) printf "shut off\n" > "$directory/power" ;;
+  start) printf "running\n" > "$directory/power" ;;
+  reset|reboot|shutdown) ;;
   *) exit 1 ;;
 esac

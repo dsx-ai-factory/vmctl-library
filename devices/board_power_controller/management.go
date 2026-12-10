@@ -10,6 +10,7 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/NVIDIA/vmctl/internal/diagnostic"
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
@@ -31,6 +32,9 @@ const (
 )
 
 func applyRequest(ctx context.Context, vmd device.VMD, command uint32, ports []string) (uint32, error) {
+	if err := validateBindings(ctx, vmd, ports); err != nil {
+		return railFailed, err
+	}
 	switch command {
 	case boardCycle:
 		off := setBoardPower(ctx, vmd, railOff, ports)
@@ -102,6 +106,31 @@ func setBoardPower(ctx context.Context, vmd device.VMD, level uint32, ports []st
 		}
 	}
 	return errors.Join(failures...)
+}
+
+// A chip handle can exist for an unbound port. A state read checks the
+// actual machine binding without changing power, including on stopped VMs.
+func validateBindings(ctx context.Context, vmd device.VMD, ports []string) error {
+	for _, port := range slices.Concat(legacyPorts, hostPorts) {
+		handle, err := vmd.Chip(ctx, port)
+		if err == nil {
+			rail, ok := handle.(device.ChipPowerController)
+			if !ok {
+				return fmt.Errorf("port %s lacks power control", port)
+			}
+			_, err = rail.State(ctx)
+		}
+		if slices.Contains(ports, port) {
+			if err != nil {
+				return fmt.Errorf("required board port %s: %w", port, err)
+			}
+		} else if err == nil {
+			return fmt.Errorf("unexpected board binding on %s", port)
+		} else if !diagnostic.IsCode(err, diagnostic.CodePermission) {
+			return fmt.Errorf("inspect board port %s: %w", port, err)
+		}
+	}
+	return nil
 }
 
 func setupManagement(d *native.Setup, ports []string) error {

@@ -36,21 +36,35 @@ const RESET_BODY_LIMIT: usize = 64 * 1024;
 const HPE_RESET_PATH: &str =
     "/redfish/v1/Systems/{system_id}/Actions/Oem/Hpe/HpeComputerSystemExt.SystemReset";
 
+// NICo retries after a 60-second HTTP deadline. Remember the outcome for
+// one retry interval after completion, including a small scheduling margin.
+const RETRY_WINDOW: std::time::Duration = std::time::Duration::from_secs(65);
 type CycleResult = tokio::sync::watch::Receiver<Option<Result<(), String>>>;
+
+struct Cycle {
+    result: CycleResult,
+    completed: Option<std::time::Instant>,
+}
 
 #[derive(Default)]
 struct BoardRequests {
-    cycle: tokio::sync::Mutex<Option<CycleResult>>,
+    cycle: tokio::sync::Mutex<Option<Cycle>>,
 }
 
 impl BoardRequests {
     async fn cycle(self: &Arc<Self>, vm: Arc<VmMedia>) -> Result<(), String> {
         let mut slot = self.cycle.lock().await;
-        let mut completion = if let Some(active) = slot.as_ref() {
-            active.clone()
+        let mut completion = if let Some(active) = slot
+            .as_ref()
+            .filter(|c| c.completed.is_none_or(|at| at.elapsed() < RETRY_WINDOW))
+        {
+            active.result.clone()
         } else {
             let (finished, waiting) = tokio::sync::watch::channel(None);
-            *slot = Some(waiting.clone());
+            *slot = Some(Cycle {
+                result: waiting.clone(),
+                completed: None,
+            });
             let requests = self.clone();
             // A disconnected Redfish client must not cancel power restoration or logging.
             tokio::spawn(async move {
@@ -59,7 +73,9 @@ impl BoardRequests {
                     .map_err(|error| error.to_string());
                 let mut slot = requests.cycle.lock().await;
                 finished.send_replace(Some(result));
-                *slot = None;
+                if let Some(cycle) = slot.as_mut() {
+                    cycle.completed = Some(std::time::Instant::now());
+                }
             });
             waiting
         };
@@ -135,17 +151,11 @@ pub(crate) fn extend(
     vm: Arc<VmMedia>,
     legacy_graceful_restart: Arc<AtomicBool>,
     board_attached: bool,
-    hpe: bool,
 ) -> Router<BmcState<LibvirtCallbacks>> {
     let requests = Arc::new(BoardRequests::default());
     let action_vm = vm.clone();
     let board_vm = vm.clone();
     let board_state = state.clone();
-    let router = if board_attached && hpe {
-        router.route(HPE_RESET_PATH, post(|| async { StatusCode::BAD_REQUEST }))
-    } else {
-        router
-    };
     router
         .route(
             &format!("{DEVICE_PATH}/{BOOT_ONCE_ACTION}"),
@@ -238,7 +248,7 @@ async fn reset_layer(
         kind == Some("FullPowerCycle")
     };
     let restart = !hpe_aux
-        && (kind == Some("ForceRestart")
+        && (matches!(kind, Some("ForceRestart" | "On" | "ForceOn"))
             || (enabled.load(Ordering::Relaxed) && kind == Some("GracefulRestart")));
     if board_attached && (cycle || restart) {
         let system = parts
@@ -259,6 +269,12 @@ async fn reset_layer(
                 Err(error) => redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error),
             };
         }
+        // The cycle uses the same libvirt actor. Wait for exclusive access
+        // before touching the BAR so a reset cannot race a cycle in progress.
+        let _session = match vm.callbacks.session().await {
+            Ok(session) => session,
+            Err(error) => return backend_error(error, "acquiring board for host power"),
+        };
         if let Err(error) = vm.board_command("board-prepare-host-reset").await {
             return redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error);
         }

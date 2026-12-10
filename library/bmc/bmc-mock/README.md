@@ -12,9 +12,7 @@ archive URL, and SHA-256. The NICo controller and Scout retain their separate
 default in [`library/nico/source.env`](../../nico/source.env); advancing this
 BMC pin does not advance their revision.
 
-The pin is the upstream merge commit of
-[NVIDIA/infra-controller#8857](https://github.com/NVIDIA/infra-controller/pull/8857),
-which adds the library seams the adapter uses.
+The pinned profile registers the HPE auxiliary reset action. The VM adapter uses that route for attached board controllers.
 
 The adapter and upstream replace the former downstream patches and their Rust
 regressions (`tests/command_line.rs`, `tests/contracts.rs`):
