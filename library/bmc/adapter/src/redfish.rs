@@ -33,15 +33,81 @@ const RESET_PATH: &str = "/redfish/v1/Systems/{system_id}/Actions/ComputerSystem
 /// Larger than any Reset request body; a larger one is rejected.
 const RESET_BODY_LIMIT: usize = 64 * 1024;
 
+const HPE_RESET_PATH: &str =
+    "/redfish/v1/Systems/{system_id}/Actions/Oem/Hpe/HpeComputerSystemExt.SystemReset";
+
+type CycleResult = tokio::sync::watch::Receiver<Option<Result<(), String>>>;
+
+#[derive(Default)]
+struct BoardRequests {
+    cycle: tokio::sync::Mutex<Option<CycleResult>>,
+}
+
+impl BoardRequests {
+    async fn cycle(
+        self: &Arc<Self>,
+        state: BmcState<LibvirtCallbacks>,
+        vm: Arc<VmMedia>,
+    ) -> Result<(), String> {
+        let mut slot = self.cycle.lock().await;
+        let mut completion = if let Some(active) = slot.as_ref() {
+            active.clone()
+        } else {
+            let (finished, waiting) = tokio::sync::watch::channel(None);
+            *slot = Some(waiting.clone());
+            let requests = self.clone();
+            // A disconnected Redfish client must not cancel power restoration or logging.
+            tokio::spawn(async move {
+                let result = vm.board_command("board-full-power-cycle").await;
+                if result.is_ok() {
+                    state.record_power_command_completed(
+                        bmc_mock::ResourceResetType::FullPowerCycle,
+                    );
+                }
+                let mut slot = requests.cycle.lock().await;
+                finished.send_replace(Some(result));
+                *slot = None;
+            });
+            waiting
+        };
+        drop(slot);
+        completion
+            .wait_for(Option::is_some)
+            .await
+            .map_err(|e| e.to_string())?
+            .clone()
+            .expect("completion has a result")
+    }
+}
+
 /// Where the extensions find the medium behind each drive.
 pub(crate) struct VmMedia {
     pub(crate) callbacks: Arc<LibvirtCallbacks>,
     pub(crate) domain: String,
+    pub(crate) virsh_path: std::path::PathBuf,
+    pub(crate) uri: String,
     /// Redfish virtual-media device ID to libvirt target, as configured for the backend.
     pub(crate) targets: BTreeMap<String, String>,
 }
 
 impl VmMedia {
+    async fn board_command(&self, command: &str) -> Result<(), String> {
+        let output = tokio::process::Command::new(&self.virsh_path)
+            .args(["--connect", &self.uri, command, &self.domain])
+            .output()
+            .await
+            .map_err(|e| e.to_string())?;
+        if output.status.success() {
+            Ok(())
+        } else {
+            Err(format!(
+                "{command} failed ({}): {}",
+                output.status,
+                String::from_utf8_lossy(&output.stderr)
+            ))
+        }
+    }
+
     fn target(&self, device_id: &str) -> Result<&str, ActionError> {
         self.targets
             .get(device_id)
@@ -76,10 +142,17 @@ pub(crate) fn extend(
     vm: Arc<VmMedia>,
     legacy_graceful_restart: Arc<AtomicBool>,
     board_attached: bool,
+    hpe: bool,
 ) -> Router<BmcState<LibvirtCallbacks>> {
+    let requests = Arc::new(BoardRequests::default());
     let action_vm = vm.clone();
     let board_vm = vm.clone();
     let board_state = state.clone();
+    let router = if board_attached && hpe {
+        router.route(HPE_RESET_PATH, post(|| async { StatusCode::BAD_REQUEST }))
+    } else {
+        router
+    };
     router
         .route(
             &format!("{DEVICE_PATH}/{BOOT_ONCE_ACTION}"),
@@ -106,6 +179,7 @@ pub(crate) fn extend(
                     board_attached,
                     board_state.clone(),
                     board_vm.clone(),
+                    requests.clone(),
                 )
             },
         ))
@@ -141,12 +215,13 @@ async fn reset_layer(
     board_attached: bool,
     state: BmcState<LibvirtCallbacks>,
     vm: Arc<VmMedia>,
+    requests: Arc<BoardRequests>,
 ) -> Response {
     let is_reset = request.method() == Method::POST
         && request
             .extensions()
             .get::<MatchedPath>()
-            .is_some_and(|path| path.as_str() == RESET_PATH);
+            .is_some_and(|path| matches!(path.as_str(), RESET_PATH | HPE_RESET_PATH));
     if !is_reset || (!board_attached && !enabled.load(Ordering::Relaxed)) {
         return next.run(request).await;
     }
@@ -155,37 +230,45 @@ async fn reset_layer(
         return redfish_error(StatusCode::BAD_REQUEST, "could not read the reset request");
     };
     let payload = serde_json::from_slice::<serde_json::Value>(&bytes);
-    if board_attached
-        && payload
-            .as_ref()
-            .ok()
-            .and_then(|r| r.get("ResetType"))
-            .and_then(|v| v.as_str())
-            == Some("FullPowerCycle")
-    {
+    let kind = payload
+        .as_ref()
+        .ok()
+        .and_then(|r| r.get("ResetType"))
+        .and_then(|v| v.as_str());
+    let hpe_aux = parts
+        .extensions
+        .get::<MatchedPath>()
+        .is_some_and(|p| p.as_str() == HPE_RESET_PATH);
+    let cycle = if hpe_aux {
+        kind == Some("AuxCycle")
+    } else {
+        kind == Some("FullPowerCycle")
+    };
+    let restart = !hpe_aux
+        && (kind == Some("ForceRestart")
+            || (enabled.load(Ordering::Relaxed) && kind == Some("GracefulRestart")));
+    if board_attached && (cycle || restart) {
         let system = parts
             .uri
             .path()
             .strip_prefix("/redfish/v1/Systems/")
-            .and_then(|s| s.strip_suffix("/Actions/ComputerSystem.Reset"));
+            .and_then(|s| s.split_once("/Actions/"))
+            .map(|(id, _)| id);
         if system
             .and_then(|id| state.virtual_media_drive(id, "Cd"))
             .is_none()
         {
             return redfish_error(StatusCode::NOT_FOUND, "unknown host system");
         }
-        let result = async {
-            let mut session = vm.callbacks.session().await?;
-            session
-                .virsh(["board-full-power-cycle", vm.domain.as_str()].into_iter())
-                .await?;
-            Ok::<(), ActionError>(())
+        if cycle {
+            return match requests.cycle(state, vm).await {
+                Ok(()) => StatusCode::NO_CONTENT.into_response(),
+                Err(error) => redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error),
+            };
         }
-        .await;
-        return match result {
-            Ok(()) => StatusCode::NO_CONTENT.into_response(),
-            Err(error) => backend_error(error, "board power cycle failed"),
-        };
+        if let Err(error) = vm.board_command("board-prepare-host-reset").await {
+            return redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error);
+        }
     }
     if let Ok(mut reset) = payload
         && enabled.load(Ordering::Relaxed)

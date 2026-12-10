@@ -634,3 +634,68 @@ async fn board_full_cycle_routes_only_the_attached_hosts_system() {
     );
     fixture.stop().await;
 }
+
+#[tokio::test]
+async fn hpe_aux_retry_joins_cycle_and_logs_one_completion() {
+    let fixture = Fixture::start(&[
+        "--board-power",
+        "--hardware-profile",
+        "hpe_proliant_dl380a_gen11",
+    ])
+    .await;
+    let system = fixture.system().await;
+    let path = format!("{system}/Actions/Oem/Hpe/HpeComputerSystemExt.SystemReset");
+    let hold = fixture.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let aux = || fixture.request("POST", &path, json!({"ResetType":"AuxCycle"}));
+    let release = async {
+        fixture
+            .wait_for_command(0, &["board-full-power-cycle"])
+            .await;
+        std::fs::remove_file(&hold).unwrap();
+    };
+    let (first, retry, ()) = tokio::join!(aux(), aux(), release);
+    assert_eq!(
+        (first.0, retry.0),
+        (StatusCode::NO_CONTENT, StatusCode::NO_CONTENT)
+    );
+    assert_eq!(
+        fixture
+            .log()
+            .iter()
+            .filter(|cmd| *cmd == "board-full-power-cycle")
+            .count(),
+        1
+    );
+    let (_, log) = fixture
+        .request(
+            "GET",
+            "/redfish/v1/Managers/1/LogServices/IEL/Entries",
+            json!({}),
+        )
+        .await;
+    assert_eq!(
+        log["Members"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["Message"] == "Server reset.")
+            .count(),
+        1,
+        "{log}"
+    );
+    let before = fixture.log().len();
+    let (status, _) = fixture
+        .request(
+            "POST",
+            &format!("{system}/Actions/ComputerSystem.Reset"),
+            json!({"ResetType":"ForceRestart"}),
+        )
+        .await;
+    assert!(status.is_success());
+    fixture.wait_for_command(before, &["reset"]).await;
+    let commands = fixture.log();
+    let index = |cmd| commands[before..].iter().position(|c| c == cmd).unwrap();
+    assert!(index("board-prepare-host-reset") < index("reset"));
+    fixture.stop().await;
+}

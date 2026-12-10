@@ -54,7 +54,10 @@ case "$1" in
   boot-once-media)
     printf '{"pending":{"boot_device":"media","media_id":"%s"}}' "$3" > "$directory/selection"
     ;;
-  board-full-power-cycle) [ "$#" = 2 ] && [ "$2" = power-target ] || reject "$@" ;;
+  board-full-power-cycle|board-prepare-host-reset)
+    [ "$#" = 2 ] && [ "$2" = power-target ] || reject "$@"
+    while [ -e "$directory/hold-board" ]; do sleep 0.02; done
+    ;;
   start|reset|reboot|shutdown|destroy) ;;
   *) exit 1 ;;
 esac

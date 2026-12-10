@@ -97,3 +97,20 @@ func TestOrderedHosts(t *testing.T) {
 		}
 	}
 }
+
+func TestCycleRestoresPowerAfterPartialOff(t *testing.T) {
+	board := &testBoard{fail: "dpu off"}
+	_, err := applyRequest(t.Context(), board, boardCycle, legacyPorts)
+	want := []string{"compute off", "dpu off", "dpu_bmc off", "dpu_bmc on", "dpu on", "compute on"}
+	if err == nil || !slices.Equal(board.actions, want) {
+		t.Fatalf("partial cycle: %v, %v", board.actions, err)
+	}
+}
+
+func TestRestartPreparesDependenciesOnly(t *testing.T) {
+	board := &testBoard{}
+	_, err := applyRequest(t.Context(), board, prepareHostReset, legacyPorts)
+	if err != nil || !slices.Equal(board.actions, []string{"dpu_bmc on", "dpu on"}) {
+		t.Fatalf("reset preparation: %v, %v", board.actions, err)
+	}
+}

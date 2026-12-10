@@ -43,7 +43,7 @@ jobs:
           bash devices/rshim/bootmedia/loader/build.sh
       - name: Test device modules
         run: |
-          for module in devices/bluefield-fru devices/bluefield-mctp devices/mlx5/shared devices/mlx5/docaflow devices/mlx5 devices/bf4 devices/connectx9 devices/nvidia_gpu devices/nvidia_gpu/tool devices/power_reset_controller devices/rshim; do
+          for module in devices/bluefield-fru devices/bluefield-mctp devices/mlx5/shared devices/mlx5/docaflow devices/mlx5 devices/bf4 devices/connectx9 devices/nvidia_gpu devices/nvidia_gpu/tool devices/power_reset_controller devices/board_power_controller devices/rshim; do
             go -C "$module" test ./...
           done
       - name: Test RShim guest transport and loader

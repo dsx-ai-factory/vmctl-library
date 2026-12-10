@@ -24,6 +24,25 @@ const (
 	railFailed
 )
 
+// Commands are distinct from reported levels. Repeated cycles are meaningful.
+const (
+	boardCycle       uint32 = 5
+	prepareHostReset uint32 = 6
+)
+
+func applyRequest(ctx context.Context, vmd device.VMD, command uint32, ports []string) (uint32, error) {
+	switch command {
+	case boardCycle:
+		off := setBoardPower(ctx, vmd, railOff, ports)
+		on := setBoardPower(ctx, vmd, railOn, ports)
+		return railOn, errors.Join(off, on)
+	case prepareHostReset:
+		return prepareHostReset, setBoardPower(ctx, vmd, railOn, ports[:len(ports)-1])
+	default:
+		return command, setBoardPower(ctx, vmd, command, ports)
+	}
+}
+
 type boardRegister struct {
 	mu      sync.Mutex
 	status  uint32
@@ -40,12 +59,12 @@ func (r *boardRegister) read(offset uint64, size uint32) uint64 {
 }
 
 func (r *boardRegister) write(offset, value uint64, size uint32) {
-	if offset != 0 || size != 4 || (value != uint64(railOff) && value != uint64(railOn)) {
+	if offset != 0 || size != 4 || (value != uint64(railOff) && value != uint64(railOn) && value != uint64(boardCycle) && value != uint64(prepareHostReset)) {
 		return
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.status == railBusy || r.status == uint32(value) {
+	if r.status == railBusy || (value <= uint64(railOn) && r.status == uint32(value)) {
 		return
 	}
 	r.status = railBusy
@@ -112,8 +131,8 @@ func setupManagement(d *native.Setup, ports []string) error {
 				case <-ctx.Done():
 					return
 				case level := <-r.request:
-					status := level
-					if err := setBoardPower(ctx, d.VMD(), level, ports); err != nil {
+					status, err := applyRequest(ctx, d.VMD(), level, ports)
+					if err != nil {
 						status = railFailed
 						log.Printf("board power: %v", err)
 					}

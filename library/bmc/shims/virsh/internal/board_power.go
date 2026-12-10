@@ -7,12 +7,17 @@ import (
 	"fmt"
 	"golang.org/x/sys/unix"
 	"os"
-	"sync/atomic"
+
 	"time"
 	"unsafe"
 )
 
-func cycleBoard(ctx context.Context) error {
+const (
+	boardCycle        uint32 = 5
+	boardPrepareReset uint32 = 6
+)
+
+func runBoardCommand(ctx context.Context, command uint32) error {
 	// Serialize the off/on transaction across shim invocations.
 	lock, err := os.OpenFile("/var/lib/vm-bmc-virsh/board-power.lock", os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
@@ -37,25 +42,28 @@ func cycleBoard(ctx context.Context) error {
 	defer cancel()
 	ticker := time.NewTicker(50 * time.Millisecond)
 	defer ticker.Stop()
-	for _, level := range []uint32{1, 2} {
-		if atomic.LoadUint32(reg) == 3 {
-			return fmt.Errorf("board power operation already in progress")
+	if *reg == 3 {
+		return fmt.Errorf("previous board operation is still in progress")
+	}
+	// One naturally aligned MMIO store. The device owns both halves of a
+	// cycle, even if this process exits before acknowledgement.
+	*reg = command
+	want := command
+	if command == boardCycle {
+		want = 2
+	}
+	for {
+		status := *reg
+		if status == want {
+			return nil
 		}
-		atomic.StoreUint32(reg, level)
-		for {
-			status := atomic.LoadUint32(reg)
-			if status == level {
-				break
-			}
-			if status != 3 {
-				return fmt.Errorf("board power level %d returned status %d", level, status)
-			}
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case <-ticker.C:
-			}
+		if status != 3 {
+			return fmt.Errorf("board command %d returned status %d", command, status)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-ticker.C:
 		}
 	}
-	return nil
 }
