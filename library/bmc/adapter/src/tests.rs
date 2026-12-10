@@ -527,3 +527,34 @@ async fn state_file_loads_a_legacy_account_snapshot() {
     let saved = serde_json::from_slice::<Value>(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(saved["accounts"], legacy["accounts"], "{saved}");
 }
+
+#[tokio::test]
+async fn board_full_cycle_routes_only_the_attached_hosts_system() {
+    let fixture = Fixture::start(&["--board-power"]).await;
+    let path = format!("{}/Actions/ComputerSystem.Reset", fixture.system().await);
+    let reset = json!({"ResetType":"FullPowerCycle"});
+    assert_eq!(
+        fixture
+            .request(
+                "POST",
+                "/redfish/v1/Systems/missing/Actions/ComputerSystem.Reset",
+                reset.clone()
+            )
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        fixture.request("POST", &path, reset).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        fixture
+            .log()
+            .iter()
+            .filter(|c| *c == "board-full-power-cycle")
+            .count(),
+        1
+    );
+    fixture.stop().await;
+}
