@@ -699,3 +699,93 @@ async fn hpe_aux_retry_joins_cycle_and_logs_one_completion() {
     assert!(index("board-prepare-host-reset") < index("reset"));
     fixture.stop().await;
 }
+
+#[tokio::test]
+async fn slow_board_cycle_consumes_cd_once_even_without_observed_off() {
+    let fixture =
+        Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
+    let system = fixture.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let (status, _) = fixture
+        .request(
+            "PATCH",
+            &system,
+            json!({
+                "Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":"Cd"}
+            }),
+        )
+        .await;
+    assert!(status.is_success());
+    let hold = fixture.directory.path().join("hold-board");
+    let xml = fixture.directory.path().join("defined-xml");
+    std::fs::write(&hold, "").unwrap();
+    std::fs::write(&xml, "").unwrap();
+    // domstate reports On for the entire test. Only the acknowledged cycle
+    // tells the backend that a cold boot occurred.
+    let release = async {
+        fixture
+            .wait_for_command(0, &["board-full-power-cycle"])
+            .await;
+        assert!(
+            std::fs::read_to_string(&xml)
+                .unwrap()
+                .contains(r#"<boot dev="cdrom""#)
+        );
+        tokio::time::sleep(Duration::from_secs(32)).await;
+        std::fs::remove_file(&hold).unwrap();
+    };
+    let (response, ()) = tokio::join!(
+        fixture.request("POST", &reset, json!({"ResetType":"FullPowerCycle"})),
+        release
+    );
+    assert_eq!(response.0, StatusCode::NO_CONTENT, "{response:?}");
+    let (_, body) = fixture.request("GET", &system, json!({})).await;
+    assert_eq!(body["Boot"]["BootSourceOverrideEnabled"], "Disabled");
+    std::fs::write(&xml, "").unwrap();
+    let (status, _) = fixture
+        .request("POST", &reset, json!({"ResetType":"FullPowerCycle"}))
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert!(
+        !std::fs::read_to_string(xml)
+            .unwrap()
+            .contains(r#"<boot dev="cdrom""#)
+    );
+    fixture.stop().await;
+}
+
+#[tokio::test]
+async fn rejected_board_cycle_leaves_one_time_boot_pending() {
+    let fixture =
+        Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
+    let system = fixture.system().await;
+    let (status, _) = fixture
+        .request(
+            "PATCH",
+            &system,
+            json!({
+                "Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":"Pxe"}
+            }),
+        )
+        .await;
+    assert!(status.is_success());
+    std::fs::write(
+        fixture
+            .directory
+            .path()
+            .join("board-full-power-cycle-fails"),
+        "",
+    )
+    .unwrap();
+    let (status, _) = fixture
+        .request(
+            "POST",
+            &format!("{system}/Actions/ComputerSystem.Reset"),
+            json!({"ResetType":"FullPowerCycle"}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    let (_, body) = fixture.request("GET", &system, json!({})).await;
+    assert_eq!(body["Boot"]["BootSourceOverrideEnabled"], "Once");
+    fixture.stop().await;
+}

@@ -4,8 +4,8 @@
 #
 # Assembles the pinned infra-controller workspace with the vm-bmc-mock adapter
 # as a member: verifies and extracts the pinned archive, copies the adapter to
-# crates/vm-bmc-mock and applies its Cargo.lock.patch. Upstream bmc-mock is used
-# unpatched. Prints the workspace directory.
+# crates/vm-bmc-mock and applies its Cargo.lock.patch.
+# The board session is staged into the pinned libvirt actor. Prints the workspace directory.
 
 set -eu
 
@@ -15,7 +15,7 @@ if [ "$#" -ne 1 ]; then
 fi
 work_dir=$1
 
-for command_name in curl sha256sum tar patch; do
+for command_name in curl sha256sum tar patch python3; do
   command -v "$command_name" >/dev/null 2>&1 || {
     echo "required command is unavailable: $command_name" >&2
     exit 1
@@ -45,6 +45,8 @@ if [ -e "$workspace/crates/vm-bmc-mock" ]; then
   echo "pinned archive already contains crates/vm-bmc-mock" >&2
   exit 1
 fi
+
+python3 "$script_dir/stage-board-session.py" "$workspace"
 
 mkdir "$workspace/crates/vm-bmc-mock"
 for name in Cargo.toml src testdata; do

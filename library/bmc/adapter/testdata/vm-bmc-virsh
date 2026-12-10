@@ -33,7 +33,7 @@ case "$1" in
     ;;
   define)
     [ "$#" -eq 2 ] || reject "$@"
-    cat >/dev/null
+    cat >>"$directory/defined-xml"
     ;;
   attach-device|update-device)
     [ "$#" -ge 4 ] && [ "$2" = power-target ] || reject "$@"
