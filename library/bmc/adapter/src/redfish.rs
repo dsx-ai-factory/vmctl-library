@@ -52,7 +52,10 @@ struct BoardRequests {
 }
 
 impl BoardRequests {
-    async fn cycle(self: &Arc<Self>, vm: Arc<VmMedia>) -> Result<(), String> {
+    async fn cycle(
+        self: &Arc<Self>,
+        run: impl Future<Output = Result<(), String>> + Send + 'static,
+    ) -> Result<(), String> {
         let mut slot = self.cycle.lock().await;
         let mut completion = if let Some(active) = slot
             .as_ref()
@@ -68,9 +71,13 @@ impl BoardRequests {
             let requests = self.clone();
             // A disconnected Redfish client must not cancel power restoration or logging.
             tokio::spawn(async move {
-                let result = async { vm.callbacks.session().await?.board_cycle().await }
-                    .await
-                    .map_err(|error| error.to_string());
+                let result = match tokio::spawn(run).await {
+                    Ok(result) => result,
+                    Err(error) => {
+                        tracing::warn!(%error, "board power cycle task ended unexpectedly");
+                        Err("board power cycle task ended unexpectedly".to_owned())
+                    }
+                };
                 let mut slot = requests.cycle.lock().await;
                 finished.send_replace(Some(result));
                 if let Some(cycle) = slot.as_mut() {
@@ -86,6 +93,35 @@ impl BoardRequests {
             .map_err(|e| e.to_string())?
             .clone()
             .expect("completion has a result")
+    }
+}
+
+#[cfg(test)]
+mod board_request_tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+
+    #[tokio::test]
+    async fn panicked_board_cycle_wakes_waiters_and_expires() {
+        let requests = Arc::new(BoardRequests::default());
+        let failed = tokio::time::timeout(
+            Duration::from_secs(2),
+            requests.cycle(async { panic!("simulated board cycle panic") }),
+        )
+        .await
+        .expect("the board cycle must report its panic to the caller");
+        assert_eq!(
+            failed,
+            Err("board power cycle task ended unexpectedly".to_owned())
+        );
+        let retry = requests.cycle(async { Ok(()) }).await;
+        assert_eq!(retry, failed);
+
+        {
+            let mut slot = requests.cycle.lock().await;
+            slot.as_mut().unwrap().completed = Some(Instant::now() - RETRY_WINDOW);
+        }
+        assert!(requests.cycle(async { Ok(()) }).await.is_ok());
     }
 }
 
@@ -264,7 +300,14 @@ async fn reset_layer(
             return redfish_error(StatusCode::NOT_FOUND, "unknown host system");
         }
         if cycle {
-            return match requests.cycle(vm).await {
+            let result = requests
+                .cycle(async move {
+                    async { vm.callbacks.session().await?.board_cycle().await }
+                        .await
+                        .map_err(|error| error.to_string())
+                })
+                .await;
+            return match result {
                 Ok(()) => StatusCode::NO_CONTENT.into_response(),
                 Err(error) => redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error),
             };

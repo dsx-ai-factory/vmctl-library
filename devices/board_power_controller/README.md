@@ -16,12 +16,17 @@ BMC gets a PCI function (1234:11f2). The other three attachments are daemon
 power handles and have no guest-visible registers.
 
 A host Redfish `FullPowerCycle` submits one 32-bit command (5 at BAR0 offset
-zero). HPE host BMCs also accept `AuxCycle` on the OEM
-`HpeComputerSystemExt.SystemReset` action. The device owns both halves of the
+zero). On a board-attached HPE host BMC, `AuxCycle` on the OEM
+`HpeComputerSystemExt.SystemReset` action runs the same full-board cycle. It
+accepts a running host and powers the host on at the end of a successful
+cycle. The device owns both halves of the
 cycle. It attempts ordered restoration even if a power-off fails or the caller
 disconnects. A target start failure stops the sequence before dependent targets
-start. Concurrent Redfish cycle requests share the operation. Requests within 65 seconds of completion receive the same result, including failures. A successful cycle records the completed reset in bmc-mock’s integrated
-event log on profiles that expose it.
+start. Concurrent Redfish cycle requests share the operation. For 65 seconds
+after completion, every cycle request receives the same result, including
+failures. Wait until that window expires to request another cycle. A
+successful cycle records the completed reset in bmc-mock’s integrated event
+log on profiles that expose it.
 
 A standard `ForceOff` powers off the host. For a subsequent `On` or `ForceOn`, or a Redfish `ForceRestart`, the shim first issues command 6 to ensure the
 preceding targets are on, then bmc-mock resets the host normally. For numbered
