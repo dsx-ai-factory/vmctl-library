@@ -63,6 +63,20 @@ class RuntimeTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(calls, [])
 
+    def test_chassis_serial_is_passed_only_when_set(self):
+        for overrides in ('', 'BMC_CHASSIS_SERIAL=\n'):
+            result, calls = self.launch(overrides=overrides)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn('--chassis-serial', calls[-1])
+        result, calls = self.launch(overrides='BMC_CHASSIS_SERIAL=DSX-CSC-0001\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('--chassis-serial DSX-CSC-0001', calls[-1])
+        for invalid in ('"DSX CSC"', 'DSX/CSC', '-DSX'):
+            result, calls = self.launch(overrides=f'BMC_CHASSIS_SERIAL={invalid}\n')
+            self.assertNotEqual(result.returncode, 0, invalid)
+            self.assertIn('invalid BMC_CHASSIS_SERIAL', result.stderr)
+            self.assertEqual(calls, [])
+
     def test_invalid_configuration_does_not_start_container(self):
         result, calls = self.launch(overrides='BMC_INSTANCE_INDEX=invalid\n')
         self.assertNotEqual(result.returncode, 0)

@@ -47,6 +47,22 @@ or on other reset types. The launcher passes it when
 `BMC_HPE_ILO5_LEGACY_GRACEFUL_RESTART=true`. Adapter test:
 `hpe_ilo5_legacy_graceful_restart_is_opt_in`.
 
+### Host serial number
+
+bmc-mock derives a host's serial number from its BMC's MAC address. With
+`--chassis-serial SERIAL`, the BMC reports `SERIAL` instead as the host's
+Redfish system and chassis `SerialNumber`, for example the serial in the host
+VM's SMBIOS, so that a client comparing the two finds the same host. The host's
+DPUs keep their serials. Only a host-role BMC with the
+`hpe_proliant_dl380a_gen11` profile accepts it, because that profile's system
+and chassis both report the host's serial; other profiles, and DPU BMCs, whose
+serial must match their host's inventory, refuse it at startup. A serial is
+letters, digits, `.`, `_` and `-`.
+
+The launcher passes it when `BMC_CHASSIS_SERIAL` is set; unset or empty keeps
+the MAC-derived serial. Adapter test:
+`chassis_serial_replaces_the_mac_derived_serial`.
+
 ## Upstream firmware and persistence
 
 The launcher passes these upstream options, which the adapter accepts with
