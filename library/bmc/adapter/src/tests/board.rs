@@ -165,39 +165,37 @@ async fn slow_board_cycle_consumes_cd_once_even_without_observed_off() {
 }
 
 #[tokio::test]
-async fn rejected_board_cycle_leaves_one_time_boot_pending() {
-    let fixture =
-        Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
-    let system = fixture.system().await;
-    let (status, _) = fixture
-        .request(
-            "PATCH",
-            &system,
-            json!({
-                "Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":"Pxe"}
-            }),
-        )
-        .await;
-    assert!(status.is_success());
-    std::fs::write(
-        fixture
-            .directory
-            .path()
-            .join("board-full-power-cycle-fails"),
-        "",
-    )
-    .unwrap();
-    let (status, _) = fixture
-        .request(
-            "POST",
-            &format!("{system}/Actions/ComputerSystem.Reset"),
-            json!({"ResetType":"FullPowerCycle"}),
-        )
-        .await;
-    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
-    let (_, body) = fixture.request("GET", &system, json!({})).await;
-    assert_eq!(body["Boot"]["BootSourceOverrideEnabled"], "Once");
-    fixture.stop().await;
+async fn failed_board_cycle_tracks_whether_host_booted() {
+    for (failure, expected) in [
+        ("board-full-power-cycle-fails", "Once"),
+        ("aux-off-failed", "Disabled"),
+    ] {
+        let fixture =
+            Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
+        let system = fixture.system().await;
+        let (status, _) = fixture
+            .request(
+                "PATCH",
+                &system,
+                json!({
+                    "Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":"Pxe"}
+                }),
+            )
+            .await;
+        assert!(status.is_success());
+        std::fs::write(fixture.directory.path().join(failure), "").unwrap();
+        let (status, _) = fixture
+            .request(
+                "POST",
+                &format!("{system}/Actions/ComputerSystem.Reset"),
+                json!({"ResetType":"FullPowerCycle"}),
+            )
+            .await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        let (_, body) = fixture.request("GET", &system, json!({})).await;
+        assert_eq!(body["Boot"]["BootSourceOverrideEnabled"], expected);
+        fixture.stop().await;
+    }
 }
 
 #[tokio::test]

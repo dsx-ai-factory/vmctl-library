@@ -5,6 +5,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -25,6 +26,10 @@ func run(arguments []string, stdout, stderr io.Writer) int {
 
 	output, err := (virsh.Client{Dialer: vsock.Dialer{}}).Run(ctx, arguments)
 	if err != nil {
+		if errors.Is(err, virsh.ErrBoardCycleHostBooted) {
+			fmt.Fprintln(stderr, err)
+			return 7
+		}
 		if _, writeErr := fmt.Fprintf(stderr, "vm-bmc-virsh: %s\n", err); writeErr != nil {
 			return 1
 		}

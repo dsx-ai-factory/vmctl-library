@@ -4,6 +4,7 @@ package virsh
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"golang.org/x/sys/unix"
 	"os"
@@ -16,6 +17,9 @@ const (
 	boardCycle        uint32 = 5
 	boardPrepareReset uint32 = 6
 )
+
+// ErrBoardCycleHostBooted reports a completed host boot with a failed auxiliary rail.
+var ErrBoardCycleHostBooted = errors.New("board cycle failed after host cold boot")
 
 func runBoardCommand(ctx context.Context, command uint32) error {
 	// Serialize the off/on transaction across shim invocations.
@@ -56,6 +60,9 @@ func runBoardCommand(ctx context.Context, command uint32) error {
 		status := *reg
 		if status == want {
 			return nil
+		}
+		if command == boardCycle && status == 7 {
+			return ErrBoardCycleHostBooted
 		}
 		if status != 3 {
 			return fmt.Errorf("board command %d returned status %d", command, status)

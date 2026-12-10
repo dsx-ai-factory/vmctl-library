@@ -27,8 +27,9 @@ const (
 
 // Commands are distinct from reported levels. Repeated cycles are meaningful.
 const (
-	boardCycle       uint32 = 5
-	prepareHostReset uint32 = 6
+	boardCycle            uint32 = 5
+	prepareHostReset      uint32 = 6
+	cycleFailedHostBooted uint32 = 7
 )
 
 func applyRequest(ctx context.Context, vmd device.VMD, command uint32, ports []string) (uint32, error) {
@@ -37,9 +38,15 @@ func applyRequest(ctx context.Context, vmd device.VMD, command uint32, ports []s
 	}
 	switch command {
 	case boardCycle:
-		off := setBoardPower(ctx, vmd, railOff, ports)
+		// The management host is the last rail: first off and last on.
+		last := len(ports) - 1
+		hostOff := setBoardPower(ctx, vmd, railOff, ports[last:])
+		auxOff := setBoardPower(ctx, vmd, railOff, ports[:last])
 		on := setBoardPower(ctx, vmd, railOn, ports)
-		return railOn, errors.Join(off, on)
+		if hostOff == nil && on == nil && auxOff != nil {
+			return cycleFailedHostBooted, auxOff
+		}
+		return railOn, errors.Join(hostOff, auxOff, on)
 	case prepareHostReset:
 		return prepareHostReset, setBoardPower(ctx, vmd, railOn, ports[:len(ports)-1])
 	default:
@@ -162,7 +169,9 @@ func setupManagement(d *native.Setup, ports []string) error {
 				case level := <-r.request:
 					status, err := applyRequest(ctx, d.VMD(), level, ports)
 					if err != nil {
-						status = railFailed
+						if status != cycleFailedHostBooted {
+							status = railFailed
+						}
 						log.Printf("board power: %v", err)
 					}
 					r.mu.Lock()

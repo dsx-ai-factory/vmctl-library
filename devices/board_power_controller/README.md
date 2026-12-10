@@ -31,5 +31,7 @@ does not call the Redfish adapter.
 
 The original BAR0 level commands (1 for off and 2 for on) remain available.
 Readback 0 means unknown, 1 off, 2 on, 3 busy, 4 failed, and 6 reset
-dependencies ready. An acknowledgement confirms the VM power operation.
+dependencies ready. Readback 7 means the host completed its cold boot but an
+auxiliary rail failed to power off. The shim exits with status 7 so the BMC can
+consume the one-time boot override and still report the board failure. An acknowledgement confirms the VM power operation.
 Guest services may still be booting.

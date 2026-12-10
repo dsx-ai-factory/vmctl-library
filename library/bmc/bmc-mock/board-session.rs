@@ -26,6 +26,14 @@ impl LibvirtBackend {
         .await
         .map_err(|_| ActionError::Internal(eyre::eyre!("board cycle acknowledgement timed out")))?
         .map_err(|error| ActionError::Internal(error.into()))?;
+        // Shim exit 7 confirms host off/on despite an auxiliary rail failure.
+        if output.status.success() || output.status.code() == Some(7) {
+            self.boot_pending = Some(BootKind::Cold);
+            if let Some(state) = self.bmc_state.upgrade() {
+                state.record_power_command_completed(ResourceResetType::FullPowerCycle);
+            }
+            self.refresh_power_state().await;
+        }
         if !output.status.success() {
             return Err(ActionError::Internal(eyre::eyre!(
                 "board cycle failed ({}): {}",
@@ -33,11 +41,6 @@ impl LibvirtBackend {
                 String::from_utf8_lossy(&output.stderr)
             )));
         }
-        self.boot_pending = Some(BootKind::Cold);
-        if let Some(state) = self.bmc_state.upgrade() {
-            state.record_power_command_completed(ResourceResetType::FullPowerCycle);
-        }
-        self.refresh_power_state().await;
         Ok(())
     }
 }
