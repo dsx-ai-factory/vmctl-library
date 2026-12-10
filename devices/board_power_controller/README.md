@@ -3,7 +3,14 @@
 
 # Board power controller
 
-Bind one instance per board. Bind the host BMC to `management`, the compute
+Bind one instance per board. To control one to eight arbitrary VMs, set
+`parameters.host_count` on the device instance (for example, `host_count: "4"`).
+Attach the controlling BMC to `management` and each target VM to a consecutive
+port from `host1` through the configured count. A full cycle powers off in
+descending order and powers on in ascending order. Each power-on waits for
+vmctl to acknowledge the previous VM start. Guest services may still be booting.
+
+Omitting `host_count` selects the original NICo wiring. Bind the host BMC to `management`, the compute
 host to `compute`, the DPU to `dpu`, and its BMC to `dpu_bmc`. Only the host
 BMC gets a PCI function (1234:11f2). The other three attachments are daemon
 power handles and have no guest-visible registers.

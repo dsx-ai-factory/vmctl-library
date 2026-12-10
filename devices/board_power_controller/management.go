@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"slices"
 	"sync"
 
 	"github.com/NVIDIA/vmctl/pkg/device"
@@ -51,10 +52,10 @@ func (r *boardRegister) write(offset, value uint64, size uint32) {
 	r.request <- uint32(value)
 }
 
-func setBoardPower(ctx context.Context, vmd device.VMD, level uint32) error {
-	ports := []string{"compute", "dpu", "dpu_bmc"}
-	if level == railOn {
-		ports = []string{"dpu_bmc", "dpu", "compute"}
+func setBoardPower(ctx context.Context, vmd device.VMD, level uint32, ports []string) error {
+	if level == railOff {
+		ports = slices.Clone(ports)
+		slices.Reverse(ports)
 	}
 	var rails []device.ChipPowerController
 	for _, port := range ports {
@@ -84,7 +85,7 @@ func setBoardPower(ctx context.Context, vmd device.VMD, level uint32) error {
 	return errors.Join(failures...)
 }
 
-func setupManagement(d *native.Setup) error {
+func setupManagement(d *native.Setup, ports []string) error {
 	if err := d.PCI(device.PCIIdentity{VendorID: 0x1234, DeviceID: 0x11f2, ClassID: 0x0880, Revision: 1}); err != nil {
 		return err
 	}
@@ -112,7 +113,7 @@ func setupManagement(d *native.Setup) error {
 					return
 				case level := <-r.request:
 					status := level
-					if err := setBoardPower(ctx, d.VMD(), level); err != nil {
+					if err := setBoardPower(ctx, d.VMD(), level, ports); err != nil {
 						status = railFailed
 						log.Printf("board power: %v", err)
 					}

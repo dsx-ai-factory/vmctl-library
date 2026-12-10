@@ -92,7 +92,7 @@ fi
 if [ -n "${board_bar:-}" ]; then set -- "$@" --board-power; fi
 set -- "$BMC_MOCK_IMAGE" "$@"
 if [ -n "${board_bar:-}" ]; then
-  set -- --volume "$board_bar:/run/vm-board-power:rw" "$@"
+  set -- --mount "type=bind,src=$board_bar,target=/run/vm-board-power" "$@"
 fi
 exec podman run --pull=never \
   --rm \
