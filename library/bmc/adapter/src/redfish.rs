@@ -75,8 +75,11 @@ pub(crate) fn extend(
     state: &BmcState<LibvirtCallbacks>,
     vm: Arc<VmMedia>,
     legacy_graceful_restart: Arc<AtomicBool>,
+    board_attached: bool,
 ) -> Router<BmcState<LibvirtCallbacks>> {
     let action_vm = vm.clone();
+    let board_vm = vm.clone();
+    let board_state = state.clone();
     router
         .route(
             &format!("{DEVICE_PATH}/{BOOT_ONCE_ACTION}"),
@@ -96,7 +99,14 @@ pub(crate) fn extend(
         ))
         .layer(axum::middleware::from_fn(
             move |request: Request, next: Next| {
-                legacy_graceful_restart_layer(request, next, legacy_graceful_restart.clone())
+                reset_layer(
+                    request,
+                    next,
+                    legacy_graceful_restart.clone(),
+                    board_attached,
+                    board_state.clone(),
+                    board_vm.clone(),
+                )
             },
         ))
 }
@@ -124,24 +134,61 @@ pub(crate) async fn service_root_vendor(router: &axum::Router) -> Option<String>
 /// without a running OS may never complete. Some controllers still send
 /// `GracefulRestart` to HPE BMCs expecting the old behavior. Every other request
 /// and reset type passes through unchanged.
-async fn legacy_graceful_restart_layer(
+async fn reset_layer(
     request: Request,
     next: Next,
     enabled: Arc<AtomicBool>,
+    board_attached: bool,
+    state: BmcState<LibvirtCallbacks>,
+    vm: Arc<VmMedia>,
 ) -> Response {
     let is_reset = request.method() == Method::POST
         && request
             .extensions()
             .get::<MatchedPath>()
             .is_some_and(|path| path.as_str() == RESET_PATH);
-    if !is_reset || !enabled.load(Ordering::Relaxed) {
+    if !is_reset || (!board_attached && !enabled.load(Ordering::Relaxed)) {
         return next.run(request).await;
     }
     let (mut parts, body) = request.into_parts();
     let Ok(mut bytes) = axum::body::to_bytes(body, RESET_BODY_LIMIT).await else {
         return redfish_error(StatusCode::BAD_REQUEST, "could not read the reset request");
     };
-    if let Ok(mut reset) = serde_json::from_slice::<serde_json::Value>(&bytes)
+    let payload = serde_json::from_slice::<serde_json::Value>(&bytes);
+    if board_attached
+        && payload
+            .as_ref()
+            .ok()
+            .and_then(|r| r.get("ResetType"))
+            .and_then(|v| v.as_str())
+            == Some("FullPowerCycle")
+    {
+        let system = parts
+            .uri
+            .path()
+            .strip_prefix("/redfish/v1/Systems/")
+            .and_then(|s| s.strip_suffix("/Actions/ComputerSystem.Reset"));
+        if system
+            .and_then(|id| state.virtual_media_drive(id, "Cd"))
+            .is_none()
+        {
+            return redfish_error(StatusCode::NOT_FOUND, "unknown host system");
+        }
+        let result = async {
+            let mut session = vm.callbacks.session().await?;
+            session
+                .virsh(["board-full-power-cycle", vm.domain.as_str()].into_iter())
+                .await?;
+            Ok::<(), ActionError>(())
+        }
+        .await;
+        return match result {
+            Ok(()) => StatusCode::NO_CONTENT.into_response(),
+            Err(error) => backend_error(error, "board power cycle failed"),
+        };
+    }
+    if let Ok(mut reset) = payload
+        && enabled.load(Ordering::Relaxed)
         && reset.get("ResetType").and_then(serde_json::Value::as_str) == Some("GracefulRestart")
     {
         tracing::info!("running GracefulRestart as ForceRestart (HPE iLO 5 before 2.90)");
