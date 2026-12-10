@@ -22,7 +22,7 @@ class BuildTests(unittest.TestCase):
                 'curl': 'import sys\nfrom pathlib import Path\nPath(sys.argv[sys.argv.index("--output")+1]).touch()',
                 'sha256sum': 'import sys\nsys.stdin.read()',
                 'patch': 'import sys\nsys.stdin.read()',
-                'tar': 'import sys\nfrom pathlib import Path\nw=Path(sys.argv[sys.argv.index("-C")+1])/"infra-controller-test"\n(w/"crates/bmc-mock").mkdir(parents=True)\n(w/"crates/bmc-mock/Cargo.toml").touch()\n(w/"Cargo.lock").touch()',
+                'tar': 'import sys\nfrom pathlib import Path\nw=Path(sys.argv[sys.argv.index("-C")+1])/"infra-controller-test"\n(w/"crates/bmc-mock/src/libvirt").mkdir(parents=True)\n(w/"crates/bmc-mock/src/libvirt/mod.rs").write_text("enum SessionRequest {}\\nmatch request {}")\n(w/"crates/bmc-mock/Cargo.toml").touch()\n(w/"Cargo.lock").touch()',
                 'docker': 'import os,sys,json\nwith open(os.environ["CALL_LOG"],"a") as f: f.write(json.dumps(sys.argv[1:])+"\\n")\nif os.environ.get("FAIL_BUILD") and sys.argv[1]=="buildx": sys.exit(1)',
             }
             commands['podman'] = commands['docker'].replace('=="buildx"', 'in ("buildx", "build")')

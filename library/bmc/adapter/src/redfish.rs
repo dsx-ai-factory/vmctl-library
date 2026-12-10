@@ -44,11 +44,7 @@ struct BoardRequests {
 }
 
 impl BoardRequests {
-    async fn cycle(
-        self: &Arc<Self>,
-        state: BmcState<LibvirtCallbacks>,
-        vm: Arc<VmMedia>,
-    ) -> Result<(), String> {
+    async fn cycle(self: &Arc<Self>, vm: Arc<VmMedia>) -> Result<(), String> {
         let mut slot = self.cycle.lock().await;
         let mut completion = if let Some(active) = slot.as_ref() {
             active.clone()
@@ -58,12 +54,9 @@ impl BoardRequests {
             let requests = self.clone();
             // A disconnected Redfish client must not cancel power restoration or logging.
             tokio::spawn(async move {
-                let result = vm.board_command("board-full-power-cycle").await;
-                if result.is_ok() {
-                    state.record_power_command_completed(
-                        bmc_mock::ResourceResetType::FullPowerCycle,
-                    );
-                }
+                let result = async { vm.callbacks.session().await?.board_cycle().await }
+                    .await
+                    .map_err(|error| error.to_string());
                 let mut slot = requests.cycle.lock().await;
                 finished.send_replace(Some(result));
                 *slot = None;
@@ -261,7 +254,7 @@ async fn reset_layer(
             return redfish_error(StatusCode::NOT_FOUND, "unknown host system");
         }
         if cycle {
-            return match requests.cycle(state, vm).await {
+            return match requests.cycle(vm).await {
                 Ok(()) => StatusCode::NO_CONTENT.into_response(),
                 Err(error) => redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error),
             };
