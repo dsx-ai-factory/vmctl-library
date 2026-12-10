@@ -71,6 +71,11 @@ class WorkspaceTests(unittest.TestCase):
         files = self.plan("examples")
         self.assertEqual(files["devices/bluefield-fru/main.go"].read_text(), "fru")
 
+    def test_examples_include_bluefield_mctp_device(self):
+        self.add(self.library, "devices/bluefield-mctp/main.go", "mctp")
+        files = self.plan("examples")
+        self.assertEqual(files["devices/bluefield-mctp/main.go"].read_text(), "mctp")
+
     def test_standalone_example_replaces_its_entire_core_tree(self):
         self.add(self.core, "examples/nico-netris/retired/recipe", "old")
         self.add(self.example, "run-demo.py", "current")
