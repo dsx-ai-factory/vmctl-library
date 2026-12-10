@@ -3,7 +3,7 @@
 
 # Board power controller
 
-Bind one instance per board. To control one to eight arbitrary VMs, set
+Bind one instance per board. The daemon must include vmctl #382 (included in the pinned core revision) to authorize power operations when sibling ports are unbound. Before changing power the device checks the configured target bindings and rejects missing or additional bound targets. To control one to eight arbitrary VMs, set
 `parameters.host_count` on the device instance (for example, `host_count: "4"`).
 Attach the controlling BMC to `management` and each target VM to a consecutive
 port from `host1` through the configured count. A full cycle powers off in
@@ -20,11 +20,10 @@ zero). HPE host BMCs also accept `AuxCycle` on the OEM
 `HpeComputerSystemExt.SystemReset` action. The device owns both halves of the
 cycle. It attempts ordered restoration even if a power-off fails or the caller
 disconnects. A target start failure stops the sequence before dependent targets
-start. Concurrent Redfish cycle requests share the running operation and its
-result. A successful cycle records the completed reset in bmc-mock’s integrated
+start. Concurrent Redfish cycle requests share the operation. Requests within 65 seconds of completion receive the same result, including failures. A successful cycle records the completed reset in bmc-mock’s integrated
 event log on profiles that expose it.
 
-For a Redfish `ForceRestart`, the shim first issues command 6 to ensure the
+A standard `ForceOff` powers off the host. For a subsequent `On` or `ForceOn`, or a Redfish `ForceRestart`, the shim first issues command 6 to ensure the
 preceding targets are on, then bmc-mock resets the host normally. For numbered
 ports, wire the host being reset last. This also applies to an HPE legacy
 `GracefulRestart` that the adapter maps to `ForceRestart`. An in-guest reboot

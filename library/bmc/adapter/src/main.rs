@@ -283,7 +283,6 @@ async fn start(
                 vm,
                 restart,
                 args.board_power && args.machine_role == MachineRole::Host,
-                matches!(args.hardware_profile, HardwareType::HpeProliantDl380aGen11),
             )
         },
     );

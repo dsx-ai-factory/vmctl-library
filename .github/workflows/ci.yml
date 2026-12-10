@@ -55,6 +55,25 @@ jobs:
           cc -std=c11 -O2 -Wall -Wextra -Werror devices/rshim/bootmedia/loader/main_test.c -o "$RUNNER_TEMP/rshim-loader-test"
           "$RUNNER_TEMP/rshim-loader-test"
 
+  bmc-adapter-tests:
+    name: Redfish adapter tests
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install BMC build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config protobuf-compiler libprotobuf-dev libssl-dev
+      - name: Test the adapter against pinned bmc-mock
+        run: |
+          workspace=$(sh library/bmc/bmc-mock/assemble.sh "$RUNNER_TEMP")
+          cd "$workspace"
+          cargo test --locked --package vm-bmc-mock
+
   source-tests:
     name: Source workspace and library tests
     runs-on: ubuntu-latest
