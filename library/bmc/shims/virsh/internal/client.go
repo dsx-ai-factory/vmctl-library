@@ -99,7 +99,7 @@ type BootAttempt struct {
 }
 
 type command struct {
-	boardCycle            bool
+	boardCommand          uint32
 	managedMedia          *managedMediaCommand
 	firmware              *firmwareCommand
 	requireRestrictedHost bool
@@ -117,8 +117,8 @@ func (c Client) Run(ctx context.Context, arguments []string) (stdout string, ret
 	if err != nil {
 		return "", err
 	}
-	if command.boardCycle {
-		return "", cycleBoard(ctx)
+	if command.boardCommand != 0 {
+		return "", runBoardCommand(ctx, command.boardCommand)
 	}
 	if command.domainXML != "" {
 		bootDevice, readErr := bootDeviceFromDomainXML(command.domainXML)
@@ -343,7 +343,9 @@ func parseCommand(arguments []string) (command, error) {
 	request := powerRequest{Operation: "apply"}
 	switch remaining[0] {
 	case "board-full-power-cycle":
-		return command{boardCycle: true}, nil
+		return command{boardCommand: boardCycle}, nil
+	case "board-prepare-host-reset":
+		return command{boardCommand: boardPrepareReset}, nil
 	case "boot-selection":
 		return command{request: powerRequest{Version: 1, Operation: "boot_selection"}, renderSelection: true}, nil
 	case "boot-once-network":

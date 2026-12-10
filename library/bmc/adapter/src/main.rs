@@ -260,6 +260,8 @@ async fn start(
     let vm = Arc::new(redfish::VmMedia {
         callbacks: callbacks.clone(),
         domain: args.libvirt_domain.clone(),
+        virsh_path: args.virsh_path.clone(),
+        uri: args.libvirt_uri.clone(),
         targets,
     });
     // Set below, once the router reports the BMC's vendor.
@@ -281,6 +283,7 @@ async fn start(
                 vm,
                 restart,
                 args.board_power && args.machine_role == MachineRole::Host,
+                matches!(args.hardware_profile, HardwareType::HpeProliantDl380aGen11),
             )
         },
     );
