@@ -425,7 +425,8 @@ async fn wait_for_late_board_cycle(bmc: &Fixture, system: &str) {
 }
 
 /// A cycle request shortly after a completed cycle is that cycle's retry and
-/// runs nothing. Once the BMC has accepted another host power request, the
+/// runs nothing. This is deliberate, for clients that repeat a request whose
+/// reply they lost; OpenBMC runs a second cycle for a repeated request. Once the BMC has accepted another host power request, the
 /// next cycle request is a new one: answering it from the earlier result would
 /// leave the host off behind a reported cycle.
 #[tokio::test]
@@ -475,7 +476,8 @@ async fn a_host_power_request_ends_the_hpe_aux_cycle_retry_window() {
 }
 
 /// bmc-mock accepts a power-off at once while a cycle runs, and the backend
-/// runs it after the cycle. The cycle is not disturbed and requests that
+/// runs it after the cycle. Honouring both requests in this order is
+/// deliberate; OpenBMC drops a power request made during a forced cycle. The cycle is not disturbed and requests that
 /// arrive while it runs still join it, but its result answers none after it.
 #[tokio::test]
 async fn a_host_power_request_during_a_board_cycle_ends_its_retries_when_it_ends() {
@@ -708,19 +710,17 @@ async fn a_refused_ipmi_chassis_reset_leaves_the_board_cycle_retry_window_open()
     let reset = format!("{system}/Actions/ComputerSystem.Reset");
     let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
     let restart = json!({"action": "chassis_power_reset"});
-    // The host is off, so the backend refuses a restart.
-    let (status, _) = bmc
-        .request("POST", &reset, json!({"ResetType": "ForceOff"}))
-        .await;
-    assert!(status.is_success(), "{status}");
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    // The guest shuts the host down after the cycle. The host is off, so the
+    // backend refuses a restart.
+    std::fs::write(bmc.directory.path().join("power"), "shut off\n").unwrap();
     tokio::time::timeout(Duration::from_secs(12), async {
         while bmc.request("GET", &system, json!({})).await.1["PowerState"] != "Off" {
-            tokio::time::sleep(Duration::from_millis(100)).await;
+            drop(bmc.bmc.callbacks.session().await.unwrap());
         }
     })
     .await
     .unwrap();
-    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
     let before = bmc.log().len();
 
     let unsupported = bmc
@@ -1014,5 +1014,87 @@ async fn a_failed_board_cycle_answers_its_retries_until_another_power_command() 
     assert!(status.is_success(), "{status}");
     assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
     assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2);
+    bmc.stop().await;
+}
+
+/// The backend runs one power command at a time, so a forced request waits for
+/// a graceful one that does not return and runs after it. This is the BMC's
+/// current behaviour, recorded here on purpose; OpenBMC lets the forced request
+/// pre-empt the graceful one.
+#[tokio::test]
+async fn a_forced_reset_waits_for_a_graceful_one_that_does_not_return() {
+    let bmc = Fixture::start(&["--board-power"]).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    let hold = bmc.directory.path().join("hold-shutdown");
+    std::fs::write(&hold, "").unwrap();
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "GracefulShutdown"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    bmc.wait_for_command(0, &["shutdown"]).await;
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceOff"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(count(&bmc.log(), "destroy"), 0, "the power-off waits");
+    std::fs::remove_file(&hold).unwrap();
+    bmc.wait_for_command(0, &["destroy"]).await;
+    // Both are host power commands: the cycle has no retries any more.
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2);
+    bmc.stop().await;
+}
+
+/// The backend counts the power commands it runs itself. A host that powers
+/// off with no request to the BMC, as when the guest shuts down, runs none:
+/// the remembered cycle still answers a cycle request although the host is
+/// off behind it. This is the known limit of counting in the BMC. A count kept
+/// by the VM daemon, which sees every power change of the domain, is meant to
+/// close it, and this test's expectation then changes.
+#[tokio::test]
+async fn a_host_that_powers_off_by_itself_leaves_a_board_cycles_retries() {
+    let bmc = Fixture::start(&["--board-power"]).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    std::fs::write(bmc.directory.path().join("power"), "shut off\n").unwrap();
+    tokio::time::timeout(Duration::from_secs(12), async {
+        while bmc.request("GET", &system, json!({})).await.1["PowerState"] != "Off" {
+            drop(bmc.bmc.callbacks.session().await.unwrap());
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1, "a retry joins");
+    bmc.stop().await;
+}
+
+/// A board cycle starts the host: after one from a host that was off, the BMC
+/// reports it on and takes a restart.
+#[tokio::test]
+async fn a_board_cycle_leaves_the_host_on() {
+    let bmc = Fixture::start(&["--board-power"]).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceOff"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    bmc.wait_for_command(0, &["destroy"]).await;
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "FullPowerCycle"}))
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (_, state) = bmc.request("GET", &system, json!({})).await;
+    assert_eq!(state["PowerState"], "On");
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceRestart"}))
+        .await;
+    assert!(status.is_success(), "{status}");
     bmc.stop().await;
 }

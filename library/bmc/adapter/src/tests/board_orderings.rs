@@ -88,6 +88,10 @@ impl Model {
         self.cycles += 1;
         self.remembered = Some((self.commands, failure.is_none()));
         self.answered = Some(std::time::Instant::now());
+        if failure.is_none() {
+            // A board cycle starts the host.
+            self.on = true;
+        }
         failure.is_none()
     }
 
@@ -96,7 +100,9 @@ impl Model {
         self.cycle_request(None)
     }
 
-    /// The backend ran `command` and it took effect.
+    /// The backend ran `command` and it took effect. A graceful `reboot` or
+    /// `shutdown` and an `inject-nmi` leave the domain state to the guest: the
+    /// stand-in does not change it.
     fn command(&mut self, command: &'static str) {
         self.commands += 1;
         *self.logged.entry(command).or_default() += 1;
@@ -107,14 +113,46 @@ impl Model {
         }
     }
 
+    /// The backend ran `command` and it failed: it counts, and the domain
+    /// state is as it was.
+    fn failed_command(&mut self, command: &'static str) {
+        self.commands += 1;
+        *self.logged.entry(command).or_default() += 1;
+    }
+
+    /// The shim command and whether bmc-mock accepts a Redfish reset of this
+    /// type in the current power state. It refuses a power-off or restart of
+    /// a host that is off and a power-on of one that is on.
+    fn reset_command(&self, reset_type: &str) -> Option<&'static str> {
+        match (reset_type, self.on) {
+            ("ForceOff", true) => Some("destroy"),
+            ("On" | "ForceOn", false) => Some("start"),
+            ("ForceRestart", true) => Some("reset"),
+            ("GracefulRestart", true) => Some("reboot"),
+            ("GracefulShutdown", true) => Some("shutdown"),
+            ("Nmi", _) => Some("inject-nmi"),
+            _ => None,
+        }
+    }
+
     /// The command a restart or a media boot sends in this power state.
     fn restart(&self) -> &'static str {
         if self.on { "reset" } else { "start" }
     }
 }
 
+/// The shim commands the backend counts as host power commands.
+const POWER_COMMANDS: [&str; 6] = [
+    "destroy",
+    "start",
+    "reset",
+    "reboot",
+    "shutdown",
+    "inject-nmi",
+];
+
 fn is_power_command(command: &str) -> bool {
-    matches!(command, "destroy" | "start" | "reset")
+    POWER_COMMANDS.contains(&command)
 }
 
 struct Run {
@@ -129,6 +167,9 @@ struct Run {
     unsettled: bool,
     /// Log entries of power commands that are known not to have run.
     not_run: Vec<usize>,
+    /// The next step restarts the BMC.
+    restart: bool,
+    options: Vec<&'static str>,
 }
 
 type Outcome = Result<(), String>;
@@ -166,6 +207,22 @@ impl Run {
     async fn settle(&mut self) {
         drop(self.bmc.bmc.callbacks.session().await.unwrap());
         self.unsettled = false;
+    }
+
+    /// Waits until the backend has also observed the domain state: it does so
+    /// when a session ends.
+    async fn observe(&mut self) {
+        self.settle().await;
+        self.settle().await;
+    }
+
+    fn power_command_counts(&self) -> Vec<usize> {
+        let log = self.bmc.log();
+        POWER_COMMANDS
+            .iter()
+            .chain([&BOARD_CYCLE])
+            .map(|command| count(&log, command))
+            .collect()
     }
 
     async fn wait_for_count(&self, command: &str, expected: usize) -> Outcome {
@@ -249,12 +306,7 @@ impl Run {
     /// state, and accepts the others at once; the backend runs them later.
     async fn reset(&mut self, reset_type: &str) -> Outcome {
         self.settle().await;
-        let command = match (reset_type, self.model.on) {
-            ("ForceOff", true) => Some("destroy"),
-            ("On", false) => Some("start"),
-            ("ForceRestart", true) => Some("reset"),
-            _ => None,
-        };
+        let command = self.model.reset_command(reset_type);
         let (status, reply) = self
             .bmc
             .request("POST", &self.reset_path(), json!({"ResetType": reset_type}))
@@ -511,7 +563,13 @@ impl Run {
             // A cycle request would be a retry and run nothing to hold.
             return self.cycle().await;
         }
+        // The cycle starts a host that is off, and bmc-mock refuses a power
+        // request that does not fit: a ForceOff at once, against the state
+        // the backend last published, and an On when it has waited for the
+        // cycle, because the host is on by then.
+        let refused = !self.model.on;
         let request = match (self.model.on, self.random.below(3)) {
+            (false, 0) => "ForceOff",
             (false, _) => "On",
             (true, 0) => "ForceOff",
             (true, 1) => "ForceRestart",
@@ -604,7 +662,11 @@ impl Run {
                 }
             );
             ensure(
-                power.0.is_success() && (request != "IPMI" || power.1["success"] == true),
+                if refused {
+                    power.0 == StatusCode::BAD_REQUEST
+                } else {
+                    power.0.is_success() && (request != "IPMI" || power.1["success"] == true)
+                },
                 || format!("{request} during the cycle: {} {}", power.0, power.1),
             )?;
             for reply in [Some(first), second].into_iter().flatten() {
@@ -616,9 +678,11 @@ impl Run {
         };
         self.model.cycle();
         self.check_cycles(sent)?;
-        self.wait_for_count(command, ran + 1).await?;
-        self.model.command(command);
-        self.unsettled = true;
+        if !refused {
+            self.wait_for_count(command, ran + 1).await?;
+            self.model.command(command);
+            self.unsettled = true;
+        }
         Ok(())
     }
 
@@ -650,12 +714,278 @@ impl Run {
         self.model.remembered = None;
     }
 
+    /// The host changes its power with no request to the BMC: the guest shuts
+    /// down, or something outside the BMC starts the domain. The backend
+    /// counts only the power commands it runs itself, so it does not see this:
+    /// a remembered cycle still answers a cycle request, also when the host is
+    /// now off behind it. That is the known limit of counting in the BMC. A
+    /// count kept by the VM daemon, which sees every power change of the
+    /// domain, is meant to close it, and this step's expectation then changes.
+    async fn host_changes_power_by_itself(&mut self) -> Outcome {
+        self.settle().await;
+        let state = if self.model.on {
+            "shut off\n"
+        } else {
+            "running\n"
+        };
+        std::fs::write(self.control("power"), state).unwrap();
+        self.model.on = !self.model.on;
+        self.observe().await;
+        Ok(())
+    }
+
+    /// A Redfish reset whose shim command fails. bmc-mock has accepted it by
+    /// then, and the backend counts it: it may have changed the host's power.
+    /// The stand-in changes nothing.
+    async fn failing_reset(&mut self) -> Outcome {
+        self.settle().await;
+        let reset_type = if !self.model.on {
+            "On"
+        } else if self.random.chance() {
+            "ForceOff"
+        } else {
+            "ForceRestart"
+        };
+        let command = self.model.reset_command(reset_type).unwrap();
+        self.steps.push(format!("  {reset_type}, {command} fails"));
+        let ran = count(&self.bmc.log(), command);
+        let control = self.control(&format!("{command}-fails"));
+        std::fs::write(&control, "").unwrap();
+        let (status, reply) = self
+            .bmc
+            .request("POST", &self.reset_path(), json!({"ResetType": reset_type}))
+            .await;
+        let accepted = ensure(status.is_success(), || {
+            format!("{reset_type} whose {command} fails: {status} {reply}")
+        });
+        if accepted.is_ok() {
+            self.wait_for_count(command, ran + 1).await?;
+            self.observe().await;
+            self.model.failed_command(command);
+        }
+        std::fs::remove_file(&control).unwrap();
+        accepted
+    }
+
+    /// The reset types bmc-mock's libvirt backend treats in a way of its own.
+    ///
+    /// - `PowerCycle` is accepted in either power state and runs `destroy`
+    ///   then `start` as one power command.
+    /// - `Nmi` is accepted in either power state and runs `inject-nmi`. It
+    ///   counts like any power command: a deliberate conservative choice.
+    /// - `PushPowerButton` is accepted, but the libvirt backend has no command
+    ///   for it: the power command fails before the shim is called. A failed
+    ///   command counts, so this one ends a cycle's retries too.
+    /// - `ForceOn` is `On`.
+    async fn other_reset(&mut self) -> Outcome {
+        self.settle().await;
+        let reset_type =
+            ["PowerCycle", "Nmi", "PushPowerButton", "ForceOn"][self.random.below(4) as usize];
+        self.steps.push(format!("  {reset_type}"));
+        if reset_type == "ForceOn" {
+            return self.reset(reset_type).await;
+        }
+        let before = self.power_command_counts();
+        let (status, reply) = self
+            .bmc
+            .request("POST", &self.reset_path(), json!({"ResetType": reset_type}))
+            .await;
+        ensure(status.is_success(), || {
+            format!("{reset_type}: {status} {reply}")
+        })?;
+        self.observe().await;
+        match reset_type {
+            "PowerCycle" => {
+                self.model.commands += 1;
+                for command in ["destroy", "start"] {
+                    *self.model.logged.entry(command).or_default() += 1;
+                }
+                self.model.on = true;
+            }
+            "Nmi" => self.model.command("inject-nmi"),
+            _ => {
+                self.model.commands += 1;
+                ensure(before == self.power_command_counts(), || {
+                    format!("{reset_type} reached the shim: {:?}", self.bmc.log())
+                })?;
+            }
+        }
+        Ok(())
+    }
+
+    /// A second power request while the backend still runs the first.
+    /// bmc-mock checks a request against the power state the backend last
+    /// published, which the running command has not changed yet: it accepts a
+    /// power-off of a host that is being restarted, and refuses one of a host
+    /// that is being started. The backend runs what bmc-mock accepted in the
+    /// order of acceptance.
+    async fn two_power_requests(&mut self) -> Outcome {
+        self.settle().await;
+        let (first, second) = if self.model.on {
+            (
+                "ForceRestart",
+                ["ForceOff", "GracefulShutdown"][self.random.below(2) as usize],
+            )
+        } else {
+            (
+                "On",
+                ["ForceOff", "GracefulRestart"][self.random.below(2) as usize],
+            )
+        };
+        self.steps
+            .push(format!("  {first}, then {second} while it runs"));
+        let held = self.model.reset_command(first).unwrap();
+        let follows = self.model.reset_command(second);
+        let ran = count(&self.bmc.log(), held);
+        let hold = self.control(&format!("hold-{held}"));
+        std::fs::write(&hold, "").unwrap();
+        let reset_path = self.reset_path();
+        let (status, reply) = self
+            .bmc
+            .request("POST", &reset_path, json!({"ResetType": first}))
+            .await;
+        let mut outcome = ensure(status.is_success(), || format!("{first}: {status} {reply}"));
+        if outcome.is_ok() {
+            outcome = self.wait_for_count(held, ran + 1).await;
+        }
+        if outcome.is_ok() {
+            let before = self.power_command_counts();
+            let (status, reply) = self
+                .bmc
+                .request("POST", &reset_path, json!({"ResetType": second}))
+                .await;
+            outcome = ensure(
+                status.is_success() == follows.is_some()
+                    && (follows.is_some() || status == StatusCode::BAD_REQUEST),
+                || format!("{second} during {first}: {status} {reply}"),
+            )
+            .and_then(|()| {
+                ensure(before == self.power_command_counts(), || {
+                    format!("{second} did not wait for {first}: {:?}", self.bmc.log())
+                })
+            });
+        }
+        std::fs::remove_file(&hold).unwrap();
+        outcome?;
+        self.observe().await;
+        self.model.command(held);
+        if let Some(follows) = follows {
+            self.model.command(follows);
+            let log = self.bmc.log();
+            ensure(
+                log.iter().rposition(|entry| entry == held)
+                    < log.iter().rposition(|entry| entry == follows),
+                || format!("{follows} ran before {held}: {log:?}"),
+            )?;
+        }
+        Ok(())
+    }
+
+    /// A forced request while the backend runs a graceful one that does not
+    /// return. The backend runs one command at a time, so the forced request
+    /// waits for the graceful command and runs after it. OpenBMC lets a forced
+    /// request pre-empt a graceful one; this BMC does not, and this step
+    /// records that as its current behaviour. The forced request is a
+    /// `ForceOff`, a `ForceRestart` or a board cycle.
+    async fn forced_request_behind_a_held_graceful_one(&mut self) -> Outcome {
+        self.settle().await;
+        if !self.model.on {
+            // bmc-mock refuses a graceful request for a host that is off.
+            return self.reset("GracefulRestart").await;
+        }
+        let graceful = ["GracefulRestart", "GracefulShutdown"][self.random.below(2) as usize];
+        let forced = ["ForceOff", "ForceRestart", "cycle"][self.random.below(3) as usize];
+        self.steps
+            .push(format!("  {forced} behind a held {graceful}"));
+        let held = self.model.reset_command(graceful).unwrap();
+        let ran = count(&self.bmc.log(), held);
+        let hold = self.control(&format!("hold-{held}"));
+        std::fs::write(&hold, "").unwrap();
+        let reset_path = self.reset_path();
+        let cycle = self.cycle_request();
+        let (status, reply) = self
+            .bmc
+            .request("POST", &reset_path, json!({"ResetType": graceful}))
+            .await;
+        let mut outcome = ensure(status.is_success(), || {
+            format!("{graceful}: {status} {reply}")
+        });
+        if outcome.is_ok() {
+            outcome = self.wait_for_count(held, ran + 1).await;
+        }
+        let mut sent = 0;
+        if outcome.is_ok() {
+            let bmc = &self.bmc;
+            sent = bmc.log().len();
+            let before = self.power_command_counts();
+            let request = async {
+                if forced == "cycle" {
+                    bmc.request("POST", &cycle.0, cycle.1).await
+                } else {
+                    bmc.request("POST", &reset_path, json!({"ResetType": forced}))
+                        .await
+                }
+            };
+            tokio::pin!(request);
+            // bmc-mock answers a ForceOff at once. A ForceRestart and a cycle
+            // wait for the backend.
+            let mut answered = None;
+            for _ in 0..4 {
+                if answered.is_none()
+                    && let Ok(reply) =
+                        tokio::time::timeout(Duration::from_millis(10), &mut request).await
+                {
+                    answered = Some(reply);
+                }
+            }
+            outcome = ensure(answered.is_some() == (forced == "ForceOff"), || {
+                format!("{forced} behind a held {graceful}: {answered:?}")
+            })
+            .and_then(|()| {
+                ensure(before == self.power_command_counts(), || {
+                    format!("{forced} did not wait for {graceful}: {:?}", bmc.log())
+                })
+            });
+            std::fs::remove_file(&hold).unwrap();
+            let reply = match answered {
+                Some(reply) => reply,
+                None => request.await,
+            };
+            outcome = outcome.and_then(|()| {
+                ensure(reply.0.is_success(), || {
+                    format!("{forced} behind {graceful}: {} {}", reply.0, reply.1)
+                })
+            });
+        } else {
+            std::fs::remove_file(&hold).unwrap();
+        }
+        outcome?;
+        self.observe().await;
+        self.model.command(held);
+        match forced {
+            "ForceOff" => self.model.command("destroy"),
+            "ForceRestart" => self.model.command("reset"),
+            _ => {
+                self.model.cycle();
+                self.check_cycles(sent)?;
+                // The cycle ran after the graceful command: a repeated
+                // request is its retry.
+                return self.cycle().await;
+            }
+        }
+        let log = self.bmc.log();
+        let forced = self.model.reset_command(forced).unwrap_or("destroy");
+        ensure(
+            log.iter().rposition(|entry| entry == held)
+                < log.iter().rposition(|entry| entry == forced),
+            || format!("{forced} ran before {held}: {log:?}"),
+        )
+    }
+
     async fn step(&mut self) -> Outcome {
         self.leave_the_retry_window().await;
-        let step = match self.random.below(15) {
+        let step = match self.random.below(26) {
             0..=2 => "cycle",
-            13 => "cycle, boot order fails",
-            14 => "cycle, board device fails",
             3 => "ForceOff",
             4 => "On",
             5 => "ForceRestart",
@@ -665,7 +995,17 @@ impl Run {
                 ["media boot", "repeated", "refused", "uncertain"][self.random.below(4) as usize]
             }
             9 | 10 => "cycle behind a held restart",
-            _ => "power request during a held cycle",
+            11 | 12 => "power request during a held cycle",
+            13 => "cycle, boot order fails",
+            14 => "cycle, board device fails",
+            15 => "GracefulRestart",
+            16 => "GracefulShutdown",
+            17 | 18 => "host changes power by itself",
+            19 => "BMC restarts",
+            20 | 21 => "forced request behind a held graceful one",
+            22 => "a reset that fails",
+            23 => "two power requests",
+            _ => "another reset type",
         };
         self.steps.push(format!(
             "{step} (host {}, {} board cycles)",
@@ -679,13 +1019,26 @@ impl Run {
                 self.failing_cycle(Some("board-full-power-cycle-fails"))
                     .await
             }
-            "ForceOff" | "On" | "ForceRestart" => self.reset(step).await,
+            "ForceOff" | "On" | "ForceRestart" | "GracefulRestart" | "GracefulShutdown" => {
+                self.reset(step).await
+            }
             "IPMI restart" => self.ipmi_restart().await,
             "insert media" => self.insert_media().await,
             "media boot" => self.media_boot("boots").await,
             "repeated" | "refused" | "uncertain" => self.media_boot(step).await,
             "cycle behind a held restart" => self.cycle_behind_a_held_restart().await,
-            _ => self.power_request_during_a_held_cycle().await,
+            "power request during a held cycle" => self.power_request_during_a_held_cycle().await,
+            "host changes power by itself" => self.host_changes_power_by_itself().await,
+            "BMC restarts" => {
+                self.restart = true;
+                Ok(())
+            }
+            "forced request behind a held graceful one" => {
+                self.forced_request_behind_a_held_graceful_one().await
+            }
+            "a reset that fails" => self.failing_reset().await,
+            "two power requests" => self.two_power_requests().await,
+            _ => self.other_reset().await,
         }
     }
 
@@ -693,7 +1046,7 @@ impl Run {
     async fn finish(&mut self) -> Outcome {
         self.settle().await;
         let log = self.bmc.log();
-        for command in ["destroy", "start", "reset"] {
+        for command in POWER_COMMANDS {
             let expected = self.model.logged.get(command).copied().unwrap_or(0);
             ensure(count(&log, command) == expected, || {
                 format!(
@@ -730,10 +1083,30 @@ async fn run(seed: u64, steps: usize) {
         steps: vec![],
         unsettled: false,
         not_run: vec![],
+        restart: false,
+        options: vec!["--board-power", "--hardware-profile", profile],
     };
     let mut outcome = Ok(());
     for _ in 0..steps {
         outcome = run.step().await;
+        if outcome.is_ok() && std::mem::take(&mut run.restart) {
+            // The BMC stops and starts again on the same control directory.
+            // Its restart sends the host no power command. It has forgotten
+            // the cycle it remembered, its count and the inserted medium, so
+            // the next cycle request runs a new cycle.
+            run.settle().await;
+            let before = run.power_command_counts();
+            let directory = run.bmc.stop().await;
+            run.bmc = Fixture::start_in(directory, &run.options).await;
+            run.system = run.bmc.system().await;
+            run.observe().await;
+            run.model.remembered = None;
+            run.model.inserted = false;
+            let after = run.power_command_counts();
+            outcome = ensure(before == after, || {
+                format!("the BMC restart ran a power command: {:?}", run.bmc.log())
+            });
+        }
         if outcome.is_err() {
             break;
         }

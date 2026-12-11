@@ -65,11 +65,14 @@ case "$1" in
     ;;
   board-full-power-cycle|board-prepare-host-reset)
     [ "$#" = 2 ] && [ "$2" = power-target ] || reject "$@"
+    # A board cycle starts the host, also when an auxiliary rail failed. The
+    # device then waits for the cold boot's acknowledgement.
+    [ "$1" != board-full-power-cycle ] || printf "running\n" > "$directory/power"
     [ "$1" != board-full-power-cycle ] || [ ! -e "$directory/aux-off-failed" ] || exit 7
     while [ -e "$directory/hold-board" ]; do sleep 0.02; done
     ;;
   destroy) printf "shut off\n" > "$directory/power" ;;
   start) printf "running\n" > "$directory/power" ;;
-  reset|reboot|shutdown) ;;
+  reset|reboot|shutdown|inject-nmi) ;;
   *) exit 1 ;;
 esac

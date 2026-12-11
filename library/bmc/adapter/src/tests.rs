@@ -80,7 +80,9 @@ impl Fixture {
 
     async fn start_in(directory: tempfile::TempDir, options: &[&str]) -> Self {
         let control = directory.path();
-        std::fs::write(control.join("power"), "running\n").unwrap();
+        if !control.join("power").exists() {
+            std::fs::write(control.join("power"), "running\n").unwrap();
+        }
         if !control.join("selection").exists() {
             std::fs::write(
                 control.join("selection"),
