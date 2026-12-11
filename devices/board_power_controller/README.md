@@ -28,11 +28,12 @@ failures. Wait until that window expires to request another cycle. A
 successful cycle records the completed reset in bmc-mock’s integrated event
 log on profiles that expose it.
 
-The Redfish request waits up to three minutes. After a timeout, the BMC
-continues watching the submitted cycle and records a later confirmed cold
-boot. A system PATCH during the initial wait runs after the cycle. During
-late completion, the BMC returns HTTP 409 for a system PATCH until it can
-account for the applied boot policy.
+The Redfish request waits up to three minutes. The BMC watches for
+acknowledgement for up to five minutes from the start of the cycle. If the
+device confirms the cold boot after the request times out, the BMC accounts
+for the applied boot policy even if the host has since powered off. A system
+PATCH during the initial wait runs after the cycle. During the remaining
+watch, the BMC returns HTTP 409 for a system PATCH while the result is pending.
 
 A standard `ForceOff` powers off the host. For a subsequent `On` or `ForceOn`, or a Redfish `ForceRestart`, the shim first issues command 6 to ensure the
 preceding targets are on, then bmc-mock resets the host normally. For numbered

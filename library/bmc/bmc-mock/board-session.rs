@@ -1,6 +1,13 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: MIT
 
+const BOARD_CYCLE_WATCH_LIMIT: std::time::Duration = std::time::Duration::from_secs(300);
+
+struct BoardCycleChild {
+    process: tokio::process::Child,
+    deadline: tokio::time::Instant,
+}
+
 impl LibvirtSession {
     pub async fn board_policy_ready(&mut self) -> Result<bool, ActionError> {
         self.request(|reply| SessionRequest::BoardPolicyReady { reply })
@@ -14,42 +21,52 @@ impl LibvirtSession {
 }
 
 impl LibvirtBackend {
-    fn record_board_completion(&mut self, status: std::process::ExitStatus) {
-        if status.success() || status.code() == Some(7) {
-            self.boot_pending = Some(BootKind::Cold);
-            self.board_boot_pending = true;
-            if let Some(state) = self.bmc_state.upgrade() {
-                state.record_power_command_completed(ResourceResetType::FullPowerCycle);
-            }
+    async fn record_board_completion(&mut self, status: std::process::ExitStatus) {
+        if !status.success() && status.code() != Some(7) {
+            return;
+        }
+        // An acknowledgement proves the cold boot even if the host has
+        // already been powered off again. Seed the next observation with On
+        // so it can't count the same cold boot a second time.
+        self.boot_pending = None;
+        self.last_observed_power = Some(PowerState::On);
+        if let Some(state) = self.bmc_state.upgrade() {
+            state.record_power_command_completed(ResourceResetType::FullPowerCycle);
+            state.on_event(&BmcEvent::PowerOn);
+            state.on_boot_completed(true);
+        }
+        if let Err(error) = self.restore_boot_after_start().await {
+            tracing::error!(domain = %self.config.domain, %error, "could not restore persistent boot order");
         }
     }
 
-    fn poll_board_completion(&mut self) -> bool {
+    async fn poll_board_completion(&mut self) {
         let Some(child) = self.board_child.as_mut() else {
-            return true;
+            return;
         };
-        match child.try_wait() {
+        match child.process.try_wait() {
             Ok(Some(status)) => {
                 self.board_child = None;
-                self.record_board_completion(status);
+                self.record_board_completion(status).await;
                 if !status.success() {
                     tracing::warn!(%status, "late board cycle reported failure");
                 }
-                true
             }
-            Ok(None) => false,
+            Ok(None) if tokio::time::Instant::now() >= child.deadline => {
+                tracing::warn!("board cycle completion watch expired");
+                self.board_child = None;
+            }
+            Ok(None) => {}
             Err(error) => {
                 tracing::warn!(%error, "could not observe board cycle completion");
-                false
+                self.board_child = None;
             }
         }
     }
 
     async fn board_policy_ready(&mut self) -> bool {
-        if self.board_child.is_some() || self.board_boot_pending {
-            self.refresh_power_state().await;
-        }
-        self.board_child.is_none() && !self.board_boot_pending
+        self.poll_board_completion().await;
+        self.board_child.is_none()
     }
 
     async fn board_cycle(&mut self, wait: std::time::Duration) -> Result<(), ActionError> {
@@ -59,7 +76,7 @@ impl LibvirtBackend {
             )));
         }
         self.reapply_effective_boot_order().await?;
-        let child = tokio::process::Command::new(&self.config.virsh_path)
+        let process = tokio::process::Command::new(&self.config.virsh_path)
             .args([
                 "--connect",
                 &self.config.uri,
@@ -70,15 +87,18 @@ impl LibvirtBackend {
             .kill_on_drop(true)
             .spawn()
             .map_err(|error| ActionError::Internal(error.into()))?;
-        let child = self.board_child.insert(child);
-        let status = tokio::time::timeout(wait, child.wait())
+        let deadline = tokio::time::Instant::now() + BOARD_CYCLE_WATCH_LIMIT;
+        let child = self
+            .board_child
+            .insert(BoardCycleChild { process, deadline });
+        let result = tokio::time::timeout(wait.min(BOARD_CYCLE_WATCH_LIMIT), child.process.wait())
             .await
             .map_err(|_| {
                 ActionError::Internal(eyre::eyre!("board cycle acknowledgement timed out"))
-            })?
-            .map_err(|error| ActionError::Internal(error.into()))?;
+            })?;
         self.board_child = None;
-        self.record_board_completion(status);
+        let status = result.map_err(|error| ActionError::Internal(error.into()))?;
+        self.record_board_completion(status).await;
         self.refresh_power_state().await;
         if !status.success() {
             return Err(ActionError::Internal(eyre::eyre!(

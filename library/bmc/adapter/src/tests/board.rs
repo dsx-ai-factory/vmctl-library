@@ -303,6 +303,15 @@ async fn a_boot_override_written_during_a_cycle_survives_completion() {
 
 #[tokio::test]
 async fn a_timed_out_cycle_consumes_its_once_override_on_late_completion() {
+    check_late_board_completion("running\n", "On").await;
+}
+
+#[tokio::test]
+async fn a_late_cold_boot_releases_boot_policy_even_if_the_host_is_off() {
+    check_late_board_completion("shut off\n", "Off").await;
+}
+
+async fn check_late_board_completion(domain_state: &str, power_state: &str) {
     let bmc = Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
     let system = bmc.system().await;
     let policy = |target| json!({"Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":target}});
@@ -328,11 +337,16 @@ async fn a_timed_out_cycle_consumes_its_once_override_on_late_completion() {
         bmc.request("PATCH", &system, policy("Pxe")).await.0,
         StatusCode::CONFLICT
     );
+    // The shim confirms the cold boot on exit. The next domain observation
+    // may already reflect a ForceOff that followed that boot.
+    std::fs::write(bmc.directory.path().join("power"), domain_state).unwrap();
     std::fs::remove_file(hold).unwrap();
     tokio::time::timeout(Duration::from_secs(10), async {
         loop {
             let (_, state) = bmc.request("GET", &system, json!({})).await;
-            if state["Boot"]["BootSourceOverrideEnabled"] == "Disabled" {
+            if state["Boot"]["BootSourceOverrideEnabled"] == "Disabled"
+                && state["PowerState"] == power_state
+            {
                 break;
             }
             tokio::time::sleep(Duration::from_millis(50)).await;
@@ -340,6 +354,15 @@ async fn a_timed_out_cycle_consumes_its_once_override_on_late_completion() {
     })
     .await
     .expect("late cold boot must consume the applied override");
+    assert!(
+        bmc.request("PATCH", &system, policy("Pxe"))
+            .await
+            .0
+            .is_success()
+    );
+    let (_, state) = bmc.request("GET", &system, json!({})).await;
+    assert_eq!(state["Boot"]["BootSourceOverrideTarget"], "Pxe");
+    assert_eq!(state["Boot"]["BootSourceOverrideEnabled"], "Once");
     assert_eq!(
         bmc.log()
             .iter()
