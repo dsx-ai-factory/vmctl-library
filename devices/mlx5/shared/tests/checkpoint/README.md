@@ -28,6 +28,29 @@ The script always removes its stack. The caller owns the private evidence
 directory, including its RAM/disk checkpoint, and must remove it afterward.
 This test does not qualify the complete Nico orchestration or tenant workload.
 
+## Capture and encoding boundary
+
+The native BF4/CX9 checkpoint follows three phases: gate callbacks and join
+workers; capture the reviewed guest programming and DPA graph into owned data;
+encode that captured data. `checkpoint.CapturedNIC` and `model.CapturedState`
+contain no live model, worker, DMA or transport capability. Encoding never
+re-enters live readiness validation or a DPA execution gate. The machine stays
+paused until the coordinator finishes capturing the complete RAM/device state.
+
+The generated checkpoint structs are the persistence schema. Add each new
+live field to `checkpoint_fields.json` or give it an explicit runtime-only
+reason in `checkpoint_omitted.json`, then regenerate the codecs with
+`model/tools/checkpointgen/foreign.py` followed by `generate.py`. Generated
+purity tests also inspect every saved data type, including nil fields and empty
+containers. `checkpointdata` rejects callbacks, interfaces, locks, atomics,
+unsafe pointers and custom encoding hooks; it copies all selected mutable data.
+It never discovers which live model fields to save through reflection.
+
+Ownership tests resume, mutate and destroy the source before encoding the same
+capture again. The staged PCC regression needs no public SDK fixture and runs
+under both BF4 and `connectx9` build profiles. Configuration captures retain DPA
+memory and guest-visible programming while discarding queued network payloads.
+
 ## Prerequisites and scope
 
 Use a composed workspace containing the model, native lifecycle, and DPA/PCC

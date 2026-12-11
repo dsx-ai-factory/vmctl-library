@@ -7,6 +7,7 @@ package checkpoint
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
 
@@ -27,6 +28,7 @@ type NIC struct {
 	StopWorker                          func()
 	StartWorker                         func(resume bool)
 	restored, stopped, reconnectPending bool
+	captured                            *CapturedNIC
 }
 type state struct {
 	Version                           int
@@ -38,6 +40,7 @@ func failure(err error) error {
 }
 func (c *NIC) Restored() bool { return c.restored }
 func (c *NIC) Freeze(ctx context.Context) error {
+	c.captured = nil
 	c.Model.BeginCheckpointFreeze()
 	if c.Gateway != nil {
 		c.Gateway.BeginCheckpointFreeze()
@@ -67,16 +70,31 @@ func (c *NIC) Freeze(ctx context.Context) error {
 		c.StopWorker()
 		c.stopped = true
 	}
-	// After joining, no asynchronous firmware publication can race serialization.
-	return c.Model.Freeze(ctx)
+	// Capture owns data only after all execution domains are quiescent.
+	if err := c.Model.Freeze(ctx); err != nil {
+		return err
+	}
+	captured, err := c.capture(ctx)
+	if err != nil {
+		return err
+	}
+	c.captured = captured
+	return nil
 }
-func (c *NIC) Serialize() (json.RawMessage, error) {
-	var s state
-	s.Version = 1
-	var err error
-	if s.Model, err = c.Model.SerializeConfiguration(); err != nil {
+
+// CapturedNIC contains only detached model data and component state. It has
+// no source NIC, worker hooks or connection handles.
+type CapturedNIC struct {
+	model      *model.CapturedState
+	components state
+}
+
+func (c *NIC) capture(ctx context.Context) (*CapturedNIC, error) {
+	captured, err := c.Model.CaptureConfiguration(ctx)
+	if err != nil {
 		return nil, err
 	}
+	s := state{Version: 1}
 	if c.Gateway != nil {
 		if s.Gateway, err = c.Gateway.Serialize(); err != nil {
 			return nil, failure(err)
@@ -92,11 +110,40 @@ func (c *NIC) Serialize() (json.RawMessage, error) {
 			return nil, failure(err)
 		}
 	}
+	return &CapturedNIC{model: captured, components: s}, nil
+}
+
+func (c *CapturedNIC) Serialize() (json.RawMessage, error) {
+	s := c.components
+	var err error
+	s.Model, err = c.model.Serialize()
+	if err != nil {
+		return nil, err
+	}
 	data, err := json.Marshal(s)
 	if err != nil {
 		return nil, failure(err)
 	}
 	return encodeState(data)
+}
+
+func (c *NIC) Serialize() (json.RawMessage, error) {
+	if c.captured != nil {
+		return c.captured.Serialize()
+	}
+	// Compatibility for direct callers. Native checkpoint control calls Freeze
+	// first; its serialization path never reaches a live component.
+	ctx := context.Background()
+	var data json.RawMessage
+	err := c.Freeze(ctx)
+	if err == nil {
+		data, err = c.captured.Serialize()
+	}
+	// Even a rejected freeze may have paused clocks or stopped the worker.
+	if resumeErr := c.Resume(ctx); resumeErr != nil {
+		return nil, errors.Join(err, resumeErr)
+	}
+	return data, err
 }
 func (c *NIC) Deserialize(data json.RawMessage) error {
 	data, err := decodeState(data)
@@ -139,6 +186,7 @@ func (c *NIC) Deserialize(data json.RawMessage) error {
 	for _, commit := range commits {
 		commit()
 	}
+	c.captured = nil
 	c.restored = true
 	c.reconnectPending = true
 	return nil
@@ -163,5 +211,6 @@ func (c *NIC) Resume(ctx context.Context) error {
 		return err
 	}
 	c.reconnectPending = false
+	c.captured = nil
 	return nil
 }

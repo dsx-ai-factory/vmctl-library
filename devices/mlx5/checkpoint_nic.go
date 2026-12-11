@@ -5,6 +5,7 @@ package mlx5
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"github.com/NVIDIA/vmctl/devices/mlx5/control"
 	"github.com/NVIDIA/vmctl/devices/mlx5/firmware"
 	"github.com/NVIDIA/vmctl/devices/mlx5/management"
@@ -18,10 +19,12 @@ type nicCheckpoint struct {
 	mailbox   *control.Mailbox
 	gateway   *management.Gateway
 	rebind    func()
+	captured  *nicCheckpointState
 }
 type nicCheckpointState struct{ Model, Boot, Mailbox, Gateway json.RawMessage }
 
 func (c *nicCheckpoint) Freeze(ctx context.Context) error {
+	c.captured = nil
 	if c.mailbox != nil {
 		if err := c.mailbox.CheckpointReady(); err != nil {
 			return err
@@ -40,9 +43,17 @@ func (c *nicCheckpoint) Freeze(ctx context.Context) error {
 			return err
 		}
 	}
-	return c.model.Freeze(ctx)
+	if err := c.model.Freeze(ctx); err != nil {
+		return err
+	}
+	state, err := c.capture()
+	if err != nil {
+		return err
+	}
+	c.captured = state
+	return nil
 }
-func (c *nicCheckpoint) Serialize() (json.RawMessage, error) {
+func (c *nicCheckpoint) capture() (*nicCheckpointState, error) {
 	var state nicCheckpointState
 	var err error
 	if state.Model, err = c.model.Serialize(); err != nil {
@@ -63,7 +74,14 @@ func (c *nicCheckpoint) Serialize() (json.RawMessage, error) {
 			return nil, err
 		}
 	}
-	return json.Marshal(state)
+	return &state, nil
+}
+
+func (c *nicCheckpoint) Serialize() (json.RawMessage, error) {
+	if c.captured == nil {
+		return nil, fmt.Errorf("mlx5 capture requires a successful freeze")
+	}
+	return json.Marshal(c.captured)
 }
 func (c *nicCheckpoint) Deserialize(data json.RawMessage) error {
 	var state nicCheckpointState
@@ -86,12 +104,14 @@ func (c *nicCheckpoint) Deserialize(data json.RawMessage) error {
 	if err := c.model.Deserialize(state.Model); err != nil {
 		return err
 	}
+	c.captured = nil
 	if c.rebind != nil {
 		c.rebind()
 	}
 	return nil
 }
 func (c *nicCheckpoint) Resume(ctx context.Context) error {
+	c.captured = nil
 	if c.authority != nil {
 		if err := c.authority.Resume(ctx); err != nil {
 			return err

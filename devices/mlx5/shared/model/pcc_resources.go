@@ -16,6 +16,12 @@ type pccResources struct {
 }
 
 func (m *Model) resolvePCCResources(request dpa.PCCCreate) (pccResources, error) {
+	return m.resolvePCCResourcesWithInspection(request, false)
+}
+
+// Checkpoint validation can run while the DPA execution gate is frozen. Only
+// that path may use the inspection accessor; live admission retains its gate.
+func (m *Model) resolvePCCResourcesWithInspection(request dpa.PCCCreate, checkpoint bool) (pccResources, error) {
 	fail := func() (pccResources, error) { return pccResources{}, dpa.ErrPermission }
 	if request.Owner == 0 || !m.userContexts[request.Owner] || len(request.CQs) == 0 || len(request.CQs) > 128 || m.dpaProcesses == nil {
 		return fail()
@@ -32,12 +38,20 @@ func (m *Model) resolvePCCResources(request dpa.PCCCreate) (pccResources, error)
 	if !ok || uar.owner != request.Owner {
 		return fail()
 	}
-	mid, _, _, err := m.dpaProcesses.DUMEM(request.Owner, uar.process)
+	lookup := m.dpaProcesses.DUMEM
+	if checkpoint {
+		lookup = m.dpaProcesses.CheckpointDUMEM
+	}
+	mid, _, _, err := lookup(request.Owner, uar.process)
 	if err != nil || mid != device.dpaDUMEM {
 		return fail()
 	}
-	if _, exited, err := m.dpaProcesses.Status(request.Owner, uar.process); err != nil || exited {
-		return fail()
+	// Both heap accessors already reject exited processes. Keep the ordinary
+	// admission status check outside the checkpoint path: Status enters gate.
+	if !checkpoint {
+		if _, exited, err := m.dpaProcesses.Status(request.Owner, uar.process); err != nil || exited {
+			return fail()
+		}
 	}
 	queues := make(map[uint32]*completionQueue)
 	for _, q := range []*rdmaQP{host, device} {

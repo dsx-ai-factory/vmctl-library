@@ -9,6 +9,7 @@ import (
 	"maps"
 	"time"
 
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointdata"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/checkpointjson"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
 
@@ -140,20 +141,43 @@ func (m *Model) Serialize() (json.RawMessage, error) { return m.serializeCheckpo
 // but discards NIC-owned buffered network payloads without mutating the source.
 func (m *Model) SerializeConfiguration() (json.RawMessage, error) { return m.serializeCheckpoint(true) }
 
+// CapturedState owns reviewed plain data, independent of live execution.
+// Its data contains no model, lock, worker, DMA capability or transport.
+// Detaching it does not authorize resuming the machine before RAM capture ends.
+type CapturedState struct {
+	state modelCheckpoint
+	data  map[int]checkpointdata.Value
+}
+
+func (m *Model) CaptureConfiguration(ctx context.Context) (*CapturedState, error) {
+	return m.captureCheckpoint(ctx, true)
+}
+
 func (m *Model) serializeCheckpoint(configurationOnly bool) (json.RawMessage, error) {
-	temporary := m.checkpointDPA == nil
-	if temporary {
-		if err := m.freezeDPA(context.Background()); err != nil {
-			return nil, checkpointFailure(err)
-		}
-		defer m.resumeDPA()
-	}
-	if err := m.CheckpointReady(); err != nil {
+	captured, err := m.captureCheckpoint(context.Background(), configurationOnly)
+	if err != nil {
 		return nil, err
 	}
+	return captured.Serialize()
+}
+
+func (m *Model) captureCheckpoint(ctx context.Context, configurationOnly bool) (*CapturedState, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, checkpointFailure(err)
+	}
+	if m.checkpointDPA == nil {
+		// Validate admission before acquiring the execution freeze gate.
+		if err := m.Freeze(ctx); err != nil {
+			return nil, err
+		}
+		defer m.Resume(context.WithoutCancel(ctx))
+	}
+	// Core pauses guest CPUs and gates this attachment before Freeze joins its worker.
+	// Peer epochs, roots and forwarding counters here belong to this endpoint;
+	// sibling messages update them through its gated event callback.
 	capturedAt := m.checkpointFrozenAt
 	if capturedAt.IsZero() {
-		capturedAt = time.Now()
+		return nil, checkpointFailure(fmt.Errorf("capture requires a frozen clock"))
 	}
 	g := &checkpointEncoder{ids: map[any]int{}, now: capturedAt, configurationOnly: configurationOnly}
 	root, err := saveModel(g, m)
@@ -168,6 +192,27 @@ func (m *Model) serializeCheckpoint(configurationOnly bool) (json.RawMessage, er
 	if m.multiportForward != nil {
 		state.ForwardConfigured = true
 		state.ForwardGeneration, state.ForwardSerial = m.multiportForward.generation, m.multiportForward.serial
+	}
+	return &CapturedState{state: state, data: g.data}, nil
+}
+
+// Serialize uses captured fields only. Live-device validation and resource
+// lookups belong to admission/capture, never to this encoding phase.
+func (c *CapturedState) Serialize() (json.RawMessage, error) {
+	if c == nil {
+		return nil, checkpointFailure(fmt.Errorf("missing captured state"))
+	}
+	state := c.state
+	state.Graph.Nodes = append([]checkpointNode(nil), c.state.Graph.Nodes...)
+	total := 0
+	for id, value := range c.data {
+		data, err := json.Marshal(value)
+		if err != nil {
+			return nil, checkpointFailure(err)
+		}
+		if err := recordCapturedNode(state.Graph.Nodes, &total, id, data); err != nil {
+			return nil, checkpointFailure(err)
+		}
 	}
 	data, err := json.Marshal(state)
 	if err != nil {

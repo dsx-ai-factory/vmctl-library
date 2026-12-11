@@ -70,12 +70,13 @@ func TestCheckpointLargeDPASpaceRoundTrip(t *testing.T) {
 }
 
 func TestCheckpointGraphPayloadBound(t *testing.T) {
-	g := &checkpointEncoder{bytes: checkpointjson.ExpandedLimit - 1, nodes: make([]checkpointNode, 1)}
-	err := g.recordNode(1, json.RawMessage(`{}`))
+	nodes := make([]checkpointNode, 1)
+	total := checkpointjson.ExpandedLimit - 1
+	err := recordCapturedNode(nodes, &total, 1, json.RawMessage(`{}`))
 	if err == nil || err.Error() != "checkpoint graph exceeds 268435456 bytes" {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if g.nodes[0].Data != nil || g.bytes != checkpointjson.ExpandedLimit-1 {
+	if nodes[0].Data != nil || total != checkpointjson.ExpandedLimit-1 {
 		t.Fatal("over-limit node published")
 	}
 }
@@ -156,5 +157,26 @@ func TestCheckpointDPANilQueueRejectedAtomically(t *testing.T) {
 	}
 	if target.queue != 42 || target.memory != mem || target.dpaProcesses != nil {
 		t.Fatal("failed restore changed destination")
+	}
+}
+
+func TestCaptureEnforcesCumulativeGraphBudget(t *testing.T) {
+	g := &checkpointEncoder{ids: map[any]int{}, capturedBytes: checkpointjson.ExpandedLimit - 3}
+	var first, second int
+	save := func(key *int) (int, error) {
+		return g.SaveDataNode("test", key, func() (any, error) { return "a", nil })
+	}
+	id, err := save(&first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := save(&second); err == nil {
+		t.Fatal("capture accepted a second node beyond the graph budget")
+	}
+	if len(g.data) != 1 || g.capturedBytes != checkpointjson.ExpandedLimit {
+		t.Fatal("capture retained the over-budget node or charged the wrong size")
+	}
+	if _, ok := g.data[id]; !ok {
+		t.Fatal("capture lost the in-budget node")
 	}
 }

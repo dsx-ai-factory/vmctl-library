@@ -178,12 +178,12 @@ func SaveCheckpointControlChannel(g checkpointgraph.Encoder, v *ControlChannel) 
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.ControlChannel", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.ControlChannel", v, func() (any, error) {
 		data, err := EncodeCheckpointControlChannel(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointControlChannel(g checkpointgraph.Decoder, id int) (*ControlChannel, error) {
@@ -324,12 +324,12 @@ func SaveCheckpointPCCCreate(g checkpointgraph.Encoder, v *PCCCreate) (int, erro
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCCreate", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCCreate", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCCreate(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCCreate(g checkpointgraph.Decoder, id int) (*PCCCreate, error) {
@@ -500,12 +500,12 @@ func SaveCheckpointPCCEvent(g checkpointgraph.Encoder, v *PCCEvent) (int, error)
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCEvent", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCEvent", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCEvent(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCEvent(g checkpointgraph.Decoder, id int) (*PCCEvent, error) {
@@ -654,12 +654,12 @@ func SaveCheckpointPCCEvents(g checkpointgraph.Encoder, v *PCCEvents) (int, erro
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCEvents", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCEvents", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCEvents(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCEvents(g checkpointgraph.Decoder, id int) (*PCCEvents, error) {
@@ -772,12 +772,12 @@ func SaveCheckpointPCCFlowTags(g checkpointgraph.Encoder, v *PCCFlowTags) (int, 
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCFlowTags", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCFlowTags", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCFlowTags(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCFlowTags(g checkpointgraph.Decoder, id int) (*PCCFlowTags, error) {
@@ -847,12 +847,12 @@ func SaveCheckpointPCCProbeID(g checkpointgraph.Encoder, v *PCCProbeID) (int, er
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCProbeID", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCProbeID", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCProbeID(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCProbeID(g checkpointgraph.Decoder, id int) (*PCCProbeID, error) {
@@ -940,12 +940,12 @@ func SaveCheckpointPCCProbeResult(g checkpointgraph.Encoder, v *PCCProbeResult) 
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCProbeResult", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCProbeResult", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCProbeResult(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCProbeResult(g checkpointgraph.Decoder, id int) (*PCCProbeResult, error) {
@@ -1168,12 +1168,12 @@ func SaveCheckpointPCCProbes(g checkpointgraph.Encoder, v *PCCProbes) (int, erro
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCProbes", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCProbes", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCProbes(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCProbes(g checkpointgraph.Decoder, id int) (*PCCProbes, error) {
@@ -1243,12 +1243,12 @@ func SaveCheckpointPCCSlot(g checkpointgraph.Encoder, v *PCCSlot) (int, error) {
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCSlot", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCSlot", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCSlot(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCSlot(g checkpointgraph.Decoder, id int) (*PCCSlot, error) {
@@ -1320,12 +1320,12 @@ func SaveCheckpointPCCSlots(g checkpointgraph.Encoder, v *PCCSlots) (int, error)
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.PCCSlots", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.PCCSlots", v, func() (any, error) {
 		data, err := EncodeCheckpointPCCSlots(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPCCSlots(g checkpointgraph.Decoder, id int) (*PCCSlots, error) {
@@ -1577,12 +1577,12 @@ func SaveCheckpointProcesses(g checkpointgraph.Encoder, v *Processes) (int, erro
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.Processes", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.Processes", v, func() (any, error) {
 		data, err := EncodeCheckpointProcesses(g, v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointProcesses(g checkpointgraph.Decoder, id int) (*Processes, error) {
@@ -1707,12 +1707,12 @@ func SaveCheckpointSpace(g checkpointgraph.Encoder, v *Space) (int, error) {
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.Space", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.Space", v, func() (any, error) {
 		data, err := EncodeCheckpointSpace(g, v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointSpace(g checkpointgraph.Decoder, id int) (*Space, error) {
@@ -1999,12 +1999,12 @@ func SaveCheckpointThread(g checkpointgraph.Encoder, v *Thread) (int, error) {
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.Thread", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.Thread", v, func() (any, error) {
 		data, err := EncodeCheckpointThread(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointThread(g checkpointgraph.Decoder, id int) (*Thread, error) {
@@ -2065,12 +2065,12 @@ func SaveCheckpointConfiguredBackend(g checkpointgraph.Encoder, v *configuredBac
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.configuredBackend", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.configuredBackend", v, func() (any, error) {
 		data, err := EncodeCheckpointConfiguredBackend(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointConfiguredBackend(g checkpointgraph.Decoder, id int) (*configuredBackend, error) {
@@ -2158,12 +2158,12 @@ func SaveCheckpointHeapBinding(g checkpointgraph.Encoder, v *heapBinding) (int, 
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.heapBinding", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.heapBinding", v, func() (any, error) {
 		data, err := EncodeCheckpointHeapBinding(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointHeapBinding(g checkpointgraph.Decoder, id int) (*heapBinding, error) {
@@ -2242,12 +2242,12 @@ func SaveCheckpointMemoryObject(g checkpointgraph.Encoder, v *memoryObject) (int
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.memoryObject", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.memoryObject", v, func() (any, error) {
 		data, err := EncodeCheckpointMemoryObject(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointMemoryObject(g checkpointgraph.Decoder, id int) (*memoryObject, error) {
@@ -2369,12 +2369,12 @@ func SaveCheckpointOutboxConfiguration(g checkpointgraph.Encoder, v *outboxConfi
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.outboxConfiguration", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.outboxConfiguration", v, func() (any, error) {
 		data, err := EncodeCheckpointOutboxConfiguration(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointOutboxConfiguration(g checkpointgraph.Decoder, id int) (*outboxConfiguration, error) {
@@ -2444,12 +2444,12 @@ func SaveCheckpointOutboxSelection(g checkpointgraph.Encoder, v *outboxSelection
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.outboxSelection", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.outboxSelection", v, func() (any, error) {
 		data, err := EncodeCheckpointOutboxSelection(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointOutboxSelection(g checkpointgraph.Decoder, id int) (*outboxSelection, error) {
@@ -2563,12 +2563,12 @@ func SaveCheckpointPccPriorityQueues(g checkpointgraph.Encoder, v *pccPriorityQu
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.pccPriorityQueues", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.pccPriorityQueues", v, func() (any, error) {
 		data, err := EncodeCheckpointPccPriorityQueues(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPccPriorityQueues(g checkpointgraph.Decoder, id int) (*pccPriorityQueues, error) {
@@ -2656,12 +2656,12 @@ func SaveCheckpointPccProbe(g checkpointgraph.Encoder, v *pccProbe) (int, error)
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.pccProbe", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.pccProbe", v, func() (any, error) {
 		data, err := EncodeCheckpointPccProbe(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPccProbe(g checkpointgraph.Decoder, id int) (*pccProbe, error) {
@@ -2801,12 +2801,12 @@ func SaveCheckpointPccTable(g checkpointgraph.Encoder, v *pccTable) (int, error)
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.pccTable", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.pccTable", v, func() (any, error) {
 		data, err := EncodeCheckpointPccTable(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointPccTable(g checkpointgraph.Decoder, id int) (*pccTable, error) {
@@ -3262,12 +3262,12 @@ func SaveCheckpointProcess(g checkpointgraph.Encoder, v *process) (int, error) {
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.process", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.process", v, func() (any, error) {
 		data, err := EncodeCheckpointProcess(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointProcess(g checkpointgraph.Decoder, id int) (*process, error) {
@@ -3363,12 +3363,12 @@ func SaveCheckpointRegion(g checkpointgraph.Encoder, v *region) (int, error) {
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.region", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.region", v, func() (any, error) {
 		data, err := EncodeCheckpointRegion(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointRegion(g checkpointgraph.Decoder, id int) (*region, error) {
@@ -3456,12 +3456,12 @@ func SaveCheckpointThreadAllocation(g checkpointgraph.Encoder, v *threadAllocati
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.threadAllocation", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.threadAllocation", v, func() (any, error) {
 		data, err := EncodeCheckpointThreadAllocation(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointThreadAllocation(g checkpointgraph.Decoder, id int) (*threadAllocation, error) {
@@ -3531,12 +3531,12 @@ func SaveCheckpointUarBinding(g checkpointgraph.Encoder, v *uarBinding) (int, er
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.uarBinding", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.uarBinding", v, func() (any, error) {
 		data, err := EncodeCheckpointUarBinding(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointUarBinding(g checkpointgraph.Decoder, id int) (*uarBinding, error) {
@@ -3597,12 +3597,12 @@ func SaveCheckpointWindowBinding(g checkpointgraph.Encoder, v *windowBinding) (i
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.windowBinding", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.windowBinding", v, func() (any, error) {
 		data, err := EncodeCheckpointWindowBinding(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointWindowBinding(g checkpointgraph.Decoder, id int) (*windowBinding, error) {
@@ -3690,12 +3690,12 @@ func SaveCheckpointWindowSelection(g checkpointgraph.Encoder, v *windowSelection
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("dpa.windowSelection", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("dpa.windowSelection", v, func() (any, error) {
 		data, err := EncodeCheckpointWindowSelection(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointWindowSelection(g checkpointgraph.Decoder, id int) (*windowSelection, error) {
