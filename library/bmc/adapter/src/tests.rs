@@ -13,6 +13,9 @@ use tower::ServiceExt;
 
 use super::*;
 
+#[path = "tests/board.rs"]
+mod board;
+
 const IMAGE: &str = "http://example.com/config.img";
 const SHIM: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/testdata/vm-bmc-virsh");
 
@@ -461,12 +464,14 @@ async fn dpu_firmware_and_media_follow_the_machine_role() {
             ("Bluefield_FW_ERoT", "test-cec"),
             ("DPU_NIC", "test-nic"),
         ] {
-            let inventory = bmc
-                .bmc
-                .state
-                .update_service_state
-                .find_firmware_inventory(id)
-                .unwrap();
+            let (status, inventory) = bmc
+                .request(
+                    "GET",
+                    &format!("/redfish/v1/UpdateService/FirmwareInventory/{id}"),
+                    json!({}),
+                )
+                .await;
+            assert_eq!(status, StatusCode::OK, "{role} {id} {inventory}");
             assert_eq!(inventory["Version"], expected, "{role} {id}");
         }
         let (status, media) = bmc
