@@ -8,10 +8,10 @@ import sys
 module = Path(sys.argv[1]) / 'crates/bmc-mock/src/libvirt/mod.rs'
 source = module.read_text()
 for anchor, addition in (
-    ('struct LibvirtBackend {', '\n    board_child: Option<BoardCycleChild>,'),
-    ('boot_pending: None,', '\n            board_child: None,'),
+    ('struct LibvirtBackend {', '\n    board_child: Option<BoardCycleChild>,\n    late_board_completion: Option<BoardCycleCompletion>,'),
+    ('boot_pending: None,', '\n            board_child: None,\n            late_board_completion: None,'),
     ('async fn refresh_power_state(&mut self) {', '\n        self.poll_board_completion().await;'),
-    ('enum SessionRequest {', '\n    BoardCycle { wait: std::time::Duration, reply: oneshot::Sender<Result<(), ActionError>> },\n    BoardPolicyReady { reply: oneshot::Sender<bool> },'),
+    ('enum SessionRequest {', '\n    BoardCycle { wait: std::time::Duration, reply: oneshot::Sender<Result<BoardCycleOutcome, ActionError>> },\n    BoardPolicyReady { reply: oneshot::Sender<bool> },'),
     ('match request {', '\n            SessionRequest::BoardCycle { wait, reply } => { let _ = reply.send(self.board_cycle(wait).await); }\n            SessionRequest::BoardPolicyReady { reply } => { let _ = reply.send(self.board_policy_ready().await); }'),
 ):
     if source.count(anchor) != 1:

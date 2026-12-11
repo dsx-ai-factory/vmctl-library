@@ -2,10 +2,24 @@
 // SPDX-License-Identifier: MIT
 
 const BOARD_CYCLE_WATCH_LIMIT: std::time::Duration = std::time::Duration::from_secs(300);
+pub const BOARD_CYCLE_RETRY_WINDOW: std::time::Duration = std::time::Duration::from_secs(65);
 
 struct BoardCycleChild {
     process: tokio::process::Child,
     deadline: tokio::time::Instant,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct BoardCycleCompletion {
+    pub status: std::process::ExitStatus,
+    pub observed_at: std::time::Instant,
+}
+
+#[derive(Debug)]
+pub enum BoardCycleOutcome {
+    Completed(BoardCycleCompletion),
+    InProgress,
+    AcknowledgementTimedOut,
 }
 
 impl LibvirtSession {
@@ -14,7 +28,10 @@ impl LibvirtSession {
             .await
     }
 
-    pub async fn board_cycle(&mut self, wait: std::time::Duration) -> Result<(), ActionError> {
+    pub async fn board_cycle(
+        &mut self,
+        wait: std::time::Duration,
+    ) -> Result<BoardCycleOutcome, ActionError> {
         self.request(|reply| SessionRequest::BoardCycle { wait, reply })
             .await?
     }
@@ -47,6 +64,10 @@ impl LibvirtBackend {
         match child.process.try_wait() {
             Ok(Some(status)) => {
                 self.board_child = None;
+                self.late_board_completion = Some(BoardCycleCompletion {
+                    status,
+                    observed_at: std::time::Instant::now(),
+                });
                 self.record_board_completion(status).await;
                 if !status.success() {
                     tracing::warn!(%status, "late board cycle reported failure");
@@ -69,11 +90,18 @@ impl LibvirtBackend {
         self.board_child.is_none()
     }
 
-    async fn board_cycle(&mut self, wait: std::time::Duration) -> Result<(), ActionError> {
+    async fn board_cycle(
+        &mut self,
+        wait: std::time::Duration,
+    ) -> Result<BoardCycleOutcome, ActionError> {
         if !self.board_policy_ready().await {
-            return Err(ActionError::Internal(eyre::eyre!(
-                "previous board cycle awaits completion"
-            )));
+            return Ok(BoardCycleOutcome::InProgress);
+        }
+        if let Some(completion) = self
+            .late_board_completion
+            .filter(|result| result.observed_at.elapsed() < BOARD_CYCLE_RETRY_WINDOW)
+        {
+            return Ok(BoardCycleOutcome::Completed(completion));
         }
         self.reapply_effective_boot_order().await?;
         let process = tokio::process::Command::new(&self.config.virsh_path)
@@ -91,20 +119,19 @@ impl LibvirtBackend {
         let child = self
             .board_child
             .insert(BoardCycleChild { process, deadline });
-        let result = tokio::time::timeout(wait.min(BOARD_CYCLE_WATCH_LIMIT), child.process.wait())
-            .await
-            .map_err(|_| {
-                ActionError::Internal(eyre::eyre!("board cycle acknowledgement timed out"))
-            })?;
+        let Ok(result) =
+            tokio::time::timeout(wait.min(BOARD_CYCLE_WATCH_LIMIT), child.process.wait()).await
+        else {
+            return Ok(BoardCycleOutcome::AcknowledgementTimedOut);
+        };
         self.board_child = None;
         let status = result.map_err(|error| ActionError::Internal(error.into()))?;
+        let observed_at = std::time::Instant::now();
         self.record_board_completion(status).await;
         self.refresh_power_state().await;
-        if !status.success() {
-            return Err(ActionError::Internal(eyre::eyre!(
-                "board cycle failed ({status})"
-            )));
-        }
-        Ok(())
+        Ok(BoardCycleOutcome::Completed(BoardCycleCompletion {
+            status,
+            observed_at,
+        }))
     }
 }

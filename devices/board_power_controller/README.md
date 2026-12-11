@@ -31,9 +31,10 @@ log on profiles that expose it.
 The Redfish request waits up to three minutes. The BMC watches for
 acknowledgement for up to five minutes from the start of the cycle. If the
 device confirms the cold boot after the request times out, the BMC accounts
-for the applied boot policy even if the host has since powered off. A system
-PATCH during the initial wait runs after the cycle. During the remaining
-watch, the BMC returns HTTP 409 for a system PATCH while the result is pending.
+for the applied boot policy even if the host has since powered off. The retry
+window starts when the BMC observes that late result. PATCH requests that
+change boot settings wait during the initial request and receive HTTP 409
+while the BMC is still watching for a late result.
 
 A standard `ForceOff` powers off the host. For a subsequent `On` or `ForceOn`, or a Redfish `ForceRestart`, the shim first issues command 6 to ensure the
 preceding targets are on, then bmc-mock resets the host normally. For numbered

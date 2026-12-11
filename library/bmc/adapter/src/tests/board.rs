@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: MIT
 
+use bmc_mock::libvirt::BoardCycleOutcome;
+
 use super::*;
 
 #[tokio::test]
@@ -280,6 +282,14 @@ async fn a_boot_override_written_during_a_cycle_survives_completion() {
     std::fs::write(&hold, "").unwrap();
     let update = async {
         bmc.wait_for_command(0, &["board-full-power-cycle"]).await;
+        let unrelated_patch = bmc.request("PATCH", &system, json!({"AssetTag": "test"}));
+        assert!(
+            tokio::time::timeout(Duration::from_secs(2), unrelated_patch)
+                .await
+                .expect("a PATCH without boot settings must not wait for a cycle")
+                .0
+                .is_success()
+        );
         let patch = bmc.request("PATCH", &system, policy("Pxe"));
         tokio::pin!(patch);
         assert!(
@@ -314,6 +324,7 @@ async fn a_late_cold_boot_releases_boot_policy_even_if_the_host_is_off() {
 async fn check_late_board_completion(domain_state: &str, power_state: &str) {
     let bmc = Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
     let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
     let policy = |target| json!({"Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":target}});
     assert!(
         bmc.request("PATCH", &system, policy("Cd"))
@@ -323,7 +334,7 @@ async fn check_late_board_completion(domain_state: &str, power_state: &str) {
     );
     let hold = bmc.directory.path().join("hold-board");
     std::fs::write(&hold, "").unwrap();
-    let err = bmc
+    let outcome = bmc
         .bmc
         .callbacks
         .session()
@@ -331,11 +342,24 @@ async fn check_late_board_completion(domain_state: &str, power_state: &str) {
         .unwrap()
         .board_cycle(Duration::from_millis(50))
         .await
-        .unwrap_err();
-    assert!(err.to_string().contains("timed out"), "{err}");
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        BoardCycleOutcome::AcknowledgementTimedOut
+    ));
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "FullPowerCycle"}))
+        .await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     assert_eq!(
         bmc.request("PATCH", &system, policy("Pxe")).await.0,
         StatusCode::CONFLICT
+    );
+    assert!(
+        bmc.request("PATCH", &system, json!({"AssetTag": "test"}))
+            .await
+            .0
+            .is_success()
     );
     // The shim confirms the cold boot on exit. The next domain observation
     // may already reflect a ForceOff that followed that boot.
@@ -362,6 +386,14 @@ async fn check_late_board_completion(domain_state: &str, power_state: &str) {
     );
     let (_, state) = bmc.request("GET", &system, json!({})).await;
     assert_eq!(state["Boot"]["BootSourceOverrideTarget"], "Pxe");
+    assert_eq!(state["Boot"]["BootSourceOverrideEnabled"], "Once");
+    // The provisional HTTP error must not hide the late result or cause a
+    // second board cycle.
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "FullPowerCycle"}))
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (_, state) = bmc.request("GET", &system, json!({})).await;
     assert_eq!(state["Boot"]["BootSourceOverrideEnabled"], "Once");
     assert_eq!(
         bmc.log()

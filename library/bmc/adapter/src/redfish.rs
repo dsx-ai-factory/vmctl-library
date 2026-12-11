@@ -15,13 +15,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use axum::Router;
-use axum::body::Body;
-use axum::extract::{Json, MatchedPath, Path, Request, State};
+use axum::body::{Body, Bytes};
+use axum::extract::{FromRequest, Json, MatchedPath, Path, Request, State};
 use axum::http::{Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use bmc_mock::libvirt::LibvirtCallbacks;
+use bmc_mock::libvirt::{BOARD_CYCLE_RETRY_WINDOW, BoardCycleOutcome, LibvirtCallbacks};
 use bmc_mock::{ActionError, BmcState, VirtualMediaContents};
 use serde_json::json;
 
@@ -36,9 +36,6 @@ const RESET_BODY_LIMIT: usize = 64 * 1024;
 const HPE_RESET_PATH: &str =
     "/redfish/v1/Systems/{system_id}/Actions/Oem/Hpe/HpeComputerSystemExt.SystemReset";
 
-// NICo retries after a 60-second HTTP deadline. Remember the outcome for
-// one retry interval after completion, including a small scheduling margin.
-const RETRY_WINDOW: std::time::Duration = std::time::Duration::from_secs(65);
 type CycleResult = tokio::sync::watch::Receiver<Option<Result<(), String>>>;
 
 struct Cycle {
@@ -55,13 +52,13 @@ struct BoardRequests {
 impl BoardRequests {
     async fn cycle(
         self: &Arc<Self>,
-        run: impl Future<Output = Result<(), String>> + Send + 'static,
+        run: impl Future<Output = (Option<std::time::Instant>, Result<(), String>)> + Send + 'static,
     ) -> Result<(), String> {
         let mut slot = self.cycle.lock().await;
-        let mut completion = if let Some(active) = slot
-            .as_ref()
-            .filter(|c| c.completed.is_none_or(|at| at.elapsed() < RETRY_WINDOW))
-        {
+        let mut completion = if let Some(active) = slot.as_ref().filter(|c| {
+            c.completed
+                .is_none_or(|at| at.elapsed() < BOARD_CYCLE_RETRY_WINDOW)
+        }) {
             active.result.clone()
         } else {
             let (finished, waiting) = tokio::sync::watch::channel(None);
@@ -72,17 +69,26 @@ impl BoardRequests {
             let requests = self.clone();
             // A disconnected Redfish client must not cancel power restoration or logging.
             tokio::spawn(async move {
-                let result = match tokio::spawn(run).await {
+                let (completed_at, result) = match tokio::spawn(run).await {
                     Ok(result) => result,
                     Err(error) => {
                         tracing::warn!(%error, "board power cycle task ended unexpectedly");
-                        Err("board power cycle task ended unexpectedly".to_owned())
+                        (
+                            Some(std::time::Instant::now()),
+                            Err("board power cycle task ended unexpectedly".to_owned()),
+                        )
                     }
                 };
                 let mut slot = requests.cycle.lock().await;
                 finished.send_replace(Some(result));
-                if let Some(cycle) = slot.as_mut() {
-                    cycle.completed = Some(std::time::Instant::now());
+                if let Some(at) = completed_at {
+                    if let Some(cycle) = slot.as_mut() {
+                        cycle.completed = Some(at);
+                    }
+                } else {
+                    // A pending response is provisional. The next request
+                    // should ask the actor for the actual cycle result.
+                    *slot = None;
                 }
             });
             waiting
@@ -115,14 +121,21 @@ mod board_request_tests {
             failed,
             Err("board power cycle task ended unexpectedly".to_owned())
         );
-        let retry = requests.cycle(async { Ok(()) }).await;
+        let retry = requests
+            .cycle(async { (Some(Instant::now()), Ok(())) })
+            .await;
         assert_eq!(retry, failed);
 
         {
             let mut slot = requests.cycle.lock().await;
-            slot.as_mut().unwrap().completed = Some(Instant::now() - RETRY_WINDOW);
+            slot.as_mut().unwrap().completed = Some(Instant::now() - BOARD_CYCLE_RETRY_WINDOW);
         }
-        assert!(requests.cycle(async { Ok(()) }).await.is_ok());
+        assert!(
+            requests
+                .cycle(async { (Some(Instant::now()), Ok(())) })
+                .await
+                .is_ok()
+        );
     }
 }
 
@@ -264,6 +277,17 @@ async fn reset_layer(
             .get::<MatchedPath>()
             .is_some_and(|path| path.as_str() == "/redfish/v1/Systems/{system_id}")
     {
+        let (parts, body) = request.into_parts();
+        let bytes = match Bytes::from_request(Request::from_parts(parts.clone(), body), &()).await {
+            Ok(bytes) => bytes,
+            Err(error) => return error.into_response(),
+        };
+        let has_boot_settings = serde_json::from_slice::<serde_json::Value>(&bytes)
+            .is_ok_and(|patch| patch.get("Boot").is_some());
+        let request = Request::from_parts(parts, Body::from(bytes));
+        if !has_boot_settings {
+            return next.run(request).await;
+        }
         let _policy = requests.boot_policy.lock().await;
         match async { vm.callbacks.session().await?.board_policy_ready().await }.await {
             Ok(true) => {}
@@ -322,15 +346,34 @@ async fn reset_layer(
             let result = requests
                 .cycle(async move {
                     let _policy = policy.boot_policy.lock().await;
-                    async {
+                    let completion = async {
                         vm.callbacks
                             .session()
                             .await?
                             .board_cycle(std::time::Duration::from_secs(180))
                             .await
                     }
-                    .await
-                    .map_err(|error| error.to_string())
+                    .await;
+                    match completion {
+                        Ok(BoardCycleOutcome::Completed(completion))
+                            if completion.status.success() =>
+                        {
+                            (Some(completion.observed_at), Ok(()))
+                        }
+                        Ok(BoardCycleOutcome::Completed(completion)) => (
+                            Some(completion.observed_at),
+                            Err(format!("board cycle failed ({})", completion.status)),
+                        ),
+                        Ok(BoardCycleOutcome::InProgress) => (
+                            None,
+                            Err("previous board cycle awaits completion".to_owned()),
+                        ),
+                        Ok(BoardCycleOutcome::AcknowledgementTimedOut) => (
+                            None,
+                            Err("board cycle acknowledgement timed out".to_owned()),
+                        ),
+                        Err(error) => (Some(std::time::Instant::now()), Err(error.to_string())),
+                    }
                 })
                 .await;
             return match result {

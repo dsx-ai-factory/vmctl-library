@@ -6,11 +6,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"golang.org/x/sys/unix"
 	"os"
-
 	"time"
 	"unsafe"
+
+	"golang.org/x/sys/unix"
 )
 
 const (
@@ -21,26 +21,34 @@ const (
 // ErrBoardCycleHostBooted reports a completed host boot with a failed auxiliary rail.
 var ErrBoardCycleHostBooted = errors.New("board cycle failed after host cold boot")
 
-func runBoardCommand(ctx context.Context, command uint32) error {
+func runBoardCommand(ctx context.Context, command uint32) (resultErr error) {
 	// Serialize the off/on transaction across shim invocations.
 	lock, err := os.OpenFile("/var/lib/vm-bmc-virsh/board-power.lock", os.O_CREATE|os.O_RDWR, 0600)
 	if err != nil {
-		return err
+		return fmt.Errorf("open board power lock: %w", err)
 	}
-	defer lock.Close()
+	defer func() { resultErr = errors.Join(resultErr, lock.Close()) }()
 	if err := unix.Flock(int(lock.Fd()), unix.LOCK_EX|unix.LOCK_NB); err != nil {
-		return fmt.Errorf("board power cycle busy: %w", err)
+		if errors.Is(err, unix.EWOULDBLOCK) {
+			return fmt.Errorf("board power cycle busy: %w", err)
+		}
+		return fmt.Errorf("take board power lock %s: %w", lock.Name(), err)
 	}
+	defer func() {
+		if err := unix.Flock(int(lock.Fd()), unix.LOCK_UN); err != nil {
+			resultErr = errors.Join(resultErr, fmt.Errorf("release board power lock %s: %w", lock.Name(), err))
+		}
+	}()
 	bar, err := os.OpenFile("/run/vm-board-power", os.O_RDWR|unix.O_SYNC, 0)
 	if err != nil {
 		return err
 	}
-	defer bar.Close()
+	defer func() { resultErr = errors.Join(resultErr, bar.Close()) }()
 	page, err := unix.Mmap(int(bar.Fd()), 0, 4096, unix.PROT_READ|unix.PROT_WRITE, unix.MAP_SHARED)
 	if err != nil {
 		return err
 	}
-	defer unix.Munmap(page)
+	defer func() { resultErr = errors.Join(resultErr, unix.Munmap(page)) }()
 	reg := (*uint32)(unsafe.Pointer(&page[0]))
 	// The libvirt actor keeps this exact child as its completion handle after
 	// its request deadline. Interactive invocations retain the bounded wait.
@@ -53,6 +61,9 @@ func runBoardCommand(ctx context.Context, command uint32) error {
 	defer ticker.Stop()
 	if *reg == 3 {
 		return fmt.Errorf("previous board operation is still in progress")
+	}
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	// One naturally aligned MMIO store. The device owns both halves of a
 	// cycle, even if this process exits before acknowledgement.
