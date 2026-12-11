@@ -7,6 +7,14 @@ set -eu
 REST_API=${NICO_LOCAL_REST_API:-http://127.0.0.1:18388/v2/org/ncx/nico}
 TOKEN_FILE=${NICO_REST_TOKEN_FILE:--}
 TOKEN_COMMAND=${NICO_REST_TOKEN_COMMAND:-}
+# Optional public management key; create guest access only for new instances.
+MANAGEMENT_KEY_FILE=${NICO_LOCAL_MANAGEMENT_PUBLIC_KEY_FILE:-}
+management_user_data=''
+if [ -n "$MANAGEMENT_KEY_FILE" ]; then
+  command -v python3 >/dev/null 2>&1 || { echo 'python3 is required for management user-data' >&2; exit 1; }
+  helper_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+  management_user_data=$(python3 "$helper_dir/management-user-data.py" "$MANAGEMENT_KEY_FILE")
+fi
 MACHINE_PREFIX=${NICO_LOCAL_MACHINE_PREFIX:-nico-local}
 OPERATING_SYSTEM_NAME=${NICO_LOCAL_OPERATING_SYSTEM_NAME:-nico-local-ubuntu}
 VPC_NAME=${NICO_LOCAL_VPC_NAME:-nico-local-two-hosts}
@@ -591,6 +599,7 @@ allocate_host() {
     --arg vpc "$vpc_id" \
     --arg prefix "$prefix_id" \
     --arg os "$operating_system_id" \
+    --arg user_data "$management_user_data" \
     --argjson attachments "$spectrum_x_attachments" \
     '{
       name: $name,
@@ -602,7 +611,8 @@ allocate_host() {
       phoneHomeEnabled: true,
       interfaces: [{vpcPrefixId: $prefix, isPhysical: true}],
       allowUnhealthyMachine: true
-    } + (if $attachments == [] then {} else {spectrumXAttachments: $attachments} end)')
+    } + (if $attachments == [] then {} else {spectrumXAttachments: $attachments} end)
+      + (if $user_data == "" then {} else {userData: $user_data} end)')
   instance=$(rest POST /instance "$payload")
   instance_id=$(printf '%s\n' "$instance" | jq -er '.id')
   echo "allocated $machine_name as instance $instance_id"
