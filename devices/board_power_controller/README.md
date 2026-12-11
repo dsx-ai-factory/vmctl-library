@@ -27,7 +27,10 @@ after completion, every cycle request receives the same result, including
 failures. Wait until that window expires to request another cycle, or send any
 other host reset request first: once the BMC accepts one, for example
 `ForceOff`, the window ends and the next cycle request runs a new cycle. A
-reset request accepted while a cycle runs does not disturb it. The BMC runs
+`VM.BootOnce` that starts or resets the host, and a restart through bmc-mock's
+IPMI stand-in, end the window the same way. A repeated `VM.BootOnce` for a
+boot that was already accepted sends no power command and leaves the window
+open. A reset request accepted while a cycle runs does not disturb it. The BMC runs
 that request after the cycle, and the cycle's result then answers no request
 that arrives after the cycle has ended. A
 successful cycle records the completed reset in bmc-mock’s integrated event
