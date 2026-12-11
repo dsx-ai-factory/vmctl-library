@@ -263,3 +263,89 @@ async fn restart_waits_for_cycle_before_preparing_rails() {
     );
     bmc.stop().await;
 }
+
+#[tokio::test]
+async fn a_boot_override_written_during_a_cycle_survives_completion() {
+    let bmc = Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let policy = |target| json!({"Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":target}});
+    assert!(
+        bmc.request("PATCH", &system, policy("Cd"))
+            .await
+            .0
+            .is_success()
+    );
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let update = async {
+        bmc.wait_for_command(0, &["board-full-power-cycle"]).await;
+        let patch = bmc.request("PATCH", &system, policy("Pxe"));
+        tokio::pin!(patch);
+        assert!(
+            tokio::time::timeout(Duration::from_millis(100), &mut patch)
+                .await
+                .is_err()
+        );
+        std::fs::remove_file(hold).unwrap();
+        patch.await
+    };
+    let (cycle, patch) = tokio::join!(
+        bmc.request("POST", &reset, json!({"ResetType":"FullPowerCycle"})),
+        update
+    );
+    assert!(cycle.0.is_success() && patch.0.is_success());
+    let (_, system) = bmc.request("GET", &system, json!({})).await;
+    assert_eq!(system["Boot"]["BootSourceOverrideTarget"], "Pxe");
+    assert_eq!(system["Boot"]["BootSourceOverrideEnabled"], "Once");
+    bmc.stop().await;
+}
+
+#[tokio::test]
+async fn a_timed_out_cycle_consumes_its_once_override_on_late_completion() {
+    let bmc = Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
+    let system = bmc.system().await;
+    let policy = |target| json!({"Boot":{"BootSourceOverrideEnabled":"Once","BootSourceOverrideTarget":target}});
+    assert!(
+        bmc.request("PATCH", &system, policy("Cd"))
+            .await
+            .0
+            .is_success()
+    );
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let err = bmc
+        .bmc
+        .callbacks
+        .session()
+        .await
+        .unwrap()
+        .board_cycle(Duration::from_millis(50))
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("timed out"), "{err}");
+    assert_eq!(
+        bmc.request("PATCH", &system, policy("Pxe")).await.0,
+        StatusCode::CONFLICT
+    );
+    std::fs::remove_file(hold).unwrap();
+    tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            let (_, state) = bmc.request("GET", &system, json!({})).await;
+            if state["Boot"]["BootSourceOverrideEnabled"] == "Disabled" {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .expect("late cold boot must consume the applied override");
+    assert_eq!(
+        bmc.log()
+            .iter()
+            .filter(|cmd| *cmd == "board-full-power-cycle")
+            .count(),
+        1
+    );
+    bmc.stop().await;
+}

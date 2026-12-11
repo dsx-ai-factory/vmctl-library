@@ -75,7 +75,8 @@ func (r *boardRegister) write(offset, value uint64, size uint32) {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.status == railBusy || (value <= uint64(railOn) && r.status == uint32(value)) {
+	// Another power path can change a rail after the last acknowledgement.
+	if r.status == railBusy {
 		return
 	}
 	r.status = railBusy

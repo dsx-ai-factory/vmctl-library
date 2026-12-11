@@ -48,6 +48,7 @@ struct Cycle {
 
 #[derive(Default)]
 struct BoardRequests {
+    boot_policy: tokio::sync::Mutex<()>,
     cycle: tokio::sync::Mutex<Option<Cycle>>,
 }
 
@@ -256,6 +257,23 @@ async fn reset_layer(
     vm: Arc<VmMedia>,
     requests: Arc<BoardRequests>,
 ) -> Response {
+    if board_attached
+        && request.method() == Method::PATCH
+        && request
+            .extensions()
+            .get::<MatchedPath>()
+            .is_some_and(|path| path.as_str() == "/redfish/v1/Systems/{system_id}")
+    {
+        let _policy = requests.boot_policy.lock().await;
+        match async { vm.callbacks.session().await?.board_policy_ready().await }.await {
+            Ok(true) => {}
+            Ok(false) => {
+                return redfish_error(StatusCode::CONFLICT, "board cycle awaits completion");
+            }
+            Err(error) => return backend_error(error, "checking board cycle completion"),
+        }
+        return next.run(request).await;
+    }
     let is_reset = request.method() == Method::POST
         && request
             .extensions()
@@ -300,11 +318,19 @@ async fn reset_layer(
             return redfish_error(StatusCode::NOT_FOUND, "unknown host system");
         }
         if cycle {
+            let policy = requests.clone();
             let result = requests
                 .cycle(async move {
-                    async { vm.callbacks.session().await?.board_cycle().await }
-                        .await
-                        .map_err(|error| error.to_string())
+                    let _policy = policy.boot_policy.lock().await;
+                    async {
+                        vm.callbacks
+                            .session()
+                            .await?
+                            .board_cycle(std::time::Duration::from_secs(180))
+                            .await
+                    }
+                    .await
+                    .map_err(|error| error.to_string())
                 })
                 .await;
             return match result {

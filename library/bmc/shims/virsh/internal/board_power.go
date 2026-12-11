@@ -42,8 +42,13 @@ func runBoardCommand(ctx context.Context, command uint32) error {
 	}
 	defer unix.Munmap(page)
 	reg := (*uint32)(unsafe.Pointer(&page[0]))
-	ctx, cancel := context.WithTimeout(ctx, 3*time.Minute)
-	defer cancel()
+	// The libvirt actor keeps this exact child as its completion handle after
+	// its request deadline. Interactive invocations retain the bounded wait.
+	if command != boardCycle || os.Getenv("VM_BMC_TRACK_BOARD_CYCLE") != "1" {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, 3*time.Minute)
+		defer cancel()
+	}
 	ticker := time.NewTicker(50 * time.Millisecond)
 	defer ticker.Stop()
 	if *reg == 3 {

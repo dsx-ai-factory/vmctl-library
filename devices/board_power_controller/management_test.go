@@ -144,3 +144,13 @@ func TestRestartPreparesDependenciesOnly(t *testing.T) {
 		t.Fatalf("reset preparation: %v, %v", board.actions, err)
 	}
 }
+
+func TestLevelRequestRechecksRailsAfterPriorAcknowledgement(t *testing.T) {
+	for _, level := range []uint32{railOff, railOn} {
+		r := boardRegister{status: level, request: make(chan uint32, 1)}
+		r.write(0, uint64(level), 4)
+		if r.read(0, 4) != uint64(railBusy) || len(r.request) != 1 || <-r.request != level {
+			t.Fatalf("level %d was suppressed by an earlier acknowledgement", level)
+		}
+	}
+}

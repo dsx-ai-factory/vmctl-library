@@ -28,13 +28,19 @@ failures. Wait until that window expires to request another cycle. A
 successful cycle records the completed reset in bmc-mock’s integrated event
 log on profiles that expose it.
 
+The Redfish request waits up to three minutes. After a timeout, the BMC
+continues watching the submitted cycle and records a later confirmed cold
+boot. A system PATCH during the initial wait runs after the cycle. During
+late completion, the BMC returns HTTP 409 for a system PATCH until it can
+account for the applied boot policy.
+
 A standard `ForceOff` powers off the host. For a subsequent `On` or `ForceOn`, or a Redfish `ForceRestart`, the shim first issues command 6 to ensure the
 preceding targets are on, then bmc-mock resets the host normally. For numbered
 ports, wire the host being reset last. This also applies to an HPE legacy
 `GracefulRestart` that the adapter maps to `ForceRestart`. An in-guest reboot
 does not call the Redfish adapter.
 
-The original BAR0 level commands (1 for off and 2 for on) remain available.
+The original BAR0 level commands (1 for off and 2 for on) remain available. Each accepted level request reapplies that level to the rails.
 Readback 0 means unknown, 1 off, 2 on, 3 busy, 4 failed, and 6 reset
 dependencies ready. Readback 7 means the host completed its cold boot but an
 auxiliary rail failed to power off. The shim exits with status 7 so the BMC can
