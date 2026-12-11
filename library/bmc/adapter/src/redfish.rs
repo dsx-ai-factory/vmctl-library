@@ -58,51 +58,72 @@ struct BoardRequests {
 
 #[derive(Default)]
 struct HostPower {
-    /// How many requests were noted, to tell one note from another.
-    noted: u64,
-    /// When the last request that still counts was noted.
-    last: Option<std::time::Instant>,
+    /// Requests the BMC is passing on whose outcome is not known yet.
+    pending: usize,
+    /// When a request was last known to have reached the host, or to possibly
+    /// have.
+    last_accepted: Option<std::time::Instant>,
 }
 
-/// A noted host power request, for `BoardRequests::withdraw_host_power`.
-struct HostPowerNote {
-    noted: u64,
-    previous: Option<std::time::Instant>,
+/// A host power request the BMC is passing on. Dropping it records the request
+/// as accepted at that moment; `refused` records that it never reached the
+/// host. A request whose handling is abandoned, by a disconnected client or a
+/// panic, therefore counts as accepted: its outcome is unknown.
+struct HostPowerNote<'a> {
+    requests: &'a BoardRequests,
+    refused: bool,
+}
+
+impl HostPowerNote<'_> {
+    /// The request is known not to have reached the host. It leaves no trace:
+    /// a cycle's retries are as they were before it.
+    fn refused(mut self) {
+        self.refused = true;
+    }
+}
+
+impl Drop for HostPowerNote<'_> {
+    fn drop(&mut self) {
+        let mut host_power = self.requests.host_power();
+        host_power.pending -= 1;
+        if !self.refused {
+            host_power.last_accepted = Some(std::time::Instant::now());
+        }
+    }
 }
 
 impl BoardRequests {
-    /// Records a host power request that is not a board cycle, right before
-    /// the BMC passes it on. Recording it first leaves no moment in which the
-    /// request can reach the host while a cycle request still joins an earlier
-    /// cycle. If the request turns out refused, `withdraw_host_power` takes
-    /// the record back.
-    fn note_host_power(&self) -> HostPowerNote {
-        let mut host_power = self.host_power.lock().expect("host power lock");
-        host_power.noted += 1;
-        let previous = host_power.last.replace(std::time::Instant::now());
-        HostPowerNote {
-            noted: host_power.noted,
-            previous,
-        }
-    }
-
-    /// Takes back the record of a request that is known not to have reached
-    /// the host, so a refused request leaves a cycle's retries alone. A request
-    /// noted after it keeps its own record.
-    fn withdraw_host_power(&self, note: HostPowerNote) {
-        let mut host_power = self.host_power.lock().expect("host power lock");
-        if host_power.noted == note.noted {
-            host_power.last = note.previous;
-        }
-    }
-
-    /// Whether the BMC took up a host power request after `at`.
-    fn host_power_since(&self, at: std::time::Instant) -> bool {
+    fn host_power(&self) -> std::sync::MutexGuard<'_, HostPower> {
+        // The state stays consistent if a holder panics: each update is one
+        // assignment.
         self.host_power
             .lock()
-            .expect("host power lock")
-            .last
-            .is_some_and(|noted| noted > at)
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// Notes a host power request that is not a board cycle, right before the
+    /// BMC passes it on. While its outcome is open the request counts, so it
+    /// cannot reach the host while a cycle request still joins an earlier
+    /// cycle. It is recorded as accepted when the outcome is known, not when
+    /// it is noted: the backend runs an accepted request after a cycle that
+    /// started in between, and that cycle's result must not answer later
+    /// requests either.
+    fn note_host_power(&self) -> HostPowerNote<'_> {
+        self.host_power().pending += 1;
+        HostPowerNote {
+            requests: self,
+            refused: false,
+        }
+    }
+
+    /// Whether a host power request was accepted at or after `at`, or one is
+    /// still being passed on.
+    fn host_power_since(&self, at: std::time::Instant) -> bool {
+        let host_power = self.host_power();
+        host_power.pending > 0
+            || host_power
+                .last_accepted
+                .is_some_and(|accepted| accepted >= at)
     }
 
     /// Whether a cycle still takes requests: it runs, or it ended within the
@@ -209,23 +230,57 @@ mod board_request_tests {
         let requests = Arc::new(BoardRequests::default());
         let failing = || async { (Some(Instant::now()), Err("cycle failed".to_owned())) };
         let passing = || async { (Some(Instant::now()), Ok(())) };
-        // A power request from before the cycle leaves its retries alone.
-        requests.note_host_power();
+        // A power request accepted before the cycle leaves its retries alone.
+        drop(requests.note_host_power());
         assert!(requests.cycle(failing()).await.is_err());
         assert!(requests.cycle(passing()).await.is_err(), "a retry joins");
-        requests.note_host_power();
+        drop(requests.note_host_power());
         assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
 
-        // A refused power request is withdrawn and leaves the retries alone,
-        // but not those that another request has ended meanwhile.
-        let refused = requests.note_host_power();
-        requests.withdraw_host_power(refused);
+        // Refused power requests leave the retries alone, also when they
+        // overlap and whatever order their outcomes arrive in.
+        let (first, second) = (requests.note_host_power(), requests.note_host_power());
+        first.refused();
+        second.refused();
         assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
-        let refused = requests.note_host_power();
-        requests.note_host_power();
-        requests.withdraw_host_power(refused);
+        let (first, second) = (requests.note_host_power(), requests.note_host_power());
+        second.refused();
+        first.refused();
+        assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
+        // An accepted request among them ends the retries.
+        let (refused, accepted) = (requests.note_host_power(), requests.note_host_power());
+        drop(accepted);
+        refused.refused();
         assert!(requests.cycle(failing()).await.is_err(), "a new cycle runs");
-        requests.note_host_power();
+
+        // A request counts while its outcome is open, and it is accepted when
+        // the outcome is known: a cycle that started in between has no
+        // retries afterwards, because the backend runs the request after it.
+        let open = requests.note_host_power();
+        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
+        assert!(requests.cycle(failing()).await.is_err(), "a new cycle runs");
+        drop(open);
+        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
+        assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
+
+        // A request whose handling is abandoned counts as accepted, and does
+        // not stay open.
+        {
+            let _abandoned = requests.note_host_power();
+        }
+        assert!(requests.cycle(failing()).await.is_err(), "a new cycle runs");
+        assert!(requests.cycle(passing()).await.is_err(), "a retry joins");
+        let abandoned = tokio::spawn({
+            let requests = requests.clone();
+            async move {
+                let _note = requests.note_host_power();
+                panic!("simulated panic while a host power request is passed on");
+            }
+        });
+        assert!(abandoned.await.is_err());
+        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
+        assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
+        drop(requests.note_host_power());
         assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
 
         // A power request accepted while a cycle runs: requests join the cycle
@@ -255,7 +310,7 @@ mod board_request_tests {
         {
             tokio::task::yield_now().await;
         }
-        requests.note_host_power();
+        drop(requests.note_host_power());
         let joined = tokio::spawn({
             let requests = requests.clone();
             async move {
@@ -337,7 +392,7 @@ impl VmMedia {
             target,
             media_id,
             || requests.note_host_power(),
-            |note| requests.withdraw_host_power(note),
+            HostPowerNote::refused,
         )
         .await
     }
@@ -493,8 +548,10 @@ async fn reset_layer(
         let accepted = parts.status.is_success()
             && serde_json::from_slice::<serde_json::Value>(&bytes)
                 .is_ok_and(|reply| reply.get("success") == Some(&json!(true)));
-        if !accepted {
-            requests.withdraw_host_power(note);
+        if accepted {
+            drop(note);
+        } else {
+            note.refused();
         }
         return Response::from_parts(parts, Body::from(bytes));
     }
@@ -611,10 +668,9 @@ async fn reset_layer(
     let response = next
         .run(Request::from_parts(parts, Body::from(bytes)))
         .await;
-    if let Some(note) = note
-        && !response.status().is_success()
-    {
-        requests.withdraw_host_power(note);
+    match note {
+        Some(note) if !response.status().is_success() => note.refused(),
+        accepted => drop(accepted),
     }
     response
 }

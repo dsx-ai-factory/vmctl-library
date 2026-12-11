@@ -33,8 +33,12 @@ host leaves the window open: a reset the BMC answers with an error status, an
 IPMI restart whose reply is not `"success": true` under a success status, a
 repeated `VM.BootOnce` for a boot that was already accepted, and a `VM.BootOnce`
 whose start or reset failed while the shim still holds the armed boot selection
-with no attempt recorded. A `VM.BootOnce` that failed in any other way may have
-reset the host and ends the window. A reset request accepted while a cycle runs does not disturb it. The BMC runs
+with no attempt recorded. A `VM.BootOnce` whose start or reset failed in any
+other way may have reset the host and ends the window. A request counts from
+the moment the BMC passes it on until its outcome is known, and as accepted
+from then: the BMC runs it after a cycle that started in between, so that
+cycle's result answers no later request either. A request whose handling is
+abandoned, for example by a client that disconnects, counts as accepted. A reset request accepted while a cycle runs does not disturb it. The BMC runs
 that request after the cycle, and the cycle's result then answers no request
 that arrives after the cycle has ended. A
 successful cycle records the completed reset in bmc-mock’s integrated event
