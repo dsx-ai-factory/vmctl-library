@@ -22,7 +22,8 @@ def stage(recipe):
             shutil.copy2(BMC / name, inputs / name)
         mock = inputs / 'bmc-mock'
         mock.mkdir()
-        for name in ('build.sh', 'assemble.sh', 'Containerfile', 'image-reference.sh', 'source.env'):
+        for name in ('build.sh', 'assemble.sh', 'Containerfile', 'image-reference.sh', 'source.env',
+                     'stage-board-session.py', 'board-session.rs'):
             shutil.copy2(BMC / 'bmc-mock' / name, mock / name)
         for patch in (BMC / 'bmc-mock').glob('*.patch'):
             shutil.copy2(patch, mock / patch.name)

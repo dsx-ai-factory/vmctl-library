@@ -128,6 +128,9 @@ struct Args {
     /// behavior. BMCs of other vendors are unaffected.
     #[clap(long)]
     hpe_ilo5_legacy_graceful_restart: bool,
+    /// FullPowerCycle drives the host BMC board-power attachment.
+    #[clap(long)]
+    board_power: bool,
 }
 
 impl Args {
@@ -290,6 +293,8 @@ async fn start(
     let vm = Arc::new(redfish::VmMedia {
         callbacks: callbacks.clone(),
         domain: args.libvirt_domain.clone(),
+        virsh_path: args.virsh_path.clone(),
+        uri: args.libvirt_uri.clone(),
         targets,
     });
     // Set below, once the router reports the BMC's vendor.
@@ -304,7 +309,15 @@ async fn start(
             virtual_media_devices: Some(devices),
             ..MachineRouterOptions::default()
         },
-        |router, state| redfish::extend(router, state, vm, restart),
+        |router, state| {
+            redfish::extend(
+                router,
+                state,
+                vm,
+                restart,
+                args.board_power && args.machine_role == MachineRole::Host,
+            )
+        },
     );
     if args.hpe_ilo5_legacy_graceful_restart {
         let vendor = redfish::service_root_vendor(&router).await;

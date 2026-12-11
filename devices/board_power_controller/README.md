@@ -1,0 +1,35 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. -->
+
+# Board power controller
+
+Bind one instance per board. The daemon must include vmctl #382 (included in the pinned core revision) to authorize power operations when sibling ports are unbound. Before changing power the device checks the configured target bindings and rejects missing or additional bound targets. To control one to eight arbitrary VMs, set
+`parameters.host_count` on the device instance (for example, `host_count: "4"`).
+Attach the controlling BMC to `management` and each target VM to a consecutive
+port from `host1` through the configured count. A full cycle powers off in
+descending order and powers on in ascending order. Each power-on waits for
+vmctl to acknowledge the previous VM start. Guest services may still be booting.
+
+Omitting `host_count` selects the original NICo wiring. Bind the host BMC to `management`, the compute
+host to `compute`, the DPU to `dpu`, and its BMC to `dpu_bmc`. Only the host
+BMC gets a PCI function (1234:11f2). The other three attachments are daemon
+power handles and have no guest-visible registers.
+
+A host Redfish `FullPowerCycle` submits one 32-bit command (5 at BAR0 offset
+zero). HPE host BMCs also accept `AuxCycle` on the OEM
+`HpeComputerSystemExt.SystemReset` action. The device owns both halves of the
+cycle. It attempts ordered restoration even if a power-off fails or the caller
+disconnects. A target start failure stops the sequence before dependent targets
+start. Concurrent Redfish cycle requests share the operation. Requests within 65 seconds of completion receive the same result, including failures. A successful cycle records the completed reset in bmc-mock’s integrated
+event log on profiles that expose it.
+
+A standard `ForceOff` powers off the host. For a subsequent `On` or `ForceOn`, or a Redfish `ForceRestart`, the shim first issues command 6 to ensure the
+preceding targets are on, then bmc-mock resets the host normally. For numbered
+ports, wire the host being reset last. This also applies to an HPE legacy
+`GracefulRestart` that the adapter maps to `ForceRestart`. An in-guest reboot
+does not call the Redfish adapter.
+
+The original BAR0 level commands (1 for off and 2 for on) remain available.
+Readback 0 means unknown, 1 off, 2 on, 3 busy, 4 failed, and 6 reset
+dependencies ready. An acknowledgement confirms the VM power operation.
+Guest services may still be booting.

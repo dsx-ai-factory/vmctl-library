@@ -27,10 +27,13 @@ source_dir=$(sh "$script_dir/assemble.sh" "$work_dir")
   cd -- "$source_dir"
   cargo test --locked --package vm-bmc-mock
   cargo clippy --locked --package vm-bmc-mock --all-targets -- -D warnings
-  if command -v ipmitool >/dev/null 2>&1; then
-    cargo test --locked --package bmc-mock
-  else
-    echo "warning: ipmitool is unavailable; skipping the upstream real-ipmitool integration" >&2
-    cargo test --locked --package bmc-mock -- --skip real_ipmitool_resets_chassis
+  set --
+  if ! command -v ipmi_sim >/dev/null 2>&1; then
+    echo "warning: ipmi_sim unavailable; skipping its two integration tests" >&2
+    set -- --skip running_ipmi_sim_advertises_sol_only_on_the_controlled_system --skip real_ipmitool_resets_chassis
+  elif ! command -v ipmitool >/dev/null 2>&1; then
+    echo "warning: ipmitool unavailable; skipping its chassis-reset integration test" >&2
+    set -- --skip real_ipmitool_resets_chassis
   fi
+  cargo test --locked --package bmc-mock -- "$@"
 )
