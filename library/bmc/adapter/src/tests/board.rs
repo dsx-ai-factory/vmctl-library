@@ -405,9 +405,9 @@ async fn check_late_board_completion(domain_state: &str, power_state: &str) {
     bmc.stop().await;
 }
 
-const BOARD_CYCLE: &str = "board-full-power-cycle";
+pub(super) const BOARD_CYCLE: &str = "board-full-power-cycle";
 
-fn count(log: &[String], command: &str) -> usize {
+pub(super) fn count(log: &[String], command: &str) -> usize {
     log.iter().filter(|c| *c == command).count()
 }
 
