@@ -29,6 +29,7 @@ const (
 )
 
 type Model struct {
+	nativePort uint8
 	ib         *infiniBandState
 	ibCounters infiniBandCounters
 	// Mailbox storage is owned by this frontend and reused between commands.
@@ -136,10 +137,18 @@ type Model struct {
 }
 
 func New(memory device.Memory) (*Model, error) {
+	return NewOnPort(memory, 1)
+}
+
+// NewOnPort binds the HCA to a one-based native Ethernet port.
+func NewOnPort(memory device.Memory, port uint8) (*Model, error) {
+	if port != 1 && port != 2 {
+		return nil, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 native port must be 1 or 2"}
+	}
 	if memory == nil {
 		return nil, &diagnostic.Error{Code: diagnostic.CodeInvalidInput, Summary: "mlx5 model requires guest DMA"}
 	}
-	m := &Model{memory: memory, started: time.Now()}
+	m := &Model{memory: memory, started: time.Now(), nativePort: port}
 	m.resetResources()
 	return m, nil
 }
