@@ -11,6 +11,7 @@ import (
 	"os"
 
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
+	"github.com/NVIDIA/vmctl/pkg/device"
 	"github.com/NVIDIA/vmctl/pkg/device/native"
 )
 
@@ -174,10 +175,16 @@ func setup(s *native.Setup) error {
 		}); err != nil {
 			return err
 		}
-		if err := s.OnReset(handler.Reset); err != nil {
+		var target device.I2CHandler = handler
+		reset := handler.Reset
+		if enabled, _ := s.Parameter("probe_bmc_device_id"); enabled == "true" {
+			probe := &deviceIDProbe{inventoryIPMB: handler}
+			target, reset = probe, probe.Reset
+		}
+		if err := s.OnReset(reset); err != nil {
 			return err
 		}
-		if err := s.I2CTarget(9, ipmbAddress, handler); err != nil {
+		if err := s.I2CTarget(9, ipmbAddress, target); err != nil {
 			return err
 		}
 		return s.Attach()
