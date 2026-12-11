@@ -13,9 +13,11 @@ struct BoardCycleChild {
 
 /// A board cycle that has ended.
 ///
-/// The backend remembers the last one and answers a repeated cycle request
-/// with it instead of cycling again, for `BOARD_CYCLE_RETRY_WINDOW` and only
-/// while it has run no other host power command since that cycle started. The
+/// The backend remembers the last one, successful or failed, and answers a
+/// repeated cycle request with it instead of cycling again, for
+/// `BOARD_CYCLE_RETRY_WINDOW` and only while it has run no other host power
+/// command since that cycle started. A request that failed before the board
+/// device was asked to cycle is not a cycle and is not remembered. The
 /// backend runs its operations one at a time, so the order in which it ran them
 /// decides this, not the order in which the requests arrived.
 #[derive(Clone, Copy, Debug)]
@@ -51,7 +53,7 @@ impl LibvirtSession {
     }
 
     /// Whether a cycle request would now be answered with the remembered
-    /// cycle.
+    /// cycle, whether that cycle succeeded or failed.
     pub async fn board_cycle_remembered(&mut self) -> Result<bool, ActionError> {
         self.request(|reply| SessionRequest::BoardCycleRemembered { reply })
             .await

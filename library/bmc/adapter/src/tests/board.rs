@@ -950,3 +950,69 @@ async fn an_ipmi_restart_run_after_a_board_cycle_ends_its_retries() {
     drop(session);
     bmc.stop().await;
 }
+
+/// A cycle request that fails before the board device is asked to cycle ran no
+/// cycle. Nothing answers the next request with that failure: it reaches the
+/// device.
+#[tokio::test]
+async fn a_board_cycle_request_that_failed_before_the_cycle_is_tried_again() {
+    let bmc = Fixture::start(&["--board-power"]).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    // The backend applies the boot order before it asks the device.
+    let boot_order = bmc.directory.path().join("define-fails");
+    std::fs::write(&boot_order, "").unwrap();
+    assert_eq!(cycle().await.0, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 0);
+    std::fs::remove_file(&boot_order).unwrap();
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceRestart"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    bmc.wait_for_command(0, &["reset"]).await;
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1);
+
+    // The same without a host power request in between.
+    std::fs::write(&boot_order, "").unwrap();
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceRestart"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    assert_eq!(cycle().await.0, StatusCode::INTERNAL_SERVER_ERROR);
+    std::fs::remove_file(&boot_order).unwrap();
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2);
+    bmc.stop().await;
+}
+
+/// A cycle that the board device fails is a cycle that ended: the backend
+/// remembers it and answers its retries with the failure, until it runs
+/// another host power command.
+#[tokio::test]
+async fn a_failed_board_cycle_answers_its_retries_until_another_power_command() {
+    let bmc = Fixture::start(&["--board-power"]).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    let fails = bmc.directory.path().join("board-full-power-cycle-fails");
+    std::fs::write(&fails, "").unwrap();
+    assert_eq!(cycle().await.0, StatusCode::INTERNAL_SERVER_ERROR);
+    std::fs::remove_file(&fails).unwrap();
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1);
+    assert_eq!(cycle().await.0, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        1,
+        "a retry gets the failure"
+    );
+    let mut session = bmc.bmc.callbacks.session().await.unwrap();
+    assert!(session.board_cycle_remembered().await.unwrap());
+    drop(session);
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceOff"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2);
+    bmc.stop().await;
+}

@@ -24,8 +24,10 @@ cycle. It attempts ordered restoration even if a power-off fails or the caller
 disconnects. A target start failure stops the sequence before dependent targets
 start. Concurrent Redfish cycle requests share the operation. For 65 seconds
 after completion, a cycle request is that cycle's retry and receives the same
-result, including failures, as long as the BMC has run no other host power
-command since the cycle started. Wait until that window expires to request
+result, also when the cycle failed, as long as the BMC has run no other host
+power command since the cycle started. A request that failed before the device
+was asked to cycle, for example while the boot order was applied, ran no cycle
+and has no retries: the next cycle request is tried in full. Wait until that window expires to request
 another cycle, or send any other host reset request first: once the BMC has run
 one, for example `ForceOff`, the next cycle request runs a new cycle.
 

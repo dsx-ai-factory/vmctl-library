@@ -13,11 +13,15 @@
 //!   power command that had been sent to the shim when the request was made;
 //! - the number of board cycles that ran is what the rule predicts, so no
 //!   request is answered without a cycle it needs, and none runs a cycle it
-//!   does not need.
+//!   does not need;
+//! - a cycle request fails only when the rule says so: it is the retry of a
+//!   cycle that failed, or it failed itself.
 //!
 //! `VM_BMC_BOARD_ORDERING_SEEDS` (comma separated) and
 //! `VM_BMC_BOARD_ORDERING_STEPS` replace the built-in seeds and length, to
-//! reproduce a failure, which reports its seed and steps.
+//! reproduce a failure, which reports both and the steps it took.
+
+use bmc_mock::libvirt::BOARD_CYCLE_RETRY_WINDOW;
 
 use super::board::{BOARD_CYCLE, count};
 use super::*;
@@ -49,8 +53,12 @@ struct Model {
     on: bool,
     /// Host power commands the backend has run and counts.
     commands: u64,
-    /// `commands` when the remembered cycle started.
-    remembered: Option<u64>,
+    /// `commands` when the remembered cycle started, and whether that cycle
+    /// succeeded.
+    remembered: Option<(u64, bool)>,
+    /// When the request that ran the remembered cycle was answered: no
+    /// earlier than the cycle ended.
+    answered: Option<std::time::Instant>,
     cycles: usize,
     /// Power commands in the shim log, counted or not.
     logged: BTreeMap<&'static str, usize>,
@@ -58,12 +66,34 @@ struct Model {
 }
 
 impl Model {
-    /// A cycle request: a retry while nothing ran since the remembered cycle.
-    fn cycle(&mut self) {
-        if self.remembered != Some(self.commands) {
-            self.cycles += 1;
-            self.remembered = Some(self.commands);
+    /// The remembered cycle's outcome, while a cycle request is its retry:
+    /// nothing ran since it started.
+    fn retried(&self) -> Option<bool> {
+        self.remembered
+            .filter(|(commands, _)| *commands == self.commands)
+            .map(|(_, succeeded)| succeeded)
+    }
+
+    /// A cycle request, and whether it succeeds. A retry gets the remembered
+    /// cycle's outcome. Otherwise `failure` decides: a request that fails
+    /// before the board device is asked runs no cycle and leaves nothing
+    /// behind, and a cycle that the device fails is remembered as failed.
+    fn cycle_request(&mut self, failure: Option<&str>) -> bool {
+        if let Some(succeeded) = self.retried() {
+            return succeeded;
         }
+        if failure == Some("define-fails") {
+            return false;
+        }
+        self.cycles += 1;
+        self.remembered = Some((self.commands, failure.is_none()));
+        self.answered = Some(std::time::Instant::now());
+        failure.is_none()
+    }
+
+    /// A cycle request that nothing makes fail.
+    fn cycle(&mut self) -> bool {
+        self.cycle_request(None)
     }
 
     /// The backend ran `command` and it took effect.
@@ -152,6 +182,7 @@ impl Run {
     /// `sent` entries, and the number of board cycles so far.
     fn check_cycles(&self, sent: usize) -> Outcome {
         let log = self.bmc.log();
+        self.check_cycle_count(&log)?;
         let last_power = log[..sent]
             .iter()
             .enumerate()
@@ -166,25 +197,52 @@ impl Run {
                     "a cycle request succeeded without a board cycle after the last host power command: {log:?}"
                 )
             },
-        )?;
-        ensure(count(&log, BOARD_CYCLE) == self.model.cycles, || {
+        )
+    }
+
+    fn check_cycle_count(&self, log: &[String]) -> Outcome {
+        ensure(count(log, BOARD_CYCLE) == self.model.cycles, || {
             format!(
                 "{} board cycles ran, expected {}: {log:?}",
-                count(&log, BOARD_CYCLE),
+                count(log, BOARD_CYCLE),
                 self.model.cycles
             )
         })
     }
 
     async fn cycle(&mut self) -> Outcome {
+        self.failing_cycle(None).await
+    }
+
+    /// A cycle request while the shim control `failure`, if any, is set:
+    /// `define-fails` fails the boot order the backend applies before it asks
+    /// the board device, `board-full-power-cycle-fails` fails the cycle.
+    async fn failing_cycle(&mut self, failure: Option<&str>) -> Outcome {
+        if failure.is_some() {
+            // Nothing else may meet the failing shim command.
+            self.settle().await;
+        }
         let (path, body) = self.cycle_request();
         let sent = self.bmc.log().len();
+        let control = failure.map(|failure| self.control(failure));
+        if let Some(control) = &control {
+            std::fs::write(control, "").unwrap();
+        }
         let (status, reply) = self.bmc.request("POST", &path, body).await;
-        ensure(status == StatusCode::NO_CONTENT, || {
-            format!("cycle: {status} {reply}")
-        })?;
-        self.model.cycle();
-        self.check_cycles(sent)
+        if let Some(control) = &control {
+            std::fs::remove_file(control).unwrap();
+        }
+        if self.model.cycle_request(failure) {
+            ensure(status == StatusCode::NO_CONTENT, || {
+                format!("cycle: {status} {reply}")
+            })?;
+            self.check_cycles(sent)
+        } else {
+            ensure(status == StatusCode::INTERNAL_SERVER_ERROR, || {
+                format!("failed cycle: {status} {reply}")
+            })?;
+            self.check_cycle_count(&self.bmc.log())
+        }
     }
 
     /// A Redfish reset. bmc-mock refuses one that does not fit the power
@@ -449,7 +507,7 @@ impl Run {
     /// runs the power request after the cycle, which then has no retries.
     async fn power_request_during_a_held_cycle(&mut self) -> Outcome {
         self.settle().await;
-        if self.model.remembered == Some(self.model.commands) {
+        if self.model.retried().is_some() {
             // A cycle request would be a retry and run nothing to hold.
             return self.cycle().await;
         }
@@ -564,9 +622,40 @@ impl Run {
         Ok(())
     }
 
+    /// The backend answers with the remembered cycle only for its retry
+    /// window, which starts when the cycle ended. A step takes far less than
+    /// `STEP_LIMIT`, so a remembered cycle that was answered less than the
+    /// window minus that ago is inside the window for the whole step. Past
+    /// that point the model cannot tell on which side of the window's end the
+    /// backend will be: wait until the window is certainly over, and expect a
+    /// new cycle from then on. Waiting changes no expectation, so it hides no
+    /// failure; it only matters for runs much longer than the built-in one.
+    async fn leave_the_retry_window(&mut self) {
+        const STEP_LIMIT: Duration = Duration::from_secs(15);
+        let Some(answered) = self
+            .model
+            .answered
+            .filter(|_| self.model.retried().is_some())
+        else {
+            return;
+        };
+        if answered.elapsed() + STEP_LIMIT < BOARD_CYCLE_RETRY_WINDOW {
+            return;
+        }
+        // The cycle ended no later than it was answered.
+        let over = BOARD_CYCLE_RETRY_WINDOW + Duration::from_secs(1);
+        tokio::time::sleep(over.saturating_sub(answered.elapsed())).await;
+        self.steps
+            .push("  (waited for the retry window to end)".to_owned());
+        self.model.remembered = None;
+    }
+
     async fn step(&mut self) -> Outcome {
-        let step = match self.random.below(13) {
+        self.leave_the_retry_window().await;
+        let step = match self.random.below(15) {
             0..=2 => "cycle",
+            13 => "cycle, boot order fails",
+            14 => "cycle, board device fails",
             3 => "ForceOff",
             4 => "On",
             5 => "ForceRestart",
@@ -585,6 +674,11 @@ impl Run {
         ));
         match step {
             "cycle" => self.cycle().await,
+            "cycle, boot order fails" => self.failing_cycle(Some("define-fails")).await,
+            "cycle, board device fails" => {
+                self.failing_cycle(Some("board-full-power-cycle-fails"))
+                    .await
+            }
             "ForceOff" | "On" | "ForceRestart" => self.reset(step).await,
             "IPMI restart" => self.ipmi_restart().await,
             "insert media" => self.insert_media().await,
@@ -649,7 +743,7 @@ async fn run(seed: u64, steps: usize) {
     }
     if let Err(error) = outcome {
         panic!(
-            "seed {seed} ({profile}): {error}\nsteps:\n{}\nrerun with VM_BMC_BOARD_ORDERING_SEEDS={seed}",
+            "seed {seed} ({profile}): {error}\nsteps:\n{}\nrerun with VM_BMC_BOARD_ORDERING_SEEDS={seed} VM_BMC_BOARD_ORDERING_STEPS={steps}",
             run.steps.join("\n")
         );
     }

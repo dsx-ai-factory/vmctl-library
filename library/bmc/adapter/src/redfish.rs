@@ -21,7 +21,7 @@ use axum::http::{Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use bmc_mock::libvirt::{BOARD_CYCLE_RETRY_WINDOW, BoardCycleOutcome, LibvirtCallbacks};
+use bmc_mock::libvirt::{BoardCycleOutcome, LibvirtCallbacks};
 use bmc_mock::{ActionError, BmcState, VirtualMediaContents};
 use serde_json::json;
 
@@ -38,65 +38,41 @@ const HPE_RESET_PATH: &str =
 
 type CycleResult = tokio::sync::watch::Receiver<Option<Result<(), String>>>;
 
-/// A board cycle request that is running, or one that failed without a cycle
-/// result from the backend. Requests that arrive while it runs share it. A
-/// failure of the second kind answers cycle requests for the retry window.
-///
-/// The result of a cycle that ended is not kept here. The backend remembers it
-/// and decides whether a later cycle request is still that cycle's retry, from
-/// the order in which it ran its power commands.
-struct Cycle {
-    result: CycleResult,
-    completed: Option<std::time::Instant>,
-}
-
+/// Board cycle requests share the one that is running. Nothing is kept once
+/// it has ended, neither a result nor a failure: the next request goes to the
+/// backend, which remembers a cycle that ended and decides, from the order in
+/// which it ran its power commands, whether a later request is still that
+/// cycle's retry. A request that failed without a cycle is simply tried again.
 #[derive(Default)]
 struct BoardRequests {
     boot_policy: tokio::sync::Mutex<()>,
-    cycle: tokio::sync::Mutex<Option<Cycle>>,
+    cycle: tokio::sync::Mutex<Option<CycleResult>>,
 }
 
 impl BoardRequests {
     async fn cycle(
         self: &Arc<Self>,
-        run: impl Future<Output = (Option<std::time::Instant>, Result<(), String>)> + Send + 'static,
+        run: impl Future<Output = Result<(), String>> + Send + 'static,
     ) -> Result<(), String> {
         let mut slot = self.cycle.lock().await;
-        let mut completion = if let Some(active) = slot.as_ref().filter(|c| {
-            c.completed
-                .is_none_or(|at| at.elapsed() < BOARD_CYCLE_RETRY_WINDOW)
-        }) {
-            active.result.clone()
+        let mut completion = if let Some(running) = slot.as_ref() {
+            running.clone()
         } else {
             let (finished, waiting) = tokio::sync::watch::channel(None);
-            *slot = Some(Cycle {
-                result: waiting.clone(),
-                completed: None,
-            });
+            *slot = Some(waiting.clone());
             let requests = self.clone();
             // A disconnected Redfish client must not cancel power restoration or logging.
             tokio::spawn(async move {
-                let (completed_at, result) = match tokio::spawn(run).await {
+                let result = match tokio::spawn(run).await {
                     Ok(result) => result,
                     Err(error) => {
                         tracing::warn!(%error, "board power cycle task ended unexpectedly");
-                        (
-                            Some(std::time::Instant::now()),
-                            Err("board power cycle task ended unexpectedly".to_owned()),
-                        )
+                        Err("board power cycle task ended unexpectedly".to_owned())
                     }
                 };
                 let mut slot = requests.cycle.lock().await;
                 finished.send_replace(Some(result));
-                if let Some(at) = completed_at {
-                    if let Some(cycle) = slot.as_mut() {
-                        cycle.completed = Some(at);
-                    }
-                } else {
-                    // The next request asks the backend: it remembers a cycle
-                    // that ended, and knows whether one still runs.
-                    *slot = None;
-                }
+                *slot = None;
             });
             waiting
         };
@@ -113,10 +89,10 @@ impl BoardRequests {
 #[cfg(test)]
 mod board_request_tests {
     use super::*;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     #[tokio::test]
-    async fn panicked_board_cycle_wakes_waiters_and_expires() {
+    async fn a_failed_or_panicked_board_cycle_request_is_reported_and_not_kept() {
         let requests = Arc::new(BoardRequests::default());
         let failed = tokio::time::timeout(
             Duration::from_secs(2),
@@ -128,21 +104,42 @@ mod board_request_tests {
             failed,
             Err("board power cycle task ended unexpectedly".to_owned())
         );
-        let retry = requests
-            .cycle(async { (Some(Instant::now()), Ok(())) })
+        // The next request runs: no failure answers it from here.
+        assert_eq!(requests.cycle(async { Ok(()) }).await, Ok(()));
+        let failed = requests
+            .cycle(async { Err("the backend is gone".to_owned()) })
             .await;
-        assert_eq!(retry, failed);
+        assert_eq!(failed, Err("the backend is gone".to_owned()));
+        assert_eq!(requests.cycle(async { Ok(()) }).await, Ok(()));
+    }
 
-        {
-            let mut slot = requests.cycle.lock().await;
-            slot.as_mut().unwrap().completed = Some(Instant::now() - BOARD_CYCLE_RETRY_WINDOW);
+    #[tokio::test]
+    async fn board_cycle_requests_share_the_running_one() {
+        let requests = Arc::new(BoardRequests::default());
+        let (release, held) = tokio::sync::oneshot::channel::<()>();
+        let running = tokio::spawn({
+            let requests = requests.clone();
+            async move {
+                requests
+                    .cycle(async {
+                        held.await.ok();
+                        Err("cycle failed".to_owned())
+                    })
+                    .await
+            }
+        });
+        while requests.cycle.lock().await.is_none() {
+            tokio::task::yield_now().await;
         }
-        assert!(
-            requests
-                .cycle(async { (Some(Instant::now()), Ok(())) })
-                .await
-                .is_ok()
-        );
+        let joined = tokio::spawn({
+            let requests = requests.clone();
+            async move { requests.cycle(async { Ok(()) }).await }
+        });
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        release.send(()).unwrap();
+        assert!(running.await.unwrap().is_err());
+        assert!(joined.await.unwrap().is_err(), "it shares the running one");
+        assert_eq!(requests.cycle(async { Ok(()) }).await, Ok(()));
     }
 }
 
@@ -361,29 +358,26 @@ async fn reset_layer(
                             .await
                     }
                     .await;
+                    // The backend answers a repeated request with a cycle
+                    // that ended, successful or failed, while it has run no
+                    // other host power command since. A request that failed
+                    // without a cycle left nothing to answer with.
                     match completion {
-                        // The backend answers a repeated request with this
-                        // cycle while it has run no other host power command
-                        // since. Only the backend knows that order, so a
-                        // cycle's result is never answered from here.
                         Ok(BoardCycleOutcome::Completed(completion))
                             if completion.status.success() =>
                         {
-                            (None, Ok(()))
+                            Ok(())
                         }
-                        Ok(BoardCycleOutcome::Completed(completion)) => (
-                            None,
-                            Err(format!("board cycle failed ({})", completion.status)),
-                        ),
-                        Ok(BoardCycleOutcome::InProgress) => (
-                            None,
-                            Err("previous board cycle awaits completion".to_owned()),
-                        ),
-                        Ok(BoardCycleOutcome::AcknowledgementTimedOut) => (
-                            None,
-                            Err("board cycle acknowledgement timed out".to_owned()),
-                        ),
-                        Err(error) => (Some(std::time::Instant::now()), Err(error.to_string())),
+                        Ok(BoardCycleOutcome::Completed(completion)) => {
+                            Err(format!("board cycle failed ({})", completion.status))
+                        }
+                        Ok(BoardCycleOutcome::InProgress) => {
+                            Err("previous board cycle awaits completion".to_owned())
+                        }
+                        Ok(BoardCycleOutcome::AcknowledgementTimedOut) => {
+                            Err("board cycle acknowledgement timed out".to_owned())
+                        }
+                        Err(error) => Err(error.to_string()),
                     }
                 })
                 .await;

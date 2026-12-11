@@ -27,7 +27,7 @@ regressions (`tests/command_line.rs`, `tests/contracts.rs`):
 
 | `hpe-warm-reset.patch` | The adapter's opt-in `--hpe-ilo5-legacy-graceful-restart` (below) |
 
-Assembly adds a board-cycle request to the pinned libvirt actor. The actor applies the effective boot order, waits up to 195 seconds for the board shim, and reports a confirmed cold boot through its normal power-state refresh. The actor remembers the last board cycle that ended and counts every other host power command it runs. It answers a repeated cycle request with the remembered cycle only while that count is what it was when the cycle started.
+Assembly adds a board-cycle request to the pinned libvirt actor. The actor applies the effective boot order, waits up to 195 seconds for the board shim, and reports a confirmed cold boot through its normal power-state refresh. The actor remembers the last board cycle that ended, successful or failed, and counts every other host power command it runs. It answers a repeated cycle request with the remembered cycle only while that count is what it was when the cycle started.
 
 ### HPE iLO 5 legacy `GracefulRestart`
 
