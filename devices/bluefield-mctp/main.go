@@ -102,7 +102,7 @@ func (e *endpoint) handle(block []byte) (byte, []byte) {
 		return 0, nil
 	}
 	packet := block[3 : len(block)-1]
-	if len(packet) < 7 || packet[0] != 1 || packet[3]&0xf8 != 0xc8 {
+	if len(packet) < 7 || packet[0] != 1 || packet[3]&0xc8 != 0xc8 {
 		return 0, nil
 	}
 	if packet[1] != 0 && packet[1] != e.eid {
@@ -240,9 +240,7 @@ func setup(s *native.Setup) error {
 		stopped = make(chan struct{})
 		go func() {
 			defer close(stopped)
-			for range subscription.Changes() {
-				e.refreshBootState()
-			}
+			e.watchBootState(subscription.Changes())
 		}()
 		return nil
 	}); err != nil {

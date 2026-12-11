@@ -77,8 +77,10 @@ device instance with its own inventory parameters for every DPU.
 For IPMB diagnostics, set `probe_bmc_device_id=true` on one test board. On its first
 inventory request the FRU uses the STOP callback to send Get Device ID back
 to the BMC at address `0x20`. It returns the deferred inventory reply when
-the BMC responds. If the BMC retries inventory first, it answers the retry
-normally. A correlated success is recorded in the VM runtime log.
+the BMC returns a matching response, including an error completion. If the
+BMC retries inventory first, it answers the retry normally. The VM runtime
+log records the probe result. After receiving a matching response, the probe
+stays complete for the lifetime of the attachment.
 
 The board area starts at 0x100 and the product area follows it, reserving the
 bootloader MAC slot for every serial length. This changes the EEPROM image

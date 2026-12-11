@@ -5,6 +5,7 @@ package main
 import (
 	"bytes"
 	"testing"
+	"testing/synctest"
 
 	"github.com/NVIDIA/vmctl/pkg/device"
 )
@@ -80,6 +81,26 @@ func TestBootPortPublishesOnlyToConnectedBMC(t *testing.T) {
 	if len(p.queue) != 1 || p.queue[0].From != "bmc" || !bytes.Equal(p.queue[0].Data, []byte{5}) {
 		t.Fatalf("unexpected boot-state messages: %+v", p.queue)
 	}
+}
+
+func TestBootStateDrainsCoalescedNotifications(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		p := &fakeBootPeers{peers: []device.PeerInfo{{ID: "dpu", Port: "boot", Connected: true}}}
+		for range 64 {
+			p.TrySend("dpu", []byte{5})
+		}
+		p.TrySend("dpu", []byte{0})
+		e := &endpoint{peers: p}
+		e.osState.Store(0xff)
+		changes := make(chan struct{}, 1)
+		defer close(changes)
+		changes <- struct{}{}
+		go e.watchBootState(changes)
+		synctest.Wait()
+		if got := e.bootState(); got != 0 || len(p.queue) != 0 {
+			t.Fatalf("boot state = %d, queue length = %d", got, len(p.queue))
+		}
+	})
 }
 
 func TestBMCResetRequestsFreshGuestState(t *testing.T) {

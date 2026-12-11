@@ -3,9 +3,10 @@
 
 # Experimental BlueField MCTP device
 
-Building this device requires a vmctl Core SDK with the `I2CTarget` setup and
-`I2CResponder` interfaces. The Core dependency pinned in the current library
-checkout predates those interfaces and must be updated before standalone builds.
+Build against the Core SDK pinned in `deps/vmctl`. The device uses
+`I2CTarget` and `I2CResponder` for SMBus transactions and `ArmPlatform`
+with platform-bus placement for the DPU boot-control interface. Rebuild the
+native QEMU runtime from the same Core revision before deploying on Arm KVM.
 
 This experimental model implements single-packet MCTP discovery over SMBus at
 I²C bus 5, seven-bit address `0x32`, for the stock DPU BMC. It handles Set/Get
@@ -34,9 +35,41 @@ interpretation of this value still need live validation.
 The DPU-side `boot` port exposes the MLNXBF04 ACPI device and four MMIO
 resources using Core's ArmPlatform SDK. The stock mlxbf-bootctl driver verifies
 the firmware UUID and issues the OS-up call when bfup writes to sysfs. That
-call publishes state 5 to the BMC. A DPU reset publishes 0, and a BMC reset
-requests the current state. This path requires an Arm KVM runtime built with
-vmctl Core PR #379. Earlier spark5 lifecycle results used the guest hook.
+call publishes NC-SI OS state 5 (OS up) to the BMC. A DPU VM reset publishes 0
+(booting), and a BMC reset requests the current state. The endpoint starts at
+0xff (unknown) until it receives a state from the DPU. A kexec that skips the
+VM reset can retain state 5. The device reports OS state only. The stock BMC
+owns its Redfish power state and its translation of NC-SI values into
+Redfish boot progress. Earlier spark5 lifecycle results used the guest hook.
+
+## Stack configuration
+
+Add this fragment to the existing BMC and DPU VM definitions. The build path
+is relative to the stack file and assumes it lives at the library root.
+
+```yaml
+devices:
+  nico-mctp:
+    build: ./devices/bluefield-mctp
+    parameters:
+      uuid: "af03ea16-877c-40c0-aee9-cc5c50b38508"
+vms:
+  bmc:
+    devices:
+      mctp:
+        source: nico-mctp
+        port: ncsi
+  dpu:
+    devices:
+      bootctl:
+        source: nico-mctp
+        port: boot
+```
+
+The BMC VM must expose SMBus 5. The Arm KVM DPU VM must run a guest image
+whose `mlxbf-bootctl` driver binds to MLNXBF04 and whose userspace signals
+OS-up through that driver. Verify both in the installed BFB when changing
+guest images.
 
 Each logical device requires a stable, non-nil canonical `uuid` parameter;
 use distinct UUIDs for distinct DPUs. The `uefi_version` parameter supplies

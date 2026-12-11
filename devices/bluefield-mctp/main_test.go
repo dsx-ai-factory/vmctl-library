@@ -64,6 +64,24 @@ func TestControlDiscoveryAndReset(t *testing.T) {
 		t.Fatal("reset retained assigned EID")
 	}
 }
+
+func TestSinglePacketSequenceNumbers(t *testing.T) {
+	e := &endpoint{eid: 100}
+	for _, flags := range []byte{0xca, 0xda, 0xea, 0xfa, 0x7a, 0xba, 0xf2} {
+		request := packet(0, 0x80, 2)
+		request[6] = flags
+		request[len(request)-1] = smbusPEC(append([]byte{0x64}, request[:len(request)-1]...))
+		dst, reply := transact(t, e, request)
+		if flags == 0x7a || flags == 0xba || flags == 0xf2 {
+			if dst != 0 || reply != nil {
+				t.Fatalf("accepted request with flags %#x: %x", flags, reply)
+			}
+		} else if dst != 0x18 || len(reply) < 11 || reply[10] != 0 {
+			t.Fatalf("rejected request with flags %#x: %x", flags, reply)
+		}
+	}
+}
+
 func TestMalformedAndUnsupportedPackets(t *testing.T) {
 	bad := []byte{0x0f, 0x0a, 0x31, 1, 0, 11, 0xc8, 0, 0x80, 1, 0, 100, 0}
 	e := &endpoint{}

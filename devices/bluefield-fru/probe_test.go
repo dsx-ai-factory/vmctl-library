@@ -42,3 +42,40 @@ func TestTriggeredDeviceIDProbe(t *testing.T) {
 		t.Fatalf("missing deferred inventory response: %x", reply)
 	}
 }
+
+func TestDeviceIDProbeResetAndErrorResponse(t *testing.T) {
+	p := deviceIDProbe{inventoryIPMB: &inventoryIPMB{}}
+	deliver := func(data []byte) (byte, []byte) {
+		p.Start(false)
+		for _, v := range data {
+			p.Write(v)
+		}
+		p.Stop()
+		return p.I2CReply()
+	}
+	inventory := []byte{0x18, 0x88, 0x40, 0, 1, 0xbf}
+	errorResponse := func(sequence byte) []byte {
+		return append([]byte{0x1c, 0x84}, checksum([]byte{0x40, sequence << 2, 1, 0xc1})...)
+	}
+
+	deliver(inventory)
+	first := p.sequence
+	p.Reset()
+	if _, reply := deliver(errorResponse(first)); p.pending || p.deferred != nil || len(reply) != 0 {
+		t.Fatalf("reset retained the pending transaction: reply %x", reply)
+	}
+	deliver(inventory)
+	if p.sequence == first || !p.pending {
+		t.Fatal("new probe needs a distinct sequence")
+	}
+	if _, reply := deliver(errorResponse(first)); !p.pending || p.complete || len(reply) != 0 {
+		t.Fatalf("late response matched the new probe: reply %x", reply)
+	}
+	if dst, reply := deliver(errorResponse(p.sequence)); !p.complete || p.pending || dst != 0x20 || len(reply) < 7 || reply[5] != 0 {
+		t.Fatalf("BMC error did not release the inventory reply: dst %x reply %x", dst, reply)
+	}
+	p.Reset() // Clears the retry deadline so it cannot mask a repeated probe.
+	if dst, reply := deliver(inventory); p.pending || dst != 0x20 || len(reply) < 7 || reply[0] != 7<<2 {
+		t.Fatalf("probe retried after receiving a correlated error: dst %x reply %x", dst, reply)
+	}
+}

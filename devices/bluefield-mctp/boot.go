@@ -3,9 +3,10 @@
 package main
 
 import (
+	"log"
+
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"github.com/NVIDIA/vmctl/pkg/device/native"
-	"log"
 )
 
 // bootPort models the firmware service used by the stock mlxbf-bootctl driver.
@@ -127,10 +128,24 @@ func (e *endpoint) bootState() byte { return byte(e.osState.Load()) }
 
 // The subscription worker exclusively consumes peer messages; I2C callbacks
 // read only the atomic state and never wait on the peer transport.
-func (e *endpoint) refreshBootState() {
-	if e.peers == nil {
-		return
+func (e *endpoint) watchBootState(changes <-chan struct{}) {
+	for range changes {
+		// Notifications coalesce, so continue after a full batch even if
+		// there is no new notification. Check for closure between batches.
+		for e.refreshBootState() {
+			select {
+			case _, ok := <-changes:
+				if !ok {
+					return
+				}
+			default:
+			}
+		}
 	}
+}
+
+// refreshBootState returns true if another batch may be waiting.
+func (e *endpoint) refreshBootState() bool {
 	connected := make(map[device.PeerID]bool)
 	for _, peer := range e.peers.List() {
 		if peer.Port == "boot" && peer.Connected {
@@ -139,17 +154,18 @@ func (e *endpoint) refreshBootState() {
 	}
 	if len(connected) != 1 {
 		e.setBootState(0xff)
-		return
+		connected = nil
 	}
 	for range 64 {
 		message, ok := e.peers.TryReceive()
 		if !ok {
-			break
+			return false
 		}
 		if connected[message.From] && len(message.Data) == 1 && (message.Data[0] == 0 || message.Data[0] == 5) {
 			e.setBootState(message.Data[0])
 		}
 	}
+	return true
 }
 
 func (e *endpoint) setBootState(state byte) {
