@@ -24,7 +24,28 @@ cycle. It attempts ordered restoration even if a power-off fails or the caller
 disconnects. A target start failure stops the sequence before dependent targets
 start. Concurrent Redfish cycle requests share the operation. For 65 seconds
 after completion, every cycle request receives the same result, including
-failures. Wait until that window expires to request another cycle. A
+failures. Wait until that window expires to request another cycle, or send any
+other host reset request first: once the BMC accepts one, for example
+`ForceOff`, the window ends and the next cycle request runs a new cycle. A
+`VM.BootOnce` that starts or resets the host, and a restart through bmc-mock's
+IPMI stand-in, end the window the same way. A request that did not reach the
+host leaves the window open: a reset or IPMI restart the BMC answers with a
+client error status (4xx), an IPMI restart answered with a success status but
+not `"success": true`, a
+repeated `VM.BootOnce` for a boot that was already accepted, and a `VM.BootOnce`
+whose start or reset failed while the shim still holds the armed boot selection
+with no attempt recorded. A `VM.BootOnce` whose start or reset failed in any
+other way may have reset the host and ends the window. So does a reset or IPMI
+restart answered with a server error (5xx): it may have reached the host.
+bmc-mock's IPMI reply folds every backend error into `"success": false`; the
+pinned bmc-mock returns those errors only before it queues the restart, and
+the adapter relies on that. A request counts from
+the moment the BMC passes it on until its outcome is known, and as accepted
+from then: the BMC runs it after a cycle that started in between, so that
+cycle's result answers no later request either. A request whose handling is
+abandoned, for example by a client that disconnects, counts as accepted. A reset request accepted while a cycle runs does not disturb it. The BMC runs
+that request after the cycle, and the cycle's result then answers no request
+that arrives after the cycle has ended. A
 successful cycle records the completed reset in bmc-mock’s integrated event
 log on profiles that expose it.
 
@@ -32,7 +53,9 @@ The Redfish request waits up to three minutes. The BMC watches for
 acknowledgement for up to five minutes from the start of the cycle. If the
 device confirms the cold boot after the request times out, the BMC accounts
 for the applied boot policy even if the host has since powered off. The retry
-window starts when the BMC observes that late result. PATCH requests that
+window starts when the BMC observes that late result, and another host reset
+request ends it too. If the BMC runs such a request while it still watches for
+the late result, that result answers no later cycle request. PATCH requests that
 change boot settings wait during the initial request and receive HTTP 409
 while the BMC is still watching for a late result.
 
