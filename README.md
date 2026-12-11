@@ -25,6 +25,7 @@ network appliance, or product component for your topology.
 | [InfiniBand device](docs/user/infiniband.md) | Experimental pair of mlx5-compatible HCAs, virtual IB cable, and stock-driver acceptance workflow |
 | [RShim device](devices/rshim/README.md) | BlueField RShim PCI model, console, networking, and boot transport |
 | [BlueField FRU device](devices/bluefield-fru/README.md) | Read-only EEPROM and IPMB inventory for stock BlueField-3 BMC firmware |
+| [BlueField MCTP device](devices/bluefield-mctp/README.md) | Experimental MCTP/NC-SI responder for stock BlueField-3 BMC firmware |
 | [Power/reset controller](docs/user/power-reset.md) | Power and reset control for virtual devices |
 | [NICo images](docs/user/nico.md) | Dependencies, payloads, and control-plane images |
 | [BMC images](docs/user/bmc.md) | BMC appliances, mock services, and power shims |
