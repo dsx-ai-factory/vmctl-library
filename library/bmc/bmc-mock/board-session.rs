@@ -7,14 +7,24 @@ pub const BOARD_CYCLE_RETRY_WINDOW: std::time::Duration = std::time::Duration::f
 struct BoardCycleChild {
     process: tokio::process::Child,
     deadline: tokio::time::Instant,
-    /// Another host power command ran while this cycle was watched.
-    followed_by_power_command: bool,
+    /// `LibvirtBackend::power_commands` when the cycle started.
+    power_commands: u64,
 }
 
+/// A board cycle that has ended.
+///
+/// The backend remembers the last one and answers a repeated cycle request
+/// with it instead of cycling again, for `BOARD_CYCLE_RETRY_WINDOW` and only
+/// while it has run no other host power command since that cycle started. The
+/// backend runs its operations one at a time, so the order in which it ran them
+/// decides this, not the order in which the requests arrived.
 #[derive(Clone, Copy, Debug)]
 pub struct BoardCycleCompletion {
     pub status: std::process::ExitStatus,
     pub observed_at: std::time::Instant,
+    /// How many other host power commands the backend had run when the cycle
+    /// started.
+    pub power_commands: u64,
 }
 
 #[derive(Debug)]
@@ -30,12 +40,29 @@ impl LibvirtSession {
             .await
     }
 
+    /// Cycles the board, or answers with the remembered cycle while a cycle
+    /// request is still that cycle's retry; see [`BoardCycleCompletion`].
     pub async fn board_cycle(
         &mut self,
         wait: std::time::Duration,
     ) -> Result<BoardCycleOutcome, ActionError> {
         self.request(|reply| SessionRequest::BoardCycle { wait, reply })
             .await?
+    }
+
+    /// Whether a cycle request would now be answered with the remembered
+    /// cycle.
+    pub async fn board_cycle_remembered(&mut self) -> Result<bool, ActionError> {
+        self.request(|reply| SessionRequest::BoardCycleRemembered { reply })
+            .await
+    }
+
+    /// Tells the backend that the power command this session last sent, which
+    /// failed, is known not to have run. A failed power command counts as run
+    /// otherwise, because it may have changed the host's power.
+    pub async fn power_command_did_not_run(&mut self) -> Result<(), ActionError> {
+        self.request(|reply| SessionRequest::PowerCommandDidNotRun { reply })
+            .await
     }
 }
 
@@ -59,18 +86,29 @@ impl LibvirtBackend {
         }
     }
 
-    /// Ends the retries of a board cycle whose request timed out. The backend
-    /// calls it before it runs any other host power command, which makes the
-    /// host's power differ from what that cycle left: a cycle that has ended
-    /// is forgotten, and one still watched is not remembered when it ends. The
-    /// next cycle request then runs a new cycle.
-    async fn forget_board_completion(&mut self) {
-        // A cycle that has already ended still counts its cold boot.
-        self.poll_board_completion().await;
-        self.late_board_completion = None;
-        if let Some(child) = self.board_child.as_mut() {
-            child.followed_by_power_command = true;
+    /// Counts a host power command, other than a board cycle, that the
+    /// backend has just run. A failed one counts too: it may have changed the
+    /// host's power.
+    fn record_power_command(&mut self, failed: bool) {
+        self.power_commands += 1;
+        self.last_power_command_failed = failed;
+    }
+
+    /// Takes back the count of the last power command, which failed, on the
+    /// word of the session that sent it. Nothing else has run since: the
+    /// session holds the backend.
+    fn power_command_did_not_run(&mut self) {
+        if std::mem::take(&mut self.last_power_command_failed) {
+            self.power_commands -= 1;
         }
+    }
+
+    /// The remembered cycle, while a cycle request is still its retry.
+    fn remembered_board_cycle(&self) -> Option<BoardCycleCompletion> {
+        self.board_completion.filter(|cycle| {
+            cycle.observed_at.elapsed() < BOARD_CYCLE_RETRY_WINDOW
+                && cycle.power_commands == self.power_commands
+        })
     }
 
     async fn poll_board_completion(&mut self) {
@@ -79,12 +117,11 @@ impl LibvirtBackend {
         };
         match child.process.try_wait() {
             Ok(Some(status)) => {
-                if !child.followed_by_power_command {
-                    self.late_board_completion = Some(BoardCycleCompletion {
-                        status,
-                        observed_at: std::time::Instant::now(),
-                    });
-                }
+                self.board_completion = Some(BoardCycleCompletion {
+                    status,
+                    observed_at: std::time::Instant::now(),
+                    power_commands: child.power_commands,
+                });
                 self.board_child = None;
                 self.record_board_completion(status).await;
                 if !status.success() {
@@ -115,10 +152,7 @@ impl LibvirtBackend {
         if !self.board_policy_ready().await {
             return Ok(BoardCycleOutcome::InProgress);
         }
-        if let Some(completion) = self
-            .late_board_completion
-            .filter(|result| result.observed_at.elapsed() < BOARD_CYCLE_RETRY_WINDOW)
-        {
+        if let Some(completion) = self.remembered_board_cycle() {
             return Ok(BoardCycleOutcome::Completed(completion));
         }
         self.reapply_effective_boot_order().await?;
@@ -137,7 +171,7 @@ impl LibvirtBackend {
         let child = self.board_child.insert(BoardCycleChild {
             process,
             deadline,
-            followed_by_power_command: false,
+            power_commands: self.power_commands,
         });
         let Ok(result) =
             tokio::time::timeout(wait.min(BOARD_CYCLE_WATCH_LIMIT), child.process.wait()).await
@@ -146,12 +180,14 @@ impl LibvirtBackend {
         };
         self.board_child = None;
         let status = result.map_err(|error| ActionError::Internal(error.into()))?;
-        let observed_at = std::time::Instant::now();
+        let completion = BoardCycleCompletion {
+            status,
+            observed_at: std::time::Instant::now(),
+            power_commands: self.power_commands,
+        };
+        self.board_completion = Some(completion);
         self.record_board_completion(status).await;
         self.refresh_power_state().await;
-        Ok(BoardCycleOutcome::Completed(BoardCycleCompletion {
-            status,
-            observed_at,
-        }))
+        Ok(BoardCycleOutcome::Completed(completion))
     }
 }

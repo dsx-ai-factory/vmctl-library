@@ -7,10 +7,12 @@
 # directory holds the domain state (`power`), the pending selection
 # (`selection`) and a `log` of commands; `<command>-fails` makes that command fail.
 # `<command>-uncertain` makes a start or reset fail with its outcome unknown: the
-# shim then records an uncertain attempt for the armed medium.
+# shim then records an uncertain attempt for the armed medium. `hold-<command>`
+# keeps that command running until the file is removed.
 directory=${2#test://}
 shift 2
 printf '%s\n' "$1" >> "$directory/log"
+while [ -e "$directory/hold-$1" ]; do sleep 0.02; done
 if [ -e "$directory/$1-fails" ]; then
   echo "$1 failed" >&2
   exit 1

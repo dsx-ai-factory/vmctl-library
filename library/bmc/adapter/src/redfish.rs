@@ -35,15 +35,18 @@ const RESET_BODY_LIMIT: usize = 64 * 1024;
 
 const HPE_RESET_PATH: &str =
     "/redfish/v1/Systems/{system_id}/Actions/Oem/Hpe/HpeComputerSystemExt.SystemReset";
-/// bmc-mock's IPMI stand-in. Its `chassis_power_reset` and `dpu_legacy_boot`
-/// actions restart the host without a Redfish reset.
-const IPMI_PATH: &str = "/ipmi";
 
 type CycleResult = tokio::sync::watch::Receiver<Option<Result<(), String>>>;
 
+/// A board cycle request that is running, or one that failed without a cycle
+/// result from the backend. Requests that arrive while it runs share it. A
+/// failure of the second kind answers cycle requests for the retry window.
+///
+/// The result of a cycle that ended is not kept here. The backend remembers it
+/// and decides whether a later cycle request is still that cycle's retry, from
+/// the order in which it ran its power commands.
 struct Cycle {
     result: CycleResult,
-    started: std::time::Instant,
     completed: Option<std::time::Instant>,
 }
 
@@ -51,106 +54,23 @@ struct Cycle {
 struct BoardRequests {
     boot_policy: tokio::sync::Mutex<()>,
     cycle: tokio::sync::Mutex<Option<Cycle>>,
-    /// The host power requests other than board cycles that the BMC has
-    /// taken up.
-    host_power: std::sync::Mutex<HostPower>,
-}
-
-#[derive(Default)]
-struct HostPower {
-    /// Requests the BMC is passing on whose outcome is not known yet.
-    pending: usize,
-    /// When a request was last known to have reached the host, or to possibly
-    /// have.
-    last_accepted: Option<std::time::Instant>,
-}
-
-/// A host power request the BMC is passing on. Dropping it records the request
-/// as accepted at that moment; `refused` records that it never reached the
-/// host. A request whose handling is abandoned, by a disconnected client or a
-/// panic, therefore counts as accepted: its outcome is unknown.
-struct HostPowerNote<'a> {
-    requests: &'a BoardRequests,
-    refused: bool,
-}
-
-impl HostPowerNote<'_> {
-    /// The request is known not to have reached the host. It leaves no trace:
-    /// a cycle's retries are as they were before it.
-    fn refused(mut self) {
-        self.refused = true;
-    }
-}
-
-impl Drop for HostPowerNote<'_> {
-    fn drop(&mut self) {
-        let mut host_power = self.requests.host_power();
-        host_power.pending -= 1;
-        if !self.refused {
-            host_power.last_accepted = Some(std::time::Instant::now());
-        }
-    }
 }
 
 impl BoardRequests {
-    fn host_power(&self) -> std::sync::MutexGuard<'_, HostPower> {
-        // The state stays consistent if a holder panics: each update is one
-        // assignment.
-        self.host_power
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-    }
-
-    /// Notes a host power request that is not a board cycle, right before the
-    /// BMC passes it on. While its outcome is open the request counts, so it
-    /// cannot reach the host while a cycle request still joins an earlier
-    /// cycle. It is recorded as accepted when the outcome is known, not when
-    /// it is noted: the backend runs an accepted request after a cycle that
-    /// started in between, and that cycle's result must not answer later
-    /// requests either.
-    fn note_host_power(&self) -> HostPowerNote<'_> {
-        self.host_power().pending += 1;
-        HostPowerNote {
-            requests: self,
-            refused: false,
-        }
-    }
-
-    /// Whether a host power request was accepted at or after `at`, or one is
-    /// still being passed on.
-    fn host_power_since(&self, at: std::time::Instant) -> bool {
-        let host_power = self.host_power();
-        host_power.pending > 0
-            || host_power
-                .last_accepted
-                .is_some_and(|accepted| accepted >= at)
-    }
-
-    /// Whether a cycle still takes requests: it runs, or it ended within the
-    /// retry window and the BMC has accepted no other host power request since
-    /// it started. Such a request changes the host's power after the cycle, or
-    /// after it started: bmc-mock accepts a request at once and the backend
-    /// runs it when the cycle has ended. A cycle request that follows the
-    /// ended cycle is then a new one.
-    fn takes_requests(&self, cycle: &Cycle) -> bool {
-        cycle.completed.is_none_or(|at| {
-            at.elapsed() < BOARD_CYCLE_RETRY_WINDOW && !self.host_power_since(cycle.started)
-        })
-    }
-
     async fn cycle(
         self: &Arc<Self>,
         run: impl Future<Output = (Option<std::time::Instant>, Result<(), String>)> + Send + 'static,
     ) -> Result<(), String> {
         let mut slot = self.cycle.lock().await;
-        let mut completion = if let Some(active) = slot.as_ref().filter(|c| self.takes_requests(c))
-        {
+        let mut completion = if let Some(active) = slot.as_ref().filter(|c| {
+            c.completed
+                .is_none_or(|at| at.elapsed() < BOARD_CYCLE_RETRY_WINDOW)
+        }) {
             active.result.clone()
         } else {
             let (finished, waiting) = tokio::sync::watch::channel(None);
             *slot = Some(Cycle {
                 result: waiting.clone(),
-                started: std::time::Instant::now(),
                 completed: None,
             });
             let requests = self.clone();
@@ -173,8 +93,8 @@ impl BoardRequests {
                         cycle.completed = Some(at);
                     }
                 } else {
-                    // A pending response is provisional. The next request
-                    // should ask the actor for the actual cycle result.
+                    // The next request asks the backend: it remembers a cycle
+                    // that ended, and knows whether one still runs.
                     *slot = None;
                 }
             });
@@ -224,110 +144,6 @@ mod board_request_tests {
                 .is_ok()
         );
     }
-
-    #[tokio::test]
-    async fn a_host_power_request_ends_a_board_cycles_retries() {
-        let requests = Arc::new(BoardRequests::default());
-        let failing = || async { (Some(Instant::now()), Err("cycle failed".to_owned())) };
-        let passing = || async { (Some(Instant::now()), Ok(())) };
-        // A power request accepted before the cycle leaves its retries alone.
-        drop(requests.note_host_power());
-        assert!(requests.cycle(failing()).await.is_err());
-        assert!(requests.cycle(passing()).await.is_err(), "a retry joins");
-        drop(requests.note_host_power());
-        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
-
-        // Refused power requests leave the retries alone, also when they
-        // overlap and whatever order their outcomes arrive in.
-        let (first, second) = (requests.note_host_power(), requests.note_host_power());
-        first.refused();
-        second.refused();
-        assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
-        let (first, second) = (requests.note_host_power(), requests.note_host_power());
-        second.refused();
-        first.refused();
-        assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
-        // An accepted request among them ends the retries.
-        let (refused, accepted) = (requests.note_host_power(), requests.note_host_power());
-        drop(accepted);
-        refused.refused();
-        assert!(requests.cycle(failing()).await.is_err(), "a new cycle runs");
-
-        // A request counts while its outcome is open, and it is accepted when
-        // the outcome is known: a cycle that started in between has no
-        // retries afterwards, because the backend runs the request after it.
-        let open = requests.note_host_power();
-        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
-        assert!(requests.cycle(failing()).await.is_err(), "a new cycle runs");
-        drop(open);
-        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
-        assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
-
-        // A request whose handling is abandoned counts as accepted, and does
-        // not stay open.
-        {
-            let _abandoned = requests.note_host_power();
-        }
-        assert!(requests.cycle(failing()).await.is_err(), "a new cycle runs");
-        assert!(requests.cycle(passing()).await.is_err(), "a retry joins");
-        let abandoned = tokio::spawn({
-            let requests = requests.clone();
-            async move {
-                let _note = requests.note_host_power();
-                panic!("simulated panic while a host power request is passed on");
-            }
-        });
-        assert!(abandoned.await.is_err());
-        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
-        assert!(requests.cycle(failing()).await.is_ok(), "a retry joins");
-        drop(requests.note_host_power());
-        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
-
-        // A power request accepted while a cycle runs: requests join the cycle
-        // until it ends, and none after that.
-        {
-            let mut slot = requests.cycle.lock().await;
-            slot.as_mut().unwrap().completed = Some(Instant::now() - BOARD_CYCLE_RETRY_WINDOW);
-        }
-        let (release, held) = tokio::sync::oneshot::channel::<()>();
-        let running = tokio::spawn({
-            let requests = requests.clone();
-            async move {
-                requests
-                    .cycle(async {
-                        held.await.ok();
-                        (Some(Instant::now()), Err("cycle failed".to_owned()))
-                    })
-                    .await
-            }
-        });
-        while requests
-            .cycle
-            .lock()
-            .await
-            .as_ref()
-            .is_none_or(|cycle| cycle.completed.is_some())
-        {
-            tokio::task::yield_now().await;
-        }
-        drop(requests.note_host_power());
-        let joined = tokio::spawn({
-            let requests = requests.clone();
-            async move {
-                requests
-                    .cycle(async { (Some(Instant::now()), Ok(())) })
-                    .await
-            }
-        });
-        tokio::time::sleep(Duration::from_millis(50)).await;
-        release.send(()).unwrap();
-        assert!(running.await.unwrap().is_err());
-        assert!(
-            joined.await.unwrap().is_err(),
-            "a retry joins while it runs"
-        );
-        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
-    }
 }
 
 /// Where the extensions find the medium behind each drive.
@@ -375,26 +191,10 @@ impl VmMedia {
         media::inserted_identity(&mut session, &self.domain, target).await
     }
 
-    async fn boot_once(
-        &self,
-        device_id: &str,
-        media_id: &str,
-        requests: &BoardRequests,
-    ) -> Result<(), ActionError> {
+    async fn boot_once(&self, device_id: &str, media_id: &str) -> Result<(), ActionError> {
         let target = self.target(device_id)?;
         let mut session = self.callbacks.session().await?;
-        // The boot's start or reset is a host power request like a Redfish
-        // reset. A repeated request for an accepted boot sends none, and one
-        // the shim refused did not reach the host.
-        media::boot_media_once(
-            &mut session,
-            &self.domain,
-            target,
-            media_id,
-            || requests.note_host_power(),
-            HostPowerNote::refused,
-        )
-        .await
+        media::boot_media_once(&mut session, &self.domain, target, media_id).await
     }
 }
 
@@ -411,7 +211,6 @@ pub(crate) fn extend(
 ) -> Router<BmcState<LibvirtCallbacks>> {
     let requests = Arc::new(BoardRequests::default());
     let action_vm = vm.clone();
-    let action_requests = requests.clone();
     let board_vm = vm.clone();
     let board_state = state.clone();
     router
@@ -421,13 +220,7 @@ pub(crate) fn extend(
                 move |state: State<BmcState<LibvirtCallbacks>>,
                       path: Path<(String, String)>,
                       request: Json<serde_json::Value>| {
-                    boot_once(
-                        state,
-                        path,
-                        request,
-                        action_vm.clone(),
-                        action_requests.clone(),
-                    )
+                    boot_once(state, path, request, action_vm.clone())
                 },
             ),
         )
@@ -512,51 +305,6 @@ async fn reset_layer(
         }
         return next.run(request).await;
     }
-    if board_attached
-        && request.method() == Method::POST
-        && request
-            .extensions()
-            .get::<MatchedPath>()
-            .is_some_and(|path| path.as_str() == IPMI_PATH)
-    {
-        let (parts, body) = request.into_parts();
-        let Ok(bytes) = axum::body::to_bytes(body, RESET_BODY_LIMIT).await else {
-            return redfish_error(StatusCode::BAD_REQUEST, "could not read the IPMI request");
-        };
-        let restarts = serde_json::from_slice::<serde_json::Value>(&bytes).is_ok_and(|ipmi| {
-            matches!(
-                ipmi.get("action").and_then(serde_json::Value::as_str),
-                Some("chassis_power_reset" | "dpu_legacy_boot")
-            )
-        });
-        let request = Request::from_parts(parts, Body::from(bytes));
-        if !restarts {
-            return next.run(request).await;
-        }
-        let note = requests.note_host_power();
-        let (parts, body) = next.run(request).await.into_parts();
-        // bmc-mock replies 200 with `"success": false` when the backend does
-        // not take the restart, and with a client error status when the
-        // request itself is unusable. Neither reached the host. Any other
-        // reply, a server error or one that cannot be read, may follow a
-        // restart that did, and counts as accepted like `"success": true`.
-        let Ok(bytes) = axum::body::to_bytes(body, RESET_BODY_LIMIT).await else {
-            return redfish_error(
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "could not read the IPMI reply",
-            );
-        };
-        let refused = parts.status.is_client_error()
-            || (parts.status.is_success()
-                && !serde_json::from_slice::<serde_json::Value>(&bytes)
-                    .is_ok_and(|reply| reply.get("success") == Some(&json!(true))));
-        if refused {
-            note.refused();
-        } else {
-            drop(note);
-        }
-        return Response::from_parts(parts, Body::from(bytes));
-    }
     let is_reset = request.method() == Method::POST
         && request
             .extensions()
@@ -614,13 +362,17 @@ async fn reset_layer(
                     }
                     .await;
                     match completion {
+                        // The backend answers a repeated request with this
+                        // cycle while it has run no other host power command
+                        // since. Only the backend knows that order, so a
+                        // cycle's result is never answered from here.
                         Ok(BoardCycleOutcome::Completed(completion))
                             if completion.status.success() =>
                         {
-                            (Some(completion.observed_at), Ok(()))
+                            (None, Ok(()))
                         }
                         Ok(BoardCycleOutcome::Completed(completion)) => (
-                            Some(completion.observed_at),
+                            None,
                             Err(format!("board cycle failed ({})", completion.status)),
                         ),
                         Ok(BoardCycleOutcome::InProgress) => (
@@ -659,24 +411,8 @@ async fn reset_layer(
         bytes = reset.to_string().into();
         parts.headers.remove(axum::http::header::CONTENT_LENGTH);
     }
-    // Any other host power request the BMC accepts ends the retries of a board
-    // cycle: the host's power is no longer what that cycle left. A cycle that
-    // still runs is not disturbed. Requests that arrive while it runs join it,
-    // the backend runs the accepted request after it, and the cycle's result
-    // then answers no later request. The backend forgets a late result the
-    // same way when it runs the request. bmc-mock answers a reset it refuses
-    // with a client error status, before it sends anything to the backend, and
-    // that request leaves the retries alone. A server error is not a refusal:
-    // the request may have reached the host, so it counts as accepted.
-    let note = (board_attached && !cycle).then(|| requests.note_host_power());
-    let response = next
-        .run(Request::from_parts(parts, Body::from(bytes)))
-        .await;
-    match note {
-        Some(note) if response.status().is_client_error() => note.refused(),
-        accepted => drop(accepted),
-    }
-    response
+    next.run(Request::from_parts(parts, Body::from(bytes)))
+        .await
 }
 
 fn redfish_error(status: StatusCode, message: &str) -> Response {
@@ -791,7 +527,6 @@ async fn boot_once(
     Path((system_id, device_id)): Path<(String, String)>,
     Json(request): Json<serde_json::Value>,
     vm: Arc<VmMedia>,
-    requests: Arc<BoardRequests>,
 ) -> Response {
     let Some(drive) = state.virtual_media_drive(&system_id, &device_id) else {
         return redfish_error(StatusCode::NOT_FOUND, "no such virtual media device");
@@ -816,7 +551,7 @@ async fn boot_once(
             "boot requires the exact inserted read-only image",
         );
     }
-    let result = vm.boot_once(&device_id, media_id, &requests).await;
+    let result = vm.boot_once(&device_id, media_id).await;
     drop(guard);
     match result {
         Ok(()) => Json(json!({"Image": image, "MediaId": media_id})).into_response(),

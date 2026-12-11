@@ -824,3 +824,129 @@ async fn a_reset_answered_with_a_server_error_ends_the_board_cycle_retry_window(
     bmc.stop.cancel();
     bmc.tasks.shutdown().await;
 }
+
+/// The backend decides whether a cycle request is a retry from the order in
+/// which it ran its power commands. A media boot's reset that it ran before a
+/// cycle, although the reset ended after the cycle was requested, does not end
+/// that cycle's retries.
+#[tokio::test]
+async fn a_power_command_run_before_a_queued_board_cycle_leaves_its_retries() {
+    let bmc = Fixture::start(&["--board-power", "--hardware-profile", "dell_poweredge_r750"]).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let drive = format!("{system}/VirtualMedia/ConfigCd");
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    let (status, _) = bmc
+        .request(
+            "POST",
+            &format!("{drive}/Actions/VirtualMedia.InsertMedia"),
+            json!({"Image": IMAGE, "WriteProtected": true}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let hold = bmc.directory.path().join("hold-reset");
+    std::fs::write(&hold, "").unwrap();
+    let boot_path = format!("{drive}/Actions/Oem/VM.BootOnce");
+    let boot = bmc.request(
+        "POST",
+        &boot_path,
+        json!({"Image": IMAGE, "MediaId": "media-1"}),
+    );
+    let queued = async {
+        bmc.wait_for_command(0, &["reset"]).await;
+        let queued = cycle();
+        tokio::pin!(queued);
+        assert!(
+            tokio::time::timeout(Duration::from_millis(200), &mut queued)
+                .await
+                .is_err(),
+            "the cycle waits for the reset"
+        );
+        assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1);
+        std::fs::remove_file(&hold).unwrap();
+        queued.await
+    };
+    let (boot, queued) = tokio::join!(boot, queued);
+    assert_eq!(boot.0, StatusCode::OK, "{}", boot.1);
+    assert_eq!(queued.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "a retry joins");
+    bmc.stop().await;
+}
+
+/// The same for a Redfish reset that the backend still runs when the cycle is
+/// requested.
+#[tokio::test]
+async fn a_reset_run_before_a_queued_board_cycle_leaves_its_retries() {
+    let bmc = Fixture::start(&["--board-power"]).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    let hold = bmc.directory.path().join("hold-reset");
+    std::fs::write(&hold, "").unwrap();
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceRestart"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    bmc.wait_for_command(0, &["reset"]).await;
+    let queued = async {
+        let queued = cycle();
+        tokio::pin!(queued);
+        assert!(
+            tokio::time::timeout(Duration::from_millis(200), &mut queued)
+                .await
+                .is_err(),
+            "the cycle waits for the reset"
+        );
+        std::fs::remove_file(&hold).unwrap();
+        queued.await
+    };
+    assert_eq!(queued.await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "a retry joins");
+    bmc.stop().await;
+}
+
+/// A restart that the BMC accepts while a cycle runs is run by the backend
+/// after the cycle, however early it was accepted: the cycle then has no
+/// retries. Here it comes through bmc-mock's IPMI stand-in.
+#[tokio::test]
+async fn an_ipmi_restart_run_after_a_board_cycle_ends_its_retries() {
+    let bmc = Fixture::start(&["--board-power"]).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let during = async {
+        bmc.wait_for_command(0, &[BOARD_CYCLE]).await;
+        let (status, body) = bmc
+            .request("POST", "/ipmi", json!({"action": "chassis_power_reset"}))
+            .await;
+        assert_eq!((status, &body["success"]), (StatusCode::OK, &json!(true)));
+        assert_eq!(count(&bmc.log(), "reset"), 0);
+        let session = bmc.bmc.callbacks.session();
+        tokio::pin!(session);
+        assert!(
+            tokio::time::timeout(Duration::from_millis(100), &mut session)
+                .await
+                .is_err(),
+            "the backend is busy with the cycle"
+        );
+        std::fs::remove_file(&hold).unwrap();
+    };
+    let (first, ()) = tokio::join!(cycle(), during);
+    assert_eq!(first.0, StatusCode::NO_CONTENT);
+    bmc.wait_for_command(0, &["reset"]).await;
+    let mut session = bmc.bmc.callbacks.session().await.unwrap();
+    assert!(!session.board_cycle_remembered().await.unwrap());
+    drop(session);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2);
+    let mut session = bmc.bmc.callbacks.session().await.unwrap();
+    assert!(session.board_cycle_remembered().await.unwrap());
+    drop(session);
+    bmc.stop().await;
+}

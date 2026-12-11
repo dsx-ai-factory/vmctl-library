@@ -18,6 +18,9 @@ pub(crate) trait MediaBackend {
     async fn virsh(&mut self, arguments: &[&str]) -> Result<Vec<u8>, ActionError>;
     async fn power_state(&mut self) -> Result<Option<PowerState>, ActionError>;
     async fn power(&mut self, reset_type: ResourceResetType) -> Result<(), ActionError>;
+    /// Tells the backend that the power command just sent, which failed, is
+    /// known not to have run.
+    async fn power_did_not_run(&mut self) -> Result<(), ActionError>;
 }
 
 impl MediaBackend for LibvirtSession {
@@ -39,6 +42,10 @@ impl MediaBackend for LibvirtSession {
         // not use the BMC's boot configuration, a pending Redfish one-time
         // override stays pending for the next boot that applies it.
         LibvirtSession::power(self, reset_type, SessionBootOrder::Keep).await
+    }
+
+    async fn power_did_not_run(&mut self) -> Result<(), ActionError> {
+        self.power_command_did_not_run().await
     }
 }
 
@@ -136,18 +143,11 @@ pub(crate) async fn inserted_identity(
 ///
 /// The caller holds the drive's lock, so no insert or eject runs meanwhile; the
 /// identity is checked again here against the attached medium.
-///
-/// `before_power` runs right before the start or reset is sent to the backend.
-/// A repeated request for an accepted boot sends none and does not call it.
-/// `power_refused` gets its value back if the command failed and is known not
-/// to have run; see `power_was_refused`.
-pub(crate) async fn boot_media_once<T>(
+pub(crate) async fn boot_media_once(
     backend: &mut impl MediaBackend,
     domain: &str,
     target: &str,
     media_id: &str,
-    before_power: impl FnOnce() -> T,
-    power_refused: impl FnOnce(T),
 ) -> Result<(), ActionError> {
     if inserted_identity(backend, domain, target).await?.as_deref() != Some(media_id) {
         return Err(ActionError::BadRequest(eyre::eyre!(
@@ -182,10 +182,13 @@ pub(crate) async fn boot_media_once<T>(
     // recorded) and report the original error.
     let booted = match backend.virsh(&["boot-once-media", domain, media_id]).await {
         Ok(_) => {
-            let noted = before_power();
             let booted = backend.power(reset_type).await;
+            // The backend counts a failed power command as one that may have
+            // changed the host's power, and then no longer answers a repeated
+            // board cycle request with the earlier cycle. Tell it when the
+            // command is known not to have run.
             if booted.is_err() && power_was_refused(backend, domain, media_id).await {
-                power_refused(noted);
+                backend.power_did_not_run().await.ok();
             }
             booted
         }
@@ -386,14 +389,17 @@ mod tests {
             }
             result
         }
+
+        async fn power_did_not_run(&mut self) -> Result<(), ActionError> {
+            self.fail("power-did-not-run")
+        }
     }
 
     #[tokio::test]
     async fn media_boot_with_unknown_power_state_arms_nothing() {
         let network = json!({"pending": {"boot_device": "network"}});
         let mut shim = FakeShim::new(None, network.clone());
-        let result =
-            boot_media_once(&mut shim, "power-target", "sdc", "media-1", || (), |()| ()).await;
+        let result = boot_media_once(&mut shim, "power-target", "sdc", "media-1").await;
         assert!(
             matches!(result, Err(ActionError::BadRequest(_))),
             "{result:?}"
@@ -442,19 +448,7 @@ mod tests {
                 if cancel_fails {
                     shim.failing.push("boot-default");
                 }
-                let withdrawn = std::cell::Cell::new(false);
-                let result = boot_media_once(
-                    &mut shim,
-                    "power-target",
-                    "sdc",
-                    "media-1",
-                    || "noted",
-                    |noted| {
-                        assert_eq!(noted, "noted");
-                        withdrawn.set(true)
-                    },
-                )
-                .await;
+                let result = boot_media_once(&mut shim, "power-target", "sdc", "media-1").await;
                 let Err(ActionError::Internal(error)) = result else {
                     panic!("{case}: {result:?}");
                 };
@@ -462,20 +456,19 @@ mod tests {
                     error.to_string().contains(&format!("{command} failed")),
                     "{case}: {error}"
                 );
-                assert_eq!(withdrawn.get(), refused, "{case}");
-                assert_eq!(
-                    *shim.log.borrow(),
-                    [
-                        "domblklist",
-                        "boot-selection",
-                        "domstate",
-                        "boot-once-media",
-                        command,
-                        "boot-selection",
-                        "boot-default"
-                    ],
-                    "{case}"
-                );
+                let mut expected = vec![
+                    "domblklist",
+                    "boot-selection",
+                    "domstate",
+                    "boot-once-media",
+                    command,
+                    "boot-selection",
+                ];
+                if refused {
+                    expected.push("power-did-not-run");
+                }
+                expected.push("boot-default");
+                assert_eq!(*shim.log.borrow(), expected, "{case}");
                 if !cancel_fails {
                     assert_eq!(
                         *shim.selection.borrow(),
@@ -492,18 +485,9 @@ mod tests {
         for (power, command) in [(PowerState::Off, "start"), (PowerState::On, "reset")] {
             let mut shim =
                 FakeShim::new(Some(power), json!({"pending": {"boot_device": "network"}}));
-            let noted = std::cell::Cell::new(false);
-            boot_media_once(
-                &mut shim,
-                "power-target",
-                "sdc",
-                "media-1",
-                || noted.set(true),
-                |()| panic!("an accepted power command is not refused"),
-            )
-            .await
-            .unwrap();
-            assert!(noted.get(), "the power command is announced");
+            boot_media_once(&mut shim, "power-target", "sdc", "media-1")
+                .await
+                .unwrap();
             assert_eq!(
                 *shim.log.borrow(),
                 [
@@ -526,7 +510,7 @@ mod tests {
     async fn media_boot_rejects_a_changed_identity_and_never_replays_an_accepted_boot() {
         let mut shim = FakeShim::new(Some(PowerState::On), json!({}));
         assert!(matches!(
-            boot_media_once(&mut shim, "power-target", "sdc", "stale", || (), |()| ()).await,
+            boot_media_once(&mut shim, "power-target", "sdc", "stale").await,
             Err(ActionError::BadRequest(_))
         ));
         assert_eq!(*shim.log.borrow(), ["domblklist"]);
@@ -535,16 +519,9 @@ mod tests {
             Some(PowerState::On),
             json!({"reserved": {"boot_device": "media", "media_id": "media-1"}}),
         );
-        boot_media_once(
-            &mut shim,
-            "power-target",
-            "sdc",
-            "media-1",
-            || panic!("an accepted boot sends no power command"),
-            |()| (),
-        )
-        .await
-        .unwrap();
+        boot_media_once(&mut shim, "power-target", "sdc", "media-1")
+            .await
+            .unwrap();
         assert_eq!(*shim.log.borrow(), ["domblklist", "boot-selection"]);
     }
 }
