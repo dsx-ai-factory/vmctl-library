@@ -11,14 +11,14 @@ native QEMU runtime from the same Core revision before deploying on Arm KVM.
 This experimental model implements single-packet MCTP discovery over SMBus at
 I²C bus 5, seven-bit address `0x32`, for the stock DPU BMC. It handles Set/Get
 Endpoint ID, Get Endpoint UUID, and Get Message Type Support. It accepts the
-NC-SI Clear Initial State and Select Package for the package observed on spark5
-(package 3). It also answers the observed NVIDIA OEM host-privilege query with
-an all-default value for this virtual model. It does not enforce DPU host
+NC-SI Clear Initial State and Select Package for package 3, as observed in
+stock BMC traffic. It also answers the observed NVIDIA OEM host-privilege
+query with an all-default value for this virtual model. It does not enforce DPU host
 privileges and does not support changing them. Other NC-SI commands are unsupported.
 Unsupported OEM replies retain the manufacturer ID and available OEM header.
 The observed strap-options query returns an empty validity mask, and the
 single management channel reports no optional NC-SI capabilities.
-The observed host RShim access query returns disabled, matching the spark3
+The observed host RShim access query returns disabled, matching the earlier
 prototype; it does not inspect or control the separate BMC-side RShim device.
 The model also reports DPU mode and accepts an idempotent host-RShim disable;
 it does not enforce access control or support enabling host RShim.
@@ -40,7 +40,7 @@ call publishes NC-SI OS state 5 (OS up) to the BMC. A DPU VM reset publishes 0
 0xff (unknown) until it receives a state from the DPU. A kexec that skips the
 VM reset can retain state 5. The device reports OS state only. The stock BMC
 owns its Redfish power state and its translation of NC-SI values into
-Redfish boot progress. Earlier spark5 lifecycle results used the guest hook.
+Redfish boot progress. Earlier lifecycle results used the guest hook.
 
 ## Stack configuration
 
@@ -78,10 +78,10 @@ when the device resets. Invalid lengths, PECs, source addresses, fragmented
 messages, and unsupported message types are dropped. The device does not yet
 implement multi-packet MCTP, full NC-SI channel setup, or checkpointing.
 
-The stock BF-26.04-8 BMC was exercised with the current vmctl I²C ABI on spark5.
+The stock BF-26.04-8 BMC was tested with the current vmctl I²C ABI.
 
 Run `go test -race ./...` and `go vet ./...` here. The tests include the exact
-Set Endpoint ID request captured from spark5, invalid PEC rejection, response
-delivery, EID reset, UUID validation, and captured Select Package and host
+Set Endpoint ID request captured from the stock BMC, invalid PEC rejection,
+response delivery, EID reset, UUID validation, and captured Select Package and host
 privilege, host RShim access, host privilege configuration, and modeled ATF
 and BMC version query requests.

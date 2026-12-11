@@ -44,7 +44,7 @@ func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
 	// hardware privileges. The corresponding write command is unsupported.
 	privileges := request[4] == 0x50 && request[5] == 0x7f && payloadLen == 8 &&
 		bytes.Equal(request[16:24], []byte{0, 0, 0x81, 0x19, 0, 0x13, 0x32, 0})
-	// Model host RShim access as disabled, as in the spark3 prototype. This
+	// Model host RShim access as disabled, as in the earlier prototype. This
 	// does not control or measure the separate BMC-side RShim device.
 	hostAccess := request[4] == 0x50 && request[5] == 0x7f && payloadLen == 8 &&
 		bytes.Equal(request[16:24], []byte{0, 0, 0x81, 0x19, 0, 0x13, 0x19, 0})
@@ -52,7 +52,8 @@ func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
 	// host-RShim-disable at bit 19; the BMC's decoding remains unverified.
 	hostConfig := request[4] == 0x50 && request[5] == 0x7f && payloadLen == 8 &&
 		bytes.Equal(request[16:24], []byte{0, 0, 0x81, 0x19, 0, 0x13, 0x32, 1})
-	// spark3 validated zero as DPU mode and an idempotent host-RShim disable.
+	// Prototype testing confirmed zero as DPU mode and that disabling host
+	// RShim is idempotent.
 	dpuMode := request[4] == 0x50 && request[5] == 0x7f && payloadLen == 8 &&
 		bytes.Equal(request[16:24], []byte{0, 0, 0x81, 0x19, 0, 0x13, 0x33, 0})
 	strapQuery := request[4] == 0x50 && request[5] == 0x7f && payloadLen == 8 &&
