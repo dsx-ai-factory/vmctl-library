@@ -7,6 +7,8 @@ pub const BOARD_CYCLE_RETRY_WINDOW: std::time::Duration = std::time::Duration::f
 struct BoardCycleChild {
     process: tokio::process::Child,
     deadline: tokio::time::Instant,
+    /// Another host power command ran while this cycle was watched.
+    followed_by_power_command: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -57,17 +59,33 @@ impl LibvirtBackend {
         }
     }
 
+    /// Ends the retries of a board cycle whose request timed out. The backend
+    /// calls it before it runs any other host power command, which makes the
+    /// host's power differ from what that cycle left: a cycle that has ended
+    /// is forgotten, and one still watched is not remembered when it ends. The
+    /// next cycle request then runs a new cycle.
+    async fn forget_board_completion(&mut self) {
+        // A cycle that has already ended still counts its cold boot.
+        self.poll_board_completion().await;
+        self.late_board_completion = None;
+        if let Some(child) = self.board_child.as_mut() {
+            child.followed_by_power_command = true;
+        }
+    }
+
     async fn poll_board_completion(&mut self) {
         let Some(child) = self.board_child.as_mut() else {
             return;
         };
         match child.process.try_wait() {
             Ok(Some(status)) => {
+                if !child.followed_by_power_command {
+                    self.late_board_completion = Some(BoardCycleCompletion {
+                        status,
+                        observed_at: std::time::Instant::now(),
+                    });
+                }
                 self.board_child = None;
-                self.late_board_completion = Some(BoardCycleCompletion {
-                    status,
-                    observed_at: std::time::Instant::now(),
-                });
                 self.record_board_completion(status).await;
                 if !status.success() {
                     tracing::warn!(%status, "late board cycle reported failure");
@@ -116,9 +134,11 @@ impl LibvirtBackend {
             .spawn()
             .map_err(|error| ActionError::Internal(error.into()))?;
         let deadline = tokio::time::Instant::now() + BOARD_CYCLE_WATCH_LIMIT;
-        let child = self
-            .board_child
-            .insert(BoardCycleChild { process, deadline });
+        let child = self.board_child.insert(BoardCycleChild {
+            process,
+            deadline,
+            followed_by_power_command: false,
+        });
         let Ok(result) =
             tokio::time::timeout(wait.min(BOARD_CYCLE_WATCH_LIMIT), child.process.wait()).await
         else {

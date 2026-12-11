@@ -23,5 +23,11 @@ condition = 'if observed == PowerState::On {'
 if source.count(condition) != 1:
     raise SystemExit(f'unexpected libvirt actor layout at {condition}')
 source = source.replace(condition, 'if observed == PowerState::On && self.board_child.is_none() {')
+# Any other host power command ends the retries of a board cycle whose request
+# timed out, so the backend forgets that cycle before it runs the command.
+command = 'let result = self.send_power_command(reset_type, boot_order).await;'
+if source.count(command) != 1:
+    raise SystemExit(f'unexpected libvirt actor layout at {command}')
+source = source.replace(command, 'self.forget_board_completion().await;\n        ' + command)
 shutil.copyfile(Path(__file__).with_name('board-session.rs'), module.with_name('board-session.rs'))
 module.write_text(source + '\ninclude!("board-session.rs");\n')

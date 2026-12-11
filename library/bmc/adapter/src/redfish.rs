@@ -40,6 +40,7 @@ type CycleResult = tokio::sync::watch::Receiver<Option<Result<(), String>>>;
 
 struct Cycle {
     result: CycleResult,
+    started: std::time::Instant,
     completed: Option<std::time::Instant>,
 }
 
@@ -47,23 +48,51 @@ struct Cycle {
 struct BoardRequests {
     boot_policy: tokio::sync::Mutex<()>,
     cycle: tokio::sync::Mutex<Option<Cycle>>,
+    /// When the BMC last accepted a host power request that is not a board
+    /// cycle.
+    host_power: std::sync::Mutex<Option<std::time::Instant>>,
 }
 
 impl BoardRequests {
+    /// Records that the BMC has just accepted a host power request that is not
+    /// a board cycle.
+    fn note_host_power(&self) {
+        *self.host_power.lock().expect("host power lock") = Some(std::time::Instant::now());
+    }
+
+    /// Whether the BMC accepted a host power request after `at`.
+    fn host_power_since(&self, at: std::time::Instant) -> bool {
+        self.host_power
+            .lock()
+            .expect("host power lock")
+            .is_some_and(|accepted| accepted > at)
+    }
+
+    /// Whether a cycle still takes requests: it runs, or it ended within the
+    /// retry window and the BMC has accepted no other host power request since
+    /// it started. Such a request changes the host's power after the cycle, or
+    /// after it started: bmc-mock accepts a request at once and the backend
+    /// runs it when the cycle has ended. A cycle request that follows the
+    /// ended cycle is then a new one.
+    fn takes_requests(&self, cycle: &Cycle) -> bool {
+        cycle.completed.is_none_or(|at| {
+            at.elapsed() < BOARD_CYCLE_RETRY_WINDOW && !self.host_power_since(cycle.started)
+        })
+    }
+
     async fn cycle(
         self: &Arc<Self>,
         run: impl Future<Output = (Option<std::time::Instant>, Result<(), String>)> + Send + 'static,
     ) -> Result<(), String> {
         let mut slot = self.cycle.lock().await;
-        let mut completion = if let Some(active) = slot.as_ref().filter(|c| {
-            c.completed
-                .is_none_or(|at| at.elapsed() < BOARD_CYCLE_RETRY_WINDOW)
-        }) {
+        let mut completion = if let Some(active) = slot.as_ref().filter(|c| self.takes_requests(c))
+        {
             active.result.clone()
         } else {
             let (finished, waiting) = tokio::sync::watch::channel(None);
             *slot = Some(Cycle {
                 result: waiting.clone(),
+                started: std::time::Instant::now(),
                 completed: None,
             });
             let requests = self.clone();
@@ -136,6 +165,64 @@ mod board_request_tests {
                 .await
                 .is_ok()
         );
+    }
+
+    #[tokio::test]
+    async fn a_host_power_request_ends_a_board_cycles_retries() {
+        let requests = Arc::new(BoardRequests::default());
+        let failing = || async { (Some(Instant::now()), Err("cycle failed".to_owned())) };
+        let passing = || async { (Some(Instant::now()), Ok(())) };
+        // A power request from before the cycle leaves its retries alone.
+        requests.note_host_power();
+        assert!(requests.cycle(failing()).await.is_err());
+        assert!(requests.cycle(passing()).await.is_err(), "a retry joins");
+        requests.note_host_power();
+        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
+
+        // A power request accepted while a cycle runs: requests join the cycle
+        // until it ends, and none after that.
+        {
+            let mut slot = requests.cycle.lock().await;
+            slot.as_mut().unwrap().completed = Some(Instant::now() - BOARD_CYCLE_RETRY_WINDOW);
+        }
+        let (release, held) = tokio::sync::oneshot::channel::<()>();
+        let running = tokio::spawn({
+            let requests = requests.clone();
+            async move {
+                requests
+                    .cycle(async {
+                        held.await.ok();
+                        (Some(Instant::now()), Err("cycle failed".to_owned()))
+                    })
+                    .await
+            }
+        });
+        while requests
+            .cycle
+            .lock()
+            .await
+            .as_ref()
+            .is_none_or(|cycle| cycle.completed.is_some())
+        {
+            tokio::task::yield_now().await;
+        }
+        requests.note_host_power();
+        let joined = tokio::spawn({
+            let requests = requests.clone();
+            async move {
+                requests
+                    .cycle(async { (Some(Instant::now()), Ok(())) })
+                    .await
+            }
+        });
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        release.send(()).unwrap();
+        assert!(running.await.unwrap().is_err());
+        assert!(
+            joined.await.unwrap().is_err(),
+            "a retry joins while it runs"
+        );
+        assert!(requests.cycle(passing()).await.is_ok(), "a new cycle runs");
     }
 }
 
@@ -400,8 +487,19 @@ async fn reset_layer(
         bytes = reset.to_string().into();
         parts.headers.remove(axum::http::header::CONTENT_LENGTH);
     }
-    next.run(Request::from_parts(parts, Body::from(bytes)))
-        .await
+    let response = next
+        .run(Request::from_parts(parts, Body::from(bytes)))
+        .await;
+    // Any other host power request the BMC accepts ends the retries of a board
+    // cycle: the host's power is no longer what that cycle left. A cycle that
+    // still runs is not disturbed. Requests that arrive while it runs join it,
+    // the backend runs the accepted request after it, and the cycle's result
+    // then answers no later request. The backend forgets a late result the
+    // same way when it runs the request.
+    if board_attached && !cycle && response.status().is_success() {
+        requests.note_host_power();
+    }
+    response
 }
 
 fn redfish_error(status: StatusCode, message: &str) -> Response {
