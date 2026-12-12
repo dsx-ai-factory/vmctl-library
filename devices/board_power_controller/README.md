@@ -76,7 +76,7 @@ other host power request, with HTTP 500 and passes nothing on, until the file
 can be cleared. The file must not be the BMC's `--state-file`: the adapter
 refuses to start when both options name one file. The file is written
 through a staging file beside it, created under a name of its own
-(`.board-cycle.json.<process>.<time>.<count>.staging`), so writing it never
+(`.board-cycle.<process>.<time>.<count>.staging`, whatever the file is called), so writing it never
 opens another existing file. A staging file left by a crash is never read.
 
 The shim reads the generation after the board has acknowledged the cycle, in

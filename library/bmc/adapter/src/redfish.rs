@@ -147,29 +147,30 @@ impl CycleRecord {
     }
 
     /// Creates the staging file for `path` in its directory, which keeps the
-    /// rename on one filesystem. The name carries the process, the time and a
-    /// count, and a name that is taken all the same is not reused: the next
-    /// one is tried.
+    /// rename on one filesystem. Its name is short and does not contain the
+    /// record's, so it fits wherever the record's name fits. It carries the
+    /// process, the time and a count, and a name that is taken all the same
+    /// is not reused: the next one is tried.
     fn stage(path: &std::path::Path) -> std::io::Result<(PathBuf, std::fs::File)> {
         static STAGED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-        let name = path.file_name().ok_or_else(|| {
-            std::io::Error::new(
+        if path.file_name().is_none() {
+            return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
                 "the board cycle record path names no file",
-            )
-        })?;
+            ));
+        }
         let mut taken = None;
         for _ in 0..16 {
             let nanos = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |since| since.as_nanos());
-            let mut staged = std::ffi::OsString::from(".");
-            staged.push(name);
-            staged.push(format!(
-                ".{}.{nanos}.{}.staging",
+            // At most 72 bytes: 15, and three numbers of at most 10, 39 and
+            // 20 digits with their separators.
+            let staged = format!(
+                ".board-cycle.{}.{nanos}.{}.staging",
                 std::process::id(),
                 STAGED.fetch_add(1, Ordering::Relaxed)
-            ));
+            );
             let staged = path.with_file_name(staged);
             match std::fs::OpenOptions::new()
                 .write(true)
@@ -686,6 +687,30 @@ mod board_request_tests {
         files.sort();
         assert_eq!(files, ["accounts.json", "accounts.tmp"]);
         assert_eq!(std::fs::read(&sibling).unwrap(), accounts);
+    }
+
+    /// The staging file's name does not grow with the record's: a record
+    /// whose name is as long as a file name may be is still kept.
+    #[tokio::test]
+    async fn a_record_with_the_longest_file_name_is_kept() {
+        let directory = tempfile::tempdir().unwrap();
+        let record = directory.path().join("r".repeat(255));
+        if std::fs::write(&record, "").is_err() {
+            eprintln!("skipped: this filesystem takes no 255-byte file name");
+            return;
+        }
+        std::fs::remove_file(&record).unwrap();
+        let host = Host::default();
+        let requests = restarted(&record);
+        assert!(host.cycle(&requests).await.is_ok());
+        let kept = CycleRecord::load(&record).expect("the cycle is kept");
+        assert_eq!(
+            kept.power_generation,
+            host.generation.load(Ordering::SeqCst)
+        );
+        assert!(host.cycle(&restarted(&record)).await.is_ok());
+        assert_eq!(host.cycles(), 1, "and answers after a restart");
+        assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1);
     }
 
     /// A staging file left by a crash is not a record, and its name is not
