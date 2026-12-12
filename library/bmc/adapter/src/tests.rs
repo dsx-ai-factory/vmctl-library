@@ -608,3 +608,61 @@ async fn chassis_serial_replaces_the_mac_derived_serial() {
         );
     }
 }
+
+/// The cycle record and the account state are different documents. Pointed at
+/// one file, startup would read the accounts as a cycle record, find no record
+/// in them and remove the file. The BMC refuses to start instead and touches
+/// neither.
+#[tokio::test]
+async fn the_board_cycle_file_must_not_be_the_state_file() {
+    let directory = tempfile::tempdir().unwrap();
+    let state = directory.path().join("accounts.json");
+    let accounts = r#"{"accounts":"kept as they are"}"#;
+    let link = directory.path().join("link-to-accounts.json");
+    std::os::unix::fs::symlink(&state, &link).unwrap();
+    let indirect = directory.path().join(".").join("accounts.json");
+    for (exists, record) in [
+        (true, &state),
+        (true, &indirect),
+        (true, &link),
+        (false, &state),
+        (false, &indirect),
+    ] {
+        if exists {
+            std::fs::write(&state, accounts).unwrap();
+        } else {
+            std::fs::remove_file(&state).ok();
+        }
+        let args = args(
+            &[
+                "--board-power",
+                "--state-file",
+                state.to_str().unwrap(),
+                "--board-cycle-file",
+                record.to_str().unwrap(),
+            ],
+            directory.path(),
+        );
+        let mut tasks = JoinSet::new();
+        let Err(error) = start(&args, &mut tasks, CancellationToken::new()).await else {
+            panic!("the BMC started with {record:?} as both files");
+        };
+        assert!(
+            error.to_string().contains("name the same file"),
+            "{record:?}: {error}"
+        );
+        if exists {
+            assert_eq!(
+                std::fs::read_to_string(&state).unwrap(),
+                accounts,
+                "{record:?}"
+            );
+        } else {
+            assert!(!state.exists(), "{record:?}");
+        }
+        assert!(
+            !directory.path().join("log").exists(),
+            "{record:?}: no backend command ran"
+        );
+    }
+}

@@ -136,8 +136,29 @@ struct Args {
     /// that cycle after this service restarted. It holds the cycle's end time
     /// and the host's power generation, and is used only while the vm daemon
     /// still reports that generation. Without it a restart forgets the cycle.
+    /// It must not be the `--state-file`: the two files hold different things
+    /// and each would be replaced by the other.
     #[clap(long)]
     board_cycle_file: Option<PathBuf>,
+}
+
+/// The file a path names, for comparing two paths: symbolic links and `.`/`..`
+/// resolved where the file or its directory exists. Two hard links to one
+/// file still compare as different.
+fn resolved(path: &std::path::Path) -> PathBuf {
+    if let Ok(resolved) = path.canonicalize() {
+        return resolved;
+    }
+    let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_owned());
+    match (
+        absolute
+            .parent()
+            .and_then(|directory| directory.canonicalize().ok()),
+        absolute.file_name(),
+    ) {
+        (Some(directory), Some(name)) => directory.join(name),
+        _ => absolute,
+    }
 }
 
 impl Args {
@@ -282,6 +303,16 @@ async fn start(
     stop: CancellationToken,
 ) -> eyre::Result<VmBmc> {
     let machine_info = args.machine_info()?;
+    // Checked before anything reads either file: as the cycle record, the
+    // state file would not parse and would be removed at startup.
+    if let (Some(state_file), Some(board_cycle_file)) = (&args.state_file, &args.board_cycle_file)
+        && resolved(state_file) == resolved(board_cycle_file)
+    {
+        eyre::bail!(
+            "--board-cycle-file and --state-file name the same file: {}",
+            state_file.display()
+        );
+    }
     let (devices, targets) = args.virtual_media();
     let (actor, callbacks) = LibvirtActor::new(
         Config {
