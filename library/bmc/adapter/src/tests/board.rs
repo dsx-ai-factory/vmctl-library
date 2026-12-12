@@ -1062,6 +1062,74 @@ async fn a_late_board_cycle_result_is_not_handed_out_after_a_power_change() {
     bmc.stop().await;
 }
 
+/// The shim reads the generation after the board acknowledged the cycle. A
+/// power-off that lands in between is in the generation the shim reports, so
+/// that generation is not the cycle's: remembered with it, an immediate retry
+/// would be answered from the cycle while the host is off. The report says
+/// the host is not on, and such a cycle answers no later request.
+#[tokio::test]
+async fn a_cycle_whose_report_finds_the_host_off_answers_no_retry() {
+    let bmc = start_with_power_generation(tempfile::tempdir().unwrap()).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    let off = bmc.directory.path().join("off-after-board-cycle");
+    std::fs::write(&off, "").unwrap();
+    assert_eq!(
+        cycle().await.0,
+        StatusCode::NO_CONTENT,
+        "the cycle itself completed"
+    );
+    assert!(
+        !bmc.directory.path().join("board-cycle.json").exists(),
+        "a cycle that left the host off by the time of its report is not kept"
+    );
+    // The stand-in's cycle leaves the domain state alone, where the device
+    // starts the host: the next cycle's report finds the host on.
+    let power_on = || std::fs::write(bmc.directory.path().join("power"), "running\n").unwrap();
+    std::fs::remove_file(&off).unwrap();
+    power_on();
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        2,
+        "the retry runs a new cycle: the host was off"
+    );
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "which has its retries");
+
+    // The same for a cycle that ended after its request timed out.
+    std::fs::write(&off, "").unwrap();
+    change_power_outside_the_bmc(&bmc);
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let outcome = bmc
+        .bmc
+        .callbacks
+        .session()
+        .await
+        .unwrap()
+        .board_cycle(Duration::from_millis(50), true)
+        .await
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        BoardCycleOutcome::AcknowledgementTimedOut
+    ));
+    std::fs::remove_file(&hold).unwrap();
+    wait_for_late_board_cycle(&bmc, &system).await;
+    std::fs::remove_file(&off).unwrap();
+    power_on();
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 3);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        4,
+        "the late result is not handed out: the host was off at its report"
+    );
+    bmc.stop().await;
+}
+
 /// The kept cycle can be neither removed nor emptied: here its path is a
 /// directory with a file in it, which fails for every user. A record left on
 /// disk could answer a cycle request after a restart although the host's power

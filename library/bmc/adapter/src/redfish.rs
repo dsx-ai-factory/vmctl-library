@@ -1421,6 +1421,14 @@ async fn reset_layer(
                             // generation is the newest there is.
                             if let BoardCycleOutcome::Completed(completion) = &outcome
                                 && completion.late
+                                && completion.host_not_on
+                            {
+                                // The host was already not on when that
+                                // cycle's report was read.
+                                return session.board_cycle(wait, reports).await;
+                            }
+                            if let BoardCycleOutcome::Completed(completion) = &outcome
+                                && completion.late
                                 && let Some(ended_at) = completion.power_generation
                             {
                                 let current = power_generation(&mut session, &vm.domain).await;
@@ -1442,6 +1450,14 @@ async fn reset_layer(
                             result,
                         };
                         match completion {
+                            // The cycle completed, and the host's power has
+                            // changed since: the request is answered, and
+                            // the cycle is not remembered for a later one.
+                            Ok(BoardCycleOutcome::Completed(completion))
+                                if completion.status.success() && completion.host_not_on =>
+                            {
+                                ended(None, None, Ok(()))
+                            }
                             Ok(BoardCycleOutcome::Completed(completion))
                                 if completion.status.success() =>
                             {

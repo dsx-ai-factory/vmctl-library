@@ -79,6 +79,17 @@ through a staging file beside it, created under a name of its own
 (`.board-cycle.json.<process>.<time>.<count>.staging`), so writing it never
 opens another existing file. A staging file left by a crash is never read.
 
+The shim reads the generation after the board has acknowledged the cycle, in
+a separate request to the daemon, so a change to the host's power between the
+two is in the value it reads. The read returns the power state with the
+generation. If the state is not `on`, the BMC still answers the cycle request
+with success, since the cycle completed, but does not remember or keep that
+cycle: the next cycle request runs a new one. A change in that interval that
+leaves the host on again cannot be told from the cycle's own steps, and its
+generation is taken as the cycle's. Closing the interval needs the generation
+from the daemon's own answer to the board device's power-on, which the daemon
+does not return today.
+
 A reset request accepted while a cycle runs does not disturb it. The BMC runs
 that request after the cycle, and the cycle's result then answers no request
 that arrives after the cycle has ended. A

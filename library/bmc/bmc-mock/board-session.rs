@@ -20,6 +20,12 @@ pub struct BoardCycleCompletion {
     /// board is on again and before it exits. `None` when the cycle failed,
     /// was not asked to report it, or the shim or the daemon cannot.
     pub power_generation: Option<i64>,
+    /// The shim's report found the host not on: its power changed between
+    /// the board's acknowledgement of the cycle and the shim's read, or is
+    /// changing. The generation the shim read then includes that change and
+    /// is not the cycle's, so `power_generation` is `None`, and the cycle
+    /// must answer no later request: the host is not as the cycle left it.
+    pub host_not_on: bool,
     /// The cycle was started by an earlier request that timed out, and this
     /// is its result handed to a later one. The host's power may have changed
     /// since the cycle ended; the caller checks before it answers with it.
@@ -30,12 +36,56 @@ pub struct BoardCycleCompletion {
 /// so its one line is already in the pipe.
 const BOARD_CYCLE_REPORT_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
 
-/// The power generation a finished board cycle shim printed, if it printed
-/// one. A cycle that failed has no generation to compare later reads with.
-async fn board_cycle_power_generation(
+/// What a finished board cycle shim reported about the host's power.
+#[derive(Clone, Copy, Default)]
+struct BoardCycleReport {
+    power_generation: Option<i64>,
+    host_not_on: bool,
+}
+
+/// The report a finished board cycle shim printed, if it printed one. A cycle
+/// that failed has no generation to compare later reads with.
+///
+/// The shim reads the daemon after the board acknowledged the cycle, so a
+/// change to the host's power in between is in what it reads. The read is one
+/// snapshot of power state and generation. A state other than `on` shows such
+/// a change, and its generation is then not the cycle's. A change that leaves
+/// the host on again is not visible here: its generation is taken as the
+/// cycle's, and the host is on, as a cycle leaves it.
+async fn board_cycle_report(
     process: &mut tokio::process::Child,
     status: std::process::ExitStatus,
-) -> Option<i64> {
+) -> BoardCycleReport {
+    let Some(report) = board_cycle_report_line(process, status).await else {
+        return BoardCycleReport::default();
+    };
+    let Some(power_generation) = parse_power_generation(&report) else {
+        return BoardCycleReport::default();
+    };
+    let on = serde_json::from_slice::<serde_json::Value>(&report)
+        .ok()
+        .is_some_and(|report| report.get("power_state") == Some(&serde_json::json!("on")));
+    if on {
+        BoardCycleReport {
+            power_generation: Some(power_generation),
+            host_not_on: false,
+        }
+    } else {
+        tracing::warn!(
+            power_generation,
+            "the host was not on when the board cycle's power generation was read"
+        );
+        BoardCycleReport {
+            power_generation: None,
+            host_not_on: true,
+        }
+    }
+}
+
+async fn board_cycle_report_line(
+    process: &mut tokio::process::Child,
+    status: std::process::ExitStatus,
+) -> Option<Vec<u8>> {
     use tokio::io::AsyncReadExt;
     let stdout = process.stdout.take()?;
     if !status.success() {
@@ -46,7 +96,7 @@ async fn board_cycle_power_generation(
     let mut line = stdout.take(4096);
     let read = line.read_to_end(&mut report);
     match tokio::time::timeout(BOARD_CYCLE_REPORT_WAIT, read).await {
-        Ok(Ok(_)) => parse_power_generation(&report),
+        Ok(Ok(_)) => Some(report),
         Ok(Err(error)) => {
             tracing::warn!(%error, "could not read the board cycle's power generation");
             None
@@ -139,13 +189,13 @@ impl LibvirtBackend {
         };
         match child.process.try_wait() {
             Ok(Some(status)) => {
-                let power_generation =
-                    board_cycle_power_generation(&mut child.process, status).await;
+                let report = board_cycle_report(&mut child.process, status).await;
                 if !child.followed_by_power_command {
                     self.late_board_completion = Some(BoardCycleCompletion {
                         status,
                         observed_at: std::time::Instant::now(),
-                        power_generation,
+                        power_generation: report.power_generation,
+                        host_not_on: report.host_not_on,
                         late: true,
                     });
                 }
@@ -221,16 +271,17 @@ impl LibvirtBackend {
         let finished = self.board_child.take();
         let status = result.map_err(|error| ActionError::Internal(error.into()))?;
         let observed_at = std::time::Instant::now();
-        let power_generation = match finished {
-            Some(mut child) => board_cycle_power_generation(&mut child.process, status).await,
-            None => None,
+        let report = match finished {
+            Some(mut child) => board_cycle_report(&mut child.process, status).await,
+            None => BoardCycleReport::default(),
         };
         self.record_board_completion(status).await;
         self.refresh_power_state().await;
         Ok(BoardCycleOutcome::Completed(BoardCycleCompletion {
             status,
             observed_at,
-            power_generation,
+            power_generation: report.power_generation,
+            host_not_on: report.host_not_on,
             late: false,
         }))
     }

@@ -30,7 +30,9 @@ advance() {
     echo $(($(cat "$directory/power-generation") + $1)) > "$directory/power-generation"
 }
 report() {
-  printf '{"power_state":"on","power_generation":%s}\n' "$(cat "$directory/power-generation")"
+  state=on
+  [ "$(cat "$directory/power")" = running ] || state=off
+  printf '{"power_state":"%s","power_generation":%s}\n' "$state" "$(cat "$directory/power-generation")"
 }
 # Like the shim, accept only the argument forms it accepts and fail the rest.
 reject() {
@@ -95,6 +97,12 @@ case "$1" in
       # once the board is on again, and a cycle that cannot read it still
       # succeeds without a report.
       advance 4
+      # `off-after-board-cycle`: something else powers the target off after
+      # the device acknowledged the cycle and before the count is read.
+      if [ -e "$directory/off-after-board-cycle" ]; then
+        printf "shut off\n" > "$directory/power"
+        advance 2
+      fi
       [ -z "$reports" ] || [ ! -e "$directory/power-generation" ] || report
     fi
     ;;
