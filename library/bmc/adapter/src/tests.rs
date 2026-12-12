@@ -621,15 +621,23 @@ async fn the_board_cycle_file_must_not_be_the_state_file() {
     let link = directory.path().join("link-to-accounts.json");
     std::os::unix::fs::symlink(&state, &link).unwrap();
     let indirect = directory.path().join(".").join("accounts.json");
+    // A second name for the state file's inode, in another directory. No
+    // path resolution finds it: only the file's identity does.
+    let elsewhere = directory.path().join("elsewhere");
+    std::fs::create_dir(&elsewhere).unwrap();
+    let hard_link = elsewhere.join("board-cycle.json");
     for (exists, record) in [
         (true, &state),
         (true, &indirect),
         (true, &link),
+        (true, &hard_link),
         (false, &state),
         (false, &indirect),
     ] {
+        std::fs::remove_file(&hard_link).ok();
         if exists {
             std::fs::write(&state, accounts).unwrap();
+            std::fs::hard_link(&state, &hard_link).unwrap();
         } else {
             std::fs::remove_file(&state).ok();
         }
@@ -656,6 +664,11 @@ async fn the_board_cycle_file_must_not_be_the_state_file() {
                 std::fs::read_to_string(&state).unwrap(),
                 accounts,
                 "{record:?}"
+            );
+            assert_eq!(
+                std::fs::read_to_string(&hard_link).unwrap(),
+                accounts,
+                "{record:?}: the other name is left as it is"
             );
         } else {
             assert!(!state.exists(), "{record:?}");

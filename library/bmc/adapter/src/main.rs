@@ -142,9 +142,22 @@ struct Args {
     board_cycle_file: Option<PathBuf>,
 }
 
+/// Whether two paths name one file: the same resolved path, or, where both
+/// exist, the same file on the same device, which also finds two hard links
+/// to one file.
+fn same_file(one: &std::path::Path, other: &std::path::Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    if resolved(one) == resolved(other) {
+        return true;
+    }
+    match (std::fs::metadata(one), std::fs::metadata(other)) {
+        (Ok(one), Ok(other)) => one.dev() == other.dev() && one.ino() == other.ino(),
+        _ => false,
+    }
+}
+
 /// The file a path names, for comparing two paths: symbolic links and `.`/`..`
-/// resolved where the file or its directory exists. Two hard links to one
-/// file still compare as different.
+/// resolved where the file or its directory exists.
 fn resolved(path: &std::path::Path) -> PathBuf {
     if let Ok(resolved) = path.canonicalize() {
         return resolved;
@@ -306,7 +319,7 @@ async fn start(
     // Checked before anything reads either file: as the cycle record, the
     // state file would not parse and would be removed at startup.
     if let (Some(state_file), Some(board_cycle_file)) = (&args.state_file, &args.board_cycle_file)
-        && resolved(state_file) == resolved(board_cycle_file)
+        && same_file(state_file, board_cycle_file)
     {
         eyre::bail!(
             "--board-cycle-file and --state-file name the same file: {}",
