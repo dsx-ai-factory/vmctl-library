@@ -41,6 +41,9 @@ type Client struct {
 	// MediaSlotsPath records which medium backs each BMC virtual media target.
 	// Empty selects a file in the system temporary directory.
 	MediaSlotsPath string
+	// Warnings receives a problem that does not fail the command. Nil selects
+	// the process's standard error.
+	Warnings io.Writer
 }
 
 type powerRequest struct {
@@ -53,12 +56,20 @@ type powerRequest struct {
 }
 
 type powerResponse struct {
-	Version    int             `json:"version,omitempty"`
-	Selection  *BootSelection  `json:"selection,omitempty"`
-	PowerState string          `json:"power_state,omitempty"`
-	BootDevice string          `json:"boot_device,omitempty"`
-	Operation  *PowerOperation `json:"operation,omitempty"`
-	Error      string          `json:"error,omitempty"`
+	Version         int             `json:"version,omitempty"`
+	Selection       *BootSelection  `json:"selection,omitempty"`
+	PowerState      string          `json:"power_state,omitempty"`
+	PowerGeneration *int64          `json:"power_generation,omitempty"`
+	BootDevice      string          `json:"boot_device,omitempty"`
+	Operation       *PowerOperation `json:"operation,omitempty"`
+	Error           string          `json:"error,omitempty"`
+}
+
+// PowerGeneration is the bound target's power state and the daemon's count of
+// its power transitions, read from one saved snapshot.
+type PowerGeneration struct {
+	PowerState      string `json:"power_state"`
+	PowerGeneration int64  `json:"power_generation"`
 }
 
 // PowerOperation is the durable host power operation observed by its BMC.
@@ -99,7 +110,11 @@ type BootAttempt struct {
 }
 
 type command struct {
-	boardCommand          uint32
+	boardCommand uint32
+	// reportGeneration prints the target's power generation after a completed
+	// board command.
+	reportGeneration      bool
+	renderGeneration      bool
 	managedMedia          *managedMediaCommand
 	firmware              *firmwareCommand
 	requireRestrictedHost bool
@@ -118,7 +133,21 @@ func (c Client) Run(ctx context.Context, arguments []string) (stdout string, ret
 		return "", err
 	}
 	if command.boardCommand != 0 {
-		return "", runBoardCommand(ctx, command.boardCommand)
+		if err := boardCommandRunner(ctx, command.boardCommand); err != nil {
+			return "", err
+		}
+		if !command.reportGeneration {
+			return "", nil
+		}
+		report, err := c.Run(ctx, []string{"power-generation", PowerTargetDomain})
+		if err != nil {
+			// The board command completed; only its report is missing. Failing
+			// here would tell the caller to repeat a completed power cycle.
+			c.warn(&diagnostic.Error{Code: diagnostic.CodeUnavailable,
+				Summary: "board power command completed but the power generation could not be read", Cause: err})
+			return "", nil
+		}
+		return report, nil
 	}
 	if command.domainXML != "" {
 		bootDevice, readErr := bootDeviceFromDomainXML(command.domainXML)
@@ -217,6 +246,9 @@ func (c Client) Run(ctx context.Context, arguments []string) (stdout string, ret
 		}
 		return string(encoded) + "\n", nil
 	}
+	if command.renderGeneration {
+		return renderPowerGeneration(response)
+	}
 	if command.renderOperation {
 		return renderPowerOperation(command.request, response)
 	}
@@ -236,6 +268,53 @@ func (c Client) Run(ctx context.Context, arguments []string) (stdout string, ret
 			Code: diagnostic.CodeUnavailable, Summary: "BMC power response is invalid",
 			Fields: []diagnostic.Field{{Label: "received power state", Value: response.PowerState}},
 		}
+	}
+}
+
+// renderPowerGeneration prints the target's power state and power generation
+// as one JSON line. A daemon without the request rejects it, which the caller
+// reports as a rejected power request.
+func renderPowerGeneration(response powerResponse) (string, error) {
+	invalid := func(reason string) (string, error) {
+		return "", &diagnostic.Error{
+			Code: diagnostic.CodeUnavailable, Summary: "BMC power generation response is invalid",
+			Fields: []diagnostic.Field{{Label: "reason", Value: reason}},
+		}
+	}
+	if response.Version != 1 {
+		return invalid("unsupported protocol version")
+	}
+	switch response.PowerState {
+	case "on", "off", "unknown":
+	default:
+		return invalid("invalid physical power state")
+	}
+	if response.PowerGeneration == nil {
+		return invalid("power generation is missing")
+	}
+	if *response.PowerGeneration < 0 {
+		return invalid("power generation is negative")
+	}
+	encoded, err := json.Marshal(PowerGeneration{PowerState: response.PowerState, PowerGeneration: *response.PowerGeneration})
+	if err != nil {
+		return "", &diagnostic.Error{Code: diagnostic.CodeInternal, Summary: "BMC power generation cannot be encoded", Cause: err}
+	}
+	return string(encoded) + "\n", nil
+}
+
+// warn renders a recoverable problem once and continues. It never fails the
+// command it is called from.
+func (c Client) warn(problem error) {
+	warnings := c.Warnings
+	if warnings == nil {
+		warnings = os.Stderr
+	}
+	if _, err := fmt.Fprintf(warnings, "vm-bmc-virsh: warning: %s\n", problem); err != nil {
+		// A warning has no second channel, and the command it belongs to has
+		// already succeeded. Turning an unwritable warning into a failure
+		// would misreport that command, so the warning is dropped here, as
+		// the process boundary drops a failure line it cannot write.
+		return
 	}
 }
 
@@ -334,6 +413,9 @@ func parseCommand(arguments []string) (command, error) {
 		}
 		return command{media: &mediaCommand{operation: operation, deviceXML: remaining[2]}}, nil
 	}
+	if len(remaining) == 3 && remaining[0] == "board-full-power-cycle" && remaining[1] == "--power-generation" && remaining[2] == PowerTargetDomain {
+		return command{boardCommand: boardCycle, reportGeneration: true}, nil
+	}
 	if len(remaining) != 2 {
 		return command{}, invalidArguments("expected one power command and the bound domain")
 	}
@@ -346,6 +428,8 @@ func parseCommand(arguments []string) (command, error) {
 		return command{boardCommand: boardCycle}, nil
 	case "board-prepare-host-reset":
 		return command{boardCommand: boardPrepareReset}, nil
+	case "power-generation":
+		return command{request: powerRequest{Version: 1, Operation: "power_generation"}, renderGeneration: true}, nil
 	case "boot-selection":
 		return command{request: powerRequest{Version: 1, Operation: "boot_selection"}, renderSelection: true}, nil
 	case "boot-once-network":

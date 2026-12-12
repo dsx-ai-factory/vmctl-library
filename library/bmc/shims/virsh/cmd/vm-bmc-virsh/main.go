@@ -21,10 +21,15 @@ func main() {
 }
 
 func run(arguments []string, stdout, stderr io.Writer) int {
+	// Go ends the process on a broken-pipe write to standard output or
+	// standard error. Ignoring the signal makes that write return an error
+	// instead, so a command that already succeeded is not ended by a warning
+	// nobody is reading.
+	signal.Ignore(syscall.SIGPIPE)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	output, err := (virsh.Client{Dialer: vsock.Dialer{}}).Run(ctx, arguments)
+	output, err := (virsh.Client{Dialer: vsock.Dialer{}, Warnings: stderr}).Run(ctx, arguments)
 	if err != nil {
 		if errors.Is(err, virsh.ErrBoardCycleHostBooted) {
 			fmt.Fprintln(stderr, err)
