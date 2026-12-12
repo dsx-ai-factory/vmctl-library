@@ -100,9 +100,10 @@ unsupported. See Core's [I²C interface contract](https://github.com/dsx-ai-fact
 
 The IPMB port accepts optional string parameters `uefi_version`, `bsp_version`,
 `atf_version`, `nic_version`, `os_version`, `ofed_version`, `psid`,
-`node_guid`, and `system_image_guid`. It advertises the 2000-byte `fw_info`
-record when at least one value is supplied. These are simulated DPU inventory
-values. The BMC firmware supplies its own version and power and task state.
+`node_guid`, and `system_image_guid`. It advertises the `fw_info` record when
+at least one value is supplied. The `bf_fru`, `dmidecode_info`, and `fw_info`
+areas end at their text terminator so the BMC does not have to read unused bytes
+over IPMB. The BMC firmware supplies its own version and power and task state.
 
 ## Validation
 

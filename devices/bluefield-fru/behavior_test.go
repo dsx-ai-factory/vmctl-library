@@ -122,13 +122,11 @@ func TestIPMBInvalidRequestsAndReset(t *testing.T) {
 	if _, reply := p.I2CReply(); len(reply) != 0 {
 		t.Fatal("reply survived reset")
 	}
-	for _, tc := range []struct {
-		id   byte
-		size uint16
-	}{{fruID, 1280}, {dmiID, 1310}} {
-		_, reply := transactIPMB(t, p, requestFrame(0x0a, 0x10, tc.id))
-		if len(reply) != 10 || reply[5] != 0 || binary.LittleEndian.Uint16(reply[6:8]) != tc.size || reply[8] != 0 {
-			t.Fatalf("FRU %d inventory after reset = %x; want success and size %d", tc.id, reply, tc.size)
+	for _, id := range []byte{fruID, dmiID} {
+		size := uint16(len(p.areas[id]))
+		_, reply := transactIPMB(t, p, requestFrame(0x0a, 0x10, id))
+		if len(reply) != 10 || reply[5] != 0 || binary.LittleEndian.Uint16(reply[6:8]) != size || reply[8] != 0 {
+			t.Fatalf("FRU %d inventory after reset = %x; want success and size %d", id, reply, size)
 		}
 	}
 }
@@ -165,7 +163,7 @@ func TestIPMBCompletionCodes(t *testing.T) {
 	for _, tc := range []struct {
 		offset      uint16
 		count, want byte
-	}{{0, 0, 0}, {1279, 25, 1}} {
+	}{{0, 0, 0}, {uint16(len(p.areas[fruID]) - 1), 25, 1}} {
 		code, data := p.command(10, 0x11, []byte{fruID, byte(tc.offset & 255), byte(tc.offset >> 8), tc.count})
 		if code != 0 || len(data) != int(tc.want)+1 || data[0] != tc.want {
 			t.Fatalf("clipped read = %#x %x", code, data)

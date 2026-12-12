@@ -102,7 +102,7 @@ func TestIPMBInventoryRead(t *testing.T) {
 		}
 		return data
 	}
-	if got := transact(request); !bytes.Equal(got, []byte{0x2c, 0x94, 0x60, 4, 0x10, 0, 0, 5, 0, 0x87}) {
+	if got := transact(request); !bytes.Equal(got, []byte{0x2c, 0x94, 0x60, 4, 0x10, 0, 0x9b, 0, 0, 0xf1}) {
 		t.Fatalf("area info reply %x", got)
 	}
 	request[len(request)-1]++
@@ -119,9 +119,9 @@ func TestIPMBInventoryRead(t *testing.T) {
 	}
 	want := "Description:           UID                GuidsNumber\n" +
 		"Base GUID:             0000000000000000        0\n" +
-		"Base MAC:              020000020002            256\n"
-	if len(record) != 1280 || string(bytes.TrimRight(record, "\x00")) != want {
-		t.Fatalf("unexpected FRU record %q", bytes.TrimRight(record, "\x00"))
+		"Base MAC:              020000020002            256\n\x00"
+	if string(record) != want {
+		t.Fatalf("unexpected FRU record %q", record)
 	}
 }
 
@@ -143,12 +143,12 @@ func TestDMIInventory(t *testing.T) {
 		}
 	}
 	cc, info := p.command(10, 0x10, []byte{dmiID})
-	if cc != 0 || !bytes.Equal(info, []byte{0x1e, 5, 0}) {
+	if cc != 0 || !bytes.Equal(info, []byte{0xf8, 0, 0}) {
 		t.Fatalf("DMI area info: cc=%x data=%x", cc, info)
 	}
 	var data []byte
-	for offset := 0; offset < 1310; offset += 25 {
-		cc, chunk := p.command(10, 0x11, []byte{dmiID, byte(offset), byte(offset >> 8), 25})
+	for offset := 0; offset < 248; offset += 23 {
+		cc, chunk := p.command(10, 0x11, []byte{dmiID, byte(offset), byte(offset >> 8), 23})
 		if cc != 0 || len(chunk) < 2 || int(chunk[0]) != len(chunk)-1 {
 			t.Fatalf("DMI offset %d: cc=%x data=%x", offset, cc, chunk)
 		}
@@ -157,8 +157,8 @@ func TestDMIInventory(t *testing.T) {
 	if !bytes.Contains(data, []byte("\nProduct Part Number : 900-9D3B6-00CV-AA0\n")) {
 		t.Fatal("missing DPU product part number in dmidecode_info")
 	}
-	if len(data) != 1310 || !bytes.Contains(data, []byte("Product Serial : "+serial+"\n")) {
-		t.Fatal("missing DPU product serial")
+	if len(data) != 248 || !bytes.HasSuffix(data, []byte("Product Serial : "+serial+"\n\x00")) {
+		t.Fatalf("unexpected DMI record %q", data)
 	}
 }
 
@@ -171,8 +171,10 @@ func TestFirmwareInventory(t *testing.T) {
 	if err := p.addFirmwareInfo(func(k string) (string, bool) { v, ok := values[k]; return v, ok }); err != nil {
 		t.Fatal(err)
 	}
-	if len(p.locators) != 3 || len(p.areas[1]) != 2000 || string(bytes.TrimRight(p.areas[1], "\x00")) != "BlueField UEFI version: test-uefi\nBlueField BSP version: test-bsp\nboard_id: test-board\n" {
-		t.Fatal("incorrect fw_info inventory")
+	const want = "BlueField UEFI version: test-uefi\nBlueField BSP version: test-bsp\nboard_id: test-board\n\x00"
+	cc, info := p.command(10, 0x10, []byte{1})
+	if cc != 0 || !bytes.Equal(info, []byte{byte(len(want)), 0, 0}) || len(p.locators) != 3 || string(p.areas[1]) != want {
+		t.Fatalf("incorrect fw_info inventory: cc=%x info=%x locators=%d record bytes=%d", cc, info, len(p.locators), len(p.areas[1]))
 	}
 }
 
