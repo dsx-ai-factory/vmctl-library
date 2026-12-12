@@ -32,17 +32,15 @@ func newInventoryIPMB(address, serial string) (*inventoryIPMB, error) {
 	if err := validateSerial(serial); err != nil {
 		return nil, err
 	}
-	fru := make([]byte, 1280)
 	// The Ethernet-only mlx5 model reserves 256 MACs and advertises no GUIDs.
 	const identityTable = "Description:           UID                GuidsNumber\n" +
 		"Base GUID:             0000000000000000        0\n" +
 		"Base MAC:              %s            256\n"
-	copy(fru, fmt.Sprintf(identityTable, strings.ReplaceAll(mac.String(), ":", "")))
-	dmi := make([]byte, 1310)
+	fru := textFRU(fmt.Sprintf(identityTable, strings.ReplaceAll(mac.String(), ":", "")))
 	const cardIdentity = "Chassis Serial : %[1]s\n" +
 		"Board Mfg : NVIDIA\nBoard Product : BlueField-3 DPU\nBoard Serial : %[1]s\n" +
 		"Product Manufacturer : NVIDIA\nProduct Name : BlueField-3 DPU\nProduct Part Number : 900-9D3B6-00CV-AA0\nProduct Serial : %[1]s\n"
-	copy(dmi, fmt.Sprintf(cardIdentity, serial))
+	dmi := textFRU(fmt.Sprintf(cardIdentity, serial))
 	fruRecord, err := fruLocator(1, fruID, "bf_fru")
 	if err != nil {
 		return nil, err
@@ -55,6 +53,12 @@ func newInventoryIPMB(address, serial string) (*inventoryIPMB, error) {
 		areas:    map[byte][]byte{fruID: fru, dmiID: dmi},
 		locators: [][]byte{fruRecord, dmiRecord},
 	}, nil
+}
+
+// The BMC reads all advertised bytes over the shared IPMB channel. End the
+// area at the text terminator so inventory reads don't fetch unused padding.
+func textFRU(content string) []byte {
+	return append([]byte(content), 0)
 }
 
 // The stock BMC reads these labels from the DPU's fw_info IPMB FRU.
@@ -78,17 +82,15 @@ func (p *inventoryIPMB) addFirmwareInfo(parameter func(string) (string, bool)) e
 	if info.Len() == 0 {
 		return nil
 	}
-	const size = 2000
-	if info.Len() > size {
-		return fmt.Errorf("fw_info exceeds %d bytes", size)
+	const maxTextSize = 2000
+	if info.Len() > maxTextSize {
+		return fmt.Errorf("fw_info exceeds %d bytes", maxTextSize)
 	}
-	area := make([]byte, size)
-	copy(area, info.String())
 	locator, err := fruLocator(3, 1, "fw_info")
 	if err != nil {
 		return err
 	}
-	p.areas[1] = area
+	p.areas[1] = textFRU(info.String())
 	p.locators = append(p.locators, locator)
 	return nil
 }
