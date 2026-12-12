@@ -922,11 +922,19 @@ async fn a_retry_after_a_bmc_restart_joins_the_board_cycle_at_an_unchanged_gener
         "the host's power changed while the BMC was down: a new cycle runs"
     );
 
-    // A host power request the BMC accepted before the restart.
+    // A host power request the BMC accepted before the restart. The request
+    // itself removes the kept cycle: the generation it advances is not what
+    // this checks.
+    let record = bmc.directory.path().join("board-cycle.json");
+    assert!(record.exists(), "the cycle that just ran is kept");
     let (status, _) = bmc
         .request("POST", &reset, json!({"ResetType": "ForceRestart"}))
         .await;
     assert!(status.is_success(), "{status}");
+    assert!(
+        !record.exists(),
+        "an accepted host power request removes the kept cycle"
+    );
     let bmc = start_with_power_generation(bmc.stop().await).await;
     assert_eq!(
         bmc.request("POST", &reset, cycle).await.0,
