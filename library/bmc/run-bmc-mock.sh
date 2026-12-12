@@ -101,7 +101,11 @@ if [ "$BMC_MACHINE_ROLE" = host ]; then
     if [ "$(cat "$pci/enable")" = 0 ]; then echo 1 > "$pci/enable"; fi
   done
 fi
-if [ -n "${board_bar:-}" ]; then set -- "$@" --board-power; fi
+# The last board cycle is kept beside the account state, so that a client's
+# retry still joins it after this service restarted.
+if [ -n "${board_bar:-}" ]; then
+  set -- "$@" --board-power --board-cycle-file /var/lib/vm-bmc-mock/board-cycle.json
+fi
 set -- "$BMC_MOCK_IMAGE" "$@"
 if [ -n "${board_bar:-}" ]; then
   set -- --mount "type=bind,src=$board_bar,target=/run/vm-board-power" "$@"

@@ -131,6 +131,13 @@ struct Args {
     /// FullPowerCycle drives the host BMC board-power attachment.
     #[clap(long)]
     board_power: bool,
+    /// Where a host BMC with `--board-power` keeps its last successful board
+    /// cycle, so that a client's retry within the retry window still joins
+    /// that cycle after this service restarted. It holds the cycle's end time
+    /// and the host's power generation, and is used only while the vm daemon
+    /// still reports that generation. Without it a restart forgets the cycle.
+    #[clap(long)]
+    board_cycle_file: Option<PathBuf>,
 }
 
 impl Args {
@@ -316,6 +323,7 @@ async fn start(
                 vm,
                 restart,
                 args.board_power && args.machine_role == MachineRole::Host,
+                args.board_cycle_file.clone(),
             )
         },
     );

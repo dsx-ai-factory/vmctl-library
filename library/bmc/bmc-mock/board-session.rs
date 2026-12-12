@@ -15,6 +15,53 @@ struct BoardCycleChild {
 pub struct BoardCycleCompletion {
     pub status: std::process::ExitStatus,
     pub observed_at: std::time::Instant,
+    /// The target's power generation when the cycle ended: the vm daemon's
+    /// count of the target's power transitions, which the shim reads once the
+    /// board is on again and before it exits. `None` when the cycle failed,
+    /// was not asked to report it, or the shim or the daemon cannot.
+    pub power_generation: Option<i64>,
+}
+
+/// How long the backend reads a finished shim's report. The shim has exited,
+/// so its one line is already in the pipe.
+const BOARD_CYCLE_REPORT_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
+
+/// The power generation a finished board cycle shim printed, if it printed
+/// one. A cycle that failed has no generation to compare later reads with.
+async fn board_cycle_power_generation(
+    process: &mut tokio::process::Child,
+    status: std::process::ExitStatus,
+) -> Option<i64> {
+    use tokio::io::AsyncReadExt;
+    let stdout = process.stdout.take()?;
+    if !status.success() {
+        return None;
+    }
+    // The report is one short line. Anything longer is not a report.
+    let mut report = Vec::new();
+    let mut line = stdout.take(4096);
+    let read = line.read_to_end(&mut report);
+    match tokio::time::timeout(BOARD_CYCLE_REPORT_WAIT, read).await {
+        Ok(Ok(_)) => parse_power_generation(&report),
+        Ok(Err(error)) => {
+            tracing::warn!(%error, "could not read the board cycle's power generation");
+            None
+        }
+        Err(_) => {
+            tracing::warn!("the board cycle's power generation was not readable in time");
+            None
+        }
+    }
+}
+
+/// The `power_generation` of the shim's `{"power_state":..,"power_generation":N}`
+/// line. `None` for anything else, including a negative count.
+pub fn parse_power_generation(report: &[u8]) -> Option<i64> {
+    serde_json::from_slice::<serde_json::Value>(report)
+        .ok()?
+        .get("power_generation")?
+        .as_i64()
+        .filter(|generation| *generation >= 0)
 }
 
 #[derive(Debug)]
@@ -30,12 +77,21 @@ impl LibvirtSession {
             .await
     }
 
+    /// Runs a board cycle, or returns the result of one whose request timed
+    /// out and that has since ended. With `report_power_generation` the shim
+    /// is asked to print the target's power generation when the cycle ends;
+    /// ask for it only from a shim that has the `power-generation` command.
     pub async fn board_cycle(
         &mut self,
         wait: std::time::Duration,
+        report_power_generation: bool,
     ) -> Result<BoardCycleOutcome, ActionError> {
-        self.request(|reply| SessionRequest::BoardCycle { wait, reply })
-            .await?
+        self.request(|reply| SessionRequest::BoardCycle {
+            wait,
+            report_power_generation,
+            reply,
+        })
+        .await?
     }
 }
 
@@ -79,10 +135,13 @@ impl LibvirtBackend {
         };
         match child.process.try_wait() {
             Ok(Some(status)) => {
+                let power_generation =
+                    board_cycle_power_generation(&mut child.process, status).await;
                 if !child.followed_by_power_command {
                     self.late_board_completion = Some(BoardCycleCompletion {
                         status,
                         observed_at: std::time::Instant::now(),
+                        power_generation,
                     });
                 }
                 self.board_child = None;
@@ -111,24 +170,34 @@ impl LibvirtBackend {
     async fn board_cycle(
         &mut self,
         wait: std::time::Duration,
+        report_power_generation: bool,
     ) -> Result<BoardCycleOutcome, ActionError> {
         if !self.board_policy_ready().await {
             return Ok(BoardCycleOutcome::InProgress);
         }
+        // The late result answers one request. Its caller remembers it from
+        // then on and decides about retries, also from the host's power
+        // generation, which the backend does not follow.
         if let Some(completion) = self
             .late_board_completion
+            .take()
             .filter(|result| result.observed_at.elapsed() < BOARD_CYCLE_RETRY_WINDOW)
         {
             return Ok(BoardCycleOutcome::Completed(completion));
         }
         self.reapply_effective_boot_order().await?;
-        let process = tokio::process::Command::new(&self.config.virsh_path)
-            .args([
-                "--connect",
-                &self.config.uri,
-                "board-full-power-cycle",
-                &self.config.domain,
-            ])
+        let mut command = tokio::process::Command::new(&self.config.virsh_path);
+        command.args(["--connect", &self.config.uri, "board-full-power-cycle"]);
+        if report_power_generation {
+            // The shim prints the generation after the device reports the
+            // board on and before it exits, so every later change to the
+            // target's power is a change from the printed value.
+            command
+                .arg("--power-generation")
+                .stdout(std::process::Stdio::piped());
+        }
+        let process = command
+            .arg(&self.config.domain)
             .env("VM_BMC_TRACK_BOARD_CYCLE", "1")
             .kill_on_drop(true)
             .spawn()
@@ -144,14 +213,19 @@ impl LibvirtBackend {
         else {
             return Ok(BoardCycleOutcome::AcknowledgementTimedOut);
         };
-        self.board_child = None;
+        let finished = self.board_child.take();
         let status = result.map_err(|error| ActionError::Internal(error.into()))?;
         let observed_at = std::time::Instant::now();
+        let power_generation = match finished {
+            Some(mut child) => board_cycle_power_generation(&mut child.process, status).await,
+            None => None,
+        };
         self.record_board_completion(status).await;
         self.refresh_power_state().await;
         Ok(BoardCycleOutcome::Completed(BoardCycleCompletion {
             status,
             observed_at,
+            power_generation,
         }))
     }
 }
