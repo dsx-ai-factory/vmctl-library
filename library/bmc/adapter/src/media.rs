@@ -137,12 +137,13 @@ pub(crate) async fn inserted_identity(
 /// The caller holds the drive's lock, so no insert or eject runs meanwhile; the
 /// identity is checked again here against the attached medium.
 ///
-/// `before_power` runs right before the start or reset is sent to the backend.
-/// A repeated request for an accepted boot sends none and does not call it. If
-/// it fails, no power command is sent: the armed selection is withdrawn and
-/// its error is returned.
-/// `power_refused` gets its value back if the command failed and is known not
-/// to have run; see `power_was_refused`.
+/// `before_power` announces the start or reset this boot will send. It runs
+/// once the boot is known to need one and before anything is changed: a
+/// repeated request for an accepted boot sends none and does not call it. If
+/// it fails, its error is returned and the boot selection is as it was.
+/// `power_refused` gets its value back if the power command was not sent,
+/// because the selection could not be set up, or failed and is known not to
+/// have run; see `power_was_refused`.
 pub(crate) async fn boot_media_once<T>(
     backend: &mut impl MediaBackend,
     domain: &str,
@@ -176,24 +177,28 @@ pub(crate) async fn boot_media_once<T>(
             )));
         }
     };
-    if cancel_pending_network {
-        backend.virsh(&["boot-default", domain]).await?;
+    // A boot that may not send its power command changes nothing: a pending
+    // network boot stays pending and no medium is armed.
+    let noted = before_power()?;
+    if cancel_pending_network && let Err(error) = backend.virsh(&["boot-default", domain]).await {
+        power_refused(noted);
+        return Err(error);
     }
     // This start or reset consumes the selection. If arming or the power
     // command fails, withdraw the selection (a failed arm may still have been
     // recorded) and report the original error.
     let booted = match backend.virsh(&["boot-once-media", domain, media_id]).await {
-        Ok(_) => match before_power() {
-            Ok(noted) => {
-                let booted = backend.power(reset_type).await;
-                if booted.is_err() && power_was_refused(backend, domain, media_id).await {
-                    power_refused(noted);
-                }
-                booted
+        Ok(_) => {
+            let booted = backend.power(reset_type).await;
+            if booted.is_err() && power_was_refused(backend, domain, media_id).await {
+                power_refused(noted);
             }
-            Err(error) => Err(error),
-        },
-        Err(error) => Err(error),
+            booted
+        }
+        Err(error) => {
+            power_refused(noted);
+            Err(error)
+        }
     };
     if let Err(error) = booted {
         // `boot-default` clears only the pending selection; a start or restart
@@ -533,6 +538,85 @@ mod tests {
                 *shim.selection.borrow(),
                 json!({"pending": {"boot_device": "media", "media_id": "media-1"}})
             );
+        }
+    }
+
+    /// A boot whose power command may not be sent changes nothing: a pending
+    /// network boot stays pending and no medium is armed. The announcement
+    /// once came after both changes, and a refusal then cleared the media
+    /// selection without bringing the network selection back.
+    #[tokio::test]
+    async fn a_media_boot_that_may_not_send_power_leaves_the_selection_as_it_was() {
+        for power in [PowerState::Off, PowerState::On] {
+            let network = json!({"pending": {"boot_device": "network"}});
+            let mut shim = FakeShim::new(Some(power), network.clone());
+            let result = boot_media_once(
+                &mut shim,
+                "power-target",
+                "sdc",
+                "media-1",
+                || -> Result<(), ActionError> {
+                    Err(ActionError::Internal(eyre::eyre!("power may not be sent")))
+                },
+                |()| panic!("nothing was announced"),
+            )
+            .await;
+            let Err(ActionError::Internal(error)) = result else {
+                panic!("{result:?}");
+            };
+            assert!(
+                error.to_string().contains("power may not be sent"),
+                "{error}"
+            );
+            assert_eq!(
+                *shim.log.borrow(),
+                ["domblklist", "boot-selection", "domstate"],
+                "only reads ran"
+            );
+            assert_eq!(*shim.selection.borrow(), network);
+        }
+    }
+
+    /// An announced power command that is never sent, because the selection
+    /// could not be set up, is reported as refused.
+    #[tokio::test]
+    async fn a_media_boot_that_cannot_set_up_its_selection_withdraws_its_announcement() {
+        for (failing, pending, log) in [
+            (
+                "boot-default",
+                json!({"pending": {"boot_device": "network"}}),
+                vec!["domblklist", "boot-selection", "domstate", "boot-default"],
+            ),
+            (
+                "boot-once-media",
+                json!({"pending": {"boot_device": "disk"}}),
+                vec![
+                    "domblklist",
+                    "boot-selection",
+                    "domstate",
+                    "boot-once-media",
+                    "boot-default",
+                ],
+            ),
+        ] {
+            let mut shim = FakeShim::new(Some(PowerState::On), pending);
+            shim.failing.push(failing);
+            let withdrawn = std::cell::Cell::new(false);
+            let result = boot_media_once(
+                &mut shim,
+                "power-target",
+                "sdc",
+                "media-1",
+                || Ok("noted"),
+                |noted| {
+                    assert_eq!(noted, "noted");
+                    withdrawn.set(true)
+                },
+            )
+            .await;
+            assert!(result.is_err(), "{failing}");
+            assert!(withdrawn.get(), "{failing}: the announcement is withdrawn");
+            assert_eq!(*shim.log.borrow(), log, "{failing}: no power command ran");
         }
     }
 
