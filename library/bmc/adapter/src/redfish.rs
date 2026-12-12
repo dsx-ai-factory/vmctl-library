@@ -196,19 +196,22 @@ impl BoardRequests {
     /// it is noted: the backend runs an accepted request after a cycle that
     /// started in between, and that cycle's result must not answer later
     /// requests either.
-    fn note_host_power(&self) -> HostPowerNote<'_> {
+    ///
+    /// The kept cycle must not answer a retry after a restart either. It goes
+    /// before the request is passed on, and is not written back if the request
+    /// turns out to be refused: after a restart such a retry runs a new cycle,
+    /// which is the safe side. If the kept cycle cannot be made unusable, the
+    /// request must not be passed on: the error says why, and nothing is
+    /// noted.
+    fn note_host_power(&self) -> Result<HostPowerNote<'_>, String> {
         let mut host_power = self.host_power();
+        self.forget_record()?;
         host_power.pending += 1;
-        // The kept cycle must not answer a retry after a restart either. It
-        // goes before the request is passed on, and is not written back if
-        // the request turns out to be refused: after a restart such a retry
-        // runs a new cycle, which is the safe side.
-        self.forget_record();
         drop(host_power);
-        HostPowerNote {
+        Ok(HostPowerNote {
             requests: self,
             refused: false,
-        }
+        })
     }
 
     /// Whether a host power request was accepted at or after `at`, or one is
@@ -259,21 +262,44 @@ impl BoardRequests {
             ..Self::default()
         };
         if expired {
-            requests.forget_record();
+            // Nothing was restored, and what is there is not a usable record
+            // (none, an expired one, or not a record). A failure to clear it
+            // is reported when a cycle or a host power request needs it gone.
+            requests.forget_record().ok();
         }
         requests
     }
 
-    /// Removes the kept cycle, if there is one.
-    fn forget_record(&self) {
+    /// Makes the kept cycle unusable after a restart, if there is one: the
+    /// file is removed, or, if it cannot be removed, emptied, which a restart
+    /// reads as no record.
+    ///
+    /// An error means a record may still be there to answer a cycle request
+    /// after a restart. Nothing in memory outlives a restart, so the caller
+    /// must then not do what would make that record stale: start another
+    /// cycle, or pass on a host power request.
+    fn forget_record(&self) -> Result<(), String> {
         let Some(path) = self.record.as_deref() else {
-            return;
+            return Ok(());
         };
-        match std::fs::remove_file(path) {
-            Ok(()) => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        let removal = match std::fs::remove_file(path) {
+            Ok(()) => return Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(error) => error,
+        };
+        // A file in a directory that takes no changes can often still be
+        // written.
+        match std::fs::File::create(path).and_then(|emptied| emptied.sync_all()) {
+            Ok(()) => {
+                tracing::warn!(error = %removal, path = %path.display(), "could not remove the board cycle record; emptied it instead");
+                Ok(())
+            }
             Err(error) => {
-                tracing::warn!(%error, path = %path.display(), "could not remove the board cycle record");
+                tracing::error!(removal = %removal, %error, path = %path.display(), "the board cycle record can be neither removed nor emptied");
+                Err(format!(
+                    "the board cycle record {} can be neither removed ({removal}) nor emptied ({error})",
+                    path.display()
+                ))
             }
         }
     }
@@ -360,7 +386,9 @@ impl BoardRequests {
             joined
         } else {
             let (finished, waiting) = tokio::sync::watch::channel(None);
-            self.forget_record();
+            // The cycle about to run makes the kept one stale, also if it
+            // fails. Without this the cycle is not started.
+            self.forget_record()?;
             *slot = Some(Cycle {
                 result: waiting.clone(),
                 started: std::time::Instant::now(),
@@ -508,7 +536,7 @@ mod board_request_tests {
 
         // The BMC's own requests and the retry window still end the retries
         // at an unchanged generation.
-        drop(requests.note_host_power());
+        drop(requests.note_host_power().unwrap());
         assert!(host.cycle(&requests).await.is_ok());
         assert_eq!(host.cycles(), 4, "a host power request ends the retries");
         {
@@ -541,9 +569,74 @@ mod board_request_tests {
         assert!(requests.cycle(unread, run()).await.is_ok());
         assert!(requests.cycle(unread, run()).await.is_ok());
         assert_eq!(ran.load(Ordering::SeqCst), 1, "a retry joins");
-        drop(requests.note_host_power());
+        drop(requests.note_host_power().unwrap());
         assert!(requests.cycle(unread, run()).await.is_ok());
         assert_eq!(ran.load(Ordering::SeqCst), 2, "a new cycle runs");
+    }
+
+    /// A record that can be neither removed nor emptied may answer after a
+    /// restart, so neither a cycle nor a host power request goes ahead.
+    #[tokio::test]
+    async fn a_record_that_cannot_be_cleared_stops_cycles_and_host_power_requests() {
+        let directory = tempfile::tempdir().unwrap();
+        let record = directory.path().join("board-cycle.json");
+        // A directory with a file in it: `remove_file` and `File::create`
+        // both fail on it for every user, root included.
+        std::fs::create_dir(&record).unwrap();
+        std::fs::write(record.join("occupied"), "").unwrap();
+        let host = Host::default();
+        let requests = restarted(&record);
+        let refused = host.cycle(&requests).await.unwrap_err();
+        assert!(refused.contains("can be neither removed"), "{refused}");
+        assert_eq!(host.cycles(), 0, "no cycle ran");
+        assert!(requests.cycle.lock().await.is_none(), "none is remembered");
+        let refused = requests.note_host_power().err().unwrap();
+        assert!(refused.contains("can be neither removed"), "{refused}");
+        assert_eq!(requests.host_power().pending, 0, "nothing is noted");
+        assert!(requests.host_power().last_accepted.is_none());
+
+        std::fs::remove_dir_all(&record).unwrap();
+        assert!(host.cycle(&requests).await.is_ok());
+        assert_eq!(host.cycles(), 1);
+        assert!(record.is_file());
+    }
+
+    /// A record that cannot be removed but can be written is emptied, and an
+    /// empty record restores nothing.
+    #[tokio::test]
+    async fn a_record_that_cannot_be_removed_is_emptied() {
+        use std::os::unix::fs::PermissionsExt;
+        let directory = tempfile::tempdir().unwrap();
+        let record = directory.path().join("board-cycle.json");
+        let host = Host::default();
+        let requests = restarted(&record);
+        assert!(host.cycle(&requests).await.is_ok());
+        assert!(record.metadata().unwrap().len() > 0);
+
+        // A directory that takes no changes keeps the file from being
+        // removed, except for a user who is not bound by permissions.
+        let probe = directory.path().join("probe");
+        std::fs::write(&probe, "").unwrap();
+        let locked = std::fs::Permissions::from_mode(0o555);
+        std::fs::set_permissions(directory.path(), locked).unwrap();
+        let unlock = || {
+            std::fs::set_permissions(directory.path(), std::fs::Permissions::from_mode(0o755))
+                .unwrap();
+        };
+        if std::fs::remove_file(&probe).is_ok() {
+            unlock();
+            eprintln!("skipped: this user removes files from a read-only directory");
+            return;
+        }
+        let noted = requests.note_host_power().map(drop);
+        let emptied = record.metadata().map(|file| file.len());
+        unlock();
+        assert_eq!(noted, Ok(()), "the request goes ahead");
+        assert_eq!(emptied.unwrap(), 0, "the record is emptied in place");
+        let requests = restarted(&record);
+        assert!(requests.cycle.lock().await.is_none(), "nothing is restored");
+        assert!(host.cycle(&requests).await.is_ok());
+        assert_eq!(host.cycles(), 2, "a new cycle runs after the restart");
     }
 
     /// The BMC service as a restart leaves it: nothing in memory, the record
@@ -605,7 +698,7 @@ mod board_request_tests {
         // be: the service may not live to learn it.
         let requests = restarted(&record);
         assert!(host.cycle(&requests).await.is_ok());
-        let note = requests.note_host_power();
+        let note = requests.note_host_power().unwrap();
         assert!(
             !record.exists(),
             "an open host power request removes the record"
@@ -629,7 +722,7 @@ mod board_request_tests {
         // A request taken up after the restart ends the restored cycle's
         // retries like any other.
         let requests = restarted(&record);
-        drop(requests.note_host_power());
+        drop(requests.note_host_power().unwrap());
         assert!(host.cycle(&requests).await.is_ok());
         assert_eq!(host.cycles(), 3);
 
@@ -674,7 +767,7 @@ mod board_request_tests {
             (Some(7), Err("board cycle failed".to_owned())),
         ] {
             let requests = restarted(&record);
-            drop(requests.note_host_power());
+            drop(requests.note_host_power().unwrap());
             let outcome = result.clone();
             let ended = requests
                 .cycle(|| async { Some(7) }, async move {
@@ -723,10 +816,10 @@ mod board_request_tests {
         let failing = || async { (Some(Instant::now()), Err("cycle failed".to_owned())) };
         let passing = || async { (Some(Instant::now()), Ok(())) };
         // A power request accepted before the cycle leaves its retries alone.
-        drop(requests.note_host_power());
+        drop(requests.note_host_power().unwrap());
         assert!(cycle(&requests, failing()).await.is_err());
         assert!(cycle(&requests, passing()).await.is_err(), "a retry joins");
-        drop(requests.note_host_power());
+        drop(requests.note_host_power().unwrap());
         assert!(
             cycle(&requests, passing()).await.is_ok(),
             "a new cycle runs"
@@ -734,16 +827,25 @@ mod board_request_tests {
 
         // Refused power requests leave the retries alone, also when they
         // overlap and whatever order their outcomes arrive in.
-        let (first, second) = (requests.note_host_power(), requests.note_host_power());
+        let (first, second) = (
+            requests.note_host_power().unwrap(),
+            requests.note_host_power().unwrap(),
+        );
         first.refused();
         second.refused();
         assert!(cycle(&requests, failing()).await.is_ok(), "a retry joins");
-        let (first, second) = (requests.note_host_power(), requests.note_host_power());
+        let (first, second) = (
+            requests.note_host_power().unwrap(),
+            requests.note_host_power().unwrap(),
+        );
         second.refused();
         first.refused();
         assert!(cycle(&requests, failing()).await.is_ok(), "a retry joins");
         // An accepted request among them ends the retries.
-        let (refused, accepted) = (requests.note_host_power(), requests.note_host_power());
+        let (refused, accepted) = (
+            requests.note_host_power().unwrap(),
+            requests.note_host_power().unwrap(),
+        );
         drop(accepted);
         refused.refused();
         assert!(
@@ -754,7 +856,7 @@ mod board_request_tests {
         // A request counts while its outcome is open, and it is accepted when
         // the outcome is known: a cycle that started in between has no
         // retries afterwards, because the backend runs the request after it.
-        let open = requests.note_host_power();
+        let open = requests.note_host_power().unwrap();
         assert!(
             cycle(&requests, passing()).await.is_ok(),
             "a new cycle runs"
@@ -773,7 +875,7 @@ mod board_request_tests {
         // A request whose handling is abandoned counts as accepted, and does
         // not stay open.
         {
-            let _abandoned = requests.note_host_power();
+            let _abandoned = requests.note_host_power().unwrap();
         }
         assert!(
             cycle(&requests, failing()).await.is_err(),
@@ -783,7 +885,7 @@ mod board_request_tests {
         let abandoned = tokio::spawn({
             let requests = requests.clone();
             async move {
-                let _note = requests.note_host_power();
+                let _note = requests.note_host_power().unwrap();
                 panic!("simulated panic while a host power request is passed on");
             }
         });
@@ -793,7 +895,7 @@ mod board_request_tests {
             "a new cycle runs"
         );
         assert!(cycle(&requests, failing()).await.is_ok(), "a retry joins");
-        drop(requests.note_host_power());
+        drop(requests.note_host_power().unwrap());
         assert!(
             cycle(&requests, passing()).await.is_ok(),
             "a new cycle runs"
@@ -825,7 +927,7 @@ mod board_request_tests {
         {
             tokio::task::yield_now().await;
         }
-        drop(requests.note_host_power());
+        drop(requests.note_host_power().unwrap());
         let joined = tokio::spawn({
             let requests = requests.clone();
             async move { cycle(&requests, async { (Some(Instant::now()), Ok(())) }).await }
@@ -913,7 +1015,11 @@ impl VmMedia {
             &self.domain,
             target,
             media_id,
-            || requests.note_host_power(),
+            || {
+                requests
+                    .note_host_power()
+                    .map_err(|error| ActionError::Internal(eyre::eyre!(error)))
+            },
             HostPowerNote::refused,
         )
         .await
@@ -1071,7 +1177,10 @@ async fn reset_layer(
         if !restarts {
             return next.run(request).await;
         }
-        let note = requests.note_host_power();
+        let note = match requests.note_host_power() {
+            Ok(note) => note,
+            Err(error) => return redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error),
+        };
         let (parts, body) = next.run(request).await.into_parts();
         // bmc-mock replies 200 with `"success": false` when the backend does
         // not take the restart, and with a client error status when the
@@ -1202,6 +1311,12 @@ async fn reset_layer(
                 Err(error) => redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error),
             };
         }
+        // A kept cycle that cannot be made unusable refuses the request below.
+        // Refuse it here, before the board is prepared for a reset that would
+        // then not follow.
+        if let Err(error) = requests.forget_record() {
+            return redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error);
+        }
         // The cycle uses the same libvirt actor. Wait for exclusive access
         // before touching the BAR so a reset cannot race a cycle in progress.
         let _session = match vm.callbacks.session().await {
@@ -1230,7 +1345,13 @@ async fn reset_layer(
     // with a client error status, before it sends anything to the backend, and
     // that request leaves the retries alone. A server error is not a refusal:
     // the request may have reached the host, so it counts as accepted.
-    let note = (board_attached && !cycle).then(|| requests.note_host_power());
+    let note = match (board_attached && !cycle)
+        .then(|| requests.note_host_power())
+        .transpose()
+    {
+        Ok(note) => note,
+        Err(error) => return redfish_error(StatusCode::INTERNAL_SERVER_ERROR, &error),
+    };
     let response = next
         .run(Request::from_parts(parts, Body::from(bytes)))
         .await;

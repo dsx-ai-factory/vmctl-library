@@ -1023,3 +1023,75 @@ async fn a_late_board_cycle_result_answers_only_at_the_generation_it_ended_at() 
     assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "a new cycle runs");
     bmc.stop().await;
 }
+
+/// The kept cycle can be neither removed nor emptied: here its path is a
+/// directory with a file in it, which fails for every user. A record left on
+/// disk could answer a cycle request after a restart although the host's power
+/// has changed, and nothing in memory outlives the restart to stop it. So the
+/// BMC runs neither a cycle nor a host power request while that is so.
+#[tokio::test]
+async fn a_cycle_record_that_cannot_be_cleared_refuses_cycles_and_host_power_requests() {
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(directory.path().join("power-generation"), "10\n").unwrap();
+    let record = directory.path().join("board-cycle.json");
+    std::fs::create_dir(&record).unwrap();
+    std::fs::write(record.join("occupied"), "").unwrap();
+    let bmc = Fixture::start_in(
+        directory,
+        &[
+            "--board-power",
+            "--board-cycle-file",
+            record.to_str().unwrap(),
+        ],
+    )
+    .await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    for kind in ["FullPowerCycle", "ForceRestart", "ForceOff"] {
+        let (status, body) = bmc
+            .request("POST", &reset, json!({"ResetType": kind}))
+            .await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{kind}: {body}");
+        assert!(
+            body["error"]["message"]
+                .as_str()
+                .is_some_and(|message| message.contains("can be neither removed")),
+            "{kind}: {body}"
+        );
+    }
+    let (status, body) = bmc
+        .request("POST", "/ipmi", json!({"action": "chassis_power_reset"}))
+        .await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    let changed_power: Vec<_> = bmc
+        .log()
+        .into_iter()
+        .filter(|command| {
+            [
+                BOARD_CYCLE,
+                "board-prepare-host-reset",
+                "reset",
+                "destroy",
+                "start",
+                "reboot",
+                "shutdown",
+            ]
+            .contains(&command.as_str())
+        })
+        .collect();
+    assert!(changed_power.is_empty(), "{changed_power:?}");
+    // The request that changes nothing is still served.
+    let (status, _) = bmc.request("GET", &system, json!({})).await;
+    assert_eq!(status, StatusCode::OK);
+
+    // Once the path can be cleared again, requests run as usual.
+    std::fs::remove_dir_all(&record).unwrap();
+    let (status, body) = bmc
+        .request("POST", &reset, json!({"ResetType": "FullPowerCycle"}))
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1);
+    assert!(record.is_file(), "the cycle is kept");
+    bmc.stop().await;
+}

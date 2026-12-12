@@ -68,6 +68,14 @@ that ended at no known generation are not kept, so a restart forgets them and
 the next cycle request runs a new cycle. The window of a restored cycle is
 measured with the guest's clock.
 
+If the file cannot be removed, the BMC empties it, and an empty file restores
+nothing. If it can be neither removed nor emptied, a cycle kept there could
+answer a request after a restart although the host's power has changed, so
+the BMC then answers a cycle request that would run a new cycle, and every
+other host power request, with HTTP 500 and passes nothing on, until the file
+can be cleared. The file must not be the BMC's `--state-file`: the adapter
+refuses to start when both options name one file.
+
 A reset request accepted while a cycle runs does not disturb it. The BMC runs
 that request after the cycle, and the cycle's result then answers no request
 that arrives after the cycle has ended. A

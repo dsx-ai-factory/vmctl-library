@@ -138,7 +138,9 @@ pub(crate) async fn inserted_identity(
 /// identity is checked again here against the attached medium.
 ///
 /// `before_power` runs right before the start or reset is sent to the backend.
-/// A repeated request for an accepted boot sends none and does not call it.
+/// A repeated request for an accepted boot sends none and does not call it. If
+/// it fails, no power command is sent: the armed selection is withdrawn and
+/// its error is returned.
 /// `power_refused` gets its value back if the command failed and is known not
 /// to have run; see `power_was_refused`.
 pub(crate) async fn boot_media_once<T>(
@@ -146,7 +148,7 @@ pub(crate) async fn boot_media_once<T>(
     domain: &str,
     target: &str,
     media_id: &str,
-    before_power: impl FnOnce() -> T,
+    before_power: impl FnOnce() -> Result<T, ActionError>,
     power_refused: impl FnOnce(T),
 ) -> Result<(), ActionError> {
     if inserted_identity(backend, domain, target).await?.as_deref() != Some(media_id) {
@@ -181,14 +183,16 @@ pub(crate) async fn boot_media_once<T>(
     // command fails, withdraw the selection (a failed arm may still have been
     // recorded) and report the original error.
     let booted = match backend.virsh(&["boot-once-media", domain, media_id]).await {
-        Ok(_) => {
-            let noted = before_power();
-            let booted = backend.power(reset_type).await;
-            if booted.is_err() && power_was_refused(backend, domain, media_id).await {
-                power_refused(noted);
+        Ok(_) => match before_power() {
+            Ok(noted) => {
+                let booted = backend.power(reset_type).await;
+                if booted.is_err() && power_was_refused(backend, domain, media_id).await {
+                    power_refused(noted);
+                }
+                booted
             }
-            booted
-        }
+            Err(error) => Err(error),
+        },
         Err(error) => Err(error),
     };
     if let Err(error) = booted {
@@ -392,8 +396,15 @@ mod tests {
     async fn media_boot_with_unknown_power_state_arms_nothing() {
         let network = json!({"pending": {"boot_device": "network"}});
         let mut shim = FakeShim::new(None, network.clone());
-        let result =
-            boot_media_once(&mut shim, "power-target", "sdc", "media-1", || (), |()| ()).await;
+        let result = boot_media_once(
+            &mut shim,
+            "power-target",
+            "sdc",
+            "media-1",
+            || Ok(()),
+            |()| (),
+        )
+        .await;
         assert!(
             matches!(result, Err(ActionError::BadRequest(_))),
             "{result:?}"
@@ -448,7 +459,7 @@ mod tests {
                     "power-target",
                     "sdc",
                     "media-1",
-                    || "noted",
+                    || Ok("noted"),
                     |noted| {
                         assert_eq!(noted, "noted");
                         withdrawn.set(true)
@@ -498,7 +509,10 @@ mod tests {
                 "power-target",
                 "sdc",
                 "media-1",
-                || noted.set(true),
+                || {
+                    noted.set(true);
+                    Ok(())
+                },
                 |()| panic!("an accepted power command is not refused"),
             )
             .await
@@ -526,7 +540,15 @@ mod tests {
     async fn media_boot_rejects_a_changed_identity_and_never_replays_an_accepted_boot() {
         let mut shim = FakeShim::new(Some(PowerState::On), json!({}));
         assert!(matches!(
-            boot_media_once(&mut shim, "power-target", "sdc", "stale", || (), |()| ()).await,
+            boot_media_once(
+                &mut shim,
+                "power-target",
+                "sdc",
+                "stale",
+                || Ok(()),
+                |()| ()
+            )
+            .await,
             Err(ActionError::BadRequest(_))
         ));
         assert_eq!(*shim.log.borrow(), ["domblklist"]);
@@ -540,7 +562,7 @@ mod tests {
             "power-target",
             "sdc",
             "media-1",
-            || panic!("an accepted boot sends no power command"),
+            || -> Result<(), ActionError> { panic!("an accepted boot sends no power command") },
             |()| (),
         )
         .await
