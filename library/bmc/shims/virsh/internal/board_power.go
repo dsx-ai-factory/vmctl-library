@@ -21,6 +21,9 @@ const (
 // ErrBoardCycleHostBooted reports a completed host boot with a failed auxiliary rail.
 var ErrBoardCycleHostBooted = errors.New("board cycle failed after host cold boot")
 
+// boardCommandRunner submits one board command. A variable for tests.
+var boardCommandRunner = runBoardCommand
+
 func runBoardCommand(ctx context.Context, command uint32) (resultErr error) {
 	// Serialize the off/on transaction across shim invocations.
 	lock, err := os.OpenFile("/var/lib/vm-bmc-virsh/board-power.lock", os.O_CREATE|os.O_RDWR, 0600)

@@ -131,6 +131,47 @@ struct Args {
     /// FullPowerCycle drives the host BMC board-power attachment.
     #[clap(long)]
     board_power: bool,
+    /// Where a host BMC with `--board-power` keeps its last successful board
+    /// cycle, so that a client's retry within the retry window still joins
+    /// that cycle after this service restarted. It holds the cycle's end time
+    /// and the host's power generation, and is used only while the vm daemon
+    /// still reports that generation. Without it a restart forgets the cycle.
+    /// It must not be the `--state-file`: the two files hold different things
+    /// and each would be replaced by the other.
+    #[clap(long)]
+    board_cycle_file: Option<PathBuf>,
+}
+
+/// Whether two paths name one file: the same resolved path, or, where both
+/// exist, the same file on the same device, which also finds two hard links
+/// to one file.
+fn same_file(one: &std::path::Path, other: &std::path::Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    if resolved(one) == resolved(other) {
+        return true;
+    }
+    match (std::fs::metadata(one), std::fs::metadata(other)) {
+        (Ok(one), Ok(other)) => one.dev() == other.dev() && one.ino() == other.ino(),
+        _ => false,
+    }
+}
+
+/// The file a path names, for comparing two paths: symbolic links and `.`/`..`
+/// resolved where the file or its directory exists.
+fn resolved(path: &std::path::Path) -> PathBuf {
+    if let Ok(resolved) = path.canonicalize() {
+        return resolved;
+    }
+    let absolute = std::path::absolute(path).unwrap_or_else(|_| path.to_owned());
+    match (
+        absolute
+            .parent()
+            .and_then(|directory| directory.canonicalize().ok()),
+        absolute.file_name(),
+    ) {
+        (Some(directory), Some(name)) => directory.join(name),
+        _ => absolute,
+    }
 }
 
 impl Args {
@@ -275,6 +316,16 @@ async fn start(
     stop: CancellationToken,
 ) -> eyre::Result<VmBmc> {
     let machine_info = args.machine_info()?;
+    // Checked before anything reads either file: as the cycle record, the
+    // state file would not parse and would be removed at startup.
+    if let (Some(state_file), Some(board_cycle_file)) = (&args.state_file, &args.board_cycle_file)
+        && same_file(state_file, board_cycle_file)
+    {
+        eyre::bail!(
+            "--board-cycle-file and --state-file name the same file: {}",
+            state_file.display()
+        );
+    }
     let (devices, targets) = args.virtual_media();
     let (actor, callbacks) = LibvirtActor::new(
         Config {
@@ -316,6 +367,7 @@ async fn start(
                 vm,
                 restart,
                 args.board_power && args.machine_role == MachineRole::Host,
+                args.board_cycle_file.clone(),
             )
         },
     );

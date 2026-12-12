@@ -43,7 +43,54 @@ the adapter relies on that. A request counts from
 the moment the BMC passes it on until its outcome is known, and as accepted
 from then: the BMC runs it after a cycle that started in between, so that
 cycle's result answers no later request either. A request whose handling is
-abandoned, for example by a client that disconnects, counts as accepted. A reset request accepted while a cycle runs does not disturb it. The BMC runs
+abandoned, for example by a client that disconnects, counts as accepted.
+
+The BMC only sees the requests it accepts itself. The vm daemon carries out
+every change to the host's power, also one from a `vm` command, another BMC, a
+native device, or a guest that powers itself off, and counts them in the
+host's power generation. With a shim and a daemon that report the generation,
+the BMC reads it when a cycle ends, and before a later cycle request is
+answered from that cycle it reads it again: the request joins the cycle only
+if the value is unchanged, and runs a new cycle if it differs or cannot be
+read. The rules above still apply at an unchanged generation, because a
+request the BMC has accepted may not have reached the daemon yet. With a shim
+or a daemon that does not report the generation, the cycle runs as before and
+only the rules above decide.
+
+A host BMC keeps its last successful cycle in
+`/var/lib/vm-bmc-mock/board-cycle.json` (the adapter's `--board-cycle-file`):
+the generation the cycle ended at and the time. After a restart of the BMC
+service, a cycle request within the 65 seconds joins that cycle if the daemon
+still reports its generation. The file is removed when the BMC accepts another
+host power request or starts another cycle, and a request that turns out not
+to have reached the host does not bring it back. A failed cycle and a cycle
+that ended at no known generation are not kept, so a restart forgets them and
+the next cycle request runs a new cycle. The window of a restored cycle is
+measured with the guest's clock.
+
+If the file cannot be removed, the BMC empties it, and an empty file restores
+nothing. If it can be neither removed nor emptied, a cycle kept there could
+answer a request after a restart although the host's power has changed, so
+the BMC then answers a cycle request that would run a new cycle, and every
+other host power request, with HTTP 500 and passes nothing on, until the file
+can be cleared. The file must not be the BMC's `--state-file`: the adapter
+refuses to start when both options name one file. The file is written
+through a staging file beside it, created under a name of its own
+(`.board-cycle.<process>.<time>.<count>.staging`, whatever the file is called), so writing it never
+opens another existing file. A staging file left by a crash is never read.
+
+The shim reads the generation after the board has acknowledged the cycle, in
+a separate request to the daemon, so a change to the host's power between the
+two is in the value it reads. The read returns the power state with the
+generation. If the state is not `on`, the BMC still answers the cycle request
+with success, since the cycle completed, but does not remember or keep that
+cycle: the next cycle request runs a new one. A change in that interval that
+leaves the host on again cannot be told from the cycle's own steps, and its
+generation is taken as the cycle's. Closing the interval needs the generation
+from the daemon's own answer to the board device's power-on, which the daemon
+does not return today.
+
+A reset request accepted while a cycle runs does not disturb it. The BMC runs
 that request after the cycle, and the cycle's result then answers no request
 that arrives after the cycle has ended. A
 successful cycle records the completed reset in bmc-mock’s integrated event
@@ -55,7 +102,10 @@ device confirms the cold boot after the request times out, the BMC accounts
 for the applied boot policy even if the host has since powered off. The retry
 window starts when the BMC observes that late result, and another host reset
 request ends it too. If the BMC runs such a request while it still watches for
-the late result, that result answers no later cycle request. PATCH requests that
+the late result, that result answers no later cycle request. A late result
+carries the generation its cycle ended at like any other, and the first
+request after it is answered with it only if the daemon still reports that
+generation; otherwise that request runs a new cycle. PATCH requests that
 change boot settings wait during the initial request and receive HTTP 409
 while the BMC is still watching for a late result.
 

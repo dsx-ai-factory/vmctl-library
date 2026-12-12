@@ -8,6 +8,11 @@
 # (`selection`) and a `log` of commands; `<command>-fails` makes that command fail.
 # `<command>-uncertain` makes a start or reset fail with its outcome unknown: the
 # shim then records an uncertain attempt for the armed medium.
+# `power-generation` holds the vm daemon's count of the target's power
+# transitions. Every command here that changes the target's power advances it,
+# and a test advances it for a change the BMC did not make. Without the file
+# the stand-in is a shim or a daemon without the count: `power-generation`
+# fails and a reporting board cycle prints nothing.
 directory=${2#test://}
 shift 2
 printf '%s\n' "$1" >> "$directory/log"
@@ -20,6 +25,15 @@ if [ -e "$directory/$1-uncertain" ]; then
   echo "$1 outcome is unknown" >&2
   exit 1
 fi
+advance() {
+  [ ! -e "$directory/power-generation" ] ||
+    echo $(($(cat "$directory/power-generation") + $1)) > "$directory/power-generation"
+}
+report() {
+  state=on
+  [ "$(cat "$directory/power")" = running ] || state=off
+  printf '{"power_state":"%s","power_generation":%s}\n' "$state" "$(cat "$directory/power-generation")"
+}
 # Like the shim, accept only the argument forms it accepts and fail the rest.
 reject() {
   echo "vm-bmc-virsh: BMC virsh command is invalid: $*" >&2
@@ -61,13 +75,39 @@ case "$1" in
   boot-once-media)
     printf '{"pending":{"boot_device":"media","media_id":"%s"}}' "$3" > "$directory/selection"
     ;;
+  power-generation)
+    [ "$#" = 2 ] && [ "$2" = power-target ] || reject "$@"
+    [ -e "$directory/power-generation" ] || {
+      echo "vm-bmc-virsh: BMC power request was rejected" >&2
+      exit 1
+    }
+    report
+    ;;
   board-full-power-cycle|board-prepare-host-reset)
+    reports=
+    if [ "$1" = board-full-power-cycle ] && [ "$#" = 3 ] && [ "$2" = --power-generation ]; then
+      reports=1
+      set -- "$1" "$3"
+    fi
     [ "$#" = 2 ] && [ "$2" = power-target ] || reject "$@"
     [ "$1" != board-full-power-cycle ] || [ ! -e "$directory/aux-off-failed" ] || exit 7
     while [ -e "$directory/hold-board" ]; do sleep 0.02; done
+    if [ "$1" = board-full-power-cycle ]; then
+      # The board goes off and on: several transitions. The count is read
+      # once the board is on again, and a cycle that cannot read it still
+      # succeeds without a report.
+      advance 4
+      # `off-after-board-cycle`: something else powers the target off after
+      # the device acknowledged the cycle and before the count is read.
+      if [ -e "$directory/off-after-board-cycle" ]; then
+        printf "shut off\n" > "$directory/power"
+        advance 2
+      fi
+      [ -z "$reports" ] || [ ! -e "$directory/power-generation" ] || report
+    fi
     ;;
-  destroy) printf "shut off\n" > "$directory/power" ;;
-  start) printf "running\n" > "$directory/power" ;;
-  reset|reboot|shutdown) ;;
+  destroy) printf "shut off\n" > "$directory/power"; advance 2 ;;
+  start) printf "running\n" > "$directory/power"; advance 2 ;;
+  reset|reboot|shutdown) advance 2 ;;
   *) exit 1 ;;
 esac

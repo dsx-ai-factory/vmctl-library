@@ -340,7 +340,7 @@ async fn check_late_board_completion(domain_state: &str, power_state: &str) {
         .session()
         .await
         .unwrap()
-        .board_cycle(Duration::from_millis(50))
+        .board_cycle(Duration::from_millis(50), false)
         .await
         .unwrap();
     assert!(matches!(
@@ -530,7 +530,7 @@ async fn a_late_board_cycle_result_is_forgotten_after_a_host_power_request() {
         .session()
         .await
         .unwrap()
-        .board_cycle(Duration::from_millis(50))
+        .board_cycle(Duration::from_millis(50), false)
         .await
         .unwrap();
     assert!(matches!(
@@ -567,7 +567,7 @@ async fn a_late_board_cycle_result_is_not_kept_after_a_host_power_request_during
         .session()
         .await
         .unwrap()
-        .board_cycle(Duration::from_millis(50))
+        .board_cycle(Duration::from_millis(50), false)
         .await
         .unwrap();
     assert!(matches!(
@@ -823,4 +823,381 @@ async fn a_reset_answered_with_a_server_error_ends_the_board_cycle_retry_window(
     assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1);
     bmc.stop.cancel();
     bmc.tasks.shutdown().await;
+}
+
+/// Starts a host BMC whose shim reports the host's power generation, in
+/// `directory`, keeping its last cycle in `board-cycle.json` there.
+async fn start_with_power_generation(directory: tempfile::TempDir) -> Fixture {
+    let generation = directory.path().join("power-generation");
+    if !generation.exists() {
+        std::fs::write(&generation, "10\n").unwrap();
+    }
+    let record = directory.path().join("board-cycle.json");
+    Fixture::start_in(
+        directory,
+        &[
+            "--board-power",
+            "--board-cycle-file",
+            record.to_str().unwrap(),
+        ],
+    )
+    .await
+}
+
+/// The host's power changes without this BMC: the vm daemon counts a
+/// transition that no request to this BMC caused.
+fn change_power_outside_the_bmc(bmc: &Fixture) {
+    let generation = bmc.directory.path().join("power-generation");
+    let current: i64 = std::fs::read_to_string(&generation)
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
+    std::fs::write(generation, format!("{}\n", current + 2)).unwrap();
+}
+
+/// The BMC accepts no request when another party changes the host's power (a
+/// `vm` command, another BMC, the guest powering itself off), so only the vm
+/// daemon's power generation tells it that a finished cycle's result is stale.
+#[tokio::test]
+async fn a_power_change_outside_the_bmc_ends_the_board_cycle_retry_window() {
+    let bmc = start_with_power_generation(tempfile::tempdir().unwrap()).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1, "a retry joins the cycle");
+    change_power_outside_the_bmc(&bmc);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "a new cycle runs");
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        2,
+        "which has its own retries"
+    );
+    // A generation that cannot be read confirms nothing.
+    let unreadable = bmc.directory.path().join("power-generation-fails");
+    std::fs::write(&unreadable, "").unwrap();
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 3, "a new cycle runs");
+    bmc.stop().await;
+}
+
+/// The same cycle request again after the BMC service restarted. The cycle is
+/// answered from the one before the restart while the vm daemon reports the
+/// generation that cycle ended at, and runs again once the host's power has
+/// changed.
+#[tokio::test]
+async fn a_retry_after_a_bmc_restart_joins_the_board_cycle_at_an_unchanged_generation() {
+    let bmc = start_with_power_generation(tempfile::tempdir().unwrap()).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = json!({"ResetType": "FullPowerCycle"});
+    assert_eq!(
+        bmc.request("POST", &reset, cycle.clone()).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1);
+
+    let bmc = start_with_power_generation(bmc.stop().await).await;
+    assert_eq!(
+        bmc.request("POST", &reset, cycle.clone()).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        1,
+        "the retry joins the cycle that ran before the restart"
+    );
+
+    change_power_outside_the_bmc(&bmc);
+    let bmc = start_with_power_generation(bmc.stop().await).await;
+    assert_eq!(
+        bmc.request("POST", &reset, cycle.clone()).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        2,
+        "the host's power changed while the BMC was down: a new cycle runs"
+    );
+
+    // A host power request the BMC accepted before the restart. The request
+    // itself removes the kept cycle: the generation it advances is not what
+    // this checks.
+    let record = bmc.directory.path().join("board-cycle.json");
+    assert!(record.exists(), "the cycle that just ran is kept");
+    let (status, _) = bmc
+        .request("POST", &reset, json!({"ResetType": "ForceRestart"}))
+        .await;
+    assert!(status.is_success(), "{status}");
+    assert!(
+        !record.exists(),
+        "an accepted host power request removes the kept cycle"
+    );
+    let bmc = start_with_power_generation(bmc.stop().await).await;
+    assert_eq!(
+        bmc.request("POST", &reset, cycle).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 3);
+    bmc.stop().await;
+}
+
+/// A shim or a vm daemon without the power generation: the cycle is remembered
+/// as before, by the running service only, and a restart forgets it.
+#[tokio::test]
+async fn a_bmc_restart_forgets_a_board_cycle_that_ended_at_no_known_generation() {
+    let directory = tempfile::tempdir().unwrap();
+    let record = directory.path().join("board-cycle.json");
+    let options = [
+        "--board-power",
+        "--board-cycle-file",
+        record.to_str().unwrap(),
+    ];
+    let bmc = Fixture::start_in(directory, &options).await;
+    let reset = format!("{}/Actions/ComputerSystem.Reset", bmc.system().await);
+    let cycle = json!({"ResetType": "FullPowerCycle"});
+    for _ in 0..2 {
+        assert_eq!(
+            bmc.request("POST", &reset, cycle.clone()).await.0,
+            StatusCode::NO_CONTENT
+        );
+    }
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1, "a retry joins as before");
+    assert!(!record.exists(), "nothing is kept without a generation");
+    assert_eq!(
+        count(&bmc.log(), "power-generation"),
+        1,
+        "the generation is asked for once, before the cycle that ran: {:?}",
+        bmc.log()
+    );
+    let bmc = Fixture::start_in(bmc.stop().await, &options).await;
+    assert_eq!(
+        bmc.request("POST", &reset, cycle).await.0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "a new cycle runs");
+    bmc.stop().await;
+}
+
+/// A cycle that ended after its request timed out carries the generation it
+/// ended at as well: the backend reads the shim's report when it sees the
+/// cycle end.
+#[tokio::test]
+async fn a_late_board_cycle_result_answers_only_at_the_generation_it_ended_at() {
+    let bmc = start_with_power_generation(tempfile::tempdir().unwrap()).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let outcome = bmc
+        .bmc
+        .callbacks
+        .session()
+        .await
+        .unwrap()
+        .board_cycle(Duration::from_millis(50), true)
+        .await
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        BoardCycleOutcome::AcknowledgementTimedOut
+    ));
+    std::fs::remove_file(&hold).unwrap();
+    wait_for_late_board_cycle(&bmc, &system).await;
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        1,
+        "the late result answers the request and its retry"
+    );
+    assert!(
+        bmc.directory.path().join("board-cycle.json").exists(),
+        "the late cycle is kept with its generation"
+    );
+    change_power_outside_the_bmc(&bmc);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "a new cycle runs");
+    bmc.stop().await;
+}
+
+/// The host's power changes after a timed-out cycle has ended and before the
+/// first request that would be answered with its late result. That result is
+/// stale like any other remembered cycle: the request runs a new cycle.
+#[tokio::test]
+async fn a_late_board_cycle_result_is_not_handed_out_after_a_power_change() {
+    let bmc = start_with_power_generation(tempfile::tempdir().unwrap()).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let outcome = bmc
+        .bmc
+        .callbacks
+        .session()
+        .await
+        .unwrap()
+        .board_cycle(Duration::from_millis(50), true)
+        .await
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        BoardCycleOutcome::AcknowledgementTimedOut
+    ));
+    std::fs::remove_file(&hold).unwrap();
+    wait_for_late_board_cycle(&bmc, &system).await;
+    change_power_outside_the_bmc(&bmc);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        2,
+        "the late result is stale: the first request after it runs a new cycle"
+    );
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "which its retry joins");
+    bmc.stop().await;
+}
+
+/// The shim reads the generation after the board acknowledged the cycle. A
+/// power-off that lands in between is in the generation the shim reports, so
+/// that generation is not the cycle's: remembered with it, an immediate retry
+/// would be answered from the cycle while the host is off. The report says
+/// the host is not on, and such a cycle answers no later request.
+#[tokio::test]
+async fn a_cycle_whose_report_finds_the_host_off_answers_no_retry() {
+    let bmc = start_with_power_generation(tempfile::tempdir().unwrap()).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    let off = bmc.directory.path().join("off-after-board-cycle");
+    std::fs::write(&off, "").unwrap();
+    assert_eq!(
+        cycle().await.0,
+        StatusCode::NO_CONTENT,
+        "the cycle itself completed"
+    );
+    assert!(
+        !bmc.directory.path().join("board-cycle.json").exists(),
+        "a cycle that left the host off by the time of its report is not kept"
+    );
+    // The stand-in's cycle leaves the domain state alone, where the device
+    // starts the host: the next cycle's report finds the host on.
+    let power_on = || std::fs::write(bmc.directory.path().join("power"), "running\n").unwrap();
+    std::fs::remove_file(&off).unwrap();
+    power_on();
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        2,
+        "the retry runs a new cycle: the host was off"
+    );
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "which has its retries");
+
+    // The same for a cycle that ended after its request timed out.
+    std::fs::write(&off, "").unwrap();
+    change_power_outside_the_bmc(&bmc);
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let outcome = bmc
+        .bmc
+        .callbacks
+        .session()
+        .await
+        .unwrap()
+        .board_cycle(Duration::from_millis(50), true)
+        .await
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        BoardCycleOutcome::AcknowledgementTimedOut
+    ));
+    std::fs::remove_file(&hold).unwrap();
+    wait_for_late_board_cycle(&bmc, &system).await;
+    std::fs::remove_file(&off).unwrap();
+    power_on();
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 3);
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        4,
+        "the late result is not handed out: the host was off at its report"
+    );
+    bmc.stop().await;
+}
+
+/// The kept cycle can be neither removed nor emptied: here its path is a
+/// directory with a file in it, which fails for every user. A record left on
+/// disk could answer a cycle request after a restart although the host's power
+/// has changed, and nothing in memory outlives the restart to stop it. So the
+/// BMC runs neither a cycle nor a host power request while that is so.
+#[tokio::test]
+async fn a_cycle_record_that_cannot_be_cleared_refuses_cycles_and_host_power_requests() {
+    let directory = tempfile::tempdir().unwrap();
+    std::fs::write(directory.path().join("power-generation"), "10\n").unwrap();
+    let record = directory.path().join("board-cycle.json");
+    std::fs::create_dir(&record).unwrap();
+    std::fs::write(record.join("occupied"), "").unwrap();
+    let bmc = Fixture::start_in(
+        directory,
+        &[
+            "--board-power",
+            "--board-cycle-file",
+            record.to_str().unwrap(),
+        ],
+    )
+    .await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    for kind in ["FullPowerCycle", "ForceRestart", "ForceOff"] {
+        let (status, body) = bmc
+            .request("POST", &reset, json!({"ResetType": kind}))
+            .await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{kind}: {body}");
+        assert!(
+            body["error"]["message"]
+                .as_str()
+                .is_some_and(|message| message.contains("can be neither removed")),
+            "{kind}: {body}"
+        );
+    }
+    let (status, body) = bmc
+        .request("POST", "/ipmi", json!({"action": "chassis_power_reset"}))
+        .await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    let changed_power: Vec<_> = bmc
+        .log()
+        .into_iter()
+        .filter(|command| {
+            [
+                BOARD_CYCLE,
+                "board-prepare-host-reset",
+                "reset",
+                "destroy",
+                "start",
+                "reboot",
+                "shutdown",
+            ]
+            .contains(&command.as_str())
+        })
+        .collect();
+    assert!(changed_power.is_empty(), "{changed_power:?}");
+    // The request that changes nothing is still served.
+    let (status, _) = bmc.request("GET", &system, json!({})).await;
+    assert_eq!(status, StatusCode::OK);
+
+    // Once the path can be cleared again, requests run as usual.
+    std::fs::remove_dir_all(&record).unwrap();
+    let (status, body) = bmc
+        .request("POST", &reset, json!({"ResetType": "FullPowerCycle"}))
+        .await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 1);
+    assert!(record.is_file(), "the cycle is kept");
+    bmc.stop().await;
 }
