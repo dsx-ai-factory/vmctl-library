@@ -92,7 +92,9 @@ for the applied boot policy even if the host has since powered off. The retry
 window starts when the BMC observes that late result, and another host reset
 request ends it too. If the BMC runs such a request while it still watches for
 the late result, that result answers no later cycle request. A late result
-carries the generation its cycle ended at like any other. PATCH requests that
+carries the generation its cycle ended at like any other, and the first
+request after it is answered with it only if the daemon still reports that
+generation; otherwise that request runs a new cycle. PATCH requests that
 change boot settings wait during the initial request and receive HTTP 409
 while the BMC is still watching for a late result.
 

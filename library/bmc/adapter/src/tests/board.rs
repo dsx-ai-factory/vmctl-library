@@ -1024,6 +1024,44 @@ async fn a_late_board_cycle_result_answers_only_at_the_generation_it_ended_at() 
     bmc.stop().await;
 }
 
+/// The host's power changes after a timed-out cycle has ended and before the
+/// first request that would be answered with its late result. That result is
+/// stale like any other remembered cycle: the request runs a new cycle.
+#[tokio::test]
+async fn a_late_board_cycle_result_is_not_handed_out_after_a_power_change() {
+    let bmc = start_with_power_generation(tempfile::tempdir().unwrap()).await;
+    let system = bmc.system().await;
+    let reset = format!("{system}/Actions/ComputerSystem.Reset");
+    let hold = bmc.directory.path().join("hold-board");
+    std::fs::write(&hold, "").unwrap();
+    let outcome = bmc
+        .bmc
+        .callbacks
+        .session()
+        .await
+        .unwrap()
+        .board_cycle(Duration::from_millis(50), true)
+        .await
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        BoardCycleOutcome::AcknowledgementTimedOut
+    ));
+    std::fs::remove_file(&hold).unwrap();
+    wait_for_late_board_cycle(&bmc, &system).await;
+    change_power_outside_the_bmc(&bmc);
+    let cycle = || bmc.request("POST", &reset, json!({"ResetType": "FullPowerCycle"}));
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(
+        count(&bmc.log(), BOARD_CYCLE),
+        2,
+        "the late result is stale: the first request after it runs a new cycle"
+    );
+    assert_eq!(cycle().await.0, StatusCode::NO_CONTENT);
+    assert_eq!(count(&bmc.log(), BOARD_CYCLE), 2, "which its retry joins");
+    bmc.stop().await;
+}
+
 /// The kept cycle can be neither removed nor emptied: here its path is a
 /// directory with a file in it, which fails for every user. A record left on
 /// disk could answer a cycle request after a restart although the host's power

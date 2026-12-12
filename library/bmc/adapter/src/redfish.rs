@@ -1406,9 +1406,34 @@ async fn reset_layer(
                             // the command. Without it the cycle runs as before.
                             let reports =
                                 power_generation(&mut session, &vm.domain).await.is_some();
-                            session
-                                .board_cycle(std::time::Duration::from_secs(180), reports)
-                                .await
+                            let wait = std::time::Duration::from_secs(180);
+                            let outcome = session.board_cycle(wait, reports).await?;
+                            // The result of an earlier request's cycle, which
+                            // ended some time ago. It answers this request
+                            // under the rule for any remembered cycle: only
+                            // while the daemon still reports the generation
+                            // it ended at. The read comes after the result,
+                            // since the backend may have seen that cycle end
+                            // only now. A generation that differs or cannot
+                            // be read drops the result, which the backend has
+                            // handed out for good, and runs a new cycle. A
+                            // cycle this request ran is not compared: its
+                            // generation is the newest there is.
+                            if let BoardCycleOutcome::Completed(completion) = &outcome
+                                && completion.late
+                                && let Some(ended_at) = completion.power_generation
+                            {
+                                let current = power_generation(&mut session, &vm.domain).await;
+                                if current != Some(ended_at) {
+                                    tracing::info!(
+                                        ended_at,
+                                        ?current,
+                                        "the host's power generation is not the one a late board cycle ended at; running a new cycle"
+                                    );
+                                    return session.board_cycle(wait, reports).await;
+                                }
+                            }
+                            Ok(outcome)
                         }
                         .await;
                         let ended = |completed, generation, result| CycleEnd {

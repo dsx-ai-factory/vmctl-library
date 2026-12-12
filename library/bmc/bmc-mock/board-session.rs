@@ -20,6 +20,10 @@ pub struct BoardCycleCompletion {
     /// board is on again and before it exits. `None` when the cycle failed,
     /// was not asked to report it, or the shim or the daemon cannot.
     pub power_generation: Option<i64>,
+    /// The cycle was started by an earlier request that timed out, and this
+    /// is its result handed to a later one. The host's power may have changed
+    /// since the cycle ended; the caller checks before it answers with it.
+    pub late: bool,
 }
 
 /// How long the backend reads a finished shim's report. The shim has exited,
@@ -142,6 +146,7 @@ impl LibvirtBackend {
                         status,
                         observed_at: std::time::Instant::now(),
                         power_generation,
+                        late: true,
                     });
                 }
                 self.board_child = None;
@@ -226,6 +231,7 @@ impl LibvirtBackend {
             status,
             observed_at,
             power_generation,
+            late: false,
         }))
     }
 }
