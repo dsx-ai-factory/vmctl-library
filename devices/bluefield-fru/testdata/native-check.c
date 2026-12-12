@@ -46,7 +46,7 @@ int main(int argc, char **argv)
     uint64_t ipmb = open_device(argv[3], error, sizeof(error));
     if (!ipmb) { fprintf(stderr, "%s\n", error); return 1; }
     const uint8_t info[] = {0x28, 0x78, 0x40, 0x04, 0x10, 18, 0x9a};
-    const uint8_t expected[] = {0x2c, 0x94, 0x60, 4, 0x10, 0, 0, 5, 0, 0x87};
+    const uint8_t expected[] = {0x2c, 0x94, 0x60, 4, 0x10, 0, 0x9b, 0, 0, 0xf1};
     uint8_t dest = 0, bytes[255] = {0};
     send_request(ipmb, info, sizeof(info));
     assert(reply(ipmb, &dest, bytes, sizeof(bytes)) == sizeof(expected));
@@ -58,13 +58,14 @@ int main(int argc, char **argv)
     uint8_t read[] = {0x28, 0x78, 0x40, 0x04, 0x11, 18, 0, 0, 255, 0};
     for (size_t i = 2; i < sizeof(read) - 1; ++i) { read[sizeof(read)-1] -= read[i]; }
     send_request(ipmb, read, sizeof(read));
-    assert(reply(ipmb, &dest, bytes, sizeof(bytes)) == 255);
-    assert(dest == 0x20 && bytes[5] == 0 && bytes[6] == 247);
+    const size_t length = reply(ipmb, &dest, bytes, sizeof(bytes));
+    assert(length == 163);
+    assert(dest == 0x20 && bytes[5] == 0 && bytes[6] == 155);
     uint8_t sum = dest << 1;
     for (size_t i = 0; i < 2; ++i) { sum += bytes[i]; }
     assert(sum == 0);
     sum = 0;
-    for (size_t i = 2; i < sizeof(bytes); ++i) { sum += bytes[i]; }
+    for (size_t i = 2; i < length; ++i) { sum += bytes[i]; }
     assert(sum == 0);
     assert(open_device(argv[4], error, sizeof(error)) == 0);
     assert(strstr(error, "pf0_mac"));
