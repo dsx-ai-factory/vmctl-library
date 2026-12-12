@@ -74,7 +74,10 @@ answer a request after a restart although the host's power has changed, so
 the BMC then answers a cycle request that would run a new cycle, and every
 other host power request, with HTTP 500 and passes nothing on, until the file
 can be cleared. The file must not be the BMC's `--state-file`: the adapter
-refuses to start when both options name one file.
+refuses to start when both options name one file. The file is written
+through a staging file beside it, created under a name of its own
+(`.board-cycle.json.<process>.<time>.<count>.staging`), so writing it never
+opens another existing file. A staging file left by a crash is never read.
 
 A reset request accepted while a cycle runs does not disturb it. The BMC runs
 that request after the cycle, and the cycle's result then answers no request

@@ -122,17 +122,68 @@ impl CycleRecord {
     }
 
     /// Writes the record so that a reader sees the old file or the new one.
+    ///
+    /// The bytes are staged in a new file beside the record and renamed over
+    /// it. The staging file is created exclusively under a name of its own, so
+    /// staging never opens or truncates a file that is already there, whatever
+    /// it is called. It is removed if the write fails. One left behind by a
+    /// crash is never read: only the record's own path is.
     fn save(&self, path: &std::path::Path) -> std::io::Result<()> {
         use std::io::Write;
-        let staged = path.with_extension("tmp");
-        let mut file = std::fs::File::create(&staged)?;
         let kept = json!({
             "power_generation": self.power_generation,
             "completed_unix_ms": self.completed_unix_ms,
         });
-        file.write_all(kept.to_string().as_bytes())?;
-        file.sync_all()?;
-        std::fs::rename(&staged, path)
+        let (staged, mut file) = Self::stage(path)?;
+        let written = file
+            .write_all(kept.to_string().as_bytes())
+            .and_then(|()| file.sync_all())
+            .and_then(|()| std::fs::rename(&staged, path));
+        if written.is_err() {
+            // Ours alone: it was created here and nothing else knows its name.
+            std::fs::remove_file(&staged).ok();
+        }
+        written
+    }
+
+    /// Creates the staging file for `path` in its directory, which keeps the
+    /// rename on one filesystem. The name carries the process, the time and a
+    /// count, and a name that is taken all the same is not reused: the next
+    /// one is tried.
+    fn stage(path: &std::path::Path) -> std::io::Result<(PathBuf, std::fs::File)> {
+        static STAGED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let name = path.file_name().ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "the board cycle record path names no file",
+            )
+        })?;
+        let mut taken = None;
+        for _ in 0..16 {
+            let nanos = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |since| since.as_nanos());
+            let mut staged = std::ffi::OsString::from(".");
+            staged.push(name);
+            staged.push(format!(
+                ".{}.{nanos}.{}.staging",
+                std::process::id(),
+                STAGED.fetch_add(1, Ordering::Relaxed)
+            ));
+            let staged = path.with_file_name(staged);
+            match std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&staged)
+            {
+                Ok(file) => return Ok((staged, file)),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                    taken = Some(error);
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Err(taken.unwrap_or_else(|| std::io::Error::other("no staging file name is free")))
     }
 
     /// How long ago the cycle ended, by the wall clock. `None` if the clock
@@ -572,6 +623,99 @@ mod board_request_tests {
         drop(requests.note_host_power().unwrap());
         assert!(requests.cycle(unread, run()).await.is_ok());
         assert_eq!(ran.load(Ordering::SeqCst), 2, "a new cycle runs");
+    }
+
+    /// Keeping a cycle touches no file but the record. The record was once
+    /// staged at its `.tmp` sibling, which truncated and then renamed away
+    /// whatever was there: with the record at `accounts.json`, a BMC state
+    /// file at `accounts.tmp`.
+    #[tokio::test]
+    async fn keeping_a_cycle_leaves_every_other_file_as_it_is() {
+        let directory = tempfile::tempdir().unwrap();
+        let record = directory.path().join("accounts.json");
+        let sibling = directory.path().join("accounts.tmp");
+        let accounts = b"{\"accounts\":\"kept byte for byte\"}\n";
+        std::fs::write(&sibling, accounts).unwrap();
+        let host = Host::default();
+        let requests = restarted(&record);
+        for cycles in 1..=3 {
+            assert!(host.cycle(&requests).await.is_ok());
+            assert_eq!(host.cycles(), cycles);
+            assert_eq!(std::fs::read(&sibling).unwrap(), accounts);
+            let kept = CycleRecord::load(&record).expect("the cycle is kept");
+            assert_eq!(
+                kept.power_generation,
+                host.generation.load(Ordering::SeqCst)
+            );
+            assert!(kept.age().is_some_and(|age| age < Duration::from_secs(5)));
+            let mut files: Vec<_> = std::fs::read_dir(directory.path())
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .collect();
+            files.sort();
+            assert_eq!(
+                files,
+                ["accounts.json", "accounts.tmp"],
+                "no staging file is left"
+            );
+            // The next request must run a new cycle, which writes again.
+            host.change_power();
+        }
+        // The record restores the cycle after a restart.
+        let kept = CycleRecord::load(&record).unwrap();
+        CycleRecord {
+            power_generation: host.generation.load(Ordering::SeqCst),
+            ..kept
+        }
+        .save(&record)
+        .unwrap();
+        assert!(host.cycle(&restarted(&record)).await.is_ok());
+        assert_eq!(host.cycles(), 3, "the kept cycle answers");
+        assert_eq!(std::fs::read(&sibling).unwrap(), accounts);
+
+        // A failed write removes its staging file and leaves the rest alone:
+        // here the record's path is taken by a directory, so the rename fails.
+        std::fs::remove_file(&record).unwrap();
+        std::fs::create_dir(&record).unwrap();
+        std::fs::write(record.join("occupied"), "").unwrap();
+        assert!(kept.save(&record).is_err());
+        let mut files: Vec<_> = std::fs::read_dir(directory.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .collect();
+        files.sort();
+        assert_eq!(files, ["accounts.json", "accounts.tmp"]);
+        assert_eq!(std::fs::read(&sibling).unwrap(), accounts);
+    }
+
+    /// A staging file left by a crash is not a record, and its name is not
+    /// reused.
+    #[tokio::test]
+    async fn a_leftover_staging_file_is_never_read_as_the_record() {
+        let directory = tempfile::tempdir().unwrap();
+        let record = directory.path().join("board-cycle.json");
+        let (leftover, mut file) = CycleRecord::stage(&record).unwrap();
+        std::io::Write::write_all(
+            &mut file,
+            json!({"power_generation": 0, "completed_unix_ms": u64::MAX / 4})
+                .to_string()
+                .as_bytes(),
+        )
+        .unwrap();
+        drop(file);
+        let before = std::fs::read(&leftover).unwrap();
+        assert!(CycleRecord::load(&record).is_none());
+        let host = Host::default();
+        let requests = restarted(&record);
+        assert!(requests.cycle.lock().await.is_none(), "nothing is restored");
+        assert!(host.cycle(&requests).await.is_ok());
+        assert_eq!(host.cycles(), 1, "a cycle runs");
+        assert_eq!(
+            std::fs::read(&leftover).unwrap(),
+            before,
+            "and it is left alone"
+        );
+        assert!(CycleRecord::load(&record).is_some());
     }
 
     /// A record that can be neither removed nor emptied may answer after a
