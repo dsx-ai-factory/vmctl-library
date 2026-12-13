@@ -19,10 +19,10 @@ func TestOSStateQueryUsesGuestState(t *testing.T) {
 	req := make([]byte, 28)
 	req[1], req[4], req[5], req[7] = 1, 0x50, 0x7f, 8
 	copy(req[16:24], []byte{0, 0, 0x81, 0x19, 0, 0x13, 0x17, 0})
-	for _, state := range []byte{0, 5, 0xff} {
-		out := handleNCSI(req, state, "")
-		if len(out) != 36 || !bytes.Equal(out[16:20], []byte{0, 0, 0, 0}) || out[31] != state {
-			t.Fatalf("state %d: %x", state, out)
+	for _, state := range []struct{ input, wire byte }{{0, 0}, {5, 5}, {0xff, 12}} {
+		out := handleNCSI(req, state.input, "", nil)
+		if len(out) != 36 || !bytes.Equal(out[16:20], []byte{0, 0, 0, 0}) || out[31] != state.wire {
+			t.Fatalf("state %d: want wire state %d, got %x", state.input, state.wire, out)
 		}
 	}
 }

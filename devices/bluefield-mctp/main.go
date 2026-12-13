@@ -23,6 +23,7 @@ type endpoint struct {
 	eid         byte
 	uuid        [16]byte
 	uefiVersion string
+	versions    ncsiVersions
 	request     []byte
 	reply       []byte
 	destination byte
@@ -64,6 +65,7 @@ func (e *endpoint) I2CReply() (byte, []byte) {
 func (e *endpoint) Reset() {
 	e.eid, e.destination, e.request, e.reply, e.receiving = 0, 0, nil, nil, false
 	e.osState.Store(0xff)
+	e.versions = ncsiVersions{}
 	if e.peers != nil {
 		for _, peer := range e.peers.List() {
 			if peer.Port == "boot" && peer.Connected {
@@ -110,7 +112,7 @@ func (e *endpoint) handle(block []byte) (byte, []byte) {
 	}
 	message := packet[4:]
 	if message[0] == 2 {
-		ncsi := handleNCSI(message[1:], e.bootState(), e.uefiVersion)
+		ncsi := handleNCSI(message[1:], e.bootState(), e.uefiVersion, &e.versions)
 		if ncsi == nil {
 			return 0, nil
 		}
