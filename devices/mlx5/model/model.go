@@ -61,6 +61,7 @@ type Model struct {
 	pendingPortChange bool
 	portWasUp         bool
 	port              portState
+	pairedUplinks     bool // Attachment topology supplied by the frontend.
 	switchID          uint64
 	hwsLeaves         map[resourceKey]*hwsLeaf
 	activeRQT         usage.Index[*hwsEntry, uint32]

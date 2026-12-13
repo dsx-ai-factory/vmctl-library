@@ -5,6 +5,11 @@ package model
 
 import "math/bits"
 
+// SetPairedUplinks records whether both independent switch managers are attached.
+func (m *Model) SetPairedUplinks(paired bool) {
+	m.pairedUplinks = paired
+}
+
 // SetSwitchManager gives the DPU client its device-owned switch identity before
 // HCA enablement. A zero identity leaves switch management unavailable.
 func (m *Model) SetSwitchManager(guid uint64) {

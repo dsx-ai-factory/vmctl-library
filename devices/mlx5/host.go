@@ -182,6 +182,12 @@ func setupClient(s *native.Setup, withControl bool) error {
 	}
 	reset := m.Reset
 	if withControl {
+		for _, peer := range s.Peers().List() {
+			if (s.Port() == "dpu" && peer.Port == "dpu-b") || (s.Port() == "dpu-b" && peer.Port == "dpu") {
+				m.SetPairedUplinks(true)
+				break
+			}
+		}
 		router := packet.NewRouter(s.Peers())
 		router.SetStatistics(counters)
 		notifier, err := s.Host().Notifier()
