@@ -57,16 +57,27 @@ variable "vm_parent_virtual_size_bytes" { type = string }
 
 variable "vm_cpu_model" {
   type    = string
-  default = "cortex-a72"
+  default = "host"
+}
+
+variable "qemu_accelerator" {
+  type    = string
+  default = ""
+}
+
+variable "qemu_cpu_model" {
+  type    = string
+  default = ""
 }
 
 source "qemu" "nico_images" {
+  accelerator          = var.qemu_accelerator
   iso_url              = var.vm_parent_url
   iso_checksum         = var.vm_parent_checksum
   disk_image           = true
   qemu_binary          = "qemu-system-aarch64"
   machine_type         = "virt"
-  cpu_model            = var.vm_cpu_model
+  cpu_model            = var.qemu_cpu_model != "" ? var.qemu_cpu_model : (var.vm_cpu_model)
   efi_boot             = true
   efi_firmware_code    = "/usr/share/AAVMF/AAVMF_CODE.fd"
   efi_firmware_vars    = "/usr/share/AAVMF/AAVMF_VARS.fd"

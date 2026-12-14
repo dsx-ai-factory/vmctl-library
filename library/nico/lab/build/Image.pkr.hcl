@@ -41,13 +41,24 @@ variable "vm_parent_url" { type = string }
 variable "vm_parent_checksum" { type = string }
 variable "vm_parent_virtual_size_bytes" { type = string }
 
+variable "qemu_accelerator" {
+  type    = string
+  default = ""
+}
+
+variable "qemu_cpu_model" {
+  type    = string
+  default = "host"
+}
+
 source "qemu" "nico_lab" {
+  accelerator          = var.qemu_accelerator
   iso_url              = var.vm_parent_url
   iso_checksum         = var.vm_parent_checksum
   disk_image           = true
   qemu_binary          = "qemu-system-x86_64"
   machine_type         = "q35"
-  cpu_model            = "host"
+  cpu_model            = var.qemu_cpu_model
   efi_boot             = false
   efi_firmware_code    = null
   efi_firmware_vars    = null
