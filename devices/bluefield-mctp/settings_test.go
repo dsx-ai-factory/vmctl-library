@@ -2,7 +2,10 @@
 // Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 package main
 
-import "testing"
+import (
+	"testing"
+	"testing/fstest"
+)
 
 func TestSettingsRegister(t *testing.T) {
 	p := settingsPort{writes: make(chan byte, 1)}
@@ -60,6 +63,33 @@ func TestEraseRegister(t *testing.T) {
 			}
 		default:
 			t.Fatal("missing request")
+		}
+	}
+}
+
+func TestSettingsBootAndPersistence(t *testing.T) {
+	s := settingsState{Staged: 1}
+	first := [16]byte{1}
+	s.observeBoot(first)
+	if s.Current != 0 {
+		t.Fatal("initial snapshot applied a pending setting")
+	}
+	s.Staged = 2
+	s.observeBoot(first)
+	if s.Current != 0 {
+		t.Fatal("snapshot applied settings without a boot")
+	}
+	s.observeBoot([16]byte{2})
+	if s.Current != 2 {
+		t.Fatal("new boot missed pending setting")
+	}
+	got, err := loadSettings(fstest.MapFS{"bios-state": &fstest.MapFile{Data: s.encode()}})
+	if err != nil || got != s {
+		t.Fatalf("decoded=%+v err=%v", got, err)
+	}
+	for _, data := range [][]byte{{}, {2}, make([]byte, 52)} {
+		if _, err := loadSettings(fstest.MapFS{"bios-state": &fstest.MapFile{Data: data}}); err == nil {
+			t.Fatal("accepted invalid state")
 		}
 	}
 }

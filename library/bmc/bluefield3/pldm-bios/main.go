@@ -6,12 +6,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"os"
+	"maps"
+	"math/bits"
 	"os/exec"
-	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -121,11 +120,14 @@ func readDevice() (byte, byte, error) {
 	}
 	return v[1], v[2], nil
 }
-func publishPending(bits byte) error {
-	argv := []string{"PendingAttributes", "a{s(sv)}", strconv.Itoa(len(attrs))}
+func publishPending(bitsValue, current byte) error {
+	argv := []string{"PendingAttributes", "a{s(sv)}", strconv.Itoa(bits.OnesCount8(bitsValue ^ current))}
 	for i, a := range attrs {
-		argv = append(argv, a.name, manager+".AttributeType.Enumeration", "s", a.values[(bits>>i)&1])
+		if (bitsValue^current)&(1<<i) != 0 {
+			argv = append(argv, a.name, manager+".AttributeType.Enumeration", "s", a.values[(bitsValue>>i)&1])
+		}
 	}
+
 	_, err := bus("set-property", argv...)
 	return err
 }
@@ -148,100 +150,50 @@ func (a *adapter) reconcile() error {
 	if err != nil {
 		return err
 	}
-	if len(base) != len(attrs) || shown != current {
-		if err := publish(current); err != nil {
-			return err
-		}
-		a.initialized = false
-	}
+	// Snapshot accepted edits before refreshing the manager's base table.
 	pending, err := values("PendingAttributes", 1)
 	if err != nil {
 		return err
 	}
-	desired, err := bitsFor(pending, current)
+	recovering := !a.initialized || a.current != current || len(base) != len(attrs) || shown != current
+	defaults := current
+	if recovering {
+		defaults = staged
+	}
+	desired, err := bitsFor(pending, defaults)
 	if err != nil {
 		return err
 	}
-	if !a.initialized || a.current != current {
-		if desired != staged {
-			if err := publishPending(staged); err != nil {
-				return err
-			}
-		}
-		a.current, a.initialized = current, true
-		return nil
-	}
 	if desired != staged {
-		if _, err = exec.Command("i2ctransfer", "-y", "9", "w2@0x52", "1", strconv.Itoa(int(desired))).Output(); err != nil {
+		if _, err := exec.Command("i2ctransfer", "-y", "9", "w2@0x52", "1", strconv.Itoa(int(desired))).Output(); err != nil {
 			return fmt.Errorf("stage device: %w", err)
 		}
+		// Readback on the next pass confirms the asynchronous device write.
+		return nil
 	}
+	if len(base) != len(attrs) || shown != current {
+		if err := publish(current); err != nil {
+			return err
+		}
+	}
+	// Keep only outstanding differences. Restore a device-only selection
+	// when the manager has restarted with an empty pending table.
+	expected := selections(desired)
+	for i, attr := range attrs {
+		if (desired^current)&(1<<i) == 0 {
+			delete(expected, attr.name)
+		}
+	}
+	if !maps.Equal(expected, pending) {
+		if err := publishPending(desired, current); err != nil {
+			return err
+		}
+	}
+	a.current, a.initialized = current, true
 	return nil
 }
 
-// fw_printenv selects its writer mode from argv[0] in the stock image.
-func forwardEnv(args []string) error {
-	const stock = "/usr/sbin/fw_printenv"
-	if len(args) < 2 || args[1] != "emmc_secure_erase" || len(args) > 3 {
-		return syscall.Exec(stock, args, os.Environ())
-	}
-	value := ""
-	if len(args) == 3 {
-		value = args[2]
-	}
-	if len(value) > 32 {
-		return fmt.Errorf("eMMC environment value exceeds register capacity")
-	}
-	cmd := exec.Command(stock)
-	cmd.Args = args
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	if err := cmd.Run(); err != nil {
-		return err
-	}
-	return mirrorErase(value)
-}
-
-func mirrorErase(value string) error {
-	payload := []string{"-y", "9", fmt.Sprintf("w%d@0x52", 2+len(value)), "2", strconv.Itoa(len(value))}
-	for _, b := range []byte(value) {
-		payload = append(payload, strconv.Itoa(int(b)))
-	}
-	for attempt := 0; attempt < 10; attempt++ {
-		if err := exec.Command("i2ctransfer", payload...).Run(); err != nil {
-			return fmt.Errorf("forward eMMC environment write: %w", err)
-		}
-		time.Sleep(100 * time.Millisecond)
-		raw, err := exec.Command("i2ctransfer", "-y", "9", fmt.Sprintf("r%d@0x52", 6+len(value))).Output()
-		if err != nil {
-			return err
-		}
-		fields := strings.Fields(string(raw))
-		if len(fields) != 6+len(value) {
-			continue
-		}
-		bytes := make([]byte, len(fields))
-		for i, field := range fields {
-			v, err := strconv.ParseUint(field, 0, 8)
-			if err != nil {
-				return err
-			}
-			bytes[i] = byte(v)
-		}
-		if bytes[0] == 1 && bytes[3] == 1 && bytes[4] == 0xe1 && int(bytes[5]) == len(value) && string(bytes[6:]) == value {
-			log.Print("board device acknowledged emmc_secure_erase setting; disk erasure is unimplemented")
-			return nil
-		}
-	}
-	return fmt.Errorf("device did not acknowledge eMMC environment write")
-}
-
 func main() {
-	if filepath.Base(os.Args[0]) == "fw_setenv" {
-		if err := forwardEnv(os.Args); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
 	var last string
 	var a adapter
 	for {

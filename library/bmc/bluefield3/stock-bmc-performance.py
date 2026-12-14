@@ -39,6 +39,8 @@ def patch_download(data):
         raise ValueError('expected one BFB download command')
     i = matches[0]
     original = lines[i].rstrip(b'\r\n')
+    # The stock script captures $! immediately after this block, publishes
+    # progress, and waits for that PID before reporting transfer status.
     lines[i] = b'''if [[ "$outputPath" =~ ^/dev/rshim[0-9]+/boot$ && -c "$outputPath" ]]; then
     /usr/local/libexec/nico-bfb-writer "$outputPath" "${curl_options[@]}" --output - --write-out '%{stderr}%{json}\\n' -- "$url" >>"$LOG_FILE" 2>&1 < /dev/null &
 else

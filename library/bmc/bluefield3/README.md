@@ -5,10 +5,12 @@
 
 This recipe prepares the stock NVIDIA BF-26.04-8 boot flash and a writable
 flash image for each emulated BMC. The writable overlay contains the RShim
-large-write and download adaptations, the BFB writer, the BIOS settings
-service, and the `fw_setenv` shim for eMMC erase requests.
+large-write and download adaptations, the BFB writer, and the BIOS settings
+service. A BMC factory reset erases this writable overlay.
+The BIOS attributes and accelerated RShim download path disappear until the
+prepared writable flash is restored.
 
-From this directory, with Go, Packer, squashfs-tools, mtd-utils, qemu-img,
+From this directory, with Go, Packer, squashfs-tools (tested with 4.6.1), mtd-utils, qemu-img,
 and vmctl available, supply the firmware package or matching raw flash file.
 Choose an output directory outside the checkout.
 
@@ -31,6 +33,5 @@ identifiers and an MCTP UUID. Use the seeded management MAC on the BMC NIC
 and FRU. The helper connects RShim, FRU/IPMB, NC-SI, and BIOS settings to
 the BMC and connects the RShim chip and MCTP boot ports to the DPU.
 
-The device records the stock Redfish eMMC secure-erase request. Implementing
-and verifying disk erasure remains outstanding. See the
-[device README](../../../devices/bluefield-mctp/README.md).
+The recipe uses the vendor `fw_setenv`. This model does not implement or verify
+eMMC or NVMe disk erasure.

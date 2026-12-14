@@ -3,7 +3,6 @@
 package main
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -88,7 +87,7 @@ type settingsState struct {
 func (s settingsState) encode() []byte {
 	return append(append([]byte{1, s.Current, s.Staged}, s.Boot[:]...), s.Erase...)
 }
-func loadSettings(store device.FileSystem) (settingsState, error) {
+func loadSettings(store fs.FS) (settingsState, error) {
 	var s settingsState
 	data, err := fs.ReadFile(store, "bios-state")
 	if errors.Is(err, fs.ErrNotExist) {
@@ -126,7 +125,7 @@ func saveSettings(store device.FileSystem, s settingsState) error {
 	}
 	return store.Sync(".")
 }
-func (p *settingsPort) worker(store device.FileSystem, peers device.Peers, s settingsState, stop <-chan struct{}) {
+func (p *settingsPort) worker(store device.FileSystem, peers device.ObservablePeers, s settingsState, stop <-chan struct{}) {
 	tick := time.NewTicker(time.Second)
 	defer tick.Stop()
 	publish := func() {
@@ -146,6 +145,30 @@ func (p *settingsPort) worker(store device.FileSystem, peers device.Peers, s set
 		s = next
 		publish()
 	}
+	sub := peers.Subscribe()
+	defer sub.Close()
+	refresh := func() {
+		var boot device.PeerID
+		for _, peer := range peers.List() {
+			if peer.Port == "boot" && peer.Connected {
+				if boot != "" {
+					return
+				}
+				boot = peer.ID
+			}
+		}
+		for {
+			m, ok := peers.TryReceive()
+			if !ok {
+				return
+			}
+			if boot != "" && m.From == boot && len(m.Data) == 16 {
+				next := s
+				next.observeBoot([16]byte(m.Data))
+				commit(next)
+			}
+		}
+	}
 	for {
 		select {
 		case <-stop:
@@ -155,32 +178,34 @@ func (p *settingsPort) worker(store device.FileSystem, peers device.Peers, s set
 			next.Erase = value
 			commit(next)
 		case value := <-p.writes:
+			refresh()
 			next := s
 			next.Staged = value
 			commit(next)
+		case _, ok := <-sub.Changes():
+			if !ok {
+				return
+			}
+			refresh()
 		case <-tick.C:
 			for _, peer := range peers.List() {
 				if peer.Port != "boot" || !peer.Connected {
 					continue
 				}
 				peers.TrySend(peer.ID, []byte{0x42})
-				for range 64 {
-					m, ok := peers.TryReceive()
-					if !ok {
-						break
-					}
-					if m.From != peer.ID || len(m.Data) != 16 || bytes.Equal(m.Data, s.Boot[:]) {
-						continue
-					}
-					next := s
-					copy(next.Boot[:], m.Data)
-					if s.Boot != ([16]byte{}) {
-						next.Current = s.Staged
-					}
-					commit(next)
-				}
 			}
 		}
+	}
+}
+
+// Repeated boot announcements are snapshots. Only a new identity applies
+// settings. The first snapshot establishes the baseline on attach.
+func (s *settingsState) observeBoot(id [16]byte) {
+	if id != s.Boot {
+		if s.Boot != ([16]byte{}) {
+			s.Current = s.Staged
+		}
+		s.Boot = id
 	}
 }
 func setupSettings(s *native.Setup) error {
@@ -202,8 +227,12 @@ func setupSettings(s *native.Setup) error {
 		if err != nil {
 			return err
 		}
+		peers, ok := s.Peers().(device.ObservablePeers)
+		if !ok {
+			return fmt.Errorf("BIOS boot identity notifications unavailable")
+		}
 		done = make(chan struct{})
-		go func() { defer close(done); p.worker(store, s.Peers(), state, stop) }()
+		go func() { defer close(done); p.worker(store, peers, state, stop) }()
 		return nil
 	}); err != nil {
 		return err

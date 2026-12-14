@@ -35,3 +35,21 @@ func TestTransferRequiresSuccessfulDownload(t *testing.T) {
 		t.Fatalf("output mismatch: %v", err)
 	}
 }
+
+func TestLateDownloadFailureReportsPartialTransfer(t *testing.T) {
+	dest := filepath.Join(t.TempDir(), "boot")
+	if err := os.WriteFile(dest, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	cause := errors.New("interrupted download")
+	result := make(chan error, 1)
+	result <- cause
+	input := bytes.Repeat([]byte{1}, 128*1024+17)
+	if err := transfer(bytes.NewReader(input), dest, result); !errors.Is(err, cause) {
+		t.Fatalf("error=%v", err)
+	}
+	data, err := os.ReadFile(dest)
+	if err != nil || !bytes.Equal(data, input[:128*1024]) {
+		t.Fatalf("partial transfer: %d bytes, %v", len(data), err)
+	}
+}

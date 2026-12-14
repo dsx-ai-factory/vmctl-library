@@ -81,7 +81,6 @@ def prepare(firmware, output, count):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
                 target.chmod(0o755)
-            (overlay / 'usr/sbin/fw_setenv').symlink_to('/usr/local/libexec/nico-pldm-bios')
             for parent, _, _ in os.walk(work / 'root'):
                 Path(parent).chmod(0o755)
             jffs = work / 'rw.jffs2'
@@ -105,5 +104,5 @@ def prepare(firmware, output, count):
 
 if __name__ == '__main__':
     if len(sys.argv) != 4 or not sys.argv[3].isdigit() or not 1 <= int(sys.argv[3]) <= 7:
-        sys.exit('usage: prepare-stock-bmc.py FIRMWARE OUTPUT HOST_COUNT')
+        sys.exit('usage: prepare-stock-bmc.py FIRMWARE OUTPUT BOARD_COUNT')
     prepare(sys.argv[1], sys.argv[2], int(sys.argv[3]))

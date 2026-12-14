@@ -89,5 +89,5 @@ and BMC version query requests.
 The optional `bios` port exposes current and staged HostPrivilegeLevel and
 InternalCPUModel settings over I²C bus 9 at address 0x52. A new boot identity
 from the DPU applies staged settings. The companion stock BMC overlay publishes
-these attributes through its BIOS manager. The device records an eMMC erase
-request; disk erasure remains unimplemented.
+these attributes through its BIOS manager. The optional erase register stores request bytes only. The stock BMC recipe
+uses the vendor environment writer. Disk erasure remains unimplemented.
