@@ -185,7 +185,7 @@ func TestRecordedHostPrivilegeConfigurationQuery(t *testing.T) {
 		t.Fatal(err)
 	}
 	dest, response := transact(t, e, request)
-	want := []byte{0, 0, 0, 0, 0, 0, 0x81, 0x19, 0, 0x13, 0x32, 1, 0, 8, 0, 0}
+	want := []byte{0, 0, 0, 0, 0, 0, 0x81, 0x19, 0, 0x13, 0x32, 0, 0, 8, 0, 0}
 	if dest != 0x18 || len(response) != 45 || response[6] != 0xc6 ||
 		response[12] != 0xd0 || response[13] != 0x7f || response[15] != 16 ||
 		!bytes.Equal(response[24:40], want) ||
@@ -339,7 +339,7 @@ func TestModeAndIdempotentHostRshimDisable(t *testing.T) {
 	request := make([]byte, 32)
 	request[1], request[4], request[5], request[7] = 1, 0x50, 0x7f, 12
 	copy(request[16:28], []byte{0, 0, 0x81, 0x19, 0, 0x12, 0x19, 0, 0, 0, 0, 1})
-	response := handleNCSI(request, 0xff, "")
+	response := handleNCSI(request, 0xff, "", nil)
 	if !bytes.Equal(response[16:20], []byte{0, 3, 0x7f, 0xff}) {
 		t.Fatalf("host RShim enable was not rejected: %x", response)
 	}

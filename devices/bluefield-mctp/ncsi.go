@@ -13,10 +13,31 @@ const modeledFirmwareVersion = "0.0.0"
 // Pinned stock BFB metadata; this is inventory, not the QEMU firmware in use.
 const modeledUEFIVersion = "4.15.0-19-g37c6f5adb2"
 
+const maxNCSIVersionLength = 24
+
+// The stock BMC's SmartNicOsState enum represents an unavailable state as Invalid.
+const ncsiInvalidOSState byte = 12
+
+type ncsiVersionRecord struct {
+	wire   [maxNCSIVersionLength]byte
+	length int
+	set    bool
+}
+
+// Only the BMC and CEC metadata banks are writable. Each has a current and pending version.
+type ncsiVersions [2][2]ncsiVersionRecord
+
+func (versions *ncsiVersions) record(component, pending byte) *ncsiVersionRecord {
+	if versions == nil || (component != 2 && component != 3) {
+		return nil
+	}
+	return &versions[component-2][pending>>7]
+}
+
 // handleNCSI supports a small set of observed initialization and query
 // commands. Other commands return an explicit unsupported response.
 // The input excludes the MCTP message-type byte and Ethernet encapsulation.
-func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
+func handleNCSI(request []byte, osState byte, uefiVersion string, versions *ncsiVersions) []byte {
 	if len(request) < 20 || request[1] != 1 || request[4]&0x80 != 0 {
 		return nil
 	}
@@ -68,8 +89,23 @@ func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
 		request[23] <= 4 &&
 		(request[24] == 0 || request[24] == 0x80) &&
 		bytes.Equal(request[25:28], []byte{0, 0, 0})
+	versionWrite := request[4] == 0x50 && request[5] == 0x7f && payloadLen >= 12 &&
+		bytes.Equal(request[16:23], []byte{0, 0, 0x81, 0x19, 0, 0x12, 0x35}) &&
+		(request[24] == 0 || request[24] == 0x80) && request[25] == 0 && request[26] == 0
+	var written *ncsiVersionRecord
+	if versionWrite {
+		length := int(request[27])
+		paddedVersion := (length + 3) &^ 3
+		if length <= maxNCSIVersionLength && (payloadLen == 12+length || payloadLen == 12+paddedVersion) {
+			written = versions.record(request[23], request[24])
+			if written != nil {
+				*written = ncsiVersionRecord{length: length, set: true}
+				copy(written.wire[:], request[28:16+padded])
+			}
+		}
+	}
 	unsupportedOEM := request[4] == 0x50 && payloadLen >= 4 &&
-		!privileges && !hostAccess && !hostConfig && !dpuMode && !osQuery && !strapQuery && !disableHostRshim && !firmwareVersion
+		!privileges && !hostAccess && !hostConfig && !dpuMode && !osQuery && !strapQuery && !disableHostRshim && !firmwareVersion && written == nil
 	responseLen := 4
 	version := modeledFirmwareVersion
 	if firmwareVersion && request[23] == 1 {
@@ -81,7 +117,7 @@ func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
 	if privileges || hostAccess || hostConfig || dpuMode || osQuery {
 		responseLen += 12 // manufacturer, OEM query header, and default value
 	}
-	if disableHostRshim {
+	if disableHostRshim || written != nil {
 		responseLen += 8
 	}
 	if strapQuery {
@@ -93,8 +129,14 @@ func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
 	if unsupportedOEM {
 		responseLen += min(payloadLen, 8)
 	}
+	versionBytes := []byte(version)
+	versionLength := len(versionBytes)
 	if firmwareVersion {
-		responseLen += 12 + len(version)
+		if stored := versions.record(request[23], request[24]); stored != nil && stored.set {
+			versionBytes = stored.wire[:]
+			versionLength = stored.length
+		}
+		responseLen += 12 + versionLength
 	}
 	response := make([]byte, 16+((responseLen+3)&^3)+4)
 	response[0], response[1], response[3] = request[0], 1, request[3]
@@ -102,14 +144,21 @@ func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
 	if privileges || hostAccess || hostConfig || dpuMode || osQuery || strapQuery || disableHostRshim {
 		copy(response[20:28], request[16:24])
 	}
+	if written != nil {
+		copy(response[20:27], request[16:23])
+	}
 	if unsupportedOEM {
 		copy(response[20:20+min(payloadLen, 8)], request[16:16+min(payloadLen, 8)])
 	}
 	if hostConfig {
+		response[27] = 0
 		binary.BigEndian.PutUint32(response[28:32], 1<<19)
 	}
 	if osQuery {
 		response[31] = osState
+		if osState == 0xff {
+			response[31] = ncsiInvalidOSState
+		}
 	}
 	if capabilities {
 		response[47] = 1 // One management channel; no optional features.
@@ -117,15 +166,15 @@ func handleNCSI(request []byte, osState byte, uefiVersion string) []byte {
 	if firmwareVersion {
 		copy(response[20:28], request[16:24])
 		response[28] = request[24]
-		response[31] = byte(len(version))
-		copy(response[32:], version)
+		response[31] = byte(versionLength)
+		copy(response[32:len(response)-4], versionBytes)
 	}
 	clear := request[4] == 0 && payloadLen == 0
 	// The observed BMC targets package 3 (channel ID 0x7f). This single
 	// endpoint has no shared physical bus or hardware arbitration to configure.
 	selectPackage := request[4] == 1 && request[5] == 0x7f && payloadLen == 4 &&
 		request[16] == 0 && request[17] == 0 && request[18] == 0 && request[19]&^byte(1) == 0
-	if !clear && !selectPackage && !privileges && !hostAccess && !hostConfig && !firmwareVersion && !dpuMode && !disableHostRshim && !osQuery && !strapQuery && !capabilities {
+	if !clear && !selectPackage && !privileges && !hostAccess && !hostConfig && !firmwareVersion && !dpuMode && !disableHostRshim && !osQuery && !strapQuery && !capabilities && written == nil {
 		// Unknown/unsupported command type. Never pretend the DPU is running.
 		binary.BigEndian.PutUint16(response[16:18], 3)
 		binary.BigEndian.PutUint16(response[18:20], 0x7fff)
