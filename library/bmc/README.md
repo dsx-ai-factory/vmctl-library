@@ -58,7 +58,7 @@ builder after the image cache check. Native builds avoid cross-build emulation.
 ```sh
 ./library/bmc/arm64/build-inputs.sh
 vm image build -t library/bmc-arm64:latest \
-  --arg bmc_accelerator=kvm --arg bmc_cpu_model=host \
+  --arg qemu_accelerator=kvm --arg qemu_cpu_model=host \
   "$(realpath library/bmc/arm64/build)"
 
 # On an amd64 build host:
@@ -66,8 +66,10 @@ vm image build -t library/bmc-arm64:latest \
 vm image build -t library/bmc-amd64:latest "$(realpath library/bmc/build)"
 ```
 
-Omit the ARM64 accelerator/CPU overrides when deliberately building under TCG.
-The existing emulation defaults remain available.
+For ARM64 emulation, replace the two native build arguments above with
+`--arg qemu_accelerator=tcg --arg qemu_cpu_model=cortex-a72`. The default
+`host` CPU requires native acceleration. Use the same emulation arguments
+when building the ARM64 Ubuntu parent under TCG.
 
 The image builder compiles the shim with the Go toolchain pinned by `go.mod`.
 It then assembles the checksum-verified upstream workspace with the adapter as a

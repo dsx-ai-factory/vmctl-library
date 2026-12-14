@@ -55,7 +55,18 @@ variable "vm_parent_url" { type = string }
 variable "vm_parent_checksum" { type = string }
 variable "vm_parent_virtual_size_bytes" { type = string }
 
+variable "qemu_accelerator" {
+  type    = string
+  default = ""
+}
+
+variable "qemu_cpu_model" {
+  type    = string
+  default = "host"
+}
+
 source "qemu" "nico_images" {
+  accelerator          = var.qemu_accelerator
   iso_url              = var.vm_parent_url
   iso_checksum         = var.vm_parent_checksum
   disk_image           = true
@@ -72,7 +83,7 @@ source "qemu" "nico_images" {
   vm_name              = "nico-images.qcow2"
   memory               = 24576
   cpus                 = 8
-  cpu_model            = "host"
+  cpu_model            = var.qemu_cpu_model
   ssh_username         = "vm"
   ssh_private_key_file = var.vm_ssh_private_key_file
   ssh_timeout          = "45m"
