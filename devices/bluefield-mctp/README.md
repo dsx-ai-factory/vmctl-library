@@ -85,3 +85,9 @@ Set Endpoint ID request captured from the stock BMC, invalid PEC rejection,
 response delivery, EID reset, UUID validation, and captured Select Package and host
 privilege, host RShim access, host privilege configuration, and modeled ATF
 and BMC version query requests.
+
+The optional `bios` port exposes current and staged HostPrivilegeLevel and
+InternalCPUModel settings over I²C bus 9 at address 0x52. A new boot identity
+from the DPU applies staged settings. The companion stock BMC overlay publishes
+these attributes through its BIOS manager. The device records an eMMC erase
+request; disk erasure remains unimplemented.
