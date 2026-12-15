@@ -33,7 +33,7 @@ elif cmd=='ovs-vsctl':
    counter=pathlib.Path(os.environ['ACTIVE']+'.poll'); n=int(counter.read_text()) if counter.exists() else 0; counter.write_text(str(n+1))
    print('-1' if fail=='ofport' or (fail=='delay' and n<4) else '7')
  elif 'get' in a:
-  k=a[-1].split(':')[1]; print('wrong' if fail=='config' else {'doca-init':'true','dpdk-init':'true','hw-offload':'true','default-datapath-type':'netdev','hw-offload-ct-size':'0','flow-limit':'128'}[k])
+  k=a[-1].split(':')[1]; print('wrong' if fail=='config' else {'doca-init':'true','dpdk-init':'true','hw-offload':'true','default-datapath-type':'netdev','hw-offload-ct-size':'0','flow-limit':'128','dpdk-extra':json.dumps(os.environ.get('EXTRA','--force-max-simd-bitwidth=64' if pathlib.Path(os.environ['ACTIVE']).exists() else ''))}[k])
  if 'br-exists' in a and fail=='bridge': sys.exit(1)
 '''
 class Native(unittest.TestCase):
@@ -57,6 +57,25 @@ class Native(unittest.TestCase):
   self.assertTrue((self.p/'run/nico-native-ovs-configured').is_file())
   self.assertTrue(any('phost' in c for c in calls)); self.assertTrue(any('pvf13' in c for c in calls))
   self.assertEqual((self.p/'etc/mellanox/mlnx-ovs.conf').read_text(),'OTHER=keep\nOVS_DOCA="yes"\n')
+ def test_scalar_rx_before_start(self):
+  r=self.run_script(); self.assertEqual(r.returncode,0,r.stderr)
+  calls=self.log()
+  start=calls.index(['systemctl','start','ovs-vswitchd.service'])
+  self.assertTrue(any('other_config:dpdk-extra="--force-max-simd-bitwidth=64"' in c for c in calls[:start]))
+ def test_preserve_extra(self):
+  self.env['EXTRA']='--no-telemetry'
+  r=self.run_script(); self.assertEqual(r.returncode,0,r.stderr)
+  self.assertTrue(any('other_config:dpdk-extra="--no-telemetry --force-max-simd-bitwidth=64"' in c for c in self.log()))
+ def test_conflicting_limit(self):
+  self.env['EXTRA']='--force-max-simd-bitwidth=64 --force-max-simd-bitwidth=128'
+  r=self.run_script(); self.assertNotEqual(r.returncode,0)
+  self.assertIn('conflicting SIMD limit',r.stderr)
+  self.assertNotIn(['systemctl','start','ovs-vswitchd.service'],self.log())
+ def test_running_without_limit(self):
+  (self.p/'active').touch(); self.env['EXTRA']=''
+  r=self.run_script(); self.assertNotEqual(r.returncode,0)
+  self.assertIn('explicit transition required',r.stderr)
+  self.assertFalse(any('set' in c or 'restart' in c for c in self.log()))
  def test_cni_common_probe_options(self):
   r=self.run_script(); self.assertEqual(r.returncode,0,r.stderr)
   for pci in ['0000:03:00.0','0000:03:00.1']:

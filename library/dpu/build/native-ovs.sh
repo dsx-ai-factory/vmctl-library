@@ -19,9 +19,13 @@ sockets=$(systemctl show nico-local-ovs-sockets.service -p ExecStart --value)
 [[ $sockets == *'/bin/mount --bind /run/openvswitch /run/nico-local-ovs'* ]] || fail 'native socket bind service is not selected'
 # Match the stock CNI SF probe options on the shared physical device.
 probe_options=dv_xmeta_en=4,dv_flow_en=2,probe_opt_en=1
+# Avoid the Arm mlx5 vector path that can return errored CQEs as packets.
+simd_limit=--force-max-simd-bitwidth=64
 # Startup-only changes require an explicit transition, never an automatic restart
 # of a healthy forwarding process during an agent retry.
+running=false
 if systemctl is-active --quiet ovs-vswitchd.service; then
+  running=true
   for pair in doca-init=true dpdk-init=true hw-offload=true default-datapath-type=netdev hw-offload-ct-size=0 flow-limit=128; do
     key=${pair%%=*}; expected=${pair#*=}
     actual=$(ovs-vsctl --timeout=15 get Open_vSwitch . "other_config:$key")
@@ -38,6 +42,29 @@ if systemctl is-active --quiet ovs-vswitchd.service; then
   done
 fi
 
+check_simd_limit() {
+  local extra arg found=false
+  local -a args
+  extra=$(ovs-vsctl --timeout=15 --if-exists get Open_vSwitch . other_config:dpdk-extra) || fail 'cannot read dpdk-extra'
+  if [[ $extra == \"* ]]; then
+    extra=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1]))' "$extra")
+  fi
+  read -r -a args <<< "$extra"
+  for arg in "${args[@]}"; do
+    case $arg in
+      "$simd_limit") found=true ;;
+      --force-max-simd-bitwidth|--force-max-simd-bitwidth=*)
+        fail 'conflicting SIMD limit in dpdk-extra; explicit transition required' ;;
+    esac
+  done
+  if ! $found; then
+    [[ $running == false ]] || fail 'running vendor lacks SIMD limit; explicit transition required'
+    extra=$(python3 -c 'import json, sys; print(json.dumps(sys.argv[1]))' "${extra:+$extra }$simd_limit")
+    vsctl set Open_vSwitch . "other_config:dpdk-extra=$extra"
+  fi
+}
+if $running; then check_simd_limit; fi
+
 pages=$(cat "$root/proc/sys/vm/nr_hugepages")
 [[ $pages =~ ^[0-9]+$ ]] || fail 'invalid hugepage count'
 if (( pages < 512 )); then sysctl -w vm.nr_hugepages=512 >/dev/null; fi
@@ -52,6 +79,7 @@ systemctl start ovsdb-server.service
 systemctl start nico-local-ovs-sockets.service
 
 vsctl set Open_vSwitch . other_config:doca-init=true other_config:dpdk-init=true other_config:hw-offload=true other_config:default-datapath-type=netdev other_config:hw-offload-ct-size=0 other_config:flow-limit=128
+if ! $running; then check_simd_limit; fi
 for bridge in br-sfc br-hbn; do
   vsctl --may-exist add-br "$bridge" -- set Bridge "$bridge" datapath_type=netdev fail_mode=secure
  done
