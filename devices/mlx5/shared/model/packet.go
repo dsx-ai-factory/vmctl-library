@@ -452,7 +452,8 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 	// DMA, and drop the whole frame: a poll-mode driver that takes the byte
 	// count without checking the opcode must not see a prefix of the frame
 	// followed by stale buffer contents.
-	oversized := event[55] != 4 && left > 0
+	faulted := event[55] == 4
+	oversized := !faulted && left > 0
 	for offset := 0; event[55] != 4 && !oversized && offset+16 <= len(wqe) && len(remaining) > 0; offset += 16 {
 		ds := wqe[offset : offset+16]
 		// Bit 31 is MLX5_HW_START_PADDING, not part of the posted capacity.
@@ -477,9 +478,12 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 	if oversized {
 		m.stats.Add(statistics.RXBufferTooSmall, 1)
 		event[63], event[55] = 0xe0, 1
-	} else {
-		// The byte count of a dropped oversized frame stays zero: it is the
-		// number of bytes written, and nothing was.
+	}
+	// An error completion reports the bytes written. A frame rejected before
+	// any DMA, as oversized or by the key preflight, wrote none, so its byte
+	// count stays zero. A key that fails only at write time may follow
+	// fragments already written; that completion keeps the frame length.
+	if !oversized && !faulted {
 		binary.BigEndian.PutUint32(event[44:48], uint32(len(frame)&0xffff))
 	}
 	if event[63] == 0x20 {

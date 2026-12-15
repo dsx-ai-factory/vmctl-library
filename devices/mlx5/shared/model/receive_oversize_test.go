@@ -188,3 +188,50 @@ func TestReceiveOversizeAppliesAfterVLANStripping(t *testing.T) {
 		t.Fatalf("rx_buffer_too_small=%d rx_packets=%d", tooSmall, packets)
 	}
 }
+
+// A memory key rejected by the preflight fails the whole frame before any DMA:
+// no posted buffer is written, not even through the valid fragment, and the
+// protection error completion reports zero bytes.
+func TestReceiveProtectionErrorBeforeDMAReportsZeroBytes(t *testing.T) {
+	capacities := []int{1000, 1000}
+	for _, invalid := range []int{1, 0} {
+		t.Run(fmt.Sprintf("fragment%d", invalid), func(t *testing.T) {
+			m, mem, rq, stats := receiveOversizeFixture(t, capacities)
+			// Only the first ring slot names a memory key that does not exist.
+			binary.BigEndian.PutUint32(mem.data[0x50000+invalid*16+4:], 0x244)
+			untouched := bytes.Clone(mem.data[oversizeBuffers:oversizeBuffersEnd])
+			cqe := oversizeReceive(t, m, mem, rq, oversizeFrame(1500, 0))
+			for _, address := range mem.writes {
+				if address >= oversizeBuffers && address < oversizeBuffersEnd {
+					t.Fatalf("wrote guest receive buffer at %#x", address)
+				}
+			}
+			if !bytes.Equal(mem.data[oversizeBuffers:oversizeBuffersEnd], untouched) {
+				t.Fatal("posted buffers changed")
+			}
+			if cqe[63] != 0xe0 || cqe[55] != 4 || binary.BigEndian.Uint16(cqe[60:62]) != 0 || rq.consumer != 1 {
+				t.Fatalf("completion %x consumer=%d", cqe, rq.consumer)
+			}
+			if count := binary.BigEndian.Uint32(cqe[44:48]); count != 0 {
+				t.Fatalf("byte count %d, want 0", count)
+			}
+			pf := stats.Snapshot()["pf"]
+			if pf["rx_protection_errors"] != 1 || pf["rx_buffer_too_small"] != 0 || pf["rx_packets"] != 0 {
+				t.Fatalf("counters %v", pf)
+			}
+
+			next := oversizeFrame(1500, 0x5a)
+			cqe = oversizeReceive(t, m, mem, rq, next)
+			if cqe[63] != 0x20 || binary.BigEndian.Uint32(cqe[44:48]) != 1500 || binary.BigEndian.Uint16(cqe[60:62]) != 1 || rq.consumer != 2 {
+				t.Fatalf("following completion %x consumer=%d", cqe, rq.consumer)
+			}
+			if !oversizeSlotHolds(mem, 1, capacities, next) || !oversizeSlotHolds(mem, 0, capacities, nil) {
+				t.Fatal("following frame not delivered to the following WQE only")
+			}
+			pf = stats.Snapshot()["pf"]
+			if pf["rx_protection_errors"] != 1 || pf["rx_packets"] != 1 {
+				t.Fatalf("counters after following frame %v", pf)
+			}
+		})
+	}
+}
