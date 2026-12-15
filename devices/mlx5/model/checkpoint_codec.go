@@ -3154,29 +3154,30 @@ func loadflowCounter(g *checkpointDecoder, id int) (*flowCounter, error) {
 }
 
 type checkpointflowEntry struct {
-	ActionSTE     int      `json:"actionSTE"`
-	FdbRX         bool     `json:"fdbRX"`
-	Branches      []uint32 `json:"branches"`
-	Tag           *uint32  `json:"tag"`
-	EtherType     int      `json:"etherType"`
-	Metadata      int      `json:"metadata"`
-	Pattern       int      `json:"pattern"`
-	HeaderInsert  int      `json:"headerInsert"`
-	Reparse       bool     `json:"reparse"`
-	ModifyHeader  uint32   `json:"modifyHeader"`
-	Meter         int      `json:"meter"`
-	Counter       uint32   `json:"counter"`
-	Group         uint32   `json:"group"`
-	Value         []byte   `json:"value"`
-	Action        uint64   `json:"action"`
-	Destination   uint32   `json:"destination"`
-	FlowTag       uint32   `json:"flowTag"`
-	Kind          byte     `json:"kind"`
-	RemoveHeader  byte     `json:"removeHeader"`
-	RemoveTags    byte     `json:"removeTags"`
-	RemoveReparse bool     `json:"removeReparse"`
-	PushVLAN      uint32   `json:"pushVLAN"`
-	PushReparse   bool     `json:"pushReparse"`
+	ActionSTE      int      `json:"actionSTE"`
+	FdbRX          bool     `json:"fdbRX"`
+	Branches       []uint32 `json:"branches"`
+	Tag            *uint32  `json:"tag"`
+	EtherType      int      `json:"etherType"`
+	Metadata       int      `json:"metadata"`
+	Pattern        int      `json:"pattern"`
+	HeaderInsert   int      `json:"headerInsert"`
+	Reparse        bool     `json:"reparse"`
+	ModifyHeader   uint32   `json:"modifyHeader"`
+	Meter          int      `json:"meter"`
+	Counter        uint32   `json:"counter"`
+	Group          uint32   `json:"group"`
+	Value          []byte   `json:"value"`
+	Action         uint64   `json:"action"`
+	Destination    uint32   `json:"destination"`
+	KernelPeerMiss bool     `json:"kernelPeerMiss"`
+	FlowTag        uint32   `json:"flowTag"`
+	Kind           byte     `json:"kind"`
+	RemoveHeader   byte     `json:"removeHeader"`
+	RemoveTags     byte     `json:"removeTags"`
+	RemoveReparse  bool     `json:"removeReparse"`
+	PushVLAN       uint32   `json:"pushVLAN"`
+	PushReparse    bool     `json:"pushReparse"`
 }
 
 func encodeflowEntry(g *checkpointEncoder, v flowEntry) (checkpointflowEntry, error) {
@@ -3278,6 +3279,10 @@ func encodeflowEntry(g *checkpointEncoder, v flowEntry) (checkpointflowEntry, er
 		return r, err
 	}
 	r.Destination, err = func() (uint32, error) { return v.destination, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.KernelPeerMiss, err = func() (bool, error) { return v.kernelPeerMiss, nil }()
 	if err != nil {
 		return r, err
 	}
@@ -3410,6 +3415,10 @@ func decodeflowEntry(g *checkpointDecoder, v checkpointflowEntry) (flowEntry, er
 		return r, err
 	}
 	r.destination, err = func() (uint32, error) { return v.Destination, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.kernelPeerMiss, err = func() (bool, error) { return v.KernelPeerMiss, nil }()
 	if err != nil {
 		return r, err
 	}
@@ -4302,13 +4311,14 @@ func loadflowPacket(g *checkpointDecoder, id int) (*flowPacket, error) {
 }
 
 type checkpointflowTable struct {
-	Rtc     bool      `json:"rtc"`
-	Rtcs    [2]uint32 `json:"rtcs"`
-	Owner   uint16    `json:"owner"`
-	Kind    byte      `json:"kind"`
-	Vport   uint16    `json:"vport"`
-	Context []byte    `json:"context"`
-	Groups  []struct {
+	EgressRoot bool      `json:"egressRoot"`
+	Rtc        bool      `json:"rtc"`
+	Rtcs       [2]uint32 `json:"rtcs"`
+	Owner      uint16    `json:"owner"`
+	Kind       byte      `json:"kind"`
+	Vport      uint16    `json:"vport"`
+	Context    []byte    `json:"context"`
+	Groups     []struct {
 		Key   uint32
 		Value int
 	} `json:"groups"`
@@ -4322,6 +4332,10 @@ type checkpointflowTable struct {
 func encodeflowTable(g *checkpointEncoder, v flowTable) (checkpointflowTable, error) {
 	var r checkpointflowTable
 	var err error
+	r.EgressRoot, err = func() (bool, error) { return v.egressRoot, nil }()
+	if err != nil {
+		return r, err
+	}
 	r.Rtc, err = func() (bool, error) { return v.rtc, nil }()
 	if err != nil {
 		return r, err
@@ -4451,6 +4465,10 @@ func encodeflowTable(g *checkpointEncoder, v flowTable) (checkpointflowTable, er
 func decodeflowTable(g *checkpointDecoder, v checkpointflowTable) (flowTable, error) {
 	var r flowTable
 	var err error
+	r.egressRoot, err = func() (bool, error) { return v.EgressRoot, nil }()
+	if err != nil {
+		return r, err
+	}
 	r.rtc, err = func() (bool, error) { return v.Rtc, nil }()
 	if err != nil {
 		return r, err

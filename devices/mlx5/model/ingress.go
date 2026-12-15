@@ -37,6 +37,10 @@ func (m *Model) flowVport(in []byte) (uint16, bool) {
 // must remain distinguishable from a miss; an invalid/overlong walk fails shut.
 func (m *Model) ingressMatch(packet switchPacket) ([512]byte, bool, error) {
 	match := switchMatch(packet)
+	// Linux can install owner-qualified SQ rules before CREATE_LAG.
+	if x := m.multi; x != nil {
+		set(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", uint64(x.localID()))
+	}
 	root := m.ingressRoots[packet.source]
 	if root == 0 {
 		return match, true, nil

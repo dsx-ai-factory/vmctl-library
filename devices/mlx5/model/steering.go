@@ -13,16 +13,17 @@ import (
 )
 
 type flowTable struct {
-	lease   uint64
-	rtc     bool
-	rtcs    [2]uint32
-	owner   uint16
-	kind    byte
-	vport   uint16
-	context []byte
-	groups  map[uint32]*flowGroup
-	entries map[uint32]*flowEntry
-	indices []uint32
+	egressRoot bool
+	lease      uint64
+	rtc        bool
+	rtcs       [2]uint32
+	owner      uint16
+	kind       byte
+	vport      uint16
+	context    []byte
+	groups     map[uint32]*flowGroup
+	entries    map[uint32]*flowEntry
+	indices    []uint32
 }
 type flowGroup struct {
 	start, end uint32
@@ -69,6 +70,7 @@ type flowEntry struct {
 	value                    []byte
 	action                   uint64
 	destination              uint32
+	kernelPeerMiss           bool
 	peerSFLease              uint64
 	wireGeneration           uint64
 	wireSession              [2]uint64
@@ -203,13 +205,21 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 0xf)
 	case 0x92f:
 		if in[16] == 2 {
-			if m.multi.egress == nil {
-				m.multi.egress = make(map[uint16]uint32)
+			if mod == 0 && ft == nil {
+				m.resourceFailure(out, 3)
+				return nil
+			}
+			if prev := m.tables[m.egressRoots[vport]]; prev != nil {
+				prev.egressRoot = false
+			}
+			if m.egressRoots == nil {
+				m.egressRoots = make(map[uint16]uint32)
 			}
 			if mod == 1 {
-				delete(m.multi.egress, vport)
+				delete(m.egressRoots, vport)
 			} else {
-				m.multi.egress[vport] = id
+				ft.egressRoot = true
+				m.egressRoots[vport] = id
 			}
 			return nil
 		}
@@ -271,8 +281,8 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				}
 			}
 		}
-		if ft.kind == 2 && m.multi != nil && m.multi.egress[ft.vport] == id {
-			delete(m.multi.egress, ft.vport)
+		if ft.kind == 2 && m.multi != nil && m.egressRoots[ft.vport] == id {
+			delete(m.egressRoots, ft.vport)
 		}
 		delete(m.tables, id)
 		if m.multi != nil {

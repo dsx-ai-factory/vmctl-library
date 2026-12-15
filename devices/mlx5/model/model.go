@@ -78,6 +78,7 @@ type Model struct {
 	rootTable         uint32
 	txRoot            uint32
 	fdbRoot           uint32
+	egressRoots       map[uint16]uint32
 	switchFlows       map[flowKey]*switchFlowQueue
 	switchFlowOrder   []flowKey
 	switchNextFlow    int
@@ -309,7 +310,7 @@ func (m *Model) execute(address uint64) error {
 		return errors.Join(err, m.complete(address, &descriptor, 6))
 	}
 	if status == deferLAG {
-		pending := &lagCommand{address: address, descriptor: descriptor, eqs: completionEQs, deadline: time.Now().Add(2 * time.Second)}
+		pending := &lagCommand{address: address, descriptor: descriptor, eqs: completionEQs, deadline: time.Now().Add(10 * time.Second)}
 		if binary.BigEndian.Uint16(descriptor[16:]) == 0x92f {
 			// Keep only the validated table ID and current authority. Mailbox
 			// storage is reused by subsequent commands while this one is pending.

@@ -40,7 +40,7 @@ fixtures for network bindings.
 The primary DPU firmware worker owns durable configuration in `VMD.FS()`.
 Local DPU management uses in-process queues. Host and secondary-DPU requests
 use authenticated peers. All physical functions share board identity, privilege mode,
-and configured VF capacity. DPU PFs start in separate switch domains.
+and configured VF capacity. DPU PFs share a discovery GUID but start with separate forwarding tables.
 In negotiated multiport mode the primary can own the FDB root for both uplinks.
 The sibling transport carries copied packets and steering metadata. Each PF
 continues to own its PCI queues and DMA.
@@ -49,8 +49,7 @@ The host supports up to 32 VFs. DPU functions expose native host representors
 and up to 63 Ethernet SFs. Host PF/VF traffic terminates on `dpu`. Traffic for
 the second wire requires either a negotiated peer destination or guest switching.
 The [bridge fixture](standalone/bridge.yaml) also checks untagged
-native Linux-bridge forwarding with both DPU PFs in switchdev mode. VLAN
-insertion remains unsupported.
+native Linux-bridge forwarding with both DPU PFs in switchdev mode. The bridge fixture does not exercise hardware steering VLAN edits.
 
 ```mermaid
 flowchart LR

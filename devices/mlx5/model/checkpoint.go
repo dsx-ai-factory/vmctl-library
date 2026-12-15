@@ -91,16 +91,34 @@ func (m *Model) Deserialize(data json.RawMessage) error {
 	if restored.vfLimit > MaxVFs || restored.vfCount > MaxVFs || restored.vfLimit > restored.vfCount {
 		return checkpointFailure(fmt.Errorf("invalid SR-IOV capacity"))
 	}
-	// SF allocation leases belong to the current peer transport. Give restored
-	// SFs fresh leases before publishing them to that transport.
+	// FDB and SF allocation leases belong to the current peer transport. Give restored
+	// objects fresh leases before publishing them to that transport.
 	var leases [MaxSFs]uint64
 	var lastLease uint64
 	if x := m.multi; x != nil {
 		lastLease = x.nextLease
+		for id, ft := range restored.tables {
+			if ft != nil && ft.egressRoot {
+				if id == 0 || ft.kind != 2 || ft.owner != 0 || restored.egressRoots[ft.vport] != 0 {
+					return checkpointFailure(fmt.Errorf("invalid egress root %d for vport %d", id, ft.vport))
+				}
+				if restored.egressRoots == nil {
+					restored.egressRoots = make(map[uint16]uint32)
+				}
+				restored.egressRoots[ft.vport] = id
+			}
+			if ft != nil && ft.kind == 4 && ft.owner == 0 {
+				if lastLease == ^uint64(0) {
+					return checkpointFailure(fmt.Errorf("exhausted FDB allocation leases"))
+				}
+				lastLease++
+				ft.lease = lastLease
+			}
+		}
 		for i, sf := range restored.sfs {
 			if sf.model != nil {
 				if lastLease == ^uint64(0) {
-					return checkpointFailure(fmt.Errorf("exhausted SF allocation leases"))
+					return checkpointFailure(fmt.Errorf("exhausted FDB and SF allocation leases"))
 				}
 				lastLease++
 				leases[i] = lastLease
@@ -120,6 +138,7 @@ func (m *Model) Deserialize(data json.RawMessage) error {
 		m.hostFunctions.restorePending = m.embedded
 	}
 	if x := m.multi; x != nil {
+		m.egressRoots = restored.egressRoots
 		x.sfLease, x.nextLease, x.dirty = leases, lastLease, true
 	}
 	m.rebindCheckpointChildren()

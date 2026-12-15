@@ -355,11 +355,8 @@ func (m *Model) forwardSwitchPacket(packet *switchPacket) (bool, error) {
 		m.stats.Add(statistics.SwitchNoMatch, 1)
 		return true, nil
 	}
-	if x := m.multi; x != nil && x.active() {
-		if x.root != 0 {
-			return true, x.forwardRoot(packet, match)
-		}
-		set(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", uint64(x.localID()))
+	if x := m.multi; x.active() && x.root != 0 {
+		return true, x.forwardRoot(packet, match)
 	}
 	return m.forwardFromTable(packet, match, m.fdbRoot)
 }
@@ -457,8 +454,8 @@ func (m *Model) deliverSwitchPacket(packet *switchPacket, hit *flowEntry, match 
 			}
 			return true, nil
 		}
-		if x := m.multi; x.active() && !packet.aggregated && x.egress[m.managerVport()] != 0 {
-			rule, err := m.lookupFlow(x.egress[m.managerVport()], match)
+		if x := m.multi; x.active() && !packet.aggregated && m.egressRoots[m.managerVport()] != 0 {
+			rule, err := m.lookupFlow(m.egressRoots[m.managerVport()], match)
 			if err != nil {
 				return true, err
 			}

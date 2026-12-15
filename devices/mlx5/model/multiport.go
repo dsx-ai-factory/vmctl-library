@@ -44,7 +44,7 @@ type multiportSwitch struct {
 	root                 uint32
 	rootLease, nextLease uint64
 	sfLease              [MaxSFs]uint64
-	egress               map[uint16]uint32
+	staleReported        bool
 	dirty                bool
 	receiveErr           error
 }
@@ -79,6 +79,7 @@ func (m *Model) ConfigureMultiport(peers device.Peers, secondary bool) error {
 			return 4
 		}
 		x.generation++
+		x.staleReported = false
 		x.dirty = true
 		return 0
 	}, func() { x.root = 0; x.dirty = true })
@@ -116,7 +117,7 @@ func (x *multiportSwitch) reset() {
 		x.retry = nil
 	}
 	x.pending = nil
-	x.egress = nil
+	x.m.egressRoots = nil
 	if x.control != nil {
 		x.control.Reset()
 	} else {
@@ -144,10 +145,17 @@ func (x *multiportSwitch) plane() uint16 {
 	return 2
 }
 
-// Kernel peer-miss rules precede CREATE_LAG. Bind them to the current
-// transport session and the next activation only.
+// Linux pairs the eSwitches before CREATE_LAG. Its peer-miss destination
+// is the fixed sibling manager, independent of any transient SF or wire rule.
 func (x *multiportSwitch) bindPeer(e *flowEntry, uid uint16, kind byte, owner uint16, dst uint32) bool {
-	if x == nil || (kind != 4 && kind != 2) || owner != x.localID()^1 || !x.peer.Enabled() {
+	if x == nil || (kind != 4 && kind != 2) || owner != x.localID()^1 {
+		return false
+	}
+	if uid == 0 && kind == 4 && dst == 0xfffe {
+		e.kernelPeerMiss = true
+		return true
+	}
+	if !x.peer.Enabled() {
 		return false
 	}
 	if dst != 0xffff && dst != 0xfffe && dst != 0 {
@@ -170,22 +178,28 @@ func (x *multiportSwitch) bindPeer(e *flowEntry, uid uint16, kind byte, owner ui
 	return true
 }
 func (x *multiportSwitch) sendFrame(frame []byte, e *flowEntry, match [512]byte, evaluation *flowEvaluation) bool {
-	generation := e.wireGeneration
-	if !x.active() || generation != x.generation {
+	if !x.active() {
 		return false
 	}
 	a, b := x.peer.Session()
-	if e.wireSession != [2]uint64{a, b} {
-		return false
+	if !(e.kernelPeerMiss && e.destination == peerWire|0xfffe) && (e.wireGeneration != x.generation || e.wireSession != [2]uint64{a, b}) {
+		return x.stale(e, "session or activation")
 	}
 	port := uint16(e.destination & 0xffff)
 	lease := x.peer.Target(true, uint32(port))
 	if e.peerSFLease != 0 && lease != e.peerSFLease {
-		return false
+		return x.stale(e, "SF lease")
 	}
 	p := mpesw.Packet{Deliver: true, Vport: port, SourceOwner: x.plane(), TargetLease: lease, Frame: frame, RegisterB: evaluation.registerB, FlowTag: evaluation.flowTag, Hops: 1}
 	copy(p.Metadata[:], match[208:240])
 	return x.peer.Send(p, x.send)
+}
+func (x *multiportSwitch) stale(e *flowEntry, reason string) bool {
+	if !x.staleReported && x.m.ResourceTrace != nil {
+		x.staleReported = true
+		x.m.tracePacketDrop(fmt.Errorf("stale multiport %s for vport %d (rule generation %d, active %d)", reason, uint16(e.destination), e.wireGeneration, x.generation))
+	}
+	return false
 }
 func (x *multiportSwitch) receive(p mpesw.Packet) {
 	if x.receiveErr != nil {
@@ -302,9 +316,14 @@ func (x *multiportSwitch) poll() error {
 	out := c.descriptor[32:48]
 	clear(out)
 	var status byte
-	if c.rootID != 0 {
+	if !time.Now().Before(c.deadline) {
+		if c.rootID == 0 {
+			x.control.Reset()
+		}
+		status = 4
+	} else if c.rootID != 0 {
 		a, b := x.peer.Session()
-		if !x.active() || c.generation != x.generation || c.session != [2]uint64{a, b} || !time.Now().Before(c.deadline) {
+		if !x.active() || c.generation != x.generation || c.session != [2]uint64{a, b} {
 			status = 3
 		} else {
 			status = x.installRoot(c.rootID)
@@ -313,15 +332,9 @@ func (x *multiportSwitch) poll() error {
 		status = x.command(c.descriptor[16:32], out)
 	}
 	if status == deferLAG {
-		if time.Now().Before(c.deadline) {
-			x.pending = c
-			x.wake()
-			return nil
-		}
-		if c.rootID == 0 {
-			x.control.Reset()
-		}
-		status = 4
+		x.pending = c
+		x.wake()
+		return nil
 	}
 	out[0] = status
 	return x.m.finishCommand(c.address, c.descriptor, 0, c.eqs)

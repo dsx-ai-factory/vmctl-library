@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/hex"
+	"strings"
 	"testing"
 	"time"
 
@@ -136,7 +137,17 @@ func TestPairedSwitchNegotiationAndWire(t *testing.T) {
 		t.Fatal("teardown must revoke forwarding and retain discovery identity")
 	}
 	transition(0x840)
+	drops := 0
+	a.ResourceTrace = func(format string, args ...any) {
+		if strings.Contains(format, "packet-drop") {
+			drops++
+		}
+	}
 	forward()
+	forward()
+	if drops != 1 {
+		t.Fatalf("stale traces=%d", drops)
+	}
 	if len(p0.tx) != 0 || len(p1.tx) != 1 {
 		t.Fatal("stale rule survived reactivation")
 	}
@@ -203,7 +214,11 @@ func TestPairedHardwareVLANInsertion(t *testing.T) {
 
 func pairSwitches(t *testing.T, a, b *Model, mem *memory) (func(), func(uint16)) {
 	t.Helper()
-	left := &hostFunctionPeers{id: "a", role: "dpu", connected: true, capacity: 16}
+	return pairWithTransport(t, a, b, mem, &hostFunctionPeers{})
+}
+func pairWithTransport(t *testing.T, a, b *Model, mem *memory, left *hostFunctionPeers) (func(), func(uint16)) {
+	t.Helper()
+	*left = hostFunctionPeers{id: "a", role: "dpu", connected: true, capacity: 16}
 	right := &hostFunctionPeers{id: "b", role: "dpu-b", connected: true, capacity: 16}
 	left.remote, right.remote = right, left
 	for i, m := range []*Model{a, b} {
@@ -464,5 +479,218 @@ func TestDelayedRemoteRoot(t *testing.T) {
 				t.Fatalf("%s accepted stale root", mode)
 			}
 		})
+	}
+}
+
+func TestPairedDefaultSQOwner(t *testing.T) {
+	a, mem, p := packetFixture(t)
+	b, _, _ := packetFixture(t)
+	pairSwitches(t, a, b, mem)
+	a.sfSupported = true
+	in := make([]byte, 64)
+	in[16], in[27] = 4, 3
+	table := mustCommand(t, a, 0x930, in)
+	binary.BigEndian.PutUint32(in[20:], table)
+	mustCommand(t, a, 0x92f, in)
+	g := make([]byte, 1024)
+	g[16], g[63] = 4, 2
+	binary.BigEndian.PutUint32(g[20:], table)
+	binary.BigEndian.PutUint32(g[36:], 7)
+	binary.BigEndian.PutUint32(g[128:], 0xffffff)
+	binary.BigEndian.PutUint32(g[132:], 0xffffffff)
+	group := mustCommand(t, a, 0x933, g)
+	for i, owner := range []uint16{b.multi.localID(), a.multi.localID()} {
+		f := make([]byte, 840)
+		f[16] = 4
+		binary.BigEndian.PutUint32(f[20:], table)
+		binary.BigEndian.PutUint32(f[32:], uint32(i))
+		ctx := f[64:]
+		set(ctx, "flow_context", "group_id", uint64(group))
+		set(ctx, "flow_context", "action", 4)
+		set(ctx, "flow_context", "destination_list_size", 1)
+		misc := section(ctx, "flow_context", "match_value")[64:]
+		binary.BigEndian.PutUint32(misc, 7)
+		binary.BigEndian.PutUint16(misc[4:], owner)
+		binary.BigEndian.PutUint32(f[832:], 0xffff)
+		mustCommand(t, a, 0x936, f)
+		if _, err := a.forwardSwitch(switchPacket{sqn: 7, frame: ethernetFrame()}); err != nil {
+			t.Fatal(err)
+		}
+		if len(p.tx) != i {
+			t.Fatalf("owner %d sent %d frames, want %d", owner, len(p.tx), i)
+		}
+	}
+}
+
+func TestPairedRestoreRoot(t *testing.T) {
+	a, mem, _ := packetFixture(t)
+	b, _, _ := packetFixture(t)
+	poll, transition := pairSwitches(t, a, b, mem)
+	a.sfSupported = true
+	root, _ := switchTestTable(t, a, 4)
+	acl, _ := switchTestTable(t, a, 2)
+	old := a.tables[root].lease
+	if err := a.Freeze(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	data, err := a.Serialize()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Deserialize(data); err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Resume(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	poll()
+	if a.egressRoots[a.managerVport()] != acl {
+		t.Fatal("lost egress ACL")
+	}
+	if lease := a.tables[root].lease; lease <= old || b.multi.peer.Target(false, root) != lease {
+		t.Fatalf("old=%d restored=%d published=%d", old, lease, b.multi.peer.Target(false, root))
+	}
+	transition(0x840)
+	bind := make([]byte, 64)
+	bind[16], bind[28] = 4, 0x80
+	binary.BigEndian.PutUint32(bind[20:], root)
+	binary.BigEndian.PutUint16(bind[30:], a.multi.localID())
+	mustCommand(t, b, 0x92f, bind)
+	poll()
+	if !a.multi.ownsSharedRoot() {
+		t.Fatal("restored root unconfirmed")
+	}
+	if a.Freeze(t.Context()) == nil || b.Freeze(t.Context()) == nil {
+		t.Fatal("active checkpoint allowed")
+	}
+}
+
+func TestPairedActivationFaults(t *testing.T) {
+	for _, mode := range []string{"timeout", "late ack", "reject", "disconnect", "full", "reset"} {
+		t.Run(mode, func(t *testing.T) {
+			a, mem, _ := packetFixture(t)
+			b, _, _ := packetFixture(t)
+			left := &hostFunctionPeers{}
+			poll, transition := pairWithTransport(t, a, b, mem, left)
+			if mode == "reset" || mode == "disconnect" {
+				transition(0x840)
+				if mode == "reset" {
+					a.Reset()
+					b.Reset()
+				} else {
+					left.connected = false
+					left.remote.connected = false
+				}
+				poll()
+				if a.multi.active() || b.multi.active() {
+					t.Fatal("retained authority")
+				}
+				return
+			}
+			if mode == "full" {
+				left.capacity = 0
+			}
+			if mode == "reject" {
+				b.multi.generation = ^uint64(0)
+			}
+			d := request(mem, 0, 0x840, 16)
+			d[24], d[26] = 0x80, 2
+			signDescriptor(d)
+			writeBE(t, a, 0x18, 1)
+			if d[63] != 1 || a.multi.pending == nil || a.Freeze(t.Context()) == nil {
+				t.Fatal("missing pending command or checkpoint guard")
+			}
+			if mode == "late ack" {
+				if err := b.multi.poll(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if mode == "timeout" || mode == "late ack" {
+				a.multi.pending.deadline = time.Time{}
+				if err := a.multi.poll(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if mode == "full" {
+				poll()
+				if d[63] != 1 {
+					t.Fatal("completed through full transport")
+				}
+				left.capacity = 16
+			}
+			poll()
+			if d[63] != 0 || xor(d) != 0xff {
+				t.Fatalf("invalid completion %x", d)
+			}
+			want := mode == "full"
+			if (d[32] == 0) != want || a.multi.active() != want || b.multi.active() != want {
+				t.Fatalf("status=%d primary=%v secondary=%v", d[32], a.multi.active(), b.multi.active())
+			}
+		})
+	}
+}
+
+func TestPairedSecondaryHardwareWire(t *testing.T) {
+	a, mem, p0 := packetFixture(t)
+	b, secondary, p1, uid, uar, sq, rtc, target, root, group := userEntryFixture(t)
+	poll, transition := pairSwitches(t, a, b, mem)
+	transition(0x840)
+	stc := binary.BigEndian.Uint32(b.hwsLeaves[resourceKey{hwsRTC, rtc}].context[32:])
+	cmd := stcModify(uid, stc, 1, 0x86, 3, 0)
+	cmd[52] = 0x80
+	binary.BigEndian.PutUint16(cmd[48:], a.multi.localID())
+	mustCommand(t, b, 0xa01, cmd)
+	frame := ethernetFrame()
+	userPostGTA(t, b, secondary, uar, sq, gtaWQE(sq, rtc, 0, false, frame))
+	mustCommand(t, b, 0x936, entryJump(0, root, group, target))
+	if _, err := b.forwardSwitch(switchPacket{frame: frame}); err != nil {
+		t.Fatal(err)
+	}
+	poll()
+	if len(p1.tx) != 0 || len(p0.tx) != 1 || !bytes.Equal(p0.tx[0], frame) {
+		t.Fatalf("wire counts %d/%d", len(p0.tx), len(p1.tx))
+	}
+}
+
+func TestPairedKernelMissBeforeHandshake(t *testing.T) {
+	a, mem, _ := packetFixture(t)
+	b, _, _ := packetFixture(t)
+	left := &hostFunctionPeers{}
+	poll, transition := pairWithTransport(t, a, b, mem, left)
+	left.connected = false
+	left.remote.connected = false
+	poll()
+	a.sfSupported = true
+	root, group := switchTestTable(t, a, 4)
+	in := make([]byte, 840)
+	in[16] = 4
+	binary.BigEndian.PutUint32(in[20:], root)
+	set(in[64:], "flow_context", "group_id", uint64(group))
+	set(in[64:], "flow_context", "action", 4)
+	set(in[64:], "flow_context", "destination_list_size", 1)
+	in[836] = 0x80
+	binary.BigEndian.PutUint16(in[838:], b.multi.localID())
+	binary.BigEndian.PutUint32(in[832:], SFBaseID)
+	ownerStatus(t, a, 0x936, in, 16, 3)
+	binary.BigEndian.PutUint32(in[832:], uint32(b.managerVport()))
+	mustCommand(t, a, 0x936, in)
+	rule := a.tables[root].entries[0]
+	send := func() bool { return a.multi.sendFrame(ethernetFrame(), rule, [512]byte{}, &flowEvaluation{}) }
+	if send() {
+		t.Fatal("sent before handshake")
+	}
+	left.connected = true
+	left.remote.connected = true
+	poll()
+	for range 2 {
+		transition(0x840)
+		if !send() {
+			t.Fatal("paired manager rule lost")
+		}
+		poll()
+		transition(0x843)
+		if send() {
+			t.Fatal("sent after disable")
+		}
 	}
 }

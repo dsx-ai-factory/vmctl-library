@@ -10,7 +10,7 @@ DPU forwarding. The DPU's embedded switch manager exposes native host PF/VF
 representors to the unchanged `mlx5_core`/`mlx5e` driver. Software OVS
 selects how those representors forward traffic. Native Linux bridges also
 support the untagged forwarding path tested by the
-[bridge workflow](standalone/README.md); VLAN insertion remains unsupported.
+[bridge workflow](standalone/README.md); bridge VLAN insertion remains unsupported.
 The DPU also supports [native Ethernet SFs and software OVS](standalone/SF.md)
 through the stock driver's auxiliary devices and representors.
 
@@ -67,9 +67,17 @@ Each DPU physical port
 has its own optional `network` binding and distinct MAC address. `dpu-b` shares
 firmware identity and management state with `dpu`; only `dpu` owns the persistent
 authority. Paired PFs share a system-image GUID for driver discovery and expose
-distinct VHCA IDs. With both
-attachments configured, the driver can request multiport eSwitch mode through
-the primary PF. The primary waits for the secondary to acknowledge activation.
+distinct VHCA IDs. Both PFs can match the local source owner in switchdev
+mode while their forwarding tables are still independent.
+
+Multiport is opt-in. Guest provisioning must enable it after both PFs enter
+switchdev and before native OVS starts. For the native DPU PCI layout, run
+`devlink dev param set pci/0000:03:00.0 name esw_multiport value true cmode runtime`
+and verify the runtime value on both PFs. The native OVS initializer only
+reads the setting. It uses the primary's PF1 representor when enabled and
+separate PCI functions otherwise. No stack field is required.
+
+The primary waits up to ten seconds for the secondary to acknowledge activation.
 While active, the secondary can bind a primary kernel FDB root and steering
 rules can target the sibling wire by explicit owner VHCA ID. The device never
 infers the output from a rewritten MAC address. A peer reset revokes forwarding.
@@ -77,7 +85,14 @@ infers the output from a rewritten MAC address. A peer reset revokes forwarding.
 A firmware steering rule can also target an allocated SF on the sibling PF.
 The rule binds to the advertised allocation so recycling the SF number revokes
 that destination. The experimental path also supports manager delivery and vport LAG.
-Checkpointing requires an inactive multiport switch with no pending transition. Use firmware steering (`dmfs`) for kernel switchdev setup.
+Kernel peer-miss rules target the fixed sibling manager across mode cycles.
+Reprogram wire and SF rules after reactivation. The first stale drop per
+activation appears in the optional resource trace. Checkpointing requires
+an inactive multiport switch with no pending transition. Restore assigns
+fresh FDB and SF leases and rebuilds the egress ACL roots.
+
+Hardware steering supports VLAN pop, inline VLAN push and VXLAN decapsulation
+on single and paired devices. Use firmware steering (`dmfs`) for kernel switchdev setup.
 Kernel `hmfs` cannot yet create its default FDB table.
 Only the primary accepts combined hash-bucket and outer-header rules, and
 only after the secondary confirms it uses the same forwarding table.

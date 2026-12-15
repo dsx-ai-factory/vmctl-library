@@ -136,6 +136,7 @@
     "value",
     "action",
     "destination",
+    "kernelPeerMiss",
     "flowTag",
     "kind",
     "removeHeader",
@@ -182,6 +183,7 @@
     "etherTypeAt"
   ],
   "flowTable": [
+    "egressRoot",
     "rtc",
     "rtcs",
     "owner",
