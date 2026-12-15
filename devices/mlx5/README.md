@@ -512,7 +512,8 @@ length error) whose byte count is the number of bytes written, zero.
 `rx_buffer_too_small` counts each such frame; `rx_packets` and `rx_bytes` do
 not. With `log_level` `error` or `debug`, the first drop on each receive queue is
 logged with the posted capacity and the frame length, without payload. A frame
-exactly as long as the posted buffers is delivered.
+exactly as long as the posted buffers is delivered. The BF4 and ConnectX-9 model
+drops and counts the frame the same way, without the log record.
 
 With profiling enabled, transport rejection groups expose malformed, wrong-peer,
 and unrouted drops. Queue flushes report reset/discard losses. The `network`
