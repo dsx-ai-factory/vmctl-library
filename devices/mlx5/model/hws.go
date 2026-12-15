@@ -14,7 +14,7 @@ const (
 	hwsSTC         = 0x40
 	hwsLeafLimit   = 256 // Per-type slots, not merely allocation descriptors.
 	hwsSTEAllocLog = 16  // Vendor hash matcher row14 + column2.
-	hwsSTECountLog = 19  // Shared budget: native vendor matchers plus indexed action tables.
+	hwsSTECountLog = 20  // Multiport HBN matcher and action pools exceed 512K slots.
 	hwsSTELimit    = 1 << hwsSTECountLog
 	hwsSTCAllocLog = 10 // Fixed-size vendor action pools need more than 128 slots.
 	hwsSTCCountLog = 13 // Shared occupied slots across owners and table domains.

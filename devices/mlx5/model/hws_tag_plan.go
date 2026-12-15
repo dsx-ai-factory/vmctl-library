@@ -20,6 +20,7 @@ const (
 	tagCopy byte = iota
 	tagIPv4
 	tagIPv6
+	tagInnerPorts
 	tagPorts
 	tagDerived
 	tagLegacy
@@ -104,6 +105,8 @@ func compileTagPlan(ctx [128]byte, format byte) *hwsTagPlan {
 		case src >= 304 && src < 320:
 			op.kind = tagIPv6
 			op.src = 32 + src - 304
+		case src >= 104 && src < 108:
+			op.kind, op.src = tagInnerPorts, 128+20+src-104
 		case src >= 96 && src < 100:
 			op.kind = tagPorts
 			op.src = 20 + src - 96
@@ -178,10 +181,14 @@ func (m *Model) selectTagFormat(def *hwsLeaf, match [512]byte, format byte) ([44
 			if family != 6 {
 				continue
 			}
-		case tagPorts:
-			if proto == 17 {
+		case tagInnerPorts, tagPorts:
+			transport := proto
+			if op.kind == tagInnerPorts {
+				transport = getField(match[128:192], tagFields.proto)
+			}
+			if transport == 17 {
 				src += 8
-			} else if proto != 6 {
+			} else if transport != 6 {
 				continue
 			}
 		case tagDerived:
