@@ -27,12 +27,12 @@ var _ [device.MaxMessageSize - 16 - MaxFrame]byte
 var magic = []byte{'M', 'L', 'X', '5', 'P', 'K', 'T', 1}
 
 type Router struct {
-	channels     [5]channel
+	channels     [6]channel
 	mu           sync.Mutex
 	peers        device.Peers
-	queues       [5][]device.Message
-	queueBuffers [5][]device.Message
-	stats        [5]*statistics.Counters
+	queues       [6][]device.Message
+	queueBuffers [6][]device.Message
+	stats        [6]*statistics.Counters
 	changed      chan struct{}
 	notifier     device.Notifier
 	// Retain overflow only for reliable control channels. Packet overflow
@@ -56,7 +56,7 @@ func NewRouter(peers device.Peers) *Router {
 
 // SetStatistics assigns optional counters before workers are attached.
 func (r *Router) SetStatistics(c *statistics.Collection) {
-	for i, name := range []string{"control", "packets", "management", "configuration", "host-functions"} {
+	for i, name := range []string{"control", "packets", "management", "configuration", "host-functions", "multiport"} {
 		r.stats[i] = c.Group("router/" + name)
 		r.stats[i].Capacity(limits.SoftwareQueueDepth)
 	}
@@ -82,6 +82,7 @@ func (r *Router) Notify() {
 	}
 }
 func (c channel) Notify()                     { c.router.Notify() }
+func (r *Router) Multiport() device.Peers     { return &r.channels[5] }
 func (r *Router) Control() device.Peers       { return &r.channels[0] }
 func (r *Router) Packets() device.Peers       { return &r.channels[1] }
 func (r *Router) Management() device.Peers    { return &r.channels[2] }
@@ -99,8 +100,8 @@ func (r *Router) Reset() {
 	if r.hasPending {
 		device.ReleasePacketConsume(r.pending.Data)
 	}
-	r.queues = [5][]device.Message{}
-	r.queueBuffers = [5][]device.Message{}
+	r.queues = [6][]device.Message{}
+	r.queueBuffers = [6][]device.Message{}
 	r.pending = device.Message{}
 	r.hasPending = false
 	for _, stats := range r.stats {
@@ -190,6 +191,8 @@ func (c channel) TryReceive() (device.Message, bool) {
 			index = 3
 		} else if len(message.Data) >= 8 && string(message.Data[:8]) == "MLX5HST1" {
 			index = 4
+		} else if len(message.Data) >= 8 && string(message.Data[:8]) == "MLX5ESW1" {
+			index = 5
 		} else if management.IsMessage(message.Data) {
 			index = 2
 		}
@@ -200,7 +203,7 @@ func (c channel) TryReceive() (device.Message, bool) {
 			if index != c.index {
 				r.Notify()
 			}
-		} else if index == 1 {
+		} else if index == 1 || index == 5 && len(message.Data) > 8 && message.Data[8] == 2 {
 			// Ethernet ingress is lossy: preserve control-plane progress when
 			// the packet consumer is stalled, including a link-down VF.
 			r.stats[index].Add(statistics.QueueFullDrops, 1)

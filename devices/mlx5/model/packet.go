@@ -131,7 +131,7 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	// Switchdev representor SQs share the PF's command/DMA context, but
 	// connect to independent virtual ports. Check carrier at the FDB
 	// destination instead of stopping all of them with the PF uplink.
-	if !sq.nonWire && !sq.registrationOnly && opcode != 0 && opcode != 0x2d && m.fdbRoot == 0 && m.txRoot == 0 && !m.linkUp() {
+	if !sq.nonWire && !sq.registrationOnly && opcode != 0 && opcode != 0x2d && !m.hasFDBRoot() && m.txRoot == 0 && !m.linkUp() {
 		sq.wait = waitLink
 		m.stats.Add(statistics.TXLinkWaits, 1)
 		return false, nil
@@ -221,13 +221,13 @@ func (m *Model) transmit(id uint32, sq *nicObject) (bool, error) {
 	for sq.sent < len(sq.pending) {
 		// TX steering may retire DROP without carrier. Only surviving frames
 		// wait here, retaining their evaluated bytes and counter transaction.
-		if m.fdbRoot == 0 && !m.linkUp() {
+		if !m.hasFDBRoot() && !m.linkUp() {
 			sq.wait = waitLink
 			m.stats.Add(statistics.TXLinkWaits, 1)
 			return false, nil
 		}
 		queued := false
-		if m.fdbRoot != 0 {
+		if m.hasFDBRoot() {
 			if sq.sent < len(sq.pendingTX) {
 				queued = m.enqueueSwitchPacket(switchPacket{source: m.managerVport(), sqn: id, frame: sq.pending[sq.sent], metadata: &sq.pendingTX[sq.sent].metadata, registerB: sq.pendingTX[sq.sent].registerB, flowTag: sq.pendingTX[sq.sent].flowTag})
 			} else {

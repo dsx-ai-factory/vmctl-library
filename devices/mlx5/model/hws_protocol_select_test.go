@@ -162,7 +162,7 @@ func TestHWSProtocolSelectorSemantics(t *testing.T) {
 			if !p.refresh(&before) || !bytes.Equal(before[:64], parsed[:64]) || binary.BigEndian.Uint32(before[232:]) != 0x81234567 || p.registerA != 0x12345678 || p.registerB != 0xdeadbeef || p.flowTag != 0xabcdef {
 				t.Fatal("protocol reparse state")
 			}
-			for _, field := range []byte{56, 60, 79} {
+			for _, field := range []byte{56, 60, 76, 80} {
 				bad := *def
 				clear(bad.context[96:])
 				bad.context[51] = field
@@ -179,5 +179,52 @@ func TestHWSProtocolSelectorSemantics(t *testing.T) {
 	tag, selectorErr := m.selectTag(def, match)
 	if selectorErr != nil || tag[19] != 17 {
 		t.Fatal("inner protocol aliased outer")
+	}
+}
+
+func TestKernelSourceSQSelector(t *testing.T) {
+	m, _ := sfManager(t)
+	def := &hwsLeaf{}
+	// DW 29 places the source SQ in the low 24 bits. Its first byte
+	// contains unrelated flags and must not alias the SQ.
+	def.context[35] = 29
+	copy(def.context[117:120], []byte{0xff, 0xff, 0xff})
+	for _, sq := range []uint64{0, 0x123456, 0x123457, 0xffffff} {
+		var match [512]byte
+		match[64] = 0xff
+		set(match[64:], "fte_match_set_misc", "source_sqn", sq)
+		var want [44]byte
+		binary.BigEndian.PutUint32(want[20:24], uint32(sq))
+		for _, extract := range []func(*hwsLeaf, [512]byte, byte) ([44]byte, error){m.selectTagFormat, m.selectTagFormatLegacy} {
+			got, err := extract(def, match, 4)
+			if err != nil || got != want {
+				t.Fatalf("SQ %#x: got %x, want %x, err %v", sq, got, want, err)
+			}
+		}
+	}
+	def.context[116] = 0xff
+	if _, err := m.selectTag(def, [512]byte{}); err == nil {
+		t.Fatal("accepted unrelated source flags")
+	}
+}
+
+func TestKernelBridgeVIDSelector(t *testing.T) {
+	m, _ := sfManager(t)
+	def := &hwsLeaf{}
+	def.context[35] = 2
+	def.context[118], def.context[119] = 0x0f, 0xff
+	var match [512]byte
+	set(match[:], "fte_match_set_lyr_2_4", "first_prio", 7)
+	set(match[:], "fte_match_set_lyr_2_4", "first_cfi", 1)
+	set(match[:], "fte_match_set_lyr_2_4", "first_vid", 0xabc)
+	for _, extract := range []func(*hwsLeaf, [512]byte, byte) ([44]byte, error){m.selectTagFormat, m.selectTagFormatLegacy} {
+		got, err := extract(def, match, 4)
+		if err != nil || binary.BigEndian.Uint16(got[22:24]) != 0xabc {
+			t.Fatalf("VID: got %x, err %v", got, err)
+		}
+	}
+	def.context[118] = 0xff
+	if _, err := m.selectTag(def, match); err == nil {
+		t.Fatal("accepted unsupported priority bits")
 	}
 }

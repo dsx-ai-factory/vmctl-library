@@ -9,6 +9,7 @@ import (
 	"hash/crc32"
 	"math/bits"
 
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
@@ -48,12 +49,21 @@ func (m *Model) selectTagFormatLegacy(def *hwsLeaf, match [512]byte, format byte
 	// Public HWS eth_l3_inner begins at byte 76; byte 77 is DSCP/ECN.
 	if family := get(match[128:], "fte_match_set_lyr_2_4", "ip_version"); family == 4 || family == 6 {
 		hl[77] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ip_dscp")<<2 | get(match[128:], "fte_match_set_lyr_2_4", "ip_ecn"))
+		hl[78] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ttl_hoplimit") & 0xff)
+		hl[79] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ip_protocol") & 0xff)
+	}
+	switch get(match[128:], "fte_match_set_lyr_2_4", "ip_protocol") {
+	case 6:
+		copy(hl[104:108], match[148:152])
+	case 17:
+		copy(hl[104:108], match[156:160])
 	}
 	copy(hl[388:396], match[400:408])
 	copy(hl[624:627], match[504:507]) // Passive PLB classification metadata.
 
 	// OFED definer.h: registers.register_c_0 is byte592; source_gvmi
 	// is byte114, translated from vport through the queried VHCA identity.
+	copy(hl[117:120], match[65:68]) // source_qp carries the 24-bit source SQ number.
 	copy(hl[592:596], match[236:240])
 	copy(hl[596:600], match[232:236]) // C1 follows C0 in OFED definer.h.
 	copy(hl[584:588], match[228:232]) // C2
@@ -132,6 +142,7 @@ func (m *Model) selectTagFormatLegacy(def *hwsLeaf, match [512]byte, format byte
 	}
 	// HWS definer.h eth_l2_outer: fragmented is HL8 bit4;
 	// first VLAN qualifier is HL9 bits1:0 (NONE0, SVLAN1, CVLAN2).
+	copy(hl[10:12], match[14:16]) // first VLAN TCI, only the VID is selectable.
 	hl[8] = byte(get(match[:], "fte_match_set_lyr_2_4", "frag")&0xff) << 4
 	if get(match[:], "fte_match_set_lyr_2_4", "svlan_tag") != 0 {
 		hl[9] |= 1
@@ -186,13 +197,17 @@ func selectorMask(src int) byte {
 		return 0xff
 	case src == 8 || src == 24:
 		return 0x10
+	case src == 10:
+		return 0x0f
+	case src == 11:
+		return 0xff
 	case src == 9:
 		return 0x3f
 	case src == 25:
 		return 0x3f
 	case src == 12 || src == 28:
 		return 0xf0
-	case src == 77 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116:
+	case src >= 77 && src <= 79 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 104 && src < 108 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116 || src >= 117 && src < 120:
 		return 0xff
 	default:
 		return 0
@@ -313,7 +328,7 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			}
 			break
 		}
-		if i == 4 && (entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.meter != nil) {
+		if i == 4 && (entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.pushVLAN != 0 || entry.flow.meter != nil) {
 			if !allZero(w[36:40]) {
 				return nil, gtaValidationError(sq.owner, w, "DW7 must be zero for combined edit")
 			}
@@ -355,6 +370,15 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			entry.flow.counter = target + delta
 			continue
 		}
+		if i == 2 && (ctx[19] == 8 || ctx[19] == 9) {
+			if !allZero(w[84:88]) {
+				return nil, gtaValidationError(sq.owner, w, "header removal requires zero inline operand")
+			}
+			entry.flow.removeHeader = ctx[19]
+			entry.flow.removeTags = ctx[35] / 2
+			entry.flow.removeReparse = ctx[16] == 2
+			continue
+		}
 		if i == 2 && ctx[19] == 0x0c {
 			value := binary.BigEndian.Uint32(w[84:88])
 			if value > 0xffffff || (rtc.context[25] != 0 && rtc.context[25] != 0xa) {
@@ -382,6 +406,14 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			// upper24 with meter IDs (flow_dv_translate_item_meter_color).
 			// This is the proven consumer contract, not a raw PRM write-mask quote.
 			entry.flow.meter = &meterAction{id: base + offset, index: byte(control & 1), register: 5, colorMask: 0xff}
+			continue
+		}
+		if i == 3 && ctx[19] == 0x0b && ctx[32] == 0x44 {
+			entry.flow.pushVLAN = binary.BigEndian.Uint32(w[92:96])
+			if !ethernet.ValidVLANHeader(entry.flow.pushVLAN) {
+				return nil, gtaValidationError(sq.owner, w, "invalid inline VLAN header")
+			}
+			entry.flow.pushReparse = ctx[16] == 2
 			continue
 		}
 		if i == 3 && ctx[19] == 0x0b {
@@ -502,13 +534,24 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 		case 0x83:
 			entry.flow.action = 2
 		case 0x85, 0x86:
-			if !m.validSTCDestination(ctx[19], ctx[32:48]) {
+			if !m.validSTCDestination(sq.owner, ctx[19], ctx[32:48]) {
 				return nil, gtaValidationError(sq.owner, w, "destination descriptor invalid")
 			}
 			entry.flow.action = 4
 			entry.flow.destination = uint32(binary.BigEndian.Uint16(ctx[34:36]))
+			if ctx[19] == 0x85 && ctx[36]&0x80 != 0 && m.multi != nil && binary.BigEndian.Uint16(ctx[32:34]) == m.multi.localID()^1 {
+				if !m.multi.bindPeer(&entry.flow, sq.owner, 4, binary.BigEndian.Uint16(ctx[32:34]), entry.flow.destination) {
+					return nil, gtaValidationError(sq.owner, w, "invalid kernel peer miss")
+				}
+				entry.flow.destination |= peerWire
+			}
 			if ctx[19] == 0x86 {
 				entry.flow.destination = 0xffff
+				if ctx[36]&0x80 != 0 && m.multi.ownsPeer(binary.BigEndian.Uint16(ctx[32:34])) {
+					entry.flow.destination |= peerWire
+					entry.flow.wireGeneration = m.multi.generation
+					entry.flow.wireSession[0], entry.flow.wireSession[1] = m.multi.peer.Session()
+				}
 			}
 		default:
 			return nil, gtaValidationError(sq.owner, w, "unsupported terminal action")
@@ -525,7 +568,7 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 	if !jumbo && entry.flow.tag == nil && !allZero(w[84:88]) {
 		return nil, gtaValidationError(sq.owner, w, "tag data supplied without tag action")
 	}
-	edited := entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.meter != nil
+	edited := entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.pushVLAN != 0 || entry.flow.meter != nil
 	if !jumbo && (entry.flow.meter == nil && !allZero(w[88:92]) || edited && combo != 3 || !edited && (combo != 4 || !allZero(w[92:96]))) {
 		return nil, gtaValidationError(sq.owner, w, "inline action fields or combination mismatch")
 	}
@@ -603,6 +646,18 @@ func (m *Model) rtcMatchHashDirection(ft *flowTable, match [512]byte, forceRX bo
 	}
 	did := binary.BigEndian.Uint32(rtc.context[28:32])
 	def := m.rtcDefiner(rtc.owner, did)
+	// A local root can replace a peer binding while its bucket entries
+	// still exist. Follow the table miss instead of using an ambiguous jump.
+	if m.pairedUplinks && did != 0 && def != nil {
+		plan := def.tagPlans[1]
+		if plan == nil {
+			plan = compileTagPlan(def.context, 5)
+			def.tagPlans[1] = plan
+		}
+		if plan.matchesHashBucket && plan.matchesOuterHeader && !m.multi.ownsSharedRoot() {
+			return nil, binary.BigEndian.Uint32(rtc.context[44:48]), 0, nil
+		}
+	}
 	tag, err := m.selectTagFormat(def, match, rtc.context[24])
 	if err != nil {
 		return nil, 0, 0, fmt.Errorf("lookup RTC=%d definer=%d owner=%d: %w", id, did, rtc.owner, err)

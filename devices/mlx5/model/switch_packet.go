@@ -77,6 +77,7 @@ type switchFlowQueue struct {
 }
 
 type switchPacket struct {
+	aggregated     bool
 	owned          bool // frame is exclusively owned; release or transfer exactly once
 	flowTag        uint32
 	source         uint16
@@ -205,6 +206,9 @@ func (m *Model) validFlowMask(mask []byte) bool {
 	for i := 208; i < 240; i++ {
 		copyMask[i] = 0
 	}
+	if m.multi != nil {
+		set(copyMask[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", 0)
+	}
 	set(copyMask[64:], "fte_match_set_misc", "source_sqn", 0)
 	set(copyMask[64:], "fte_match_set_misc", "source_port", 0)
 	return validMatchMask(copyMask)
@@ -322,6 +326,12 @@ func (m *Model) pendingSwitchPackets() []switchPacket {
 // unrelated flows from waiting behind each other's turn in line even though
 // nothing blocks indefinitely anymore, and they are cheap insurance against
 // any future destination type that needs to hold instead of drop.
+// A secondary with a remote root must enter the switch even when it has
+// no local FDB. Direct transmission would bypass the primary's egress rule.
+func (m *Model) hasFDBRoot() bool {
+	return m.fdbRoot != 0 || m.multi.active() && m.multi.root != 0
+}
+
 // forwardSwitch borrows packet for compatibility with direct callers.
 func (m *Model) forwardSwitch(packet switchPacket) (bool, error) {
 	packet.owned = false
@@ -345,11 +355,17 @@ func (m *Model) forwardSwitchPacket(packet *switchPacket) (bool, error) {
 		m.stats.Add(statistics.SwitchNoMatch, 1)
 		return true, nil
 	}
+	if x := m.multi; x.active() && x.root != 0 {
+		return true, x.forwardRoot(packet, match)
+	}
+	return m.forwardFromTable(packet, match, m.fdbRoot)
+}
+func (m *Model) forwardFromTable(packet *switchPacket, match [512]byte, table uint32) (bool, error) {
 	var state flowEvaluation
 	evaluation := &state
 	defer evaluation.discard()
 	flow := flowPacket{frame: packet.frame, owned: packet.owned, registerB: packet.registerB, flowTag: packet.flowTag}
-	hit, match, err := m.evaluateFlowPacketInto(m.fdbRoot, match, &flow, time.Now(), evaluation)
+	hit, match, err := m.evaluateFlowPacketInto(table, match, &flow, time.Now(), evaluation)
 	if packet.owned && len(evaluation.frame) > 0 && &packet.frame[0] != &evaluation.frame[0] {
 		device.ReleasePacketConsume(packet.frame)
 		packet.frame = evaluation.frame
@@ -413,6 +429,12 @@ func (m *Model) deliverSwitchPacket(packet *switchPacket, hit *flowEntry, match 
 		return true, nil
 	}
 	switch {
+	case hit.destination&peerWire != 0:
+		if !m.multi.sendFrame(packet.frame, hit, match, evaluation) {
+			backpressured = true
+			m.stats.Add(statistics.SwitchUnavailable, 1)
+		}
+		return true, nil
 	case hit.destination == 0xffff:
 		if !m.linkUp() {
 			m.stats.Add(statistics.SwitchUnavailable, 1)
@@ -425,6 +447,30 @@ func (m *Model) deliverSwitchPacket(packet *switchPacket, hit *flowEntry, match 
 		}
 		return true, nil
 	case hit.destination == uint32(m.managerVport()):
+		if x := m.multi; x.active() && !packet.aggregated && x.secondary && x.vport.Active() {
+			if !x.aggregate(packet, match, evaluation) {
+				m.stats.Add(statistics.SwitchUnavailable, 1)
+				backpressured = true
+			}
+			return true, nil
+		}
+		if x := m.multi; x.active() && !packet.aggregated && m.egressRoots[m.managerVport()] != 0 {
+			rule, err := m.lookupFlow(m.egressRoots[m.managerVport()], match)
+			if err != nil {
+				return true, err
+			}
+			if rule != nil {
+				if rule.destination&peerWire != 0 && rule.kind == 0 && rule.action == 4 {
+					if !x.sendFrame(packet.frame, rule, match, evaluation) {
+						backpressured = true
+						m.stats.Add(statistics.SwitchUnavailable, 1)
+					}
+				} else {
+					m.stats.Add(statistics.SwitchUnavailable, 1)
+				}
+				return true, nil
+			}
+		}
 		match = m.managerReceiveMatch(match)
 		rqn, flowTag, registerB, received, rxMatch, err := m.steerPacketTagged(match, packet.frame, evaluation.registerB, evaluation.flowTag)
 		if err != nil {

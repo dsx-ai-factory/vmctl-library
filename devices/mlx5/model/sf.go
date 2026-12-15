@@ -117,6 +117,10 @@ func (m *Model) sfCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 4)
 			return nil
 		}
+		if x := m.multi; x != nil && x.nextLease == ^uint64(0) {
+			m.resourceFailure(out, 0xf)
+			return nil
+		}
 		child, err := New(m.memory)
 		if err != nil {
 			return err
@@ -141,6 +145,11 @@ func (m *Model) sfCommand(op uint16, in, out []byte) error {
 		child.ResourceTrace = m.ResourceTrace
 		child.ResourceTraceAll = m.ResourceTraceAll
 		child.resetResources()
+		if x := m.multi; x != nil {
+			x.nextLease++
+			x.sfLease[function-SFBaseID] = x.nextLease
+			x.dirty = true
+		}
 		sf.model = child
 		return m.setSFState(function, sfAllocated)
 	case opDeallocSF:
@@ -163,6 +172,10 @@ func (m *Model) sfCommand(op uint16, in, out []byte) error {
 			return nil
 		}
 		sf.model.Reset()
+		if x := m.multi; x != nil {
+			x.sfLease[function-SFBaseID] = 0
+			x.dirty = true
+		}
 		sf.model, sf.number = nil, 0
 		return m.setSFState(function, sfInvalid)
 	case opQueryVHCA:

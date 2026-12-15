@@ -57,7 +57,13 @@ func (m *Model) rtcTableCommand(op uint16, in, out []byte) bool {
 	}
 	ctx := in[24:64]
 	if create {
-		if id != 0 || in[15] != 0 || ctx[0] != 0 || ctx[1] == 255 || ctx[2] != 0x80 || ctx[3] > 16 || !allZero(ctx[4:24]) {
+		// Kernel HWS permits reformat and decap on its FDB tables. Individual
+		// actions still require validated STC descriptors.
+		var allowed byte
+		if uid == 0 && in[16] == 4 {
+			allowed = 0xc0
+		}
+		if id != 0 || in[15] != 0 || ctx[0]&^allowed != 0 || ctx[1] == 255 || ctx[2] != 0x80 || ctx[3] > 16 || !allZero(ctx[4:24]) {
 			m.resourceFailure(out, 3)
 			return true
 		}
@@ -141,7 +147,7 @@ func (m *Model) rtcTableCommand(op uint16, in, out []byte) bool {
 	candidate.rtcs = refs
 	candidate.context = bytes.Clone(table.context)
 	if in[15]&1 != 0 {
-		candidate.context[0] = ctx[0]
+		candidate.context[0] = table.context[0]&0xf0 | ctx[0]
 		copy(candidate.context[4:8], ctx[4:8])
 	}
 	if !m.validRTCMissGraph(id, &candidate) {
@@ -153,7 +159,7 @@ func (m *Model) rtcTableCommand(op uint16, in, out []byte) bool {
 	binary.BigEndian.PutUint32(table.context[24:28], refs[0])
 	binary.BigEndian.PutUint32(table.context[28:32], refs[1])
 	if in[15]&1 != 0 {
-		table.context[0] = ctx[0]
+		table.context[0] = candidate.context[0]
 		copy(table.context[4:8], ctx[4:8])
 	}
 	return true

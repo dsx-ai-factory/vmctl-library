@@ -3,7 +3,10 @@
 
 package model
 
-import "encoding/binary"
+import (
+	"encoding/binary"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
+)
 
 // modifySTC implements NEW_STC descriptor replacement, not packet execution.
 // OFED hws/{prm.h,cmd.c,action.c} define the selector, action offsets and
@@ -21,13 +24,19 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 		return nil
 	}
 	position, action := ctx[18], ctx[19]
-	if ctx[16] != 0 && action != 6 && action != 0x0e && action != 0x0b {
+	if ctx[16] != 0 && action != 6 && action != 8 && action != 9 && action != 0x0e && action != 0x0b {
 		m.resourceFailure(out, 3)
 		return nil
 	}
 	param := ctx[32:48]
 	target := binary.BigEndian.Uint32(param[:4])
 	switch action {
+	case 8, 9:
+		if _, err := hws.DecodeSTC(leaf.context[17], ctx); err != nil {
+			m.traceValidationError(err)
+			m.resourceFailure(out, 3)
+			return nil
+		}
 	case 0x80: // JUMP_TO_STE_TABLE: indexed action entry, no hash lookup.
 		if err := m.validateActionSTEJump(leaf.owner, leaf.context[17], position, param); err != nil {
 			m.traceValidationError(err)
@@ -47,6 +56,14 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 		}
 
 	case 0x0b: // ARG-backed packet-start IPv4/UDP/VXLAN encapsulation.
+		if param[0] == 0x44 {
+			if _, err := hws.DecodeSTC(leaf.context[17], ctx); err != nil {
+				m.traceValidationError(err)
+				m.resourceFailure(out, 3)
+				return nil
+			}
+			break
+		}
 		argID := binary.BigEndian.Uint32(param[4:8])
 		if position != 6 || param[0] != 0x48 || param[1] != 0 || param[2] != 0 || param[3] != headerInsertSize/2 || !allZero(param[8:]) || !m.validHeaderInsertBinding(leaf.owner, argID, 0, nil) {
 			m.resourceFailure(out, 3)
@@ -116,7 +133,7 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 			return nil
 		}
 	case 0x85, 0x86:
-		if (leaf.context[17] == 0 || leaf.context[17] == 1) || position != 3 || !m.validSTCDestination(action, param) {
+		if (leaf.context[17] == 0 || leaf.context[17] == 1) || position != 3 || !m.validSTCDestination(leaf.owner, action, param) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -167,17 +184,21 @@ func (m *Model) stcReferences(action byte, base, count uint32) bool {
 }
 
 // OFED hws/prm.h stc_ste_param_vport: owner VHCA (16), vport (16),
-// owner-valid (1), reserved (95). Only the local switch domain is represented.
+// owner-valid (1), reserved (95). An explicit peer wire requires a negotiated switch.
 // OFED action.c converts FDB ALLOW to the manager's exact vport identity;
 // it converts an uplink vport to action 0x86 with vport zero in BOTH FDB
 // directions. Do not reinterpret host PF zero as "self" or accept 0xffff
 // via 0x85: those would defeat the driver's explicit direction fixups.
-func (m *Model) validSTCDestination(action byte, param []byte) bool {
+func (m *Model) validSTCDestination(uid uint16, action byte, param []byte) bool {
 	owner := binary.BigEndian.Uint16(param[:2])
 	port := binary.BigEndian.Uint16(param[2:4])
 	local := uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id") & 0xffff)
+	// Before CREATE_LAG the kernel installs a miss to the sibling manager.
+	if uid == 0 && action == 0x85 && port == 0xfffe && param[4] == 0x80 && allZero(param[5:]) && m.multi != nil && owner == m.multi.localID()^1 {
+		return true
+	}
 	if param[4]&0x7f != 0 || !allZero(param[5:]) ||
-		param[4]&0x80 != 0 && owner != local ||
+		param[4]&0x80 != 0 && owner != local && !(action == 0x86 && m.multi.ownsPeer(owner)) ||
 		param[4]&0x80 == 0 && owner != 0 && owner != local {
 		return false
 	}

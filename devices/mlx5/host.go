@@ -48,6 +48,17 @@ func Setup(s *native.Setup) error {
 	return setupClient(s, true)
 }
 
+// Attachment membership is fixed when the runtime opens its transports.
+// A configured peer can connect later, so its Connected flag is irrelevant.
+func hasPairedUplink(port string, peers []device.PeerInfo) bool {
+	for _, peer := range peers {
+		if (port == "dpu" && peer.Port == "dpu-b") || (port == "dpu-b" && peer.Port == "dpu") {
+			return true
+		}
+	}
+	return false
+}
+
 func setupClient(s *native.Setup, withControl bool) error {
 	parameters, err := control.ParseBootParameters(s.Parameter)
 	if err != nil {
@@ -182,8 +193,14 @@ func setupClient(s *native.Setup, withControl bool) error {
 	}
 	reset := m.Reset
 	if withControl {
+		m.SetPairedUplinks(hasPairedUplink(s.Port(), s.Peers().List()))
 		router := packet.NewRouter(s.Peers())
 		router.SetStatistics(counters)
+		if hasPairedUplink(s.Port(), s.Peers().List()) {
+			if err := m.ConfigureMultiport(router.Multiport(), s.Port() == "dpu-b"); err != nil {
+				return err
+			}
+		}
 		notifier, err := s.Host().Notifier()
 		if err != nil {
 			return err
@@ -234,13 +251,10 @@ func setupClient(s *native.Setup, withControl bool) error {
 						physicalMAC = 254
 					}
 					m.SetMAC(c.MAC(physicalMAC))
-					// Each PF owns an independent FDB; merged eswitch operation
-					// is not implemented. Sharing a system-image GUID makes
-					// Linux dispatch bridge callbacks to the other PF's FDB.
-					// Keep VPD shared and derive stable, distinct switch GUIDs
-					// from the persisted 32-bit device ID and attachment port.
+					// Linux pairs LAG members by system-image GUID at probe.
+					// VHCA IDs and native port numbers identify individual PFs.
 					guid := uint64(0x0200000000000000) | uint64(c.DeviceID)
-					if s.Port() == "dpu-b" {
+					if s.Port() == "dpu-b" && !hasPairedUplink(s.Port(), s.Peers().List()) {
 						guid |= 1 << 32
 					}
 					m.SetSwitchManager(guid)

@@ -25,6 +25,9 @@ type eventQueue struct {
 }
 
 func (m *Model) resetResources() {
+	if m.multi != nil {
+		m.multi.reset()
+	}
 	m.stats.Add(statistics.ResetDrops, uint64(m.switchDepth)) // #nosec G115 -- Matched enqueue/dequeue accounting keeps switchDepth nonnegative and bounded by SoftwareQueueDepth.
 	for _, obj := range m.objects {
 		m.stats.Add(statistics.ResetDrops, uint64(len(obj.hairpinPackets)))

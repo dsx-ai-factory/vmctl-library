@@ -14,7 +14,7 @@ const (
 	hwsSTC         = 0x40
 	hwsLeafLimit   = 256 // Per-type slots, not merely allocation descriptors.
 	hwsSTEAllocLog = 16  // Vendor hash matcher row14 + column2.
-	hwsSTECountLog = 19  // Shared budget: native vendor matchers plus indexed action tables.
+	hwsSTECountLog = 20  // Multiport HBN matcher and action pools exceed 512K slots.
 	hwsSTELimit    = 1 << hwsSTECountLog
 	hwsSTCAllocLog = 10 // Fixed-size vendor action pools need more than 128 slots.
 	hwsSTCCountLog = 13 // Shared occupied slots across owners and table domains.
@@ -100,6 +100,17 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 		if len(in) != 144 || id != 0 || in[12] > maxLog || !allZero(in[13:16]) || (kind == hwsDefiner || kind == hwsRTC) && in[12] != 0 || kind != hwsRTC && !validHWSLeaf(kind, in[16:]) {
 			m.resourceFailure(out, 3)
 			return nil
+		}
+		// Hardware accepts a C1 hash bucket combined with outer headers.
+		// The modeled switch managers have independent FDBs, so reject this
+		// combination until steering action offsets resolve against the owning manager.
+		if kind == hwsDefiner && m.pairedUplinks && !m.multi.ownsSharedRoot() {
+			plan := compileTagPlan([128]byte(in[16:]), 5)
+			if plan.matchesHashBucket && plan.matchesOuterHeader {
+				m.traceValidationError(fmt.Errorf("independent FDBs cannot offload outer-header selection by hash bucket"))
+				m.resourceFailure(out, 3)
+				return nil
+			}
 		}
 		if kind == hwsRTC {
 			if err := m.validateRTC(uid, in[16:]); err != nil {
