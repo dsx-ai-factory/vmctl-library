@@ -59,3 +59,41 @@ func TestReconcilePending(t *testing.T) {
 		})
 	}
 }
+
+func TestReconcilePreservesEditDuringBaseRefresh(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("PATH", dir)
+	t.Setenv("STATE", dir)
+	for name, body := range map[string]string{
+		"i2ctransfer": `case "$3" in
+  r4@0x52) echo "1 1 1 1" ;;
+  w2@0x52) echo "$5" > "$STATE/staged" ;;
+  *) exit 2 ;;
+esac`,
+		"busctl": `case "$*" in
+  *get-property*BaseBIOSTable) echo '{"data":{}}' ;;
+  *get-property*PendingAttributes)
+    if [ -f "$STATE/edited" ]; then
+      echo '{"data":{"InternalCPUModel":[0,{"type":"s","data":"Separated"}]}}'
+    else
+      echo '{"data":{"HostPrivilegeLevel":[0,{"type":"s","data":"Privileged"}]}}'
+    fi ;;
+  *set-property*BaseBIOSTable*) : > "$STATE/edited" ;;
+  *set-property*PendingAttributes*) exit 3 ;;
+  *) exit 2 ;;
+esac`,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"+body+"\n"), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var a adapter
+	for range 2 {
+		if err := a.reconcile(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if data, err := os.ReadFile(filepath.Join(dir, "staged")); err != nil || string(data) != "3\n" {
+		t.Fatalf("staged=%q error=%v", data, err)
+	}
+}

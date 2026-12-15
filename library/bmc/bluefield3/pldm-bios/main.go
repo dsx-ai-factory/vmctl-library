@@ -185,6 +185,15 @@ func (a *adapter) reconcile() error {
 		}
 	}
 	if !maps.Equal(expected, pending) {
+		// The manager replaces the entire map. If another client edited it
+		// during reconciliation, let the next pass stage that selection first.
+		latest, err := values("PendingAttributes", 1)
+		if err != nil {
+			return err
+		}
+		if !maps.Equal(latest, pending) {
+			return nil
+		}
 		if err := publishPending(desired, current); err != nil {
 			return err
 		}
