@@ -19,6 +19,9 @@ const deferLAG = mpesw.Pending
 const peerWire = 1 << 16
 
 type lagCommand struct {
+	rootID     uint32
+	generation uint64
+	session    [2]uint64
 	address    uint64
 	descriptor [commandStride]byte
 	eqs        uint32
@@ -40,6 +43,7 @@ type multiportSwitch struct {
 	generation           uint64
 	root                 uint32
 	rootLease, nextLease uint64
+	sfLease              [MaxSFs]uint64
 	egress               map[uint16]uint32
 	dirty                bool
 	receiveErr           error
@@ -143,8 +147,17 @@ func (x *multiportSwitch) plane() uint16 {
 // Kernel peer-miss rules precede CREATE_LAG. Bind them to the current
 // transport session and the next activation only.
 func (x *multiportSwitch) bindPeer(e *flowEntry, uid uint16, kind byte, owner uint16, dst uint32) bool {
-	if x == nil || (kind != 4 && kind != 2) || owner != x.localID()^1 || !x.peer.Enabled() || (dst != 0xffff && dst != 0xfffe && dst != 0) {
+	if x == nil || (kind != 4 && kind != 2) || owner != x.localID()^1 || !x.peer.Enabled() {
 		return false
+	}
+	if dst != 0xffff && dst != 0xfffe && dst != 0 {
+		if dst < SFBaseID || dst >= SFBaseID+MaxSFs {
+			return false
+		}
+		e.peerSFLease = x.peer.Target(true, dst)
+		if e.peerSFLease == 0 {
+			return false
+		}
 	}
 	e.wireGeneration = x.generation
 	if !x.active() {
@@ -166,7 +179,11 @@ func (x *multiportSwitch) sendFrame(frame []byte, e *flowEntry, match [512]byte,
 		return false
 	}
 	port := uint16(e.destination & 0xffff)
-	p := mpesw.Packet{Deliver: true, Vport: port, SourceOwner: x.plane(), TargetLease: x.peer.Target(true, uint32(port)), Frame: frame, RegisterB: evaluation.registerB, FlowTag: evaluation.flowTag, Hops: 1}
+	lease := x.peer.Target(true, uint32(port))
+	if e.peerSFLease != 0 && lease != e.peerSFLease {
+		return false
+	}
+	p := mpesw.Packet{Deliver: true, Vport: port, SourceOwner: x.plane(), TargetLease: lease, Frame: frame, RegisterB: evaluation.registerB, FlowTag: evaluation.flowTag, Hops: 1}
 	copy(p.Metadata[:], match[208:240])
 	return x.peer.Send(p, x.send)
 }
@@ -191,7 +208,14 @@ func (x *multiportSwitch) receive(p mpesw.Packet) {
 	if p.NIC && (x.secondary || !x.vport.Active() || x.nicToken != p.NICGeneration) {
 		return
 	}
-	if !x.active() || p.Hops != 1 || p.SourceOwner != 6-x.plane() || p.TargetLease != x.generation || (p.Vport != 0xffff && p.Vport != 0xfffe && p.Vport != 0) || !x.m.switchVportExists(p.Vport) {
+	lease := x.generation
+	if p.Vport != 0xffff && p.Vport != 0xfffe && p.Vport != 0 {
+		if p.Vport < SFBaseID || p.Vport >= SFBaseID+MaxSFs {
+			return
+		}
+		lease = x.sfLease[p.Vport-SFBaseID]
+	}
+	if !x.active() || p.Hops != 1 || p.SourceOwner != 6-x.plane() || lease == 0 || p.TargetLease != lease || !x.m.switchVportExists(p.Vport) {
 		x.m.stats.Add(statistics.SwitchUnavailable, 1)
 		return
 	}
@@ -225,6 +249,28 @@ func (x *multiportSwitch) command(in, out []byte) byte {
 	}
 	return status
 }
+func (x *multiportSwitch) drainPeer() {
+	for i := 0; i < 128; i++ {
+		msg, ok := x.peers.TryReceive()
+		if !ok {
+			break
+		}
+		x.peer.Receive(string(msg.From), msg.Data)
+		device.ReleasePacketConsume(msg.Data)
+		if i == 127 {
+			x.wake()
+		}
+	}
+}
+
+// Linux may switch the sibling root immediately after the primary command
+// completes. Queue the new inventory before returning to the driver.
+func (x *multiportSwitch) flushTargets() {
+	if x.active() && x.dirty && x.publish() {
+		x.peer.Poll(x.send)
+	}
+}
+
 func (x *multiportSwitch) poll() error {
 	if x.retry != nil {
 		x.retry.Stop()
@@ -238,17 +284,7 @@ func (x *multiportSwitch) poll() error {
 	}
 	x.peer.Connect(connected)
 	x.peer.SetEnabled(x.m.enabled && x.m.initialized && x.m.embedded)
-	for i := 0; i < 128; i++ {
-		msg, ok := x.peers.TryReceive()
-		if !ok {
-			break
-		}
-		x.peer.Receive(string(msg.From), msg.Data)
-		device.ReleasePacketConsume(msg.Data)
-		if i == 127 {
-			x.wake()
-		}
-	}
+	x.drainPeer()
 	if x.receiveErr != nil {
 		err := x.receiveErr
 		x.receiveErr = nil
@@ -265,14 +301,26 @@ func (x *multiportSwitch) poll() error {
 	x.pending = nil
 	out := c.descriptor[32:48]
 	clear(out)
-	status := x.command(c.descriptor[16:32], out)
+	var status byte
+	if c.rootID != 0 {
+		a, b := x.peer.Session()
+		if !x.active() || c.generation != x.generation || c.session != [2]uint64{a, b} || !time.Now().Before(c.deadline) {
+			status = 3
+		} else {
+			status = x.installRoot(c.rootID)
+		}
+	} else {
+		status = x.command(c.descriptor[16:32], out)
+	}
 	if status == deferLAG {
 		if time.Now().Before(c.deadline) {
 			x.pending = c
 			x.wake()
 			return nil
 		}
-		x.control.Reset()
+		if c.rootID == 0 {
+			x.control.Reset()
+		}
 		status = 4
 	}
 	out[0] = status
@@ -292,7 +340,17 @@ func (x *multiportSwitch) publish() bool {
 			targets = append(targets, mpesw.Target{Deliver: true, ID: uint32(id), Lease: lease})
 		}
 	}
-	if !x.secondary {
+	for i, sf := range x.m.sfs {
+		if sf.model != nil && x.sfLease[i] != 0 {
+			targets = append(targets, mpesw.Target{Deliver: true, ID: uint32(SFBaseID + i), Lease: x.sfLease[i]})
+		}
+	}
+	if x.secondary && x.active() && x.root != 0 {
+		// Echo the exact primary table allocation used for secondary lookups.
+		// Only the secondary can bind a remote root, so the reverse publication
+		// serves as confirmation and cannot redirect a primary lookup.
+		targets = append(targets, mpesw.Target{ID: x.root, Lease: x.rootLease})
+	} else if !x.secondary {
 		for id, t := range x.m.tables {
 			if t.kind == 4 && t.owner == 0 && t.lease != 0 {
 				targets = append(targets, mpesw.Target{ID: id, Lease: t.lease})
@@ -306,17 +364,42 @@ func (x *multiportSwitch) publish() bool {
 	return true
 }
 
-func (x *multiportSwitch) bindRoot(in []byte) bool {
-	if len(in) != 64 || !x.secondary || !x.ownsPeer(binary.BigEndian.Uint16(in[30:])) || !allZero(in[2:16]) || in[16] != 4 || !allZero(in[17:21]) || !allZero(in[24:28]) || in[28] != 0x80 || in[29] != 0 || !allZero(in[32:]) {
+// LAG negotiation and SET_FLOW_TABLE_ROOT are separate commands. Only the
+// primary can resolve a bucket jump once both PFs use this exact FDB.
+func (x *multiportSwitch) ownsSharedRoot() bool {
+	if !x.active() || x.secondary {
 		return false
+	}
+	id := x.m.fdbRoot
+	ft := x.m.tables[id]
+	return ft != nil && ft.lease != 0 && x.peer.Target(false, id) == ft.lease
+}
+
+func (x *multiportSwitch) bindRoot(in []byte) byte {
+	if len(in) != 64 || !x.secondary || !x.ownsPeer(binary.BigEndian.Uint16(in[30:])) || !allZero(in[2:16]) || in[16] != 4 || !allZero(in[17:21]) || !allZero(in[24:28]) || in[28] != 0x80 || in[29] != 0 || !allZero(in[32:]) {
+		return 3
+	}
+	// Consume queued replacements even when the same table ID is cached.
+	x.drainPeer()
+	if !x.active() || x.receiveErr != nil {
+		return 3
 	}
 	id := binary.BigEndian.Uint32(in[20:])
+	if id == 0 {
+		return 3
+	}
+	return x.installRoot(id)
+}
+
+func (x *multiportSwitch) installRoot(id uint32) byte {
 	lease := x.peer.Target(false, id)
 	if lease == 0 {
-		return false
+		return deferLAG
 	}
 	x.root, x.rootLease = id, lease
-	return true
+	x.dirty = true
+	x.flushTargets()
+	return 0
 }
 
 func (x *multiportSwitch) forwardRoot(packet *switchPacket, match [512]byte) error {

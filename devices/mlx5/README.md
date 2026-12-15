@@ -74,11 +74,17 @@ While active, the secondary can bind a primary kernel FDB root and steering
 rules can target the sibling wire by explicit owner VHCA ID. The device never
 infers the output from a rewritten MAC address. A peer reset revokes forwarding.
 
-The experimental path supports wire and manager delivery and vport LAG.
-Remote SF delivery and checkpoints during active or pending multiport mode
-are unsupported. Use firmware steering (`dmfs`) for kernel switchdev setup.
+A firmware steering rule can also target an allocated SF on the sibling PF.
+The rule binds to the advertised allocation so recycling the SF number revokes
+that destination. The experimental path also supports manager delivery and vport LAG.
+Checkpointing requires an inactive multiport switch with no pending transition. Use firmware steering (`dmfs`) for kernel switchdev setup.
 Kernel `hmfs` cannot yet create its default FDB table.
-The paired hash-bucket fallback remains in effect before activation.
+Only the primary accepts combined hash-bucket and outer-header rules, and
+only after the secondary confirms it uses the same forwarding table.
+While the tables are separate, new rules fall back to software and existing
+bucket lookups follow the configured table miss. A secondary with only a
+remote root still passes receive, transmit, and hairpin traffic through the
+primary's steering rules.
 
 Omit `dpu-b` for a single physical port, or omit a port's `network` to leave that
 uplink disconnected.

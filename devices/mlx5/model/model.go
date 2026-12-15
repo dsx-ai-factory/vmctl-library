@@ -309,7 +309,15 @@ func (m *Model) execute(address uint64) error {
 		return errors.Join(err, m.complete(address, &descriptor, 6))
 	}
 	if status == deferLAG {
-		m.multi.pending = &lagCommand{address: address, descriptor: descriptor, eqs: completionEQs, deadline: time.Now().Add(2 * time.Second)}
+		pending := &lagCommand{address: address, descriptor: descriptor, eqs: completionEQs, deadline: time.Now().Add(2 * time.Second)}
+		if binary.BigEndian.Uint16(descriptor[16:]) == 0x92f {
+			// Keep only the validated table ID and current authority. Mailbox
+			// storage is reused by subsequent commands while this one is pending.
+			pending.rootID = binary.BigEndian.Uint32(m.commandInBlocks[0].data[4:8])
+			pending.generation = m.multi.generation
+			pending.session[0], pending.session[1] = m.multi.peer.Session()
+		}
+		m.multi.pending = pending
 		m.multi.wake()
 		return nil
 	}
@@ -376,7 +384,7 @@ func (m *Model) command(d *[commandStride]byte) (byte, error) {
 	if err := m.dispatch(input, output); err != nil {
 		return 6, err
 	}
-	if output[0] == deferLAG && isLAG(input) && m.multi != nil {
+	if output[0] == deferLAG && m.multi != nil && (isLAG(input) || binary.BigEndian.Uint16(input) == 0x92f) {
 		return deferLAG, nil
 	}
 	copy(d[32:48], output)

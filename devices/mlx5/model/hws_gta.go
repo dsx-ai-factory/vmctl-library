@@ -626,6 +626,18 @@ func (m *Model) rtcMatchHashDirection(ft *flowTable, match [512]byte, forceRX bo
 	}
 	did := binary.BigEndian.Uint32(rtc.context[28:32])
 	def := m.rtcDefiner(rtc.owner, did)
+	// A local root can replace a peer binding while its bucket entries
+	// still exist. Follow the table miss instead of using an ambiguous jump.
+	if m.pairedUplinks && did != 0 && def != nil {
+		plan := def.tagPlans[1]
+		if plan == nil {
+			plan = compileTagPlan(def.context, 5)
+			def.tagPlans[1] = plan
+		}
+		if plan.matchesHashBucket && plan.matchesOuterHeader && !m.multi.ownsSharedRoot() {
+			return nil, binary.BigEndian.Uint32(rtc.context[44:48]), 0, nil
+		}
+	}
 	tag, err := m.selectTagFormat(def, match, rtc.context[24])
 	if err != nil {
 		return nil, 0, 0, fmt.Errorf("lookup RTC=%d definer=%d owner=%d: %w", id, did, rtc.owner, err)

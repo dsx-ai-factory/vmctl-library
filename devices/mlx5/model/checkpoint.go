@@ -91,6 +91,22 @@ func (m *Model) Deserialize(data json.RawMessage) error {
 	if restored.vfLimit > MaxVFs || restored.vfCount > MaxVFs || restored.vfLimit > restored.vfCount {
 		return checkpointFailure(fmt.Errorf("invalid SR-IOV capacity"))
 	}
+	// SF allocation leases belong to the current peer transport. Give restored
+	// SFs fresh leases before publishing them to that transport.
+	var leases [MaxSFs]uint64
+	var lastLease uint64
+	if x := m.multi; x != nil {
+		lastLease = x.nextLease
+		for i, sf := range restored.sfs {
+			if sf.model != nil {
+				if lastLease == ^uint64(0) {
+					return checkpointFailure(fmt.Errorf("exhausted SF allocation leases"))
+				}
+				lastLease++
+				leases[i] = lastLease
+			}
+		}
+	}
 	// The peer transport and links belong to this process, not the saved graph.
 	oldHost := m.hostFunctions
 	applyCheckpointModel(m, &restored)
@@ -102,6 +118,9 @@ func (m *Model) Deserialize(data json.RawMessage) error {
 	}
 	if m.hostFunctions != nil {
 		m.hostFunctions.restorePending = m.embedded
+	}
+	if x := m.multi; x != nil {
+		x.sfLease, x.nextLease, x.dirty = leases, lastLease, true
 	}
 	m.rebindCheckpointChildren()
 	for meter := range locked {

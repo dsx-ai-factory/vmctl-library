@@ -326,6 +326,12 @@ func (m *Model) pendingSwitchPackets() []switchPacket {
 // unrelated flows from waiting behind each other's turn in line even though
 // nothing blocks indefinitely anymore, and they are cheap insurance against
 // any future destination type that needs to hold instead of drop.
+// A secondary with a remote root must enter the switch even when it has
+// no local FDB. Direct transmission would bypass the primary's egress rule.
+func (m *Model) hasFDBRoot() bool {
+	return m.fdbRoot != 0 || m.multi.active() && m.multi.root != 0
+}
+
 // forwardSwitch borrows packet for compatibility with direct callers.
 func (m *Model) forwardSwitch(packet switchPacket) (bool, error) {
 	packet.owned = false

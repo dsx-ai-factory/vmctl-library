@@ -12,6 +12,8 @@ with open(os.environ['LOG'],'a') as f: f.write(json.dumps([cmd]+a)+'\n')
 fail=os.environ.get('FAIL','')
 if fail==cmd: sys.exit(7)
 if cmd=='sleep': pass
+elif cmd=='devlink' and a[-1]=='esw_multiport':
+ print('cmode runtime value '+('true' if fail=='multiport' else 'false'))
 elif cmd=='devlink': print('mode legacy' if fail=='mode' else ('value smfs' if fail=='dmfs' else ('value dmfs' if 'param' in a else 'mode switchdev')))
 elif cmd=='ip':
  if '-4' in a: print('2: oob_net0 inet 192.168.50.5/24 scope global' if fail!='oob' else '')
@@ -27,6 +29,9 @@ elif cmd=='ovs-vsctl':
  if 'get' in a and 'Interface' in a:
   if a[-1]=='options:dpdk-devargs':
    port=a[a.index('Interface')+1]; pci={'p0':'0000:03:00.0','p1':'0000:03:00.1','hostpf0':'0000:03:00.0'}[port]
+   if port=='p1' and fail=='multiport':
+    print('0000:03:00.0,dv_xmeta_en=4,dv_flow_en=2,probe_opt_en=1,representor=pf1')
+    sys.exit(0)
    print(pci if fail=='devargs-'+port else pci+',dv_xmeta_en=4,dv_flow_en=2,probe_opt_en=1'+(',representor=pf0vf65535' if port=='hostpf0' else ''))
   elif a[-1]=='error': print('device failed' if fail=='porterror' or (fail=='hostpf-error' and a[a.index('Interface')+1]=='hostpf0') else '[]')
   else:
@@ -63,6 +68,15 @@ class Native(unittest.TestCase):
    # Stock CNI appends representor=(pf0)sfN to these common probe arguments.
    expected='options:dpdk-devargs='+pci+',dv_xmeta_en=4,dv_flow_en=2,probe_opt_en=1'
    self.assertEqual(sum(expected in c for c in self.log()),1)
+ def test_multiport_binding_and_repeat(self):
+  for _ in range(2):
+   r=self.run_script('multiport'); self.assertEqual(r.returncode,0,r.stderr)
+  calls=self.log()
+  p1=[c for c in calls if 'add-port' in c and 'p1' in c]
+  self.assertEqual(len(p1),2)
+  for c in p1:
+   self.assertIn('options:dpdk-devargs=0000:03:00.0,dv_xmeta_en=4,dv_flow_en=2,probe_opt_en=1,representor=pf1',c)
+  self.assertLess(calls.index(p1[0]),calls.index(['systemctl','start','ovs-vswitchd.service']))
  def test_hostpf_native_binding_before_start(self):
   r=self.run_script(); self.assertEqual(r.returncode,0,r.stderr)
   expected='options:dpdk-devargs=0000:03:00.0,dv_xmeta_en=4,dv_flow_en=2,probe_opt_en=1,representor=pf0vf65535'

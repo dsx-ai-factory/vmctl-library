@@ -69,6 +69,7 @@ type flowEntry struct {
 	value                    []byte
 	action                   uint64
 	destination              uint32
+	peerSFLease              uint64
 	wireGeneration           uint64
 	wireSession              [2]uint64
 	flowTag                  uint32
@@ -90,9 +91,18 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 4)
 		return nil
 	}
+	if op == 0x92f && in[16] == 4 && m.multi != nil && m.multi.pending != nil {
+		m.resourceFailure(out, 6)
+		return nil
+	}
 	if op == 0x92f && in[28]&0x80 != 0 {
-		if m.multi == nil || !m.multi.bindRoot(in) {
+		if m.multi == nil {
 			m.resourceFailure(out, 3)
+		} else {
+			out[0] = m.multi.bindRoot(in)
+			if out[0] == deferLAG && len(out) != 16 {
+				out[0] = 3
+			}
 		}
 		return nil
 	}
@@ -203,8 +213,10 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			}
 			return nil
 		}
-		if in[16] == 4 && m.multi != nil {
-			m.multi.root = 0
+		if in[16] == 4 && m.multi != nil && m.multi.root != 0 {
+			m.multi.root, m.multi.rootLease = 0, 0
+			m.multi.dirty = true
+			m.multi.wake()
 		}
 		if in[16] == 3 {
 			if mod == 1 {
@@ -230,6 +242,9 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 			} else {
 				m.rootTable = id
 			}
+		}
+		if in[16] == 4 && m.multi != nil {
+			m.multi.flushTargets()
 		}
 	case 0x931:
 		if uid != 0 && uid != sharedSteeringUID && ft.rtc {
@@ -436,7 +451,7 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 						m.resourceFailure(out, 3)
 						return nil
 					}
-					if (ft.kind != 4 && ft.kind != 2) || !m.switchVportExists(uint16(entry.destination)) {
+					if (ft.kind != 4 && ft.kind != 2) || !foreign && !m.switchVportExists(uint16(entry.destination)) {
 						m.resourceFailure(out, 3)
 						return nil
 					}
