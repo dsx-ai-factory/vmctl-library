@@ -160,7 +160,7 @@ func TestPairedSwitchNegotiationAndWire(t *testing.T) {
 
 func TestMultiportHostMaximumCap2(t *testing.T) {
 	m, _ := newTestModel(t)
-	m.ConfigureHostFunctions(nil, true, false, 0, [6]byte{})
+	m.ConfigureHostFunctions(nil, true, false, 2, [6]byte{})
 	m.SetPairedUplinks(true)
 	m.enabled = true
 	in := make([]byte, 16)
@@ -169,6 +169,17 @@ func TestMultiportHostMaximumCap2(t *testing.T) {
 	in[7] = 0x41
 	ownerStatus(t, m, 0x100, in, 4112, 3)
 	in[7], in[11] = 0x40, 1
+	ownerStatus(t, m, 0x100, in, 4112, 3)
+	m.hostFunctions.count = 1
+	if !allZero(ownerStatus(t, m, 0x100, in, 4112, 0)) {
+		t.Fatal("VF advertised unsupported general-2 capabilities")
+	}
+	for _, at := range []int{7, 9, 10, 11, 12, 15} {
+		bad := bytes.Clone(in)
+		bad[at]++
+		ownerStatus(t, m, 0x100, bad, 4112, 3)
+	}
+	m.hostFunctions.count = 0
 	ownerStatus(t, m, 0x100, in, 4112, 3)
 }
 
@@ -691,6 +702,28 @@ func TestPairedKernelMissBeforeHandshake(t *testing.T) {
 		transition(0x843)
 		if send() {
 			t.Fatal("sent after disable")
+		}
+	}
+}
+
+func TestKernelPeerMissSTCAuthority(t *testing.T) {
+	m, _ := sfManager(t)
+	m.multi = &multiportSwitch{}
+	var param [16]byte
+	binary.BigEndian.PutUint16(param[:], m.multi.localID()^1)
+	binary.BigEndian.PutUint16(param[2:], 0xfffe)
+	param[4] = 0x80
+	if !m.validSTCDestination(0, 0x85, param[:]) {
+		t.Fatal("kernel peer miss rejected before LAG activation")
+	}
+	if m.validSTCDestination(1, 0x85, param[:]) {
+		t.Fatal("user gained access to the sibling manager")
+	}
+	for _, at := range []int{0, 2, 4, 5} {
+		bad := param
+		bad[at] ^= 1
+		if m.validSTCDestination(0, 0x85, bad[:]) {
+			t.Fatalf("invalid peer miss byte %d accepted", at)
 		}
 	}
 }

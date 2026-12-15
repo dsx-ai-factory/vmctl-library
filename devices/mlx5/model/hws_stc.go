@@ -133,7 +133,7 @@ func (m *Model) modifySTC(leaf *hwsLeaf, offset uint32, in, out []byte) error {
 			return nil
 		}
 	case 0x85, 0x86:
-		if (leaf.context[17] == 0 || leaf.context[17] == 1) || position != 3 || !m.validSTCDestination(action, param) {
+		if (leaf.context[17] == 0 || leaf.context[17] == 1) || position != 3 || !m.validSTCDestination(leaf.owner, action, param) {
 			m.resourceFailure(out, 3)
 			return nil
 		}
@@ -189,10 +189,14 @@ func (m *Model) stcReferences(action byte, base, count uint32) bool {
 // it converts an uplink vport to action 0x86 with vport zero in BOTH FDB
 // directions. Do not reinterpret host PF zero as "self" or accept 0xffff
 // via 0x85: those would defeat the driver's explicit direction fixups.
-func (m *Model) validSTCDestination(action byte, param []byte) bool {
+func (m *Model) validSTCDestination(uid uint16, action byte, param []byte) bool {
 	owner := binary.BigEndian.Uint16(param[:2])
 	port := binary.BigEndian.Uint16(param[2:4])
 	local := uint16(get(m.caps[:], "cmd_hca_cap", "vhca_id") & 0xffff)
+	// Before CREATE_LAG the kernel installs a miss to the sibling manager.
+	if uid == 0 && action == 0x85 && port == 0xfffe && param[4] == 0x80 && allZero(param[5:]) && m.multi != nil && owner == m.multi.localID()^1 {
+		return true
+	}
 	if param[4]&0x7f != 0 || !allZero(param[5:]) ||
 		param[4]&0x80 != 0 && owner != local && !(action == 0x86 && m.multi.ownsPeer(owner)) ||
 		param[4]&0x80 == 0 && owner != 0 && owner != local {

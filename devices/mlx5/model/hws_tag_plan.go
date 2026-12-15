@@ -76,6 +76,8 @@ func compileTagPlan(ctx [128]byte, format byte) *hwsTagPlan {
 			op.src = 8 + src
 		case src < 8:
 			op.kind = tagCopy // EtherType is at byte 6 in both layouts.
+		case src == 10 || src == 11:
+			op.kind, op.src = tagCopy, src+4
 		case src >= 32 && src < 38:
 			op.kind = tagCopy
 			op.src = src - 32
@@ -110,6 +112,8 @@ func compileTagPlan(ctx [128]byte, format byte) *hwsTagPlan {
 		case src >= 96 && src < 100:
 			op.kind = tagPorts
 			op.src = 20 + src - 96
+		case src >= 117 && src < 120:
+			op.kind, op.src = tagCopy, 65+src-117
 		case src >= 388 && src < 396:
 			op.kind, op.src = tagCopy, 400+src-388
 		case src >= 624 && src < 627:

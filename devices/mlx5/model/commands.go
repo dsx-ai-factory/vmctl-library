@@ -331,9 +331,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			m.resourceFailure(output, 4)
 			return nil
 		}
-		// Switchdev probes host PF maximum general-2 capabilities before
-		// host initialization. No optional extensions are exposed by this PF.
-		if requestUID == 0 && modifier == 0x40 && m.pairedUplinks && m.embedded && m.hostFunctions != nil && len(input) == 16 && allZero(input[2:6]) && input[8] == 0x80 && allZero(input[9:]) {
+		// Switchdev probes maximum general-2 capabilities for the host PF
+		// and each enabled VF. None exposes optional extensions.
+		if requestUID == 0 && modifier == 0x40 && m.pairedUplinks && m.embedded && m.hostFunctions != nil && len(input) == 16 && allZero(input[2:6]) && input[8] == 0x80 && input[9] == 0 && binary.BigEndian.Uint16(input[10:12]) <= m.hostFunctions.count && allZero(input[12:]) {
 			return nil
 		}
 		if modifier>>1 == 0x20 || modifier>>1 == 0x1b {

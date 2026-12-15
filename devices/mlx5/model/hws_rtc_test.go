@@ -221,3 +221,24 @@ func TestHWSRTCReferenceOwnershipAndCapacity(t *testing.T) {
 	binary.BigEndian.PutUint16(destroy[10:], uid)
 	ownerStatus(t, m, 0xa06, destroy, 16, 6)
 }
+
+func TestKernelFDBRTCEditPermissions(t *testing.T) {
+	m, _ := sfManager(t)
+	in := make([]byte, 64)
+	in[16], in[24], in[25], in[26] = 4, 0xc0, 254, 0x80
+	id := mustCommand(t, m, 0x930, in)
+	update := make([]byte, 64)
+	update[15], update[16] = 1, 4
+	binary.BigEndian.PutUint32(update[20:], id)
+	mustCommand(t, m, 0x93c, update)
+	if m.tables[id].context[0] != 0xc0 {
+		t.Fatal("miss update cleared kernel FDB edit permissions")
+	}
+	in[24] |= 0x20
+	ownerStatus(t, m, 0x930, in, 16, 3)
+	in[24], in[16] = 0xc0, 0
+	ownerStatus(t, m, 0x930, in, 16, 3)
+	in[16] = 4
+	binary.BigEndian.PutUint16(in[2:], steeringUID(t, m))
+	ownerStatus(t, m, 0x930, in, 16, 3)
+}

@@ -39,6 +39,7 @@ func (m *Model) selectTagFormatBaseline(def *hwsLeaf, match [512]byte, format by
 	copy(hl[624:627], match[504:507])
 	// OFED definer.h: registers.register_c_0 is byte592; source_gvmi
 	// is byte114, translated from vport through the queried VHCA identity.
+	copy(hl[117:120], match[65:68]) // source_qp carries the 24-bit source SQ number.
 	copy(hl[592:596], match[236:240])
 	copy(hl[596:600], match[232:236]) // C1 follows C0 in OFED definer.h.
 	copy(hl[584:588], match[228:232]) // C2
@@ -117,6 +118,7 @@ func (m *Model) selectTagFormatBaseline(def *hwsLeaf, match [512]byte, format by
 	}
 	// HWS definer.h eth_l2_outer: fragmented is HL8 bit4;
 	// first VLAN qualifier is HL9 bits1:0 (NONE0, SVLAN1, CVLAN2).
+	copy(hl[10:12], match[14:16]) // first VLAN TCI, only the VID is selectable.
 	hl[8] = byte(get(match[:], "fte_match_set_lyr_2_4", "frag")&0xff) << 4
 	if get(match[:], "fte_match_set_lyr_2_4", "svlan_tag") != 0 {
 		hl[9] |= 1
@@ -171,13 +173,17 @@ func selectorMaskBaseline(src int) byte {
 		return 0xff
 	case src == 8 || src == 24:
 		return 0x10
+	case src == 10:
+		return 0x0f
+	case src == 11:
+		return 0xff
 	case src == 9:
 		return 0x3f
 	case src == 25:
 		return 0x3f
 	case src == 12 || src == 28:
 		return 0xf0
-	case src >= 77 && src <= 79 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 104 && src < 108 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116:
+	case src >= 77 && src <= 79 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 104 && src < 108 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116 || src >= 117 && src < 120:
 		return 0xff
 	default:
 		return 0
