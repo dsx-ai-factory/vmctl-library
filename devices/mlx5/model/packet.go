@@ -329,14 +329,25 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 	// slice for each fragment repeatedly copies jumbo/TSO packets and creates
 	// avoidable garbage while the frontend holds its callback lock.
 	pd := get32Field(sq.context[48:], wqPd)
+	// Bit 31 marks bytes stored directly after the count in this data
+	// segment. They have no memory key or DMA address.
+	const inlineData uint32 = 1 << 31
 	total := inline
 	for offset := dataOffset; offset+16 <= len(wqe); offset += 16 {
 		ds := wqe[offset : offset+16]
-		length := int(binary.BigEndian.Uint32(ds[:4]))
+		count := binary.BigEndian.Uint32(ds[:4])
+		length := int(count &^ inlineData)
+		if count&inlineData != 0 {
+			if length == 0 || length > len(ds)-4 || length > 65536-total {
+				return nil, false, nil
+			}
+			total += length
+			continue
+		}
 		if length == 0 {
 			continue
 		}
-		if length > 65536-total || !m.keyRange(binary.BigEndian.Uint32(ds[4:8]), pd, binary.BigEndian.Uint64(ds[8:]), uint64(binary.BigEndian.Uint32(ds[:4])), false) {
+		if length > 65536-total || !m.keyRange(binary.BigEndian.Uint32(ds[4:8]), pd, binary.BigEndian.Uint64(ds[8:]), uint64(length), false) {
 			return nil, false, nil
 		}
 		total += length
@@ -347,7 +358,13 @@ func (m *Model) sendFrames(sq *nicObject, wqe []byte) ([][]byte, bool, error) {
 	start := inline
 	for offset := dataOffset; offset+16 <= len(wqe); offset += 16 {
 		ds := wqe[offset : offset+16]
-		length := int(binary.BigEndian.Uint32(ds[:4]))
+		count := binary.BigEndian.Uint32(ds[:4])
+		length := int(count &^ inlineData)
+		if count&inlineData != 0 {
+			copy(frame[start:], ds[4:4+length])
+			start += length
+			continue
+		}
 		if length == 0 {
 			continue
 		}
