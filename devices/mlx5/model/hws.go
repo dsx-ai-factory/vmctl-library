@@ -101,6 +101,9 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
+		// Hardware accepts a C1 hash bucket combined with outer headers.
+		// The modeled switch managers have independent FDBs, so reject this
+		// combination until steering action offsets resolve against the owning manager.
 		if kind == hwsDefiner && m.pairedUplinks {
 			plan := compileTagPlan([128]byte(in[16:]), 5)
 			if plan.matchesHashBucket && plan.matchesOuterHeader {

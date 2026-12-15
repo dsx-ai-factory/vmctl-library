@@ -48,6 +48,17 @@ func Setup(s *native.Setup) error {
 	return setupClient(s, true)
 }
 
+// Attachment membership is fixed when the runtime opens its transports.
+// A configured peer can connect later, so its Connected flag is irrelevant.
+func hasPairedUplink(port string, peers []device.PeerInfo) bool {
+	for _, peer := range peers {
+		if (port == "dpu" && peer.Port == "dpu-b") || (port == "dpu-b" && peer.Port == "dpu") {
+			return true
+		}
+	}
+	return false
+}
+
 func setupClient(s *native.Setup, withControl bool) error {
 	parameters, err := control.ParseBootParameters(s.Parameter)
 	if err != nil {
@@ -182,12 +193,7 @@ func setupClient(s *native.Setup, withControl bool) error {
 	}
 	reset := m.Reset
 	if withControl {
-		for _, peer := range s.Peers().List() {
-			if (s.Port() == "dpu" && peer.Port == "dpu-b") || (s.Port() == "dpu-b" && peer.Port == "dpu") {
-				m.SetPairedUplinks(true)
-				break
-			}
-		}
+		m.SetPairedUplinks(hasPairedUplink(s.Port(), s.Peers().List()))
 		router := packet.NewRouter(s.Peers())
 		router.SetStatistics(counters)
 		notifier, err := s.Host().Notifier()
