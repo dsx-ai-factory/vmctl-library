@@ -187,10 +187,17 @@ func (m *Model) selectTagFormat(def *hwsLeaf, match [512]byte, format byte) ([44
 		case tagDerived:
 			var v byte
 			switch src {
-			case 77:
+			case 77, 78, 79:
 				inner := match[128:192]
 				if f := getField(inner, tagFields.family); f == 4 || f == 6 {
-					v = byte(getField(inner, tagFields.dscp)<<2 | getField(inner, tagFields.ecn))
+					switch src {
+					case 77:
+						v = byte(getField(inner, tagFields.dscp)<<2 | getField(inner, tagFields.ecn))
+					case 78:
+						v = byte(getField(inner, tagFields.ttl) & 0xff)
+					case 79:
+						v = byte(getField(inner, tagFields.proto) & 0xff)
+					}
 				}
 			case 8, 24:
 				at := 0

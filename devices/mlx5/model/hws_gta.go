@@ -49,6 +49,8 @@ func (m *Model) selectTagFormatLegacy(def *hwsLeaf, match [512]byte, format byte
 	// Public HWS eth_l3_inner begins at byte 76; byte 77 is DSCP/ECN.
 	if family := get(match[128:], "fte_match_set_lyr_2_4", "ip_version"); family == 4 || family == 6 {
 		hl[77] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ip_dscp")<<2 | get(match[128:], "fte_match_set_lyr_2_4", "ip_ecn"))
+		hl[78] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ttl_hoplimit") & 0xff)
+		hl[79] = byte(get(match[128:], "fte_match_set_lyr_2_4", "ip_protocol") & 0xff)
 	}
 	copy(hl[388:396], match[400:408])
 	copy(hl[624:627], match[504:507]) // Passive PLB classification metadata.
@@ -193,7 +195,7 @@ func selectorMask(src int) byte {
 		return 0x3f
 	case src == 12 || src == 28:
 		return 0xf0
-	case src == 77 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116:
+	case src >= 77 && src <= 79 || src >= 16 && src < 24 || src >= 40 && src < 46 || src >= 264 && src < 272 || src >= 288 && src < 304 || src >= 320 && src < 336 || src == 376 || src == 377 || src < 8 || src >= 57 && src <= 59 || src >= 32 && src < 38 || src >= 96 && src < 100 || src >= 256 && src < 264 || src >= 272 && src < 288 || src >= 304 && src < 320 || src >= 568 && src < 600 || src >= 114 && src < 116:
 		return 0xff
 	default:
 		return 0
