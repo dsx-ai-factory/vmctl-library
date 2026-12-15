@@ -483,6 +483,8 @@ the wrapped diagnostic before translating it into a firmware status or error CQE
 first preboot queue or descriptor fault in each fault episode, including queue
 addresses, producer/consumer counters, and descriptor metadata without packet
 payloads. Repeated polling of a faulted interface does not repeat the message.
+The first received frame that a receive queue drops for being longer than its
+posted buffers is recorded the same way; later drops on that queue are only counted.
 DMA access errors continue through the normal terminal error-reporting path.
 Busy and exhausted
 responses also dump resource ownership and dependency descriptors. `debug` adds
@@ -501,6 +503,16 @@ invalid. Queued means local acceptance, not downstream delivery. The boolean
 API remains for compatibility; legacy implementations cannot provide a more
 specific rejection reason. Forwarding reports disconnected and invalid drops
 separately from queue-full drops.
+
+A received frame longer than the receive buffers the guest posted for that queue
+entry is dropped whole. The length is compared after receive VLAN stripping and
+before any DMA, so nothing is written to guest memory. The receive WQE is
+consumed and completes with a responder error (opcode `0xe`, syndrome `1`, local
+length error) whose byte count is the number of bytes written, zero.
+`rx_buffer_too_small` counts each such frame; `rx_packets` and `rx_bytes` do
+not. With `log_level` `error` or `debug`, the first drop on each receive queue is
+logged with the posted capacity and the frame length, without payload. A frame
+exactly as long as the posted buffers is delivered.
 
 With profiling enabled, transport rejection groups expose malformed, wrong-peer,
 and unrouted drops. Queue flushes report reset/discard losses. The `network`

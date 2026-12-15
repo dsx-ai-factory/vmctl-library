@@ -112,3 +112,14 @@ func (m *Model) tracePacketDrop(err error) {
 		m.ResourceTrace("mlx5 packet-drop warning: %v", err)
 	}
 }
+
+// A frame longer than an RQ's posted buffers is dropped and counted in
+// rx_buffer_too_small. Guest buffer sizing rarely changes while a queue lives,
+// so record only the first drop on each RQ, without packet payload.
+func (m *Model) traceReceiveOversize(rq *nicObject, capacity, length int) {
+	if m.ResourceTrace == nil || rq.oversizeTraced {
+		return
+	}
+	rq.oversizeTraced = true
+	m.ResourceTrace("mlx5 receive-drop warning: frame longer than the posted receive buffers: uid=%d wqe_counter=%d capacity=%d frame_length=%d; later drops on this queue are only counted in rx_buffer_too_small", rq.owner, rq.consumer&0xffff, capacity, length)
+}
