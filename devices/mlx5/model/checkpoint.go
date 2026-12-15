@@ -22,6 +22,9 @@ func (m *Model) Freeze(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return checkpointFailure(err)
 	}
+	if m.multi != nil && (m.multi.pending != nil || m.multi.active()) {
+		return checkpointFailure(fmt.Errorf("cannot checkpoint a negotiated or transitioning multiport switch"))
+	}
 	if m.ib != nil || m.preboot.Active {
 		return checkpointFailure(fmt.Errorf("checkpoint requires Ethernet runtime mode"))
 	}

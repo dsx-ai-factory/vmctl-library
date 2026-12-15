@@ -23,6 +23,9 @@ func (m *Model) managedVport(in []byte) (uint16, bool) {
 }
 
 func (m *Model) flowVport(in []byte) (uint16, bool) {
+	if in[16] == 2 && m.multi != nil && allZero(in[2:4]) {
+		return m.managedVport(in)
+	}
 	if in[16] == 3 {
 		return m.managedVport(in)
 	}

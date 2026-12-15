@@ -17,7 +17,7 @@ func (m *Model) flowTableMaxLogSize(kind byte) uint64 {
 // must not compete for one aggregate ID range. IDs remain globally unique
 // because command references use this model's shared table map.
 func (m *Model) freeFlowTableID(kind byte) uint32 {
-	if kind != 0 && kind != 1 && kind != 3 && kind != 4 {
+	if kind != 0 && kind != 1 && !(kind == 2 && m.multi != nil) && kind != 3 && kind != 4 {
 		return 0
 	}
 	limit := m.objectLimit(0x930)

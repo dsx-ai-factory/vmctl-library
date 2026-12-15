@@ -140,6 +140,11 @@ func (m *Model) resumeTransport() {
 // continuation. A polling driver can release CQ space through guest RAM alone,
 // so completion-blocked sends also receive a bounded retry notification.
 func (m *Model) HandleEvents() error {
+	if m.multi != nil {
+		if err := m.multi.poll(); err != nil {
+			return err
+		}
+	}
 	if m.ib != nil {
 		if err := m.handleInfiniBand(); err != nil {
 			return err

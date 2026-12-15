@@ -6,8 +6,9 @@ package model
 // Plans are owned by the model event thread, like the definer itself. The
 // context snapshot also handles synthetic/test definers edited in place.
 type hwsTagPlan struct {
-	context [128]byte
-	ops     []tagExtract
+	context                               [128]byte
+	ops                                   []tagExtract
+	matchesHashBucket, matchesOuterHeader bool
 }
 type tagExtract struct {
 	src, dst, size int
@@ -56,6 +57,14 @@ func compileTagPlan(ctx [128]byte, format byte) *hwsTagPlan {
 		mask := ctx[at]
 		if mask == 0 {
 			continue
+		}
+		// C1 bits 4..11 carry the copied hash result. Keep the original
+		// selector offsets here, before translating to the match buffer.
+		if src == 598 && mask&0x0f != 0 || src == 599 && mask&0xf0 != 0 {
+			p.matchesHashBucket = true
+		}
+		if src < 16 || src >= 32 && src < 40 {
+			p.matchesOuterHeader = true
 		}
 		op := tagExtract{src: src, dst: dst, size: 1, kind: tagDerived, mask: mask}
 		switch {

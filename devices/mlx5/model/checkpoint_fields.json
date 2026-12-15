@@ -137,7 +137,12 @@
     "action",
     "destination",
     "flowTag",
-    "kind"
+    "kind",
+    "removeHeader",
+    "removeTags",
+    "removeReparse",
+    "pushVLAN",
+    "pushReparse"
   ],
   "flowEvaluation": [
     "now",

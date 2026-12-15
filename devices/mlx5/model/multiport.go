@@ -1,0 +1,336 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+// SPDX-License-Identifier: MIT
+
+package model
+
+import (
+	"encoding/binary"
+	"fmt"
+	"time"
+
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/statistics"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/mpesw"
+	"github.com/NVIDIA/vmctl/pkg/device"
+)
+
+const deferLAG = mpesw.Pending
+
+// Outside the 16-bit local vport namespace.
+const peerWire = 1 << 16
+
+type lagCommand struct {
+	address    uint64
+	descriptor [commandStride]byte
+	eqs        uint32
+	deadline   time.Time
+}
+
+type multiportSwitch struct {
+	vport                *mpesw.Mode
+	nicToken             uint64
+	m                    *Model
+	peers                device.Peers
+	id                   device.PeerID
+	secondary            bool
+	peer                 *mpesw.Peer
+	mode                 *mpesw.Mode
+	control              *mpesw.Controller
+	pending              *lagCommand
+	retry                *time.Timer
+	generation           uint64
+	root                 uint32
+	rootLease, nextLease uint64
+	egress               map[uint16]uint32
+	dirty                bool
+	receiveErr           error
+}
+
+func (m *Model) ConfigureMultiport(peers device.Peers, secondary bool) error {
+	if m.enabled || m.multi != nil || m.parent != nil || peers == nil {
+		return fmt.Errorf("multiport requires an inactive DPU PF and sibling transport")
+	}
+	x := &multiportSwitch{m: m, peers: peers, secondary: secondary}
+	role := "dpu-b"
+	if secondary {
+		role = "dpu"
+	}
+	for _, p := range peers.List() {
+		if p.Port == role {
+			if x.id != "" {
+				return fmt.Errorf("duplicate sibling port %s", role)
+			}
+			x.id = p.ID
+		}
+	}
+	if x.id == "" {
+		return fmt.Errorf("missing sibling port %s", role)
+	}
+	var err error
+	x.peer, err = mpesw.NewPeer(x.receive)
+	if err != nil {
+		return err
+	}
+	x.mode, err = x.peer.ConfigureMode(!secondary, func(native bool) byte {
+		if !m.initialized || !m.enabled || !m.embedded || x.generation == ^uint64(0) {
+			return 4
+		}
+		x.generation++
+		x.dirty = true
+		return 0
+	}, func() { x.root = 0; x.dirty = true })
+	if err != nil {
+		return err
+	}
+	x.vport, err = x.peer.ConfigureVportMode(!secondary, func(token uint64) byte {
+		if !x.active() || token == 0 {
+			return 4
+		}
+		x.nicToken = token
+		return 0
+	}, func() { x.nicToken = 0 })
+	if err != nil {
+		return err
+	}
+	if !secondary {
+		x.control = mpesw.New(mpesw.NewSharedBackend(x.mode, x.vport))
+	}
+	m.multi = x
+	m.caps = m.maximumCaps()
+	return nil
+}
+func (x *multiportSwitch) localID() uint16 {
+	if x.secondary {
+		return MaxVFs + 3
+	}
+	return MaxVFs + 2
+}
+func (x *multiportSwitch) active() bool               { return x != nil && x.peer.Enabled() && x.mode.Active() }
+func (x *multiportSwitch) ownsPeer(owner uint16) bool { return x.active() && owner == x.localID()^1 }
+func (x *multiportSwitch) reset() {
+	if x.retry != nil {
+		x.retry.Stop()
+		x.retry = nil
+	}
+	x.pending = nil
+	x.egress = nil
+	if x.control != nil {
+		x.control.Reset()
+	} else {
+		x.peer.Reset()
+	}
+}
+func (x *multiportSwitch) wake() {
+	if x.m.notifier != nil && x.retry == nil {
+		x.retry = time.AfterFunc(10*time.Millisecond, x.m.notifier.Notify)
+	}
+}
+func (x *multiportSwitch) send(to string, data []byte) bool {
+	result := x.peers.TrySend(device.PeerID(to), data)
+	if result == device.SendFull {
+		x.wake()
+	}
+	return result == device.SendQueued
+}
+
+// The shared protocol numbers planes 2 and 4 independently of guest VHCA IDs.
+func (x *multiportSwitch) plane() uint16 {
+	if x.secondary {
+		return 4
+	}
+	return 2
+}
+
+// Kernel peer-miss rules precede CREATE_LAG. Bind them to the current
+// transport session and the next activation only.
+func (x *multiportSwitch) bindPeer(e *flowEntry, uid uint16, kind byte, owner uint16, dst uint32) bool {
+	if x == nil || (kind != 4 && kind != 2) || owner != x.localID()^1 || !x.peer.Enabled() || (dst != 0xffff && dst != 0xfffe && dst != 0) {
+		return false
+	}
+	e.wireGeneration = x.generation
+	if !x.active() {
+		if uid != 0 || x.generation == ^uint64(0) {
+			return false
+		}
+		e.wireGeneration++
+	}
+	e.wireSession[0], e.wireSession[1] = x.peer.Session()
+	return true
+}
+func (x *multiportSwitch) sendFrame(frame []byte, e *flowEntry, match [512]byte, evaluation *flowEvaluation) bool {
+	generation := e.wireGeneration
+	if !x.active() || generation != x.generation {
+		return false
+	}
+	a, b := x.peer.Session()
+	if e.wireSession != [2]uint64{a, b} {
+		return false
+	}
+	port := uint16(e.destination & 0xffff)
+	p := mpesw.Packet{Deliver: true, Vport: port, SourceOwner: x.plane(), TargetLease: x.peer.Target(true, uint32(port)), Frame: frame, RegisterB: evaluation.registerB, FlowTag: evaluation.flowTag, Hops: 1}
+	copy(p.Metadata[:], match[208:240])
+	return x.peer.Send(p, x.send)
+}
+func (x *multiportSwitch) receive(p mpesw.Packet) {
+	if x.receiveErr != nil {
+		return
+	}
+	if !p.Deliver {
+		if !x.active() || x.secondary || p.SourceOwner != 4 || p.Hops != 1 || p.NIC || p.Budget != 64 {
+			return
+		}
+		ft := x.m.tables[p.Table]
+		if ft == nil || ft.owner != 0 || ft.kind != 4 || ft.lease != p.TargetLease {
+			return
+		}
+		packet := switchPacket{source: p.SourceVport, sqn: p.SourceSQN, frame: p.Frame, metadata: &p.Metadata, registerB: p.RegisterB, flowTag: p.FlowTag}
+		match := switchMatch(packet)
+		set(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", uint64(x.localID()^1))
+		_, x.receiveErr = x.m.forwardFromTable(&packet, match, p.Table)
+		return
+	}
+	if p.NIC && (x.secondary || !x.vport.Active() || x.nicToken != p.NICGeneration) {
+		return
+	}
+	if !x.active() || p.Hops != 1 || p.SourceOwner != 6-x.plane() || p.TargetLease != x.generation || (p.Vport != 0xffff && p.Vport != 0xfffe && p.Vport != 0) || !x.m.switchVportExists(p.Vport) {
+		x.m.stats.Add(statistics.SwitchUnavailable, 1)
+		return
+	}
+	packet := switchPacket{frame: p.Frame, source: p.SourceVport, metadata: &p.Metadata, aggregated: p.NIC}
+	ev := flowEvaluation{frame: p.Frame, registerB: p.RegisterB, flowTag: p.FlowTag}
+	_, x.receiveErr = x.m.deliverSwitch(packet, &flowEntry{destination: uint32(p.Vport)}, switchMatch(packet), &ev)
+}
+func isLAG(in []byte) bool {
+	op := binary.BigEndian.Uint16(in)
+	return op >= mpesw.Create && op <= mpesw.DestroyVport
+}
+func (x *multiportSwitch) command(in, out []byte) byte {
+	if x.control == nil {
+		return 2
+	}
+	if !x.m.enabled || !x.m.initialized || !x.m.embedded {
+		return 4
+	}
+	if x.pending != nil {
+		return 6
+	}
+	if len(out) != 16 {
+		return 0x51
+	}
+	if uid := binary.BigEndian.Uint16(in[2:]); uid != 0 && !x.m.userContexts[uid] {
+		return 3
+	}
+	status := x.control.Command(binary.BigEndian.Uint16(in), in, out)
+	if status == deferLAG {
+		x.peer.Poll(x.send)
+	}
+	return status
+}
+func (x *multiportSwitch) poll() error {
+	if x.retry != nil {
+		x.retry.Stop()
+		x.retry = nil
+	}
+	connected := ""
+	for _, p := range x.peers.List() {
+		if p.ID == x.id && p.Connected {
+			connected = string(p.ID)
+		}
+	}
+	x.peer.Connect(connected)
+	x.peer.SetEnabled(x.m.enabled && x.m.initialized && x.m.embedded)
+	for i := 0; i < 128; i++ {
+		msg, ok := x.peers.TryReceive()
+		if !ok {
+			break
+		}
+		x.peer.Receive(string(msg.From), msg.Data)
+		device.ReleasePacketConsume(msg.Data)
+		if i == 127 {
+			x.wake()
+		}
+	}
+	if x.receiveErr != nil {
+		err := x.receiveErr
+		x.receiveErr = nil
+		return err
+	}
+	if x.peer.Enabled() && x.dirty && !x.publish() {
+		return fmt.Errorf("cannot publish multiport wire target")
+	}
+	x.peer.Poll(x.send)
+	c := x.pending
+	if c == nil {
+		return nil
+	}
+	x.pending = nil
+	out := c.descriptor[32:48]
+	clear(out)
+	status := x.command(c.descriptor[16:32], out)
+	if status == deferLAG {
+		if time.Now().Before(c.deadline) {
+			x.pending = c
+			x.wake()
+			return nil
+		}
+		x.control.Reset()
+		status = 4
+	}
+	out[0] = status
+	return x.m.finishCommand(c.address, c.descriptor, 0, c.eqs)
+}
+
+// Only kernel FDB tables are eligible as the peer's root. Leases distinguish
+// a deleted table from a subsequent allocation with the same firmware ID.
+func (x *multiportSwitch) publish() bool {
+	lease := x.generation
+	if lease == 0 {
+		lease = 1
+	}
+	targets := []mpesw.Target{{Deliver: true, ID: 0xffff, Lease: lease}}
+	for _, id := range []uint16{0, 0xfffe} {
+		if x.m.switchVportExists(id) {
+			targets = append(targets, mpesw.Target{Deliver: true, ID: uint32(id), Lease: lease})
+		}
+	}
+	if !x.secondary {
+		for id, t := range x.m.tables {
+			if t.kind == 4 && t.owner == 0 && t.lease != 0 {
+				targets = append(targets, mpesw.Target{ID: id, Lease: t.lease})
+			}
+		}
+	}
+	if !x.peer.SetTargets(targets) {
+		return false
+	}
+	x.dirty = false
+	return true
+}
+
+func (x *multiportSwitch) bindRoot(in []byte) bool {
+	if len(in) != 64 || !x.secondary || !x.ownsPeer(binary.BigEndian.Uint16(in[30:])) || !allZero(in[2:16]) || in[16] != 4 || !allZero(in[17:21]) || !allZero(in[24:28]) || in[28] != 0x80 || in[29] != 0 || !allZero(in[32:]) {
+		return false
+	}
+	id := binary.BigEndian.Uint32(in[20:])
+	lease := x.peer.Target(false, id)
+	if lease == 0 {
+		return false
+	}
+	x.root, x.rootLease = id, lease
+	return true
+}
+
+func (x *multiportSwitch) forwardRoot(packet *switchPacket, match [512]byte) error {
+	p := mpesw.Packet{SourceOwner: x.plane(), SourceVport: packet.source, SourceSQN: packet.sqn, RegisterB: packet.registerB, FlowTag: packet.flowTag, Frame: packet.frame, Table: x.root, TargetLease: x.rootLease, Hops: 1, Budget: 64}
+	copy(p.Metadata[:], match[208:240])
+	if x.peer.Target(false, x.root) != x.rootLease || !x.peer.Send(p, x.send) {
+		x.m.stats.Add(statistics.SwitchUnavailable, 1)
+	}
+	return nil
+}
+
+// Aggregate manager receive traffic on the primary without entering its FDB again.
+func (x *multiportSwitch) aggregate(packet *switchPacket, match [512]byte, e *flowEvaluation) bool {
+	p := mpesw.Packet{NIC: true, NICGeneration: x.nicToken, Deliver: true, Vport: 0xfffe, TargetLease: x.peer.Target(true, 0xfffe), SourceOwner: x.plane(), SourceVport: packet.source, Hops: 1, Frame: packet.frame, RegisterB: e.registerB, FlowTag: e.flowTag}
+	copy(p.Metadata[:], match[208:240])
+	return x.peer.Send(p, x.send)
+}

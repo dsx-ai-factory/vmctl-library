@@ -101,6 +101,17 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
+		// Hardware accepts a C1 hash bucket combined with outer headers.
+		// The modeled switch managers have independent FDBs, so reject this
+		// combination until steering action offsets resolve against the owning manager.
+		if kind == hwsDefiner && m.pairedUplinks && !m.multi.active() {
+			plan := compileTagPlan([128]byte(in[16:]), 5)
+			if plan.matchesHashBucket && plan.matchesOuterHeader {
+				m.traceValidationError(fmt.Errorf("independent FDBs cannot offload outer-header selection by hash bucket"))
+				m.resourceFailure(out, 3)
+				return nil
+			}
+		}
 		if kind == hwsRTC {
 			if err := m.validateRTC(uid, in[16:]); err != nil {
 				m.traceValidationError(fmt.Errorf("create RTC uid=%d: %w", uid, err))

@@ -66,10 +66,20 @@ queues to the authority worker, while host management reaches it through peers.
 Each DPU physical port
 has its own optional `network` binding and distinct MAC address. `dpu-b` shares
 firmware identity and management state with `dpu`; only `dpu` owns the persistent
-authority. Each PF reports a distinct, stable switch GUID because their FDBs
-are independent and merged-eswitch operation is unsupported. VPD and board
-identity remain shared. Host PF/VF peer traffic terminates on `dpu`, so forwarding host traffic
-through the second uplink requires guest switching between the two DPU functions.
+authority. Paired PFs share a system-image GUID for driver discovery and expose
+distinct VHCA IDs. With both
+attachments configured, the driver can request multiport eSwitch mode through
+the primary PF. The primary waits for the secondary to acknowledge activation.
+While active, the secondary can bind a primary kernel FDB root and steering
+rules can target the sibling wire by explicit owner VHCA ID. The device never
+infers the output from a rewritten MAC address. A peer reset revokes forwarding.
+
+The experimental path supports wire and manager delivery and vport LAG.
+Remote SF delivery and checkpoints during active or pending multiport mode
+are unsupported. Use firmware steering (`dmfs`) for kernel switchdev setup.
+Kernel `hmfs` cannot yet create its default FDB table.
+The paired hash-bucket fallback remains in effect before activation.
+
 Omit `dpu-b` for a single physical port, or omit a port's `network` to leave that
 uplink disconnected.
 

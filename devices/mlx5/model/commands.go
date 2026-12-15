@@ -56,6 +56,16 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return err
 		}
 	}
+	if isLAG(input) {
+		if m.multi == nil {
+			m.resourceFailure(output, 2)
+			return nil
+		}
+		if status := m.multi.command(input, output); status != 0 {
+			output[0] = status
+		}
+		return nil
+	}
 	if opcode == 0xb31 {
 		uid := binary.BigEndian.Uint16(input[2:4])
 		if !m.enabled {
@@ -97,7 +107,8 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 	// Dispatch owned userspace objects without erasing their UID. Only generic
 	// read-only capability queries are normalized below; privileged switch roots
 	// and ingress configuration remain kernel-only.
-	if uid := binary.BigEndian.Uint16(input[2:4]); uid != 0 {
+	requestUID := binary.BigEndian.Uint16(input[2:4])
+	if uid := requestUID; uid != 0 {
 		sharedResource := uid == 0xffff && (opcode == 0x301 || opcode == 0x302 || opcode == 0x303 ||
 			opcode == opAllocQCounter || opcode == opDeallocQCounter || opcode == opQueryQCounter)
 		if !sharedResource {
@@ -320,6 +331,11 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			m.resourceFailure(output, 4)
 			return nil
 		}
+		// Switchdev probes host PF maximum general-2 capabilities before
+		// host initialization. No optional extensions are exposed by this PF.
+		if requestUID == 0 && modifier == 0x40 && m.pairedUplinks && m.embedded && m.hostFunctions != nil && len(input) == 16 && allZero(input[2:6]) && input[8] == 0x80 && allZero(input[9:]) {
+			return nil
+		}
 		if modifier>>1 == 0x20 || modifier>>1 == 0x1b {
 			m.hwsCapabilityQuery(modifier>>1, input, output)
 			return nil
@@ -344,6 +360,14 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		switch modifier >> 1 {
+		case 0x25:
+			if m.multi == nil || !m.embedded {
+				m.resourceFailure(output, 2)
+			} else if len(input) != 16 || !allZero(input[8:]) {
+				m.resourceFailure(output, 3)
+			} else {
+				output[18] = 0x80
+			}
 		case 0:
 			caps := m.caps
 			if modifier&1 == 0 {
@@ -418,6 +442,9 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		m.initialized = true
+		if m.multi != nil {
+			m.multi.wake()
+		}
 		m.hostFunctionsChanged()
 	case 0x103:
 		if !m.initialized {
@@ -433,6 +460,10 @@ func (m *Model) dispatch(input, output []byte) (err error) {
 			return nil
 		}
 		m.initialized = false
+		if m.multi != nil {
+			m.multi.reset()
+			m.multi.wake()
+		}
 		m.hostFunctionsChanged()
 	case 0x101:
 		if !m.initialized {

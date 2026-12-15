@@ -9,6 +9,7 @@ import (
 	"hash/crc32"
 	"math/bits"
 
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/ethernet"
 	"github.com/NVIDIA/vmctl/internal/diagnostic"
 )
 
@@ -313,7 +314,7 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			}
 			break
 		}
-		if i == 4 && (entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.meter != nil) {
+		if i == 4 && (entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.pushVLAN != 0 || entry.flow.meter != nil) {
 			if !allZero(w[36:40]) {
 				return nil, gtaValidationError(sq.owner, w, "DW7 must be zero for combined edit")
 			}
@@ -355,6 +356,15 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			entry.flow.counter = target + delta
 			continue
 		}
+		if i == 2 && (ctx[19] == 8 || ctx[19] == 9) {
+			if !allZero(w[84:88]) {
+				return nil, gtaValidationError(sq.owner, w, "header removal requires zero inline operand")
+			}
+			entry.flow.removeHeader = ctx[19]
+			entry.flow.removeTags = ctx[35] / 2
+			entry.flow.removeReparse = ctx[16] == 2
+			continue
+		}
 		if i == 2 && ctx[19] == 0x0c {
 			value := binary.BigEndian.Uint32(w[84:88])
 			if value > 0xffffff || (rtc.context[25] != 0 && rtc.context[25] != 0xa) {
@@ -382,6 +392,14 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			// upper24 with meter IDs (flow_dv_translate_item_meter_color).
 			// This is the proven consumer contract, not a raw PRM write-mask quote.
 			entry.flow.meter = &meterAction{id: base + offset, index: byte(control & 1), register: 5, colorMask: 0xff}
+			continue
+		}
+		if i == 3 && ctx[19] == 0x0b && ctx[32] == 0x44 {
+			entry.flow.pushVLAN = binary.BigEndian.Uint32(w[92:96])
+			if !ethernet.ValidVLANHeader(entry.flow.pushVLAN) {
+				return nil, gtaValidationError(sq.owner, w, "invalid inline VLAN header")
+			}
+			entry.flow.pushReparse = ctx[16] == 2
 			continue
 		}
 		if i == 3 && ctx[19] == 0x0b {
@@ -509,6 +527,11 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 			entry.flow.destination = uint32(binary.BigEndian.Uint16(ctx[34:36]))
 			if ctx[19] == 0x86 {
 				entry.flow.destination = 0xffff
+				if ctx[36]&0x80 != 0 && m.multi.ownsPeer(binary.BigEndian.Uint16(ctx[32:34])) {
+					entry.flow.destination |= peerWire
+					entry.flow.wireGeneration = m.multi.generation
+					entry.flow.wireSession[0], entry.flow.wireSession[1] = m.multi.peer.Session()
+				}
 			}
 		default:
 			return nil, gtaValidationError(sq.owner, w, "unsupported terminal action")
@@ -525,7 +548,7 @@ func (m *Model) prepareGTA(sq *nicObject, w []byte) (func(), error) {
 	if !jumbo && entry.flow.tag == nil && !allZero(w[84:88]) {
 		return nil, gtaValidationError(sq.owner, w, "tag data supplied without tag action")
 	}
-	edited := entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.meter != nil
+	edited := entry.flow.etherType != nil || entry.flow.metadata != nil || entry.flow.pattern != nil || entry.flow.headerInsert != nil || entry.flow.pushVLAN != 0 || entry.flow.meter != nil
 	if !jumbo && (entry.flow.meter == nil && !allZero(w[88:92]) || edited && combo != 3 || !edited && (combo != 4 || !allZero(w[92:96]))) {
 		return nil, gtaValidationError(sq.owner, w, "inline action fields or combination mismatch")
 	}

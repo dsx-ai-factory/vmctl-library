@@ -3,7 +3,15 @@
 
 package model
 
-import "math/bits"
+import (
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/protocol"
+	"math/bits"
+)
+
+// SetPairedUplinks records whether both independent switch managers are attached.
+func (m *Model) SetPairedUplinks(paired bool) {
+	m.pairedUplinks = paired
+}
 
 // SetSwitchManager gives the DPU client its device-owned switch identity before
 // HCA enablement. A zero identity leaves switch management unavailable.
@@ -25,6 +33,14 @@ func (m *Model) maximumCaps() [256]byte {
 		// Host PF/VFs own IDs 1 through MaxVFs+1. Keep the manager's ID
 		// distinct and its devlink port indexes within the signed CLI range.
 		set(caps[:], "cmd_hca_cap", "vhca_id", MaxVFs+2)
+		if x := m.multi; x != nil {
+			set(caps[:], "cmd_hca_cap", "vhca_id", uint64(x.localID()))
+			set(caps[:], "cmd_hca_cap", "num_lag_ports", 2)
+			set(caps[:], "cmd_hca_cap", "native_port_num", uint64(x.plane()/2))
+			for _, k := range []string{"lag_master", "lag_native_fdb_selection", "create_lag_when_not_master_up", "port_selection_cap"} {
+				set(caps[:], "cmd_hca_cap", k, 1)
+			}
+		}
 	}
 	if m.switchID != 0 {
 		// Real mlx5_core's eswitch-manager check requires both bits together;
@@ -174,6 +190,11 @@ func (m *Model) switchCaps(group uint16, out []byte) {
 		// ESW_FUNCTIONS_CHANGED. The embedded manager owns vport 0xfffe,
 		// but must not advertise an additional ECPF representor to itself.
 		out[19] = 0x40
+		if m.multi != nil {
+			for _, k := range []string{"merged_eswitch", "root_ft_on_other_esw", "esw_shared_ingress_acl"} {
+				protocol.Set(out[16:], "e_switch_cap", k, 1)
+			}
+		}
 	}
 	if m.sfSupported && group == 9 {
 		// esw_uplink_ingress_acl (e_switch_cap bit8).
@@ -186,6 +207,16 @@ func (m *Model) switchCaps(group uint16, out []byte) {
 	// vports explicitly reject a nonzero pass mask until their links carry it.
 	out[16] = 1
 	m.ingressCaps(out)
+	if m.multi != nil {
+		protocol.Set(out[16:], "flow_table_eswitch_cap", "egress_acl_forward_to_vport", 1)
+		acl := protocol.Section(out[16:], "flow_table_eswitch_cap", "flow_table_properties_esw_acl_egress")
+		for k, v := range map[string]uint64{"ft_support": 1, "flow_modify_en": 1, "modify_root": 1, "identified_miss_table_mode": 1, "flow_table_modify": 1, "reset_root_to_default": 1, "log_max_ft_size": 16, "max_ft_level": 128, "log_max_ft_num": 6, "log_max_flow": 12} {
+			set(acl, "flow_table_prop_layout", k, v)
+		}
+		for _, name := range []string{"ft_field_support", "ft_field_bitmask_support"} {
+			set(section(acl, "flow_table_prop_layout", name), "flow_table_fields_supported", "source_eswitch_port", 1)
+		}
+	}
 	properties := out[16+64 : 16+128]
 	for name, value := range map[string]uint64{
 		"ft_support": 1, "flow_modify_en": 1, "modify_root": 1,

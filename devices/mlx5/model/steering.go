@@ -13,6 +13,7 @@ import (
 )
 
 type flowTable struct {
+	lease   uint64
 	rtc     bool
 	rtcs    [2]uint32
 	owner   uint16
@@ -48,24 +49,30 @@ func significantWords(mask []byte) []int {
 }
 
 type flowEntry struct {
-	actionSTE    *actionSTEJump
-	fdbRX        bool     // Explicit STC0x87 transition; never inferred from source metadata.
-	branches     []uint32 // Bounded FDB FLOW_TABLE replication destinations.
-	tag          *uint32  // HWS TAG action, including an explicit zero.
-	etherType    *etherTypeEdit
-	metadata     *metadataSet
-	pattern      *patternEdit
-	headerInsert *headerInsertEdit
-	reparse      bool
-	modifyHeader uint32
-	meter        *meterAction
-	counter      uint32
-	group        uint32
-	value        []byte
-	action       uint64
-	destination  uint32
-	flowTag      uint32
-	kind         byte
+	pushVLAN                 uint32
+	pushReparse              bool
+	removeHeader, removeTags byte
+	removeReparse            bool
+	actionSTE                *actionSTEJump
+	fdbRX                    bool     // Explicit STC0x87 transition; never inferred from source metadata.
+	branches                 []uint32 // Bounded FDB FLOW_TABLE replication destinations.
+	tag                      *uint32  // HWS TAG action, including an explicit zero.
+	etherType                *etherTypeEdit
+	metadata                 *metadataSet
+	pattern                  *patternEdit
+	headerInsert             *headerInsertEdit
+	reparse                  bool
+	modifyHeader             uint32
+	meter                    *meterAction
+	counter                  uint32
+	group                    uint32
+	value                    []byte
+	action                   uint64
+	destination              uint32
+	wireGeneration           uint64
+	wireSession              [2]uint64
+	flowTag                  uint32
+	kind                     byte
 }
 
 var flowCommands = map[uint16]int{0x92f: 64, 0x930: 64, 0x931: 64, 0x933: 1024, 0x934: 64, 0x936: 832, 0x938: 64, 0x93c: 64}
@@ -83,6 +90,12 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		m.resourceFailure(out, 4)
 		return nil
 	}
+	if op == 0x92f && in[28]&0x80 != 0 {
+		if m.multi == nil || !m.multi.bindRoot(in) {
+			m.resourceFailure(out, 3)
+		}
+		return nil
+	}
 	if m.rtcTableCommand(op, in, out) {
 		return nil
 	}
@@ -97,6 +110,19 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 		return nil
 	}
 	mod := binary.BigEndian.Uint16(in[6:8])
+	if op == 0x930 && mod == 1 && m.multi.active() && !m.multi.secondary && m.multi.vport.Active() && uid == 0 && in[16] == 0 && len(in) == 64 {
+		in = bytes.Clone(in)
+		ctx := in[24:]
+		next := get(ctx, "flow_table_context", "lag_master_next_table_id")
+		set(ctx, "flow_table_context", "lag_master_next_table_id", 0)
+		if next == 0 || !validFirmwareFlowCommand(op, in) || get(ctx, "flow_table_context", "table_miss_action") != 0 || get(ctx, "flow_table_context", "table_miss_id") != 0 {
+			m.resourceFailure(out, 3)
+			return nil
+		}
+		set(ctx, "flow_table_context", "table_miss_action", 1)
+		set(ctx, "flow_table_context", "table_miss_id", next)
+		mod = 0
+	}
 	if mod != 0 && !(op == 0x936 && mod == 1) && !(op == 0x92f && mod == 1) {
 		m.resourceFailure(out, 3)
 		return nil
@@ -150,12 +176,36 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				m.resourceFailure(out, 3)
 				return nil
 			}
+			if m.multi != nil && candidate.kind == 4 && candidate.owner == 0 {
+				if m.multi.nextLease == ^uint64(0) {
+					m.resourceFailure(out, 0xf)
+					return nil
+				}
+				m.multi.nextLease++
+				candidate.lease = m.multi.nextLease
+				m.multi.dirty = true
+				m.multi.wake()
+			}
 			m.tables[id] = candidate
 			binary.BigEndian.PutUint32(out[8:12], id)
 			return nil
 		}
 		m.resourceFailure(out, 0xf)
 	case 0x92f:
+		if in[16] == 2 {
+			if m.multi.egress == nil {
+				m.multi.egress = make(map[uint16]uint32)
+			}
+			if mod == 1 {
+				delete(m.multi.egress, vport)
+			} else {
+				m.multi.egress[vport] = id
+			}
+			return nil
+		}
+		if in[16] == 4 && m.multi != nil {
+			m.multi.root = 0
+		}
 		if in[16] == 3 {
 			if mod == 1 {
 				delete(m.ingressRoots, vport)
@@ -206,7 +256,14 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				}
 			}
 		}
+		if ft.kind == 2 && m.multi != nil && m.multi.egress[ft.vport] == id {
+			delete(m.multi.egress, ft.vport)
+		}
 		delete(m.tables, id)
+		if m.multi != nil {
+			m.multi.dirty = true
+			m.multi.wake()
+		}
 		if ft.kind == 3 && m.ingressRoots[ft.vport] == id {
 			delete(m.ingressRoots, ft.vport)
 		}
@@ -366,7 +423,8 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 				}
 			} else {
 				dest := ctx[768:776]
-				if dest[4]&0x7f != 0 || dest[5] != 0 || dest[4]&0x80 != 0 && get(dest, "dest_format_struct", "destination_eswitch_owner_vhca_id") != get(m.caps[:], "cmd_hca_cap", "vhca_id") {
+				foreign := dest[4]&0x80 != 0 && get(dest, "dest_format_struct", "destination_eswitch_owner_vhca_id") != get(m.caps[:], "cmd_hca_cap", "vhca_id")
+				if dest[4]&0x7f != 0 || dest[5] != 0 || foreign && !m.multi.bindPeer(entry, uid, ft.kind, binary.BigEndian.Uint16(dest[6:]), binary.BigEndian.Uint32(dest)) {
 					m.resourceFailure(out, 3)
 					return nil
 				}
@@ -378,9 +436,12 @@ func (m *Model) flowCommand(op uint16, in, out []byte) error {
 						m.resourceFailure(out, 3)
 						return nil
 					}
-					if ft.kind != 4 || !m.switchVportExists(uint16(entry.destination)) {
+					if (ft.kind != 4 && ft.kind != 2) || !m.switchVportExists(uint16(entry.destination)) {
 						m.resourceFailure(out, 3)
 						return nil
+					}
+					if foreign {
+						entry.destination |= peerWire
 					}
 				case 1:
 					next := m.tables[entry.destination]
@@ -646,6 +707,22 @@ func (m *Model) walkPacketFlowResult(table uint32, match [512]byte, effects *flo
 				continue
 			}
 
+		}
+		if hit.removeHeader != 0 {
+			if packet == nil {
+				return nil, match, flowInvalid, invalid("header removal requires packet context")
+			}
+			if !packet.remove(hit, &match) {
+				return nil, match, flowDrop, nil
+			}
+		}
+		if hit.pushVLAN != 0 {
+			if packet == nil {
+				return nil, match, flowInvalid, invalid("VLAN insertion requires packet context")
+			}
+			if !packet.pushTag(hit, &match) {
+				return nil, match, flowDrop, nil
+			}
 		}
 		if hit.etherType != nil {
 			if packet == nil {

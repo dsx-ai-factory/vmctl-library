@@ -34,8 +34,7 @@ static uint32_t dma(uintptr_t opaque, uint64_t address, void *data, uint32_t len
 }
 
 /* Query the production model's NIC system-image GUID through native command
- * DMA. Independent eswitches must not claim the same hardware identity: Linux
- * otherwise delivers one PF's bridge attributes to the other PF's empty FDB. */
+ * DMA. Linux groups multiport siblings by this stable GUID before LAG setup. */
 static uint64_t switch_guid(uint64_t handle, write_fn write)
 {
     const uint16_t opcodes[] = {0x104, 0x10b, 0x102, 0x754};
@@ -185,7 +184,7 @@ int main(int argc, char **argv)
             CHECK(found == 1 && serial[0] == 'V' && serial[1] == 'M');
             if (count == 3) {
                 uint64_t guids[2] = {switch_guid(handles[1], VMDeviceWrite), switch_guid(handles[2], VMDeviceWrite)};
-                CHECK(guids[0] != 0 && guids[1] != 0 && guids[0] != guids[1]);
+                CHECK(guids[0] != 0 && guids[1] != 0 && guids[0] == guids[1]);
                 if (boot == 0 && reset == 0) { memcpy(original_guids, guids, sizeof(guids)); }
                 CHECK(memcmp(original_guids, guids, sizeof(guids)) == 0);
             }

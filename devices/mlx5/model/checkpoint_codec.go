@@ -3154,24 +3154,29 @@ func loadflowCounter(g *checkpointDecoder, id int) (*flowCounter, error) {
 }
 
 type checkpointflowEntry struct {
-	ActionSTE    int      `json:"actionSTE"`
-	FdbRX        bool     `json:"fdbRX"`
-	Branches     []uint32 `json:"branches"`
-	Tag          *uint32  `json:"tag"`
-	EtherType    int      `json:"etherType"`
-	Metadata     int      `json:"metadata"`
-	Pattern      int      `json:"pattern"`
-	HeaderInsert int      `json:"headerInsert"`
-	Reparse      bool     `json:"reparse"`
-	ModifyHeader uint32   `json:"modifyHeader"`
-	Meter        int      `json:"meter"`
-	Counter      uint32   `json:"counter"`
-	Group        uint32   `json:"group"`
-	Value        []byte   `json:"value"`
-	Action       uint64   `json:"action"`
-	Destination  uint32   `json:"destination"`
-	FlowTag      uint32   `json:"flowTag"`
-	Kind         byte     `json:"kind"`
+	ActionSTE     int      `json:"actionSTE"`
+	FdbRX         bool     `json:"fdbRX"`
+	Branches      []uint32 `json:"branches"`
+	Tag           *uint32  `json:"tag"`
+	EtherType     int      `json:"etherType"`
+	Metadata      int      `json:"metadata"`
+	Pattern       int      `json:"pattern"`
+	HeaderInsert  int      `json:"headerInsert"`
+	Reparse       bool     `json:"reparse"`
+	ModifyHeader  uint32   `json:"modifyHeader"`
+	Meter         int      `json:"meter"`
+	Counter       uint32   `json:"counter"`
+	Group         uint32   `json:"group"`
+	Value         []byte   `json:"value"`
+	Action        uint64   `json:"action"`
+	Destination   uint32   `json:"destination"`
+	FlowTag       uint32   `json:"flowTag"`
+	Kind          byte     `json:"kind"`
+	RemoveHeader  byte     `json:"removeHeader"`
+	RemoveTags    byte     `json:"removeTags"`
+	RemoveReparse bool     `json:"removeReparse"`
+	PushVLAN      uint32   `json:"pushVLAN"`
+	PushReparse   bool     `json:"pushReparse"`
 }
 
 func encodeflowEntry(g *checkpointEncoder, v flowEntry) (checkpointflowEntry, error) {
@@ -3284,6 +3289,26 @@ func encodeflowEntry(g *checkpointEncoder, v flowEntry) (checkpointflowEntry, er
 	if err != nil {
 		return r, err
 	}
+	r.RemoveHeader, err = func() (byte, error) { return v.removeHeader, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoveTags, err = func() (byte, error) { return v.removeTags, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.RemoveReparse, err = func() (bool, error) { return v.removeReparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.PushVLAN, err = func() (uint32, error) { return v.pushVLAN, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.PushReparse, err = func() (bool, error) { return v.pushReparse, nil }()
+	if err != nil {
+		return r, err
+	}
 	return r, nil
 }
 func decodeflowEntry(g *checkpointDecoder, v checkpointflowEntry) (flowEntry, error) {
@@ -3393,6 +3418,26 @@ func decodeflowEntry(g *checkpointDecoder, v checkpointflowEntry) (flowEntry, er
 		return r, err
 	}
 	r.kind, err = func() (byte, error) { return v.Kind, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.removeHeader, err = func() (byte, error) { return v.RemoveHeader, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.removeTags, err = func() (byte, error) { return v.RemoveTags, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.removeReparse, err = func() (bool, error) { return v.RemoveReparse, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pushVLAN, err = func() (uint32, error) { return v.PushVLAN, nil }()
+	if err != nil {
+		return r, err
+	}
+	r.pushReparse, err = func() (bool, error) { return v.PushReparse, nil }()
 	if err != nil {
 		return r, err
 	}
