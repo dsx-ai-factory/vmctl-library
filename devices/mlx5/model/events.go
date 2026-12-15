@@ -140,6 +140,11 @@ func (m *Model) resumeTransport() {
 // continuation. A polling driver can release CQ space through guest RAM alone,
 // so completion-blocked sends also receive a bounded retry notification.
 func (m *Model) HandleEvents() error {
+	if m.multi != nil {
+		if err := m.multi.poll(); err != nil {
+			return err
+		}
+	}
 	if m.ib != nil {
 		if err := m.handleInfiniBand(); err != nil {
 			return err
@@ -193,7 +198,7 @@ func (m *Model) HandleEvents() error {
 		m.cancelPacketWork()
 		return errors.Join(result, m.handlePreboot())
 	}
-	if m.embedded && m.hostFunctions != nil && m.hostFunctions.gate && m.fdbRoot != 0 {
+	if m.embedded && m.hostFunctions != nil && m.hostFunctions.gate && m.hasFDBRoot() {
 		for function, link := range m.hostFunctions.links {
 			if link != nil && uint16(function) <= m.hostFunctions.count && m.hostFunctions.ports[function].enabled {
 				owner.schedule(packetWork{model: m, id: uint32(function), kind: workHostReceive})
@@ -339,7 +344,7 @@ func (w packetWork) run() (bool, error) {
 			m.stats.Add(statistics.RXInvalidFrame, 1)
 			return true, nil
 		}
-		if m.fdbRoot != 0 {
+		if m.hasFDBRoot() {
 			owned := frame
 			receivedFrame = nil
 			if !m.enqueueSwitchConsume(0xffff, 0, owned) {

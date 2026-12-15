@@ -294,7 +294,7 @@ func (m *Model) processHairpin(id uint32, sq *nicObject) bool {
 	}
 	accepted := false
 	result := device.SendFull
-	if m.fdbRoot != 0 {
+	if m.hasFDBRoot() {
 		accepted = m.enqueueSwitchPacket(switchPacket{source: m.managerVport(), sqn: id, frame: frame, metadata: &evaluation.metadata, registerB: evaluation.registerB, flowTag: evaluation.flowTag, hairpinHops: p.hops})
 	} else if m.linkUp() {
 		result = transmitResult(m.link, frame)

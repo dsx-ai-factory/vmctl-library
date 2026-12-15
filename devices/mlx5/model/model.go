@@ -61,6 +61,8 @@ type Model struct {
 	pendingPortChange bool
 	portWasUp         bool
 	port              portState
+	multi             *multiportSwitch
+	pairedUplinks     bool // Attachment topology supplied by the frontend.
 	switchID          uint64
 	hwsLeaves         map[resourceKey]*hwsLeaf
 	activeRQT         usage.Index[*hwsEntry, uint32]
@@ -76,6 +78,7 @@ type Model struct {
 	rootTable         uint32
 	txRoot            uint32
 	fdbRoot           uint32
+	egressRoots       map[uint16]uint32
 	switchFlows       map[flowKey]*switchFlowQueue
 	switchFlowOrder   []flowKey
 	switchNextFlow    int
@@ -281,6 +284,9 @@ func dmaFailure(operation string, cause error) error {
 }
 
 func (m *Model) execute(address uint64) error {
+	if m.multi != nil && m.multi.pending != nil && m.multi.pending.address == address {
+		return nil
+	}
 	var descriptor [commandStride]byte
 	if err := m.memory.Read(address, descriptor[:]); err != nil {
 		return dmaFailure("read command descriptor", err)
@@ -303,6 +309,22 @@ func (m *Model) execute(address uint64) error {
 		// error. If it does not, retain HW ownership and let the driver time out.
 		return errors.Join(err, m.complete(address, &descriptor, 6))
 	}
+	if status == deferLAG {
+		pending := &lagCommand{address: address, descriptor: descriptor, eqs: completionEQs, deadline: time.Now().Add(10 * time.Second)}
+		if binary.BigEndian.Uint16(descriptor[16:]) == 0x92f {
+			// Keep only the validated table ID and current authority. Mailbox
+			// storage is reused by subsequent commands while this one is pending.
+			pending.rootID = binary.BigEndian.Uint32(m.commandInBlocks[0].data[4:8])
+			pending.generation = m.multi.generation
+			pending.session[0], pending.session[1] = m.multi.peer.Session()
+		}
+		m.multi.pending = pending
+		m.multi.wake()
+		return nil
+	}
+	return m.finishCommand(address, descriptor, status, completionEQs)
+}
+func (m *Model) finishCommand(address uint64, descriptor [commandStride]byte, status byte, completionEQs uint32) error {
 	if err := m.complete(address, &descriptor, status); err != nil {
 		return err
 	}
@@ -362,6 +384,9 @@ func (m *Model) command(d *[commandStride]byte) (byte, error) {
 	}
 	if err := m.dispatch(input, output); err != nil {
 		return 6, err
+	}
+	if output[0] == deferLAG && m.multi != nil && (isLAG(input) || binary.BigEndian.Uint16(input) == 0x92f) {
+		return deferLAG, nil
 	}
 	copy(d[32:48], output)
 	for i := range outBlocks {

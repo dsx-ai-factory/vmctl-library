@@ -136,8 +136,14 @@
     "value",
     "action",
     "destination",
+    "kernelPeerMiss",
     "flowTag",
-    "kind"
+    "kind",
+    "removeHeader",
+    "removeTags",
+    "removeReparse",
+    "pushVLAN",
+    "pushReparse"
   ],
   "flowEvaluation": [
     "now",
@@ -177,6 +183,7 @@
     "etherTypeAt"
   ],
   "flowTable": [
+    "egressRoot",
     "rtc",
     "rtcs",
     "owner",

@@ -6,6 +6,9 @@ package model
 import (
 	"bytes"
 	"encoding/binary"
+
+	"github.com/NVIDIA/vmctl/devices/mlx5/internal/limits"
+	"github.com/NVIDIA/vmctl/devices/mlx5/shared/hws"
 )
 
 // EtherType edits do not change IP or transport bytes/checksums. OFED
@@ -85,4 +88,31 @@ func (p *flowPacket) refresh(match *[512]byte) bool {
 	set(match[64:], "fte_match_set_misc", "inner_esp_spi", get(parsed[64:], "fte_match_set_misc", "inner_esp_spi"))
 	set(match[64:], "fte_match_set_misc", "outer_esp_spi", get(parsed[64:], "fte_match_set_misc", "outer_esp_spi"))
 	return true
+}
+
+func (p *flowPacket) remove(hit *flowEntry, match *[512]byte) bool {
+	pkt := hws.Packet{Frame: p.frame, MaxFrame: limits.MaxFrame}
+	switch hit.removeHeader {
+	case 8:
+		if !pkt.PopVLAN(hit.removeTags, false, match) {
+			return false
+		}
+	case 9:
+		if !pkt.DecapVXLAN(false, match) {
+			return false
+		}
+	default:
+		return false
+	}
+	p.frame, p.owned = pkt.Frame, true
+	return !hit.removeReparse || p.refresh(match)
+}
+
+func (p *flowPacket) pushTag(hit *flowEntry, match *[512]byte) bool {
+	pkt := hws.Packet{Frame: p.frame, MaxFrame: limits.MaxFrame}
+	if !pkt.PushVLAN(hit.pushVLAN, false, match) {
+		return false
+	}
+	p.frame, p.owned = pkt.Frame, true
+	return !hit.pushReparse || p.refresh(match)
 }

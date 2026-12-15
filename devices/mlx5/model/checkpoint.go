@@ -22,6 +22,9 @@ func (m *Model) Freeze(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return checkpointFailure(err)
 	}
+	if m.multi != nil && (m.multi.pending != nil || m.multi.active()) {
+		return checkpointFailure(fmt.Errorf("cannot checkpoint a negotiated or transitioning multiport switch"))
+	}
 	if m.ib != nil || m.preboot.Active {
 		return checkpointFailure(fmt.Errorf("checkpoint requires Ethernet runtime mode"))
 	}
@@ -88,6 +91,40 @@ func (m *Model) Deserialize(data json.RawMessage) error {
 	if restored.vfLimit > MaxVFs || restored.vfCount > MaxVFs || restored.vfLimit > restored.vfCount {
 		return checkpointFailure(fmt.Errorf("invalid SR-IOV capacity"))
 	}
+	// FDB and SF allocation leases belong to the current peer transport. Give restored
+	// objects fresh leases before publishing them to that transport.
+	var leases [MaxSFs]uint64
+	var lastLease uint64
+	if x := m.multi; x != nil {
+		lastLease = x.nextLease
+		for id, ft := range restored.tables {
+			if ft != nil && ft.egressRoot {
+				if id == 0 || ft.kind != 2 || ft.owner != 0 || restored.egressRoots[ft.vport] != 0 {
+					return checkpointFailure(fmt.Errorf("invalid egress root %d for vport %d", id, ft.vport))
+				}
+				if restored.egressRoots == nil {
+					restored.egressRoots = make(map[uint16]uint32)
+				}
+				restored.egressRoots[ft.vport] = id
+			}
+			if ft != nil && ft.kind == 4 && ft.owner == 0 {
+				if lastLease == ^uint64(0) {
+					return checkpointFailure(fmt.Errorf("exhausted FDB allocation leases"))
+				}
+				lastLease++
+				ft.lease = lastLease
+			}
+		}
+		for i, sf := range restored.sfs {
+			if sf.model != nil {
+				if lastLease == ^uint64(0) {
+					return checkpointFailure(fmt.Errorf("exhausted FDB and SF allocation leases"))
+				}
+				lastLease++
+				leases[i] = lastLease
+			}
+		}
+	}
 	// The peer transport and links belong to this process, not the saved graph.
 	oldHost := m.hostFunctions
 	applyCheckpointModel(m, &restored)
@@ -99,6 +136,10 @@ func (m *Model) Deserialize(data json.RawMessage) error {
 	}
 	if m.hostFunctions != nil {
 		m.hostFunctions.restorePending = m.embedded
+	}
+	if x := m.multi; x != nil {
+		m.egressRoots = restored.egressRoots
+		x.sfLease, x.nextLease, x.dirty = leases, lastLease, true
 	}
 	m.rebindCheckpointChildren()
 	for meter := range locked {

@@ -19,6 +19,14 @@ sockets=$(systemctl show nico-local-ovs-sockets.service -p ExecStart --value)
 [[ $sockets == *'/bin/mount --bind /run/openvswitch /run/nico-local-ovs'* ]] || fail 'native socket bind service is not selected'
 # Match the stock CNI SF probe options on the shared physical device.
 probe_options=dv_xmeta_en=4,dv_flow_en=2,probe_opt_en=1
+# In multiport mode DOCA owns one eSwitch context. PF1 is an uplink
+# representor on the primary device, with its own physical wire.
+p1_args="0000:03:00.1,$probe_options"
+if mode=$(devlink dev param show pci/0000:03:00.0 name esw_multiport 2>/dev/null) &&
+   [[ $mode == *'cmode runtime value true'* ]]; then
+  p1_args="0000:03:00.0,$probe_options,representor=pf1"
+fi
+declare -A devargs=([p0]="0000:03:00.0,$probe_options" [p1]="$p1_args" [hostpf0]="0000:03:00.0,$probe_options,representor=pf0vf65535")
 # Startup-only changes require an explicit transition, never an automatic restart
 # of a healthy forwarding process during an agent retry.
 if systemctl is-active --quiet ovs-vswitchd.service; then
@@ -29,9 +37,7 @@ if systemctl is-active --quiet ovs-vswitchd.service; then
     [[ $actual == "$expected" ]] || fail "running vendor has different $key; explicit transition required"
   done
   for port in p0 p1 hostpf0; do
-    case $port in p0|hostpf0) pci=0000:03:00.0;; p1) pci=0000:03:00.1;; esac
-    expected="$pci,$probe_options"
-    if [[ $port == hostpf0 ]]; then expected+=",representor=pf0vf65535"; fi
+    expected=${devargs[$port]}
     actual=$(ovs-vsctl --timeout=15 get Interface "$port" options:dpdk-devargs)
     actual=${actual//\"/}
     [[ $actual == "$expected" ]] || fail "running vendor has different $port dpdk-devargs; explicit transition required"
@@ -61,13 +67,12 @@ for vf in {-1..13}; do
   vsctl br-set-external-id "$bridge" bridge-uplink "$patch"
 done
 for port in p0 p1; do
-  case $port in p0) pci=0000:03:00.0;; p1) pci=0000:03:00.1;; esac
-  vsctl --may-exist add-port br-sfc "$port" -- set Interface "$port" type=dpdk mtu_request=9100 "options:dpdk-devargs=$pci,$probe_options" -- set Port "$port" external_ids:dpf-type=physical
+  vsctl --may-exist add-port br-sfc "$port" -- set Interface "$port" type=dpdk mtu_request=9100 "options:dpdk-devargs=${devargs[$port]}" -- set Port "$port" external_ids:dpf-type=physical
 done
 # Bind the real host PF representor before the vendor starts. The controller-
 # qualified spelling triggers legacy DPDK matching/association failures.
 # Keep the existing OVS port identity and any controller-owned external IDs.
-vsctl --may-exist add-port br-vpc hostpf0 -- set Interface hostpf0 type=dpdk mtu_request=9100 "options:dpdk-devargs=0000:03:00.0,$probe_options,representor=pf0vf65535"
+vsctl --may-exist add-port br-vpc hostpf0 -- set Interface hostpf0 type=dpdk mtu_request=9100 "options:dpdk-devargs=${devargs[hostpf0]}"
 addresses=$(ip -4 -o address show dev oob_net0 scope global)
 addresses=$(awk 'NF >= 4 {sub(/\/.*/, "", $4); print $4}' <<<"$addresses")
 [[ -n $addresses ]] || fail 'missing global oob_net0 IPv4 address'
