@@ -3,6 +3,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"log"
 
 	"github.com/NVIDIA/vmctl/pkg/device"
@@ -21,6 +22,7 @@ type bootPort struct {
 	locked  bool
 	index   uint64
 	scratch [128]uint64
+	bootID  [16]byte
 }
 
 func (b *bootPort) firmware(id uint32, _ [7]uint64) [4]uint64 {
@@ -77,11 +79,15 @@ func (b *bootPort) write(offset, value uint64, size uint32) {
 
 func (b *bootPort) reset() {
 	*b = bootPort{peers: b.peers}
+	rand.Read(b.bootID[:])
 	b.publish()
 }
 
 func (b *bootPort) publish() {
 	for _, peer := range b.peers.List() {
+		if peer.Port == "bios" && peer.Connected {
+			b.peers.TrySend(peer.ID, b.bootID[:])
+		}
 		if peer.Port == "ncsi" && peer.Connected {
 			b.peers.TrySend(peer.ID, []byte{b.state})
 		}
@@ -90,6 +96,7 @@ func (b *bootPort) publish() {
 
 func setupBoot(s *native.Setup) error {
 	b := &bootPort{peers: s.Peers()}
+	rand.Read(b.bootID[:])
 	if err := s.PCI(device.PCIIdentity{VendorID: 0x1af4, DeviceID: 0x10f5, ClassID: 0x0880, Revision: 1}); err != nil {
 		return err
 	}

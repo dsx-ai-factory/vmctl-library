@@ -190,6 +190,9 @@ func parseUUID(text string) ([16]byte, error) {
 }
 
 func setup(s *native.Setup) error {
+	if s.Port() == "bios" {
+		return setupSettings(s)
+	}
 	if s.Port() == "boot" {
 		return setupBoot(s)
 	}
@@ -251,7 +254,7 @@ func setup(s *native.Setup) error {
 	return s.Attach()
 }
 func init() {
-	if err := native.RegisterSetup("nico-mctp", []string{"ncsi", "boot"}, setup); err != nil {
+	if err := native.RegisterSetup("nico-mctp", []string{"ncsi", "boot", "bios"}, setup); err != nil {
 		log.Fatal(err)
 	}
 }
