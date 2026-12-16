@@ -24,23 +24,55 @@ SDK and source files required by these checks.
 
 ## Release race qualification
 
-The manual [Device release qualification](../.github/workflows/release.yml)
-workflow runs before source release tags are created. Dispatch it from `main`
-with `revision` set to the full 40-character post-merge candidate SHA. It
-rejects branch/tag names, commits outside main's history, and dispatches from
-other branches. It checks out that exact candidate and its pinned Core source,
-prepares the same device build assets as ordinary CI, then runs
-`go test -race -count=1 ./...` for all nine devices and their supporting Go
-modules. It also runs the shared model and function-peer tests with the
-`connectx9` test profile. Ordinary PR CI does not run the race detector.
+The manual [Device release](../.github/workflows/release.yml) workflow validates
+an exact source commit, runs race tests, then creates annotated device tags in
+that same run. Dispatch it from `main` with:
 
-The run's success summary records the source SHA actually tested, Core pin,
-Go version and platform. When qualifying an older main commit, the workflow
-run's `head_sha` identifies the workflow dispatch source and can differ from
-the candidate. Verify the candidate-checkout step and success summary rather
-than treating that metadata as the tested device source SHA.
+| Input | Value |
+| --- | --- |
+| `revision` | Full 40-character post-merge candidate SHA on main |
+| `devices` | One device name, comma-separated names, or `all` |
+| `version` | SemVer without a leading `v`, for example `0.1.0` or `0.1.0-rc.1` |
 
-A successful, non-skipped race job is required alongside successful ordinary
-CI on the exact candidate before tagging. This read-only workflow creates no
-tags, releases, VMs or OCI artifacts. Launch it only with authorization for
-that workflow run. Keep its run link with the release qualification evidence.
+For example, `devices=mlx5,bf4` and `version=0.1.0` request
+`devices/mlx5/v0.1.0` and `devices/bf4/v0.1.0`. `all` discovers the top-level
+device modules with their own changelogs at the candidate; it excludes nested
+support modules. Duplicate/unknown devices and malformed versions are rejected.
+Dispatching authorizes publication of that explicit set, so obtain approval for
+the workflow run and its tag names before launching it.
+
+Before expensive tests, the read-only race job checks candidate ancestry, dated
+versioned changelogs with an open Unreleased section, successful ordinary CI
+on the exact main commit, active all-tag update/deletion protection without
+exclusions or bypass actors, and absence of every requested tag. It prepares
+the pinned build assets and runs `go test -race -count=1 ./...` across all nine
+devices and supporting modules, plus the shared ConnectX-9 model/function-peer
+profile. Ordinary PR CI retains its current non-race settings.
+
+GitHub redacts bypass actors from ordinary workflow tokens. The checked-in
+`tag-protection-verification.json` records the ruleset revision verified with
+administrative access. If bypass actors are hidden, the live ruleset ID and
+`updated_at` must match that record; any protection change stops publication
+until an authorized administrator verifies and records the new settings.
+Visible bypass actors are always checked directly. No admin credential is
+passed to the workflow.
+
+A separate job has write permission and runs only after race tests succeed.
+It uses the trusted workflow source from main, rechecks the whole tag set and
+other preconditions, and verifies the candidate equals the race job's actual
+checkout SHA. It creates annotated objects and new refs through GitHub's
+create-only API, then verifies the published objects and commit targets.
+Existing tags are conflicts even when they already point at that commit;
+nothing is force-updated or deleted. Concurrent release runs are serialized.
+A partial failure preserves created refs and stops; inspect the remote state
+before requesting a retry for an explicit remaining set.
+
+Tag annotations and run summaries record the device/version, actual source SHA,
+Core pin, build guide and ordinary/race CI evidence. The run's `head_sha` can
+identify a newer workflow dispatch source when releasing an older main commit;
+use the verified candidate and job summaries as the tested/tagged source identity.
+
+This workflow publishes source tags only. It does not create GitHub Releases,
+OCI artifacts or VMs, or establish guest/runtime compatibility. A failed race
+suite prevents the tag job from running. Until this workflow is merged into
+main, it cannot be dispatched through the normal release flow.

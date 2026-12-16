@@ -86,9 +86,10 @@ such evidence exists, compatibility of that mix is unknown.
 
 Device release tags are annotated and immutable. The annotation records the
 exact post-merge source SHA, Core pin, build instructions and qualification
-links for that target. Require successful ordinary CI and the manual
-[release race qualification](ci.md#release-race-qualification) for that exact
-candidate before creating its tag. PR-head results do not qualify a different merge SHA.
+links for that target. The manual [Device release workflow](ci.md#release-race-qualification)
+requires successful ordinary CI and race tests for the exact candidate, then
+creates the requested tags in the same run. PR-head results do not qualify a
+different merge SHA.
 A correction receives a new version; published tags are never moved or deleted.
 The repository protects all existing and future tags against updates and
 deletions, with no exclusions or bypass actors. New tag creation is allowed.

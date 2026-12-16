@@ -9,15 +9,15 @@ description: Prepare per-asset release changelogs and cut immutable device sourc
 
 Read [AGENTS.md](../../../AGENTS.md) and the selected asset's instructions.
 The normal flow is one release PR containing the selected assets' versioned
-changelogs, merge, qualification of the resulting commit, then annotated path
-tags on that exact commit. Include the selected versions in that PR; do not
+changelogs, merge, then one authorized Device release workflow run that
+qualifies the resulting commit and creates annotated path tags on it. Include the selected versions in that PR; do not
 create an unversioned setup PR followed by a version-only bookkeeping PR.
 If the user has not selected versions, ask while drafting locally.
 
 Device tags such as `devices/bf4/v0.1.0` name whole repository snapshots.
 They do not require `go get` publication, import-path migrations, independent
-shared-library releases or OCI publication. Release race qualification is a
-separate read-only gate before tag creation.
+shared-library releases or OCI publication. The release workflow qualifies
+source and creates tags in the same run, with write access isolated from tests.
 Follow the [consumer contract](../../../docs/device-releases.md). Core has its
 own `.codex/skills/cut-vmctl-release/SKILL.md` and root `vVERSION` tags.
 
@@ -63,25 +63,28 @@ own `.codex/skills/cut-vmctl-release/SKILL.md` and root `vVERSION` tags.
    including License headers, Device tests, Source workspace and library tests,
    and Redfish adapter tests. PR-head and synthetic merge checks do not qualify
    a squash/merge commit. Do not reuse results solely because trees match.
-3. With authorization for the run, dispatch the read-only [Device release
-   qualification workflow](../../../.github/workflows/release.yml) from main
-   with `revision` set to the exact candidate SHA. Require the Device release
-   race tests job to finish successfully, not skipped, before creating tags.
-   Check the verified candidate checkout and success summary for the actual
-   tested SHA and Core pin. The run's `head_sha` is the workflow dispatch
-   source and can differ when qualifying an older main commit. Retain the
-   run URL. See [CI coverage](../../../docs/ci.md#release-race-qualification).
-4. Use that exact snapshot and its recorded Core pin for any additional build
-   or acceptance required by the release's stated support scope. Record source
-   and Core SHAs, runtime/SDK identity, commands, platform, results and evidence
-   links. Source test coverage does not establish guest/runtime compatibility.
-   Preserve documented experimental limits; report missing evidence rather
-   than silently promoting a source tag to a runtime-qualified artifact.
-   Resource creation remains subject to AGENTS.md. Do not dispatch jobs or
-   publish artifacts merely because the user requested source tags.
-5. Record final qualification in the tag annotation or release evidence,
-   without changing candidate files afterward. A later main commit does not
-   invalidate the candidate; never silently retarget the tag to current HEAD.
+3. Complete any additional acceptance required by the release's stated support
+   scope on this candidate before dispatching publication. Record source/Core
+   SHAs, runtime/SDK identity, commands, platform and evidence. Source test
+   coverage does not establish guest/runtime compatibility. Preserve documented
+   experimental limits and report missing evidence. Resource creation remains
+   subject to AGENTS.md; a source tag does not imply an OCI artifact release.
+4. Obtain authorization for the exact Device release workflow run and intended
+   tag set. Dispatch [Device release](../../../.github/workflows/release.yml)
+   from main with `revision` set to the candidate, `devices` set to the selected
+   names (or `all` for all top-level device modules with changelogs), and
+   `version` without a leading v. This workflow creates tags after validation;
+   it is not a validation-only dispatch. Never broaden a requested tag set.
+5. Monitor both jobs. The read-only race job verifies main ancestry, versioned
+   notes, exact-candidate main CI and tag protection, then runs all device/support
+   race tests and the shared ConnectX-9 test profile. The tag job has isolated
+   write permission, requires race success, rechecks publication preconditions,
+   and creates annotated tags at the race job's verified checkout SHA. The run's
+   `head_sha` can instead identify a newer workflow source. Retain its run URL
+   and verify every remote tag's annotated object and commit target. See
+   [CI coverage](../../../docs/ci.md#release-race-qualification).
+6. Keep qualification evidence in tag annotations and run summaries; do not
+   change candidate files after testing or silently retarget to current HEAD.
 
 ## Enforce immutable tags and publish
 
@@ -92,26 +95,27 @@ or a checked-in JSON proposal is not protection. The [ruleset proposal](assets/d
 covers all existing and future tags, allowing creation while preventing
 replacement and deletion. Applying it changes
 repository settings and requires explicit authorization; if protection is
-missing, prepare the proposal and stop before creating tags.
+missing, prepare the proposal and stop before creating tags. GitHub hides bypass
+actors from ordinary workflow tokens. The [admin-verified protection revision](assets/tag-protection-verification.json)
+lets the helper verify the same ruleset ID and `updated_at` without an admin
+credential. A changed ruleset requires authorized administrative inspection
+and an updated verification record before dispatch; never treat hidden bypass
+actors as an empty list.
 
-Immediately before publishing, query every full remote tag ref again. Resolve
-annotated objects through to their commit. If an existing annotated release
-tag already has the intended target and release identity, report it as already
-present. A lightweight tag, a different target, or conflicting release metadata
-is a conflict: stop before creating any of the remaining tags. Never delete,
-force-push, move or recreate a published release tag. A correction gets a new
-version. Preflight the whole requested set before creating the first tag.
+The workflow preflights all requested remote refs before tests and again before
+publication. Any existing tag is a conflict, including a lightweight tag or an
+annotated tag at the intended commit. Inspect and report it; never move, delete,
+force-push or recreate it. A correction gets a new version. Ref creation uses
+the create-only API, so a concurrent creation cannot replace an existing tag.
 
-With authorization for the exact tag operations and destination, create
-annotated tags at the qualified candidate SHA. Include the asset/version,
-source SHA, Core pin, build instructions and qualification evidence in each
-annotation. Confirm the protected remote refs and peeled targets after the
-write. If a multi-tag publication partially fails, report which tags exist and
-preserve them; do not retry writes or roll anything back without authorization.
+After publication, verify the annotation and target of each tag. A partial
+failure preserves created refs and reports them; inspect remote state and
+obtain authorization for the explicit remaining set before another run. Do
+not retry the original full set or roll back published tags.
 
-Source tags alone do not invoke CI or publication. Ordinary CI runs on PRs and
-main pushes; release race qualification is manually dispatched before tagging.
-Do not infer artifact publication from a tag push.
+Source tags alone do not trigger another CI/publication run. The authorized
+manual release workflow runs qualification and creates tags; it does not
+publish device packages or GitHub Releases.
 If artifact publication was explicitly requested, follow the actual supported
 workflow, record immutable digests and source identity, and use the default OCI
 namespace `nvcr.io/0494871591892252/devtech-core` unless directed otherwise.

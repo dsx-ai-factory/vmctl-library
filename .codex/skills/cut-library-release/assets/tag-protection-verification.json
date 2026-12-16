@@ -1,0 +1,1 @@
+{"bypass_actors":[],"conditions":{"ref_name":{"exclude":[],"include":["~ALL"]}},"enforcement":"active","id":29652494,"name":"Immutable tags","rules":[{"type":"update"},{"type":"deletion"}],"target":"tag","updated_at":"2026-12-15T17:44:14.063-08:00"}
