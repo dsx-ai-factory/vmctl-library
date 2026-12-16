@@ -106,7 +106,7 @@ jobs:
           # The child shell expands $dir inside the composed source workspace.
           # shellcheck disable=SC2016
           ./source-workspace -- bash -e -c '
-            for dir in library/bmc/tests/unit library/nvswitch/tests/unit library/nico/rms-arm64/tests/unit; do
+            for dir in library/bmc/tests/unit library/nvswitch/tests/unit library/nico/rms-arm64/tests/unit library/nico/lab/tests/unit; do
               python3 -m unittest discover -s "$dir" -p "test_*.py"
             done
           '
