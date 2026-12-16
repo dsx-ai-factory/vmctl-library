@@ -271,8 +271,13 @@ build {
 
 
   provisioner "file" {
-    source      = "nico-local-dpf-registry-proxy.service"
-    destination = "/tmp/nico-local-dpf-registry-proxy.service"
+    source      = "k8s/registry-service.yaml"
+    destination = "/tmp/nico-local-registry-service.yaml"
+  }
+
+  provisioner "file" {
+    source      = "k8s/registry-proxy.yaml"
+    destination = "/tmp/nico-local-registry-proxy.yaml"
   }
 
 

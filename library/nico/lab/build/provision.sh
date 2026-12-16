@@ -138,8 +138,10 @@ install -m 0755 /tmp/nico-local-registry-proxy \
   /usr/local/libexec/nico-local-registry-proxy
 install -m 0755 /tmp/nico-local-prepare-registry-tls \
   /usr/local/libexec/nico-local-prepare-registry-tls
-install -m 0644 /tmp/nico-local-dpf-registry-proxy.service \
-  /etc/systemd/system/nico-local-dpf-registry-proxy.service
+install -m 0644 /tmp/nico-local-registry-service.yaml /usr/share/nico-local/k8s/registry-service.yaml
+install -m 0644 /tmp/nico-local-registry-proxy.yaml /usr/share/nico-local/k8s/registry-proxy.yaml
+# Persist the NodePort reservation before first boot can recreate DPF Services.
+/snap/bin/microk8s kubectl apply -f /usr/share/nico-local/k8s/registry-service.yaml
 systemctl daemon-reload
 chmod 0755 /tmp/nico-local-configure-static-dpf
 /tmp/nico-local-configure-static-dpf --image-build
@@ -171,7 +173,8 @@ rm -f \
   /tmp/nico-local-dpu-kubectl \
   /tmp/nico-local-dpf-bfb-registry-service.yaml \
   /tmp/nico-local-prepare-registry-tls \
-  /tmp/nico-local-dpf-registry-proxy.service \
+  /tmp/nico-local-registry-service.yaml \
+  /tmp/nico-local-registry-proxy.yaml \
   /tmp/nico-local-firmware-installer \
   /tmp/nico-local-installer-media \
   /tmp/nico-local-host-firmware-installer \

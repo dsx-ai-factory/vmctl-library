@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-License-Identifier: MIT
+apiVersion: v1
+kind: Service
+metadata:
+  name: nico-local-dpf-registry-proxy
+  namespace: nico-system
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: nico-local-dpf-registry-proxy
+  ports:
+    - name: https
+      port: 443
+      targetPort: https
+      nodePort: 32443

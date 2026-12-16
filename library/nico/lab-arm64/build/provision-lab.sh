@@ -15,7 +15,25 @@ if [[ -f "$provisioned_marker" ]]; then
   exit 0
 fi
 
-"$systemctl_command" enable --now nico-local-dpf-registry-proxy.service
+kube() {
+  "$kubectl" --kubeconfig "$kubeconfig" -n nico-system "$@"
+}
+
+# Use the preloaded management image and a read-only binary, like the DHCP
+# relay. This must work before DPF can fetch any of its own charts.
+proxy=nico-local-dpf-registry-proxy
+tls=/var/lib/nico-local/dpf-registry
+kube apply -f "$assets/k8s/registry-service.yaml"
+/usr/local/libexec/nico-local-prepare-registry-tls
+kube create secret tls "$proxy" --cert="$tls/registry.crt" --key="$tls/registry.key" \
+  --dry-run=client -o yaml | kube apply --server-side -f - >/dev/null
+# Only the public certificate is needed for the controller trust bundle.
+rm -f "$tls/registry.key"
+dhcp_image=$(kube get deployment nico-dhcp -o jsonpath='{.spec.template.spec.containers[0].image}')
+digest=$(sha256sum "$tls/registry.crt")
+NICO_DHCP_IMAGE="$dhcp_image" TLS_SHA256="${digest%% *}" \
+  /usr/local/libexec/nico-local-render-template "$assets/k8s/registry-proxy.yaml" | kube apply -f -
+kube rollout status "deployment/$proxy" --timeout=5m
 
 dpf_helm_repository=${NICO_DPF_HELM_REPOSITORY:?NICO_DPF_HELM_REPOSITORY is required for the DPF NICo image}
 case "$dpf_helm_repository" in
@@ -40,7 +58,7 @@ esac
 dpf_helm_tls_repository=$dpf_helm_host:32443/$dpf_helm_path
 
 for _attempt in {1..60}; do
-  if curl --connect-timeout 2 --max-time 5 --fail --silent --show-error --insecure \
+  if curl --connect-timeout 2 --max-time 5 --fail --silent --show-error --cacert "$tls/registry.crt" \
       "https://$dpf_helm_host:32443/v2/" >/dev/null; then
     break
   fi

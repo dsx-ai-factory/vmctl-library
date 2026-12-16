@@ -16,3 +16,14 @@ vm() {
 # launch using the same bounded service checks used by the assembled lab.
 library_test_task "check published NICo lab services" \
   vm shell nico -- sudo /usr/local/libexec/nico-local-check-published-services
+
+library_test_task "check DPF chart proxy reservation and TLS" \
+  vm shell nico -- sudo bash -ec '
+    kube() { /snap/bin/microk8s kubectl -n nico-system "$@"; }
+    proxy=nico-local-dpf-registry-proxy
+    test "$(kube get service "$proxy" -o jsonpath="{.spec.ports[0].nodePort}")" = 32443
+    kube rollout status "deployment/$proxy" --timeout=60s
+    curl --fail --silent --show-error --max-time 10 \
+      --cacert /var/lib/nico-local/dpf-registry/registry.crt \
+      https://192.168.49.250:32443/v2/ >/dev/null
+  '
