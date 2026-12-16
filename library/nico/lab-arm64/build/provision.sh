@@ -144,7 +144,8 @@ install -m 0644 /tmp/nico-local-registry-proxy.yaml /usr/share/nico-local/k8s/re
 /snap/bin/microk8s kubectl apply -f /usr/share/nico-local/k8s/registry-service.yaml
 systemctl daemon-reload
 chmod 0755 /tmp/nico-local-configure-static-dpf
-/tmp/nico-local-configure-static-dpf --image-build
+NICO_LOCAL_IP2ME_PPS=$(cat /tmp/nico-local-ip2me-pps) /tmp/nico-local-configure-static-dpf --image-build
+rm -f /tmp/nico-local-ip2me-pps
 install -m 0755 /tmp/nico-local-check-published-services \
   /usr/local/libexec/nico-local-check-published-services
 install -m 0644 /tmp/nico-local-networks.yaml \

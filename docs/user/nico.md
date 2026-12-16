@@ -43,6 +43,19 @@ before applying the lab additions. The discovery image omits physical GPU
 packages and services. It retains Scout, NIC inventory, kernel-module and
 shared-library checks, and the lab's DHCP network for the hosts' MAC addresses.
 
+## HBN control-plane traffic
+
+The lab image sets the NVUE `ip2me` policer to 10,000 packets per second for
+traffic addressed to the DPU. Set the Packer variable `nico_hbn_ip2me_pps`
+to an integer from 10 to 50,000 at image build time. Use 1,000 for the stock
+HBN 3.4.0 rate. The burst and other policers keep their vendor settings.
+
+The DPUFlavor installs a supervisor job that runs after HBN applies its startup
+configuration. It skips applying changes if NVUE has an active pending revision.
+Check the operational rate inside HBN with
+`nv show system control-plane policer ip2me`. Use tenant hosts as endpoints
+when measuring forwarded traffic.
+
 ## Try a complete topology
 
 Start with the [NICo local lab](https://github.com/NVIDIA-dev/vmctl-examples/tree/main/examples/nico-local)
