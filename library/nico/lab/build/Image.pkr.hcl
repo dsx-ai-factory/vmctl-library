@@ -16,15 +16,6 @@ locals {
   vm_from = "library/nico-dpf-amd64:latest"
 }
 
-variable "nico_hbn_ip2me_pps" {
-  type    = number
-  default = 10000
-  validation {
-    condition     = var.nico_hbn_ip2me_pps >= 10 && var.nico_hbn_ip2me_pps <= 50000 && floor(var.nico_hbn_ip2me_pps) == var.nico_hbn_ip2me_pps
-    error_message = "HBN ip2me rate must be an integer between 10 and 50000 packets per second."
-  }
-}
-
 variable "nico_build_memory_mib" {
   type    = number
   default = 16384
@@ -200,11 +191,6 @@ build {
   provisioner "file" {
     source      = "inputs/nico_local_native_doca_spec"
     destination = "/tmp/nico-local-native-doca-spec.json"
-  }
-
-  provisioner "file" {
-    content     = format("%d", var.nico_hbn_ip2me_pps)
-    destination = "/tmp/nico-local-ip2me-pps"
   }
 
   provisioner "file" {

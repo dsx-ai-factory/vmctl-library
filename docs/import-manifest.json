@@ -3639,7 +3639,8 @@
     {
       "path": "library/nico/lab-arm64/build/Image.pkr.hcl",
       "sha256": "ae957162c431301869e7f7d33acbc0c66e0ef8c70cba7a87fd3f2a9cc63701a0",
-      "executable": false
+      "executable": false,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab-arm64/build/attach-nico.sh",
@@ -3839,22 +3840,26 @@
     {
       "path": "library/nico/lab-arm64/build/nico-local-dpf-registry-proxy.service",
       "sha256": "79f060ba1190e3e07b6e6629ac8a011f720f745813f046e091f5ab400481cb71",
-      "executable": false
+      "executable": false,
+      "current_status": "removed after import"
     },
     {
       "path": "library/nico/lab-arm64/build/prepare-registry-tls.sh",
       "sha256": "43f282f7ad71f31a72b4470c3069c9095e4d110f8f9dc6b57287086d5df36796",
-      "executable": false
+      "executable": false,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab-arm64/build/provision-lab.sh",
       "sha256": "d9ceaa924c6a3edb9e31f86db01b4a518080e007e93806ec8119379cb671809d",
-      "executable": true
+      "executable": true,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab-arm64/build/provision.sh",
       "sha256": "0cb4871a68b89ee011f964c72bb27a3d89513b706a16373950c1060c8935e6ad",
-      "executable": true
+      "executable": true,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab-arm64/build/publish-dpu-image.sh",
@@ -3924,7 +3929,8 @@
     {
       "path": "library/nico/lab/build/Image.pkr.hcl",
       "sha256": "7668d980298824db5d57be09be2daefbe0c9b5c8ed3e3b44b6b8c90073417eaa",
-      "executable": false
+      "executable": false,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab/build/attach-nico.sh",
@@ -4124,22 +4130,26 @@
     {
       "path": "library/nico/lab/build/nico-local-dpf-registry-proxy.service",
       "sha256": "79f060ba1190e3e07b6e6629ac8a011f720f745813f046e091f5ab400481cb71",
-      "executable": false
+      "executable": false,
+      "current_status": "removed after import"
     },
     {
       "path": "library/nico/lab/build/prepare-registry-tls.sh",
       "sha256": "43f282f7ad71f31a72b4470c3069c9095e4d110f8f9dc6b57287086d5df36796",
-      "executable": false
+      "executable": false,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab/build/provision-lab.sh",
       "sha256": "d9ceaa924c6a3edb9e31f86db01b4a518080e007e93806ec8119379cb671809d",
-      "executable": true
+      "executable": true,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab/build/provision.sh",
       "sha256": "0cb4871a68b89ee011f964c72bb27a3d89513b706a16373950c1060c8935e6ad",
-      "executable": true
+      "executable": true,
+      "current_status": "modified after import"
     },
     {
       "path": "library/nico/lab/build/publish-dpu-image.sh",

@@ -102,6 +102,10 @@ jobs:
         run: |
           python3 scripts/test-source-workspace.py
           python3 scripts/test-go-module-paths.py
+      - name: Test NICo lab registry and flavor admission
+        run: |
+          python3 library/nico/lab/tests/registry-proxy/test.py
+          python3 library/nico/lab/tests/flavor-admission/test.py
       - name: Test library sources
         run: |
           # The child shell expands $dir inside the composed source workspace.

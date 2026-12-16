@@ -15,7 +15,7 @@ spec:
       labels:
         app.kubernetes.io/name: nico-local-dpf-registry-proxy
       annotations:
-        nico-local.vmctl.nvidia.com/tls-sha256: "@TLS_SHA256@"
+        nico-local.nvidia.com/tls-sha256: "@TLS_SHA256@"
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -30,7 +30,11 @@ spec:
           image: "@NICO_DHCP_IMAGE@"
           imagePullPolicy: IfNotPresent
           command: [/nico-local-registry-proxy]
-          args: [":8443", "http://registry.container-registry.svc:5000", /tls/tls.crt, /tls/tls.key]
+          args: [":8443", "http://@REGISTRY_IP@:5000", /tls/tls.crt, /tls/tls.key]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
           ports:
             - name: https
               containerPort: 8443

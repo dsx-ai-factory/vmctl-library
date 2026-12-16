@@ -5,9 +5,6 @@
 import json
 import os
 from pathlib import Path
-import re
-import shlex
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -57,7 +54,7 @@ else:
 
 
 class FlavorAdmissionTest(unittest.TestCase):
-    def run_configuration(self, architecture, mode, configured=False, rate=''):
+    def run_configuration(self, architecture, mode, configured=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             native = {
@@ -86,7 +83,7 @@ class FlavorAdmissionTest(unittest.TestCase):
             sleep.write_text('#!/bin/sh\n[ "$ADMISSION_MODE" != timeout ] || exec /bin/sleep "$@"\n')
             sleep.chmod(0o755)
             environment = dict(
-                os.environ, FIXTURE=str(root), ADMISSION_MODE=mode, NICO_LOCAL_IP2ME_PPS=rate,
+                os.environ, FIXTURE=str(root), ADMISSION_MODE=mode,
                 PATH=str(root) + os.pathsep + os.environ['PATH'],
                 NICO_LOCAL_KUBECTL_BIN=str(kubectl),
                 NICO_LOCAL_NATIVE_DOCA_SPEC=str(root / 'native.json'),
@@ -99,75 +96,6 @@ class FlavorAdmissionTest(unittest.TestCase):
             operations = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
             final = json.loads((root / 'flavors.json').read_text())['items'][0]['spec']
             return result, operations, final, native, original
-
-    @unittest.skipUnless(shutil.which('packer'), 'requires Packer')
-    def test_packer_renders_policer_rate(self):
-        # Syntax validation alone accepts unknown HCL functions.
-        for architecture in ('lab', 'lab-arm64'):
-            with self.subTest(architecture=architecture):
-                recipe = (NICO / architecture / 'build/Image.pkr.hcl').read_text()
-                expression, = re.findall(r'^ +content += (.*var\.nico_hbn_ip2me_pps.*)$',
-                                         recipe, re.MULTILINE)
-                rendered = subprocess.run(
-                    ['packer', 'console', '-config-type=hcl2'],
-                    input=expression.replace('var.nico_hbn_ip2me_pps', '12000') + '\n',
-                    text=True, capture_output=True, timeout=15)
-                self.assertEqual(rendered.returncode, 0, rendered.stderr)
-                self.assertEqual(rendered.stdout.strip(), '12000')
-
-    def test_hbn_rate_preserves_native_configuration(self):
-        for architecture in ('lab', 'lab-arm64'):
-            with self.subTest(architecture=architecture):
-                result, _, final, native, _ = self.run_configuration(architecture, 'transient', rate='10000')
-                self.assertEqual(result.returncode, 0, result.stderr)
-                policy = final['configFiles'].pop()
-                self.assertEqual(final, native)
-                self.assertEqual(policy['path'], '/var/lib/hbn/etc/supervisor/conf.d/nico-local-ip2me.conf')
-                self.assertIn('supervisorctl status nvued-startup', policy['raw'])
-                self.assertIn('nv set system control-plane policer ip2me rate 10000;', policy['raw'])
-                self.assertNotIn('@RATE@', policy['raw'])
-                self.assertNotIn('burst', policy['raw'])
-
-    def test_runtime_skips_active_edits_and_ignores_detached_revisions(self):
-        result, _, final, _, _ = self.run_configuration('lab', 'transient', rate='10000')
-        self.assertEqual(result.returncode, 0, result.stderr)
-        policy = final['configFiles'][-1]['raw']
-        command = next(line.removeprefix('command = ') for line in policy.splitlines()
-                       if line.startswith('command = '))
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            supervisor = root / 'supervisorctl'
-            supervisor.write_text('#!/bin/sh\necho nvued-startup EXITED\nexit 3\n')
-            supervisor.chmod(0o755)
-            nv = root / 'nv'
-            nv.write_text("""#!/bin/sh
-case "$1 $2" in
-  "config revision") echo "$REVISIONS" ;;
-  "show system") echo '{"rate":10000}' ;;
-  *) echo "$*" >> "$CALLS" ;;
-esac
-""")
-            nv.chmod(0o755)
-            for state in ('detached', 'pending'):
-                calls = root / state
-                env = dict(os.environ, PATH=directory + os.pathsep + os.environ['PATH'],
-                           REVISIONS=json.dumps({'1': {'state': state}}), CALLS=str(calls))
-                run = subprocess.run(shlex.split(command), env=env, capture_output=True, timeout=5)
-                if state == 'detached':
-                    self.assertEqual(run.returncode, 0, run.stderr)
-                    self.assertEqual(calls.read_text().splitlines(), [
-                        'set system control-plane policer ip2me rate 10000', 'config apply -y'])
-                else:
-                    self.assertNotEqual(run.returncode, 0)
-                    self.assertFalse(calls.exists())
-
-    def test_invalid_hbn_rate_does_not_replace_flavors(self):
-        for rate in ('9', '50001', '10000; false'):
-            with self.subTest(rate=rate):
-                result, operations, final, _, original = self.run_configuration('lab', 'transient', rate=rate)
-                self.assertNotEqual(result.returncode, 0)
-                self.assertEqual(operations, [])
-                self.assertEqual(final, original)
 
     def test_waits_for_live_admission_before_replacement(self):
         for architecture in ('lab', 'lab-arm64'):

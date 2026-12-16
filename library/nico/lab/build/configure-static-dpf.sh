@@ -86,29 +86,6 @@ native_file=${NICO_LOCAL_NATIVE_DOCA_SPEC:-/tmp/nico-local-native-doca-spec.json
 [[ -s $native_file ]] || { echo 'Native DOCA flavor spec is required' >&2; exit 1; }
 native_spec=$(jq -ce 'select(.dpuMode == "zero-trust" and (.configFiles | type == "array") and (.ovs.rawConfigScript | type == "string"))' "$native_file")
 
-# The stock HBN pod mounts this DPUFlavor directory into supervisord.
-# Wait for NICo's generated startup configuration before changing only ip2me.
-if [[ -n ${NICO_LOCAL_IP2ME_PPS:-} ]]; then
-  rate=$NICO_LOCAL_IP2ME_PPS
-  [[ $rate =~ ^[1-9][0-9]{1,4}$ && $rate -le 50000 ]] || {
-    echo 'Invalid HBN ip2me packet rate' >&2
-    exit 1
-  }
-  policy=$(cat <<'POLICY'
-[program:nico-local-ip2me]
-command = /usr/bin/timeout 180 bash -ec 'until supervisorctl status nvued-startup | grep -qw EXITED; do sleep 2; done; nv config revision --pending -o json | jq -e --arg state detached "all(.[]; .state == \$state)"; nv set system control-plane policer ip2me rate @RATE@; nv config apply -y; nv show system control-plane policer ip2me -o json | jq -e ".rate == @RATE@"'
-startsecs = 0
-autorestart = false
-priority = 210
-POLICY
-)
-  native_spec=$(jq -ce --arg raw "${policy//@RATE@/$rate}" '
-    "/var/lib/hbn/etc/supervisor/conf.d/nico-local-ip2me.conf" as $path |
-    if any(.configFiles[]; .path == $path) then error("duplicate HBN ip2me policy") else
-      .configFiles += [{path:$path, permissions:"0644", operation:"override", raw:$raw}]
-    end' <<<"$native_spec")
-fi
-
 mapfile -t flavor_names < <(jq -r '.items[] | select(
   .spec.dpuMode == "zero-trust" and
   any(.spec.nvconfig[]?.parameters[]?; . == "HIDE_PORT2_PF=True")

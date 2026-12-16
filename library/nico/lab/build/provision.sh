@@ -142,10 +142,32 @@ install -m 0644 /tmp/nico-local-registry-service.yaml /usr/share/nico-local/k8s/
 install -m 0644 /tmp/nico-local-registry-proxy.yaml /usr/share/nico-local/k8s/registry-proxy.yaml
 # Persist the NodePort reservation before first boot can recreate DPF Services.
 /snap/bin/microk8s kubectl apply -f /usr/share/nico-local/k8s/registry-service.yaml
+cat >/etc/systemd/system/nico-registry-renew.service <<'EOF'
+[Unit]
+Description=Renew the NICo lab registry certificate when close to expiry
+After=snap.microk8s.daemon-kubelite.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/share/nico-local/provision-lab.sh --renew-registry-tls
+Restart=on-failure
+RestartSec=15min
+EOF
+cat >/etc/systemd/system/nico-registry-renew.timer <<'EOF'
+[Unit]
+Description=Check the NICo lab registry certificate daily
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1d
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
+systemctl enable nico-registry-renew.timer
 chmod 0755 /tmp/nico-local-configure-static-dpf
-NICO_LOCAL_IP2ME_PPS=$(cat /tmp/nico-local-ip2me-pps) /tmp/nico-local-configure-static-dpf --image-build
-rm -f /tmp/nico-local-ip2me-pps
+/tmp/nico-local-configure-static-dpf --image-build
 install -m 0755 /tmp/nico-local-check-published-services \
   /usr/local/libexec/nico-local-check-published-services
 install -m 0644 /tmp/nico-local-networks.yaml \

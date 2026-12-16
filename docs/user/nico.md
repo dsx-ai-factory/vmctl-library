@@ -29,6 +29,20 @@ and parents identify the components to build.
 Arrows mean “build a child from this parent,” not network traffic. Both amd64
 and arm64 recipes follow these roles.
 
+## DPF chart registry
+
+The lab reserves TCP NodePort 32443 during the image build. On first boot,
+the management cluster runs the HTTPS proxy using the IPv4 ClusterIP of the
+registry Service. The host in `NICO_DPF_HELM_REPOSITORY` must be an IPv4
+address or DNS name that reaches the lab node. The proxy certificate covers
+that host.
+
+The lab checks the 30-day certificate daily with `nico-registry-renew.timer`.
+With seven days or less remaining, it replaces the TLS Secret and rolls out
+the proxy and DPF controller trust bundle. A failed renewal retries after
+15 minutes. Inspect `journalctl -u nico-registry-renew.service` in the lab VM
+if chart requests fail during renewal.
+
 ## Discovery image
 
 The lab image builds the ARM64 Scout discovery image from NICo's own recipe
@@ -42,19 +56,6 @@ The lab changes only the postinstall, through the MIT-authored transformation
 before applying the lab additions. The discovery image omits physical GPU
 packages and services. It retains Scout, NIC inventory, kernel-module and
 shared-library checks, and the lab's DHCP network for the hosts' MAC addresses.
-
-## HBN control-plane traffic
-
-The lab image sets the NVUE `ip2me` policer to 10,000 packets per second for
-traffic addressed to the DPU. Set the Packer variable `nico_hbn_ip2me_pps`
-to an integer from 10 to 50,000 at image build time. Use 1,000 for the stock
-HBN 3.4.0 rate. The burst and other policers keep their vendor settings.
-
-The DPUFlavor installs a supervisor job that runs after HBN applies its startup
-configuration. It skips applying changes if NVUE has an active pending revision.
-Check the operational rate inside HBN with
-`nv show system control-plane policer ip2me`. Use tenant hosts as endpoints
-when measuring forwarded traffic.
 
 ## Try a complete topology
 

@@ -20,10 +20,14 @@ library_test_task "check published NICo lab services" \
 library_test_task "check DPF chart proxy reservation and TLS" \
   vm shell nico -- sudo bash -ec '
     kube() { /snap/bin/microk8s kubectl -n nico-system "$@"; }
+    systemctl is-active --quiet nico-registry-renew.timer
+    . /etc/vm/environment
+    endpoint=${NICO_DPF_HELM_REPOSITORY#oci://}
+    endpoint=${endpoint%%/*}
     proxy=nico-local-dpf-registry-proxy
     test "$(kube get service "$proxy" -o jsonpath="{.spec.ports[0].nodePort}")" = 32443
     kube rollout status "deployment/$proxy" --timeout=60s
     curl --fail --silent --show-error --max-time 10 \
       --cacert /var/lib/nico-local/dpf-registry/registry.crt \
-      https://192.168.49.250:32443/v2/ >/dev/null
+      "https://${endpoint%:*}:32443/v2/" >/dev/null
   '

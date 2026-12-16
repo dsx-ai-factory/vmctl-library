@@ -10,7 +10,16 @@ assets=${NICO_LOCAL_ASSETS:-/usr/share/nico-local}
 provisioned_marker=${NICO_LOCAL_PROVISIONED_MARKER:-/var/lib/vm/nico-local-provisioned}
 systemctl_command=${NICO_LOCAL_SYSTEMCTL_COMMAND:-systemctl}
 
-if [[ -f "$provisioned_marker" ]]; then
+tls=${NICO_LOCAL_REGISTRY_TLS_DIR:-/var/lib/nico-local/dpf-registry}
+renew=false
+if [[ ${1:-} == --renew-registry-tls ]]; then
+  [[ -f "$provisioned_marker" ]] || exit 0
+  if openssl x509 -in "$tls/registry.crt" -noout -checkend 604800; then
+    exit 0
+  fi
+  renew=true
+  source "${VM_NICO_ENVIRONMENT_FILE:-/etc/vm/environment}"
+elif [[ -f "$provisioned_marker" ]]; then
   printf 'NICo-local cluster was already enrolled.\n'
   exit 0
 fi
@@ -18,22 +27,6 @@ fi
 kube() {
   "$kubectl" --kubeconfig "$kubeconfig" -n nico-system "$@"
 }
-
-# Use the preloaded management image and a read-only binary, like the DHCP
-# relay. This must work before DPF can fetch any of its own charts.
-proxy=nico-local-dpf-registry-proxy
-tls=/var/lib/nico-local/dpf-registry
-kube apply -f "$assets/k8s/registry-service.yaml"
-/usr/local/libexec/nico-local-prepare-registry-tls
-kube create secret tls "$proxy" --cert="$tls/registry.crt" --key="$tls/registry.key" \
-  --dry-run=client -o yaml | kube apply --server-side -f - >/dev/null
-# Only the public certificate is needed for the controller trust bundle.
-rm -f "$tls/registry.key"
-dhcp_image=$(kube get deployment nico-dhcp -o jsonpath='{.spec.template.spec.containers[0].image}')
-digest=$(sha256sum "$tls/registry.crt")
-NICO_DHCP_IMAGE="$dhcp_image" TLS_SHA256="${digest%% *}" \
-  /usr/local/libexec/nico-local-render-template "$assets/k8s/registry-proxy.yaml" | kube apply -f -
-kube rollout status "deployment/$proxy" --timeout=5m
 
 dpf_helm_repository=${NICO_DPF_HELM_REPOSITORY:?NICO_DPF_HELM_REPOSITORY is required for the DPF NICo image}
 case "$dpf_helm_repository" in
@@ -57,8 +50,32 @@ case "$dpf_helm_registry" in
 esac
 dpf_helm_tls_repository=$dpf_helm_host:32443/$dpf_helm_path
 
+# Use the preloaded management image and a read-only binary, like the DHCP
+# relay. This must work before DPF can fetch any of its own charts.
+proxy=nico-local-dpf-registry-proxy
+registry_ip=$("$kubectl" --kubeconfig "$kubeconfig" -n container-registry get service registry -o jsonpath='{.spec.clusterIP}')
+if [[ ! $registry_ip =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+  echo 'Expected an IPv4 ClusterIP for the management registry' >&2
+  exit 1
+fi
+install -d -m 0700 "$tls"
+pending=$(mktemp -d "$tls/pending.XXXXXXXX")
+cleanup_tls() { rm -rf -- "$pending"; }
+trap cleanup_tls EXIT
+kube apply -f "$assets/k8s/registry-service.yaml"
+sh "${NICO_LOCAL_PREPARE_TLS_COMMAND:-/usr/local/libexec/nico-local-prepare-registry-tls}" "$dpf_helm_host" "$pending"
+kube create secret tls "$proxy" --cert="$pending/registry.crt" --key="$pending/registry.key" \
+  --dry-run=client -o yaml | kube apply --server-side -f - >/dev/null
+# Only the public certificate is needed for the controller trust bundle.
+rm -f "$pending/registry.key"
+dhcp_image=$(kube get deployment nico-dhcp -o jsonpath='{.spec.template.spec.containers[0].image}')
+digest=$(sha256sum "$pending/registry.crt")
+REGISTRY_IP="$registry_ip" NICO_DHCP_IMAGE="$dhcp_image" TLS_SHA256="${digest%% *}" \
+  python3 "${NICO_LOCAL_RENDER_COMMAND:-/usr/local/libexec/nico-local-render-template}" "$assets/k8s/registry-proxy.yaml" | kube apply -f -
+kube rollout status "deployment/$proxy" --timeout=5m
+
 for _attempt in {1..60}; do
-  if curl --connect-timeout 2 --max-time 5 --fail --silent --show-error --cacert "$tls/registry.crt" \
+  if curl --connect-timeout 2 --max-time 5 --fail --silent --show-error --cacert "$pending/registry.crt" \
       "https://$dpf_helm_host:32443/v2/" >/dev/null; then
     break
   fi
@@ -69,48 +86,37 @@ for _attempt in {1..60}; do
   sleep 1
 done
 
-KUBECTL_BIN=$kubectl \
-KUBECONFIG=$kubeconfig \
-  "$assets/publish-site-root.sh" --dpf-only
+if ! $renew; then
+  KUBECTL_BIN=$kubectl \
+  KUBECONFIG=$kubeconfig \
+    "$assets/publish-site-root.sh" --dpf-only
 
-# Attachment rollouts can put enough load on the single-node control plane for
-# Vault's liveness probe to restart its container. Ensure that restart is
-# unsealed before credential seeding talks to Vault directly.
-"$systemctl_command" restart vm-nico-vault-unseal.service
+  # Attachment rollouts can put enough load on the single-node control plane for
+  # Vault's liveness probe to restart its container. Ensure that restart is
+  # unsealed before credential seeding talks to Vault directly.
+  "$systemctl_command" restart vm-nico-vault-unseal.service
 
-KUBECTL_BIN=$kubectl \
-KUBECONFIG=$kubeconfig \
-NICO_LOCAL_REGISTRY_ENDPOINT=localhost:32000 \
-NICO_LOCAL_MOCK_DPU_COUNT=${host_count:-0} \
-  "$assets/seed-credentials.sh"
+  KUBECTL_BIN=$kubectl \
+  KUBECONFIG=$kubeconfig \
+  NICO_LOCAL_REGISTRY_ENDPOINT=localhost:32000 \
+  NICO_LOCAL_MOCK_DPU_COUNT=${host_count:-0} \
+    "$assets/seed-credentials.sh"
 
-bash "${NICO_LOCAL_CONFIGURE_DPF_ENDPOINTS_COMMAND:-/usr/local/libexec/nico-local-configure-dpf-endpoints}"
+  bash "${NICO_LOCAL_CONFIGURE_DPF_ENDPOINTS_COMMAND:-/usr/local/libexec/nico-local-configure-dpf-endpoints}"
+fi
 # First boot starts NICo API and triggers its one-shot DPF catalog
 # reconciliation. Apply the local TLS endpoint after that reconciliation so
 # it cannot restore the image's original plain-HTTP repository URL over this
 # compatibility patch.
 system_ca_bundle=/etc/ssl/certs/ca-certificates.crt
-registry_ca_certificate=/var/lib/nico-local/dpf-registry/registry.crt
+registry_ca_certificate=$pending/registry.crt
 for certificate in "$system_ca_bundle" "$registry_ca_certificate"; do
   [[ -s "$certificate" ]] || {
     printf 'required DPF registry trust file is missing: %s\n' "$certificate" >&2
     exit 1
   }
 done
-registry_ca_bundle=$(mktemp)
-cleanup_registry_ca_bundle() {
-  rm -f -- "$registry_ca_bundle"
-}
-cleanup_registry_ca_bundle_on_exit() {
-  status=$?
-  trap - EXIT HUP INT TERM
-  if ! cleanup_registry_ca_bundle; then
-    echo "failed to remove temporary DPF registry CA bundle" >&2
-    exit 1
-  fi
-  exit "$status"
-}
-trap cleanup_registry_ca_bundle_on_exit EXIT HUP INT TERM
+registry_ca_bundle=$pending/ca-certificates.crt
 cat "$system_ca_bundle" "$registry_ca_certificate" >"$registry_ca_bundle"
 "$kubectl" --kubeconfig "$kubeconfig" create configmap \
     nico-local-dpf-registry-ca -n dpf-operator-system \
@@ -155,11 +161,11 @@ controller_patch=$(jq -nc --arg digest "$registry_ca_digest" '
   --type=strategic -p "$controller_patch" >/dev/null
 "$kubectl" --kubeconfig "$kubeconfig" rollout status deployment \
   dpuservice-controller-manager -n dpf-operator-system --timeout=5m >/dev/null
-if ! cleanup_registry_ca_bundle; then
-  echo "failed to remove temporary DPF registry CA bundle" >&2
-  exit 1
-fi
-trap - EXIT HUP INT TERM
+# Commit the renewal only after both rollouts. A failed run retries next time.
+mv "$pending/registry.crt" "$tls/registry.crt"
+cleanup_tls
+trap - EXIT
+if $renew; then exit 0; fi
 
 templates=$(
   "$kubectl" --kubeconfig "$kubeconfig" get dpuservicetemplates \
