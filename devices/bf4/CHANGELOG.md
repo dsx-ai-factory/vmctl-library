@@ -10,6 +10,17 @@ Source tags use `devices/bf4/vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
+### Compatibility and use
+
+- Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
+  recorded by `deps/vmctl` in this source snapshot. This identifies the tested SDK
+  source; it does not claim a broader Core version range or guest acceptance.
+- Use the entire `devices/bf4/v0.1.0` repository snapshot, including its
+  shared sources and Core pin. See [device release consumption](../../docs/device-releases.md)
+  for checkout/build instructions, runtime requirements and mixing device versions.
+
 ### Added
 
 - Independent BF4 native frontend with device-specific identity, capabilities, and
@@ -17,10 +28,19 @@ Source tags use `devices/bf4/vMAJOR.MINOR.PATCH`.
 - Shared mlx5 mechanisms and DOCA Flow packet actions for the documented Weave
   integration.
 
+### Fixed
+
+- Ethernet frames exceeding posted receive-buffer capacity after VLAN stripping are
+  dropped before guest DMA. The receive WQE is consumed and the error completion
+  reports zero bytes; receive protection failures caught before DMA also report zero
+  bytes. This shared-model fix applies to BF4 and ConnectX-9, including VF/SF children.
+  RDMA and InfiniBand receive paths are unchanged.
+  [#103](https://github.com/dsx-ai-factory/vmctl-library/pull/103)
+
 ### Known limitations
 
 - Draft integration; full hardware compatibility and execution of vendor NIC firmware
   are outside the documented scope.
-- A compatible Core SDK is required; reconcile the recorded dependency pin and staging
-  prerequisites before qualifying a release.
+- The pinned Core includes the required firmware and BAR64 SDK APIs; CI tests this
+  device against that pin. Guest/runtime qualification remains separate.
 - Historical acceptance results do not qualify a new release candidate.

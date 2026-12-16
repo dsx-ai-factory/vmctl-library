@@ -2,82 +2,105 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 name: cut-library-release
-description: Prepare asset changelog pull requests and cut independently versioned device, image, or firmware releases in vmctl-library. Use for release preparation or publication, including Go-style path tags.
+description: Prepare per-asset release changelogs and cut immutable device source path tags in vmctl-library. Use for release preparation, compatibility records, exact-commit qualification, and authorized tag creation.
 ---
 
 # Cut a library asset release
 
-Read the repository [AGENTS.md](../../../AGENTS.md) and the selected asset's
-instructions before working. Preserve the user's Git, public-write, secret,
-and resource authorization boundaries. Preparing a release does not authorize
-publication, a workflow dispatch, or a tag mutation.
+Read [AGENTS.md](../../../AGENTS.md) and the selected asset's instructions.
+The normal flow is one release PR containing the selected assets' versioned
+changelogs, merge, qualification of the resulting commit, then annotated path
+tags on that exact commit. Include the selected versions in that PR; do not
+create an unversioned setup PR followed by a version-only bookkeeping PR.
+If the user has not selected versions, ask while drafting locally.
 
-## Prepare the asset changelog
+Device tags such as `devices/bf4/v0.1.0` name whole repository snapshots.
+They do not require `go get` publication, import-path migrations, independent
+shared-library releases, OCI publication, or a release workflow dispatch.
+Follow the [consumer contract](../../../docs/device-releases.md). Core has its
+own `.codex/skills/cut-vmctl-release/SKILL.md` and root `vVERSION` tags.
 
-Identify the selected asset, requested version, target branch, previous tag
-for that asset, and exact proposed source revision. Default the target branch
-to main. If no version is selected, prepare an Unreleased entry and report
-that version selection remains open. Do not infer an initial stable version.
+## Prepare one release PR
 
-Keep CHANGELOG.md in the asset's directory. Use Go-style source path tags such
-as `devices/bf4/v0.1.0`. These tags identify independent device source releases;
-using this naming convention does not require publication through `go get`.
-Versions and previous-tag ranges are independent for each asset. InfiniBand
-is currently an entrypoint owned by devices/mlx5, rather than a separate Go
-module. Inspect nested modules and shared dependencies separately when they
-are part of the requested release scope.
+1. Identify selected assets, versions, target branch (default main), each
+   asset's previous tag or first-release status, and the reviewed source SHA.
+   Check the remote for every intended tag before starting. An existing tag
+   must be inspected and reported; never replace or move it.
+2. Review merged PR descriptions and relevant diffs, plus user-visible direct
+   commits, across each asset's release range. For a first release, review its
+   history through the proposed source SHA. Include changes to shared code
+   and helpers in every affected device changelog. A path-only history of the
+   device folder misses changes under shared modules and build tooling.
+3. Update each selected asset's CHANGELOG.md with a dated version entry and
+   leave an empty Unreleased section above it. Describe user-visible behavior,
+   setup, compatibility, migrations and real limitations. Link feature docs
+   and relevant PRs. Carry historical qualification SHAs with their results;
+   never attribute them to a new candidate. Check current source and CI before
+   carrying forward dependency warnings.
+4. Record each asset's source tag, the exact `deps/vmctl` SHA at that snapshot,
+   and its documented build/staging entrypoint. State which Core binary/SDK
+   revision was tested, the tested host/architecture and limits of the evidence.
+   A Core release name is useful only if its target matches the tested revision;
+   otherwise give the exact SHA and avoid inventing a supported version range.
+   All shared code comes from the tagged snapshot. Different device tags may
+   select different shared code and Core pins; independently build them from
+   separate checkouts. Cross-tag deployments need evidence for their combination
+   and common runtime. Equal version numbers do not imply compatibility.
+5. Review MIT headers, asset licenses, dependency notices and licensing docs
+   together. Keep the release diff to the selected changelogs unless the user
+   expands scope. PR checks are pre-merge evidence only. Record the reviewed
+   range, intended tags, Core pin, validation and outstanding limits in the PR.
+   With the specific required authorizations, open the PR and await its merge.
 
-Review merged PRs and user-visible direct commits through the proposed revision,
-including relevant shared-dependency changes. For a first release, review the
-asset's history through that revision. Record setup requirements, API status,
-compatibility, migrations, and known limitations; link to feature documentation
-instead of reproducing it. Historical test results must retain their original
-revision and must not be presented as candidate qualification.
+## Qualify the actual tag target
 
-For a selected version, add its entry below a new Unreleased section. Date a
-final release. Keep a changelog-only release PR limited to the selected asset's
-CHANGELOG.md unless the user explicitly expands its scope. Record the asset,
-previous tag or first-release status, reviewed revision, intended tag, dependency
-requirements, and validation evidence in the PR description.
+1. Resolve the release PR's resulting commit on main. This immutable SHA is
+   the candidate. Reconcile any intervening source/shared-dependency changes
+   with the release notes; if notes need correction, merge that correction
+   and restart qualification at its resulting commit.
+2. Require successful main-push checks whose `head_sha` equals the candidate,
+   including License headers, Device tests, Source workspace and library tests,
+   and Redfish adapter tests. PR-head and synthetic merge checks do not qualify
+   a squash/merge commit. Do not reuse results solely because trees match.
+3. Use that exact snapshot and its recorded Core pin for any additional build
+   or acceptance required by the release's stated support scope. Record source
+   and Core SHAs, runtime/SDK identity, commands, platform, results and evidence
+   links. Source test coverage does not establish guest/runtime compatibility.
+   Preserve documented experimental limits; report missing evidence rather
+   than silently promoting a source tag to a runtime-qualified artifact.
+   Resource creation remains subject to AGENTS.md. Do not dispatch jobs or
+   publish artifacts merely because the user requested source tags.
+4. Record final qualification in the tag annotation or release evidence,
+   without changing candidate files afterward. A later main commit does not
+   invalidate the candidate; never silently retarget the tag to current HEAD.
 
-## Check release readiness
+## Enforce immutable tags and publish
 
-Use the device's existing build and staging workflow. Go import-path changes,
-removal of local replace directives, and independently published shared-library
-modules are not prerequisites for a device source path tag or device artifact
-release. Treat DOCA Flow and similar shared libraries as dependencies rather
-than additional devices to release.
+Before creating any release tag, inspect active repository and inherited tag
+rulesets. Require rules matching every requested device tag that block updates
+and deletions without bypass actors or exclusions. An inactive/evaluate ruleset
+or a checked-in JSON proposal is not protection. The [ruleset proposal](assets/device-release-tags.json)
+allows creation while preventing replacement and deletion. Applying it changes
+repository settings and requires explicit authorization; if protection is
+missing, prepare the proposal and stop before creating tags.
 
-Only when the user explicitly requests downloadable Go module publication,
-check module paths, repository identity, directory layout, and dependency
-versions for that separate workflow. Keep any required migration outside the
-device changelog PR unless the user requests it.
+Immediately before publishing, query every full remote tag ref again. Resolve
+annotated objects through to their commit. If an existing annotated release
+tag already has the intended target and release identity, report it as already
+present. A lightweight tag, a different target, or conflicting release metadata
+is a conflict: stop before creating any of the remaining tags. Never delete,
+force-push, move or recreate a published release tag. A correction gets a new
+version. Preflight the whole requested set before creating the first tag.
 
-Review applicable MIT headers, asset license files, dependency notices, and
-licensing documentation together. Preserve separately licensed external source
-and its provenance. Do not change upstream headers to resolve a mismatch.
+With authorization for the exact tag operations and destination, create
+annotated tags at the qualified candidate SHA. Include the asset/version,
+source SHA, Core pin, build instructions and qualification evidence in each
+annotation. Confirm the protected remote refs and peeled targets after the
+write. If a multi-tag publication partially fails, report which tags exist and
+preserve them; do not retry writes or roll anything back without authorization.
 
-Qualify the exact candidate with the asset's documented build and acceptance
-workflow and a compatible Core SDK. For images, build changed parents before
-children. Report missing evidence and unavailable prerequisites. Resource
-creation and external acceptance runs remain subject to repository permissions.
-
-## Tag and publish
-
-After the changelog PR merges, reconcile its resulting commit and reviewed
-range, and use the qualified merge revision as the proposed tag target. Read
-the actual publishing workflow before proposing a tag push or dispatch; do
-not assume path tags trigger publication or that a workflow exists.
-
-With authorization for the specific action and destination, create the
-annotated asset path tag and publish using the repository's supported flow.
-Use the default OCI namespace nvcr.io/0494871591892252/devtech-core unless the
-user specifies another destination. Source path tags and OCI artifact tags
-are separate identifiers; record their relationship and immutable digests.
-Verify the published asset identity and retained validation evidence. Stop on
-a failed publication; replacement tags, retries, and additional publication
-require their own authorization.
-
-Core is a separate repository at deps/vmctl. For Core releases, use its
-.codex/skills/cut-vmctl-release/SKILL.md and release checklist when available.
-Core uses root vMAJOR.MINOR.PATCH tags; do not prefix them with deps/vmctl.
+Source tags alone do not invoke this repository's current CI workflows, which
+run on PRs and main pushes. Do not infer artifact publication from a tag push.
+If artifact publication was explicitly requested, follow the actual supported
+workflow, record immutable digests and source identity, and use the default OCI
+namespace `nvcr.io/0494871591892252/devtech-core` unless directed otherwise.
