@@ -1,20 +1,12 @@
 {
-  "name": "Immutable device release tags",
+  "name": "Immutable tags",
   "target": "tag",
   "enforcement": "active",
   "bypass_actors": [],
   "conditions": {
     "ref_name": {
       "include": [
-        "refs/tags/devices/bf4/v*",
-        "refs/tags/devices/connectx9/v*",
-        "refs/tags/devices/mlx5/v*",
-        "refs/tags/devices/rshim/v*",
-        "refs/tags/devices/nvidia_gpu/v*",
-        "refs/tags/devices/power_reset_controller/v*",
-        "refs/tags/devices/board_power_controller/v*",
-        "refs/tags/devices/bluefield-fru/v*",
-        "refs/tags/devices/bluefield-mctp/v*"
+        "~ALL"
       ],
       "exclude": []
     }

@@ -77,10 +77,11 @@ own `.codex/skills/cut-vmctl-release/SKILL.md` and root `vVERSION` tags.
 ## Enforce immutable tags and publish
 
 Before creating any release tag, inspect active repository and inherited tag
-rulesets. Require rules matching every requested device tag that block updates
-and deletions without bypass actors or exclusions. An inactive/evaluate ruleset
+rulesets. Require an active tag ruleset covering all repository tags (`~ALL`)
+that blocks updates and deletions without bypass actors or exclusions. An inactive/evaluate ruleset
 or a checked-in JSON proposal is not protection. The [ruleset proposal](assets/device-release-tags.json)
-allows creation while preventing replacement and deletion. Applying it changes
+covers all existing and future tags, allowing creation while preventing
+replacement and deletion. Applying it changes
 repository settings and requires explicit authorization; if protection is
 missing, prepare the proposal and stop before creating tags.
 

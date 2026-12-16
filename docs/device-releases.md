@@ -88,5 +88,6 @@ Device release tags are annotated and immutable. The annotation records the
 exact post-merge source SHA, Core pin, build instructions and qualification
 links for that target. PR-head results do not qualify a different merge SHA.
 A correction receives a new version; published tags are never moved or deleted.
-The repository must have active update/deletion protection for the device tag
-namespaces before the first release tag is created.
+The repository protects all existing and future tags against updates and
+deletions, with no exclusions or bypass actors. New tag creation is allowed.
+Verify that this repository-wide protection is active before creating a release tag.
