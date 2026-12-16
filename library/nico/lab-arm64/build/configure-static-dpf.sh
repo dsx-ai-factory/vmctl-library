@@ -86,21 +86,52 @@ native_file=${NICO_LOCAL_NATIVE_DOCA_SPEC:-/tmp/nico-local-native-doca-spec.json
 [[ -s $native_file ]] || { echo 'Native DOCA flavor spec is required' >&2; exit 1; }
 native_spec=$(jq -ce 'select(.dpuMode == "zero-trust" and (.configFiles | type == "array") and (.ovs.rawConfigScript | type == "string"))' "$native_file")
 
-mapfile -t flavor_names < <(jq -r '.items[] | select(
-  .spec.dpuMode == "zero-trust" and
-  any(.spec.nvconfig[]?.parameters[]?; . == "HIDE_PORT2_PF=True")
-) | .metadata.name' <<<"$flavors")
+# The stock HBN pod mounts this DPUFlavor directory into supervisord.
+# Wait for NICo's generated startup configuration before changing only ip2me.
+policy_path=/var/lib/hbn/etc/supervisor/conf.d/nico-local-ip2me.conf
+if [[ -n ${NICO_LOCAL_IP2ME_PPS:-} ]]; then
+  rate=$NICO_LOCAL_IP2ME_PPS
+  [[ $rate =~ ^[1-9][0-9]{1,4}$ && $rate -le 50000 ]] || {
+    echo 'Invalid HBN ip2me packet rate' >&2
+    exit 1
+  }
+  policy=$(cat <<'POLICY'
+[program:nico-local-ip2me]
+command = /usr/bin/timeout 180 bash -ec 'until supervisorctl status nvued-startup | grep -qw EXITED; do sleep 2; done; nv config revision --pending -o json | jq -e --arg state detached "all(.[]; .state == \$state)"; nv set system control-plane policer ip2me rate @RATE@; nv config apply -y; nv show system control-plane policer ip2me -o json | jq -e ".rate == @RATE@"'
+startsecs = 0
+autorestart = false
+priority = 210
+POLICY
+)
+  native_spec=$(jq -ce --arg raw "${policy//@RATE@/$rate}" --arg path "$policy_path" '
+    if any(.configFiles[]; .path == $path) then error("duplicate HBN ip2me policy") else
+      .configFiles += [{path:$path, permissions:"0644", operation:"override", raw:$raw}]
+    end' <<<"$native_spec")
+fi
+
+# SSH authorization regenerates the native spec without the image build
+# arguments. Carry forward only this flavor's policer unless explicitly set.
+# Plan once per snapshot so admission, ownership checks and replacement agree.
+plan_flavors() {
+  jq -c --argjson native "$native_spec" --arg path "$policy_path" '
+    [.items[] | select(.spec.dpuMode == "zero-trust" and
+      any(.spec.nvconfig[]?.parameters[]?; . == "HIDE_PORT2_PF=True")) |
+      [.spec.configFiles[]? | select(.path == $path)] as $existing |
+      .desired = $native |
+      if any(.desired.configFiles[]; .path == $path) then .
+      elif ($existing | length) > 1 then error("duplicate HBN ip2me policy")
+      else .desired.configFiles += $existing end]
+  ' <<<"$flavors"
+}
+plan=$(plan_flavors)
+mapfile -t flavor_names < <(jq -r '.[].metadata.name' <<<"$plan")
 dpus=$(kube get dpus -n "$namespace" -o json)
 dpusets=$(kube get dpusets -n "$namespace" -o json)
 deployments=$(kube get dpudeployments -n "$namespace" -o json)
 # The prepared parent already ran NICo's DPF initialization, which creates a
 # DPUDeployment even without hardware. Only image construction may release
 # those future references; ordinary invocations retain the in-use refusal.
-replacement_names=$(jq -c --argjson native "$native_spec" '
-  [.items[] | select(.spec.dpuMode == "zero-trust" and
-    any(.spec.nvconfig[]?.parameters[]?; . == "HIDE_PORT2_PF=True")) |
-    select(.spec != $native) | .metadata.name]
-' <<<"$flavors")
+replacement_names=$(jq -c '[.[] | select(.spec != .desired) | .metadata.name]' <<<"$plan")
 api_replicas=
 restore_api() {
   [[ -n "$api_replicas" ]] || return 0
@@ -192,14 +223,14 @@ if [[ "$image_build" == true && "$replacement_names" != '[]' ]]; then
   dpusets=$(kube get dpusets -n "$namespace" -o json)
   deployments=$(kube get dpudeployments -n "$namespace" -o json)
   flavors=$(kube get dpuflavors -n "$namespace" -o json)
+  plan=$(plan_flavors)
 fi
 # Preflight every replacement before mutating any flavor. This is an image
 # construction step, not an enrolled-cluster migration mechanism.
 for flavor in "${flavor_names[@]}"; do
-  needs_replacement=$(jq --arg name "$flavor" --argjson native "$native_spec" '
-    any(.items[]; .metadata.name == $name and
-      (.spec != $native))
-  ' <<<"$flavors")
+  needs_replacement=$(jq --arg name "$flavor" '
+    any(.[]; .metadata.name == $name and .spec != .desired)
+  ' <<<"$plan")
   referenced=$(jq --arg name "$flavor" 'any(.items[]; .spec.dpuFlavor == $name)' <<<"$dpus")
   set_referenced=$(jq --arg name "$flavor" 'any(.items[]; .spec.dpuTemplate.spec.dpuFlavor == $name)' <<<"$dpusets")
   deployment_referenced=$(jq --arg name "$flavor" 'any(.items[]; .spec.dpus.flavor == $name)' <<<"$deployments")
@@ -218,10 +249,8 @@ for flavor in "${flavor_names[@]}"; do
 done
 configured_flavors=0
 for flavor in "${flavor_names[@]}"; do
-  current=$(jq -c --arg name "$flavor" '
-    .items[] | select(.metadata.name == $name)
-  ' <<<"$flavors")
-  if [[ $(jq --argjson native "$native_spec" '.spec == $native' <<<"$current") == true ]]; then
+  current=$(jq -ce --arg name "$flavor" '.[] | select(.metadata.name == $name)' <<<"$plan")
+  if [[ $(jq '.spec == .desired' <<<"$current") == true ]]; then
     continue
   fi
 
@@ -231,9 +260,10 @@ for flavor in "${flavor_names[@]}"; do
   # There are no enrolled DPUs while the lab image is constructed.
   # New-object metadata must not copy the old object's controller finalizers.
   # The existing object's finalizers remain intact for normal DPF deletion.
-  replacement=$(jq -c --argjson native "$native_spec" '
-    .spec = $native |
+  replacement=$(jq -c '
+    .spec = .desired |
     del(
+      .desired,
       .metadata.creationTimestamp,
       .metadata.generation,
       .metadata.managedFields,
