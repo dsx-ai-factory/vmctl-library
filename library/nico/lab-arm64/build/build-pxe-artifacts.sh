@@ -204,6 +204,23 @@ install -m 0755 "$vendor_source/pxe/common_files/forge-scout-network.sh" \
 install -m 0755 "$asset_root/scout-loader-postinst.chroot" \
   "$loader_profile/mkosi.postinst.chroot"
 
+# The ARM EFI build patches iPXE in place. A derived profile may already
+# have staged the tree, so avoid nesting a second copy inside it.
+if [[ ! -d "$work_dir/ipxe" ]]; then
+  cp -a "$vendor_source/pxe/ipxe" "$work_dir/ipxe"
+fi
+for input in upstream/src/Makefile local/{branding,general,settings}.h local/embed.ipxe \
+    local/0001-fix-update-to-allow-iPXE-to-boot-on-BlueField-NICs.patch; do
+  [[ -s "$work_dir/ipxe/$input" ]] || {
+    echo "required guest PXE input is missing: $vendor_source/pxe/ipxe/$input" >&2
+    exit 1
+  }
+done
+
+builder_ready=false
+if docker image inspect "$builder_image" >/dev/null 2>&1; then
+  builder_ready=true
+fi
 if [[ "$builder_ready" == false ]]; then
   if [[ -n ${NICO_LOCAL_PXE_BUILDER_IMAGE:-} ]] &&
      docker pull "$builder_image" >/dev/null 2>&1; then
