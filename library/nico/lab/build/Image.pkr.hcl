@@ -203,7 +203,7 @@ build {
   }
 
   provisioner "file" {
-    content     = tostring(var.nico_hbn_ip2me_pps)
+    content     = format("%d", var.nico_hbn_ip2me_pps)
     destination = "/tmp/nico-local-ip2me-pps"
   }
 

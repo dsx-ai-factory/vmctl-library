@@ -5,7 +5,9 @@
 import json
 import os
 from pathlib import Path
+import re
 import shlex
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -97,6 +99,21 @@ class FlavorAdmissionTest(unittest.TestCase):
             operations = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
             final = json.loads((root / 'flavors.json').read_text())['items'][0]['spec']
             return result, operations, final, native, original
+
+    @unittest.skipUnless(shutil.which('packer'), 'requires Packer')
+    def test_packer_renders_policer_rate(self):
+        # Syntax validation alone accepts unknown HCL functions.
+        for architecture in ('lab', 'lab-arm64'):
+            with self.subTest(architecture=architecture):
+                recipe = (NICO / architecture / 'build/Image.pkr.hcl').read_text()
+                expression, = re.findall(r'^ +content += (.*var\.nico_hbn_ip2me_pps.*)$',
+                                         recipe, re.MULTILINE)
+                rendered = subprocess.run(
+                    ['packer', 'console', '-config-type=hcl2'],
+                    input=expression.replace('var.nico_hbn_ip2me_pps', '12000') + '\n',
+                    text=True, capture_output=True, timeout=15)
+                self.assertEqual(rendered.returncode, 0, rendered.stderr)
+                self.assertEqual(rendered.stdout.strip(), '12000')
 
     def test_hbn_rate_preserves_native_configuration(self):
         for architecture in ('lab', 'lab-arm64'):
