@@ -12,6 +12,8 @@ Source tags use `devices/bf4/vMAJOR.MINOR.PATCH`.
 
 ## [0.1.0] - 2026-12-15
 
+The date is release-note preparation. Publication time is recorded by the tag.
+
 ### Compatibility and use
 
 - Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
@@ -28,6 +30,11 @@ Source tags use `devices/bf4/vMAJOR.MINOR.PATCH`.
 - Shared mlx5 mechanisms and DOCA Flow packet actions for the documented Weave
   integration.
 
+- Optional paired-host introspection provides read-only access to the paired host's
+  DMA-readable RAM. It is disabled by default and requires matching attachment
+  configuration, bus mastering, IOMMU mappings and owned crossing-key ranges.
+  Host writes are unsupported. See [introspection](README.md#optional-paired-host-introspection).
+
 ### Fixed
 
 - Ethernet frames exceeding posted receive-buffer capacity after VLAN stripping are
@@ -43,4 +50,5 @@ Source tags use `devices/bf4/vMAJOR.MINOR.PATCH`.
   are outside the documented scope.
 - The pinned Core includes the required firmware and BAR64 SDK APIs; CI tests this
   device against that pin. Guest/runtime qualification remains separate.
-- Historical acceptance results do not qualify a new release candidate.
+- Historical acceptance results retain their original revision scope. Qualification
+  evidence for this source release is recorded in its tag annotation.

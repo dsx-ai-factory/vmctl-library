@@ -19,6 +19,11 @@ on:
         description: Version without a leading v (for example 0.1.0)
         required: true
         type: string
+      dry_run:
+        description: Validate and print the exact tag plan without remote writes
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -111,16 +116,8 @@ jobs:
           python3 devices/mlx5/shared/dpalibrary/prepare.py
           bash devices/rshim/bootmedia/loader/build.sh
 
-      - name: Race-test devices and supporting modules
-        run: |
-          set -euo pipefail
-          for module in devices/bluefield-fru devices/bluefield-mctp devices/mlx5/shared devices/mlx5/docaflow devices/mlx5 devices/bf4 devices/connectx9 devices/nvidia_gpu devices/nvidia_gpu/tool devices/power_reset_controller devices/board_power_controller devices/rshim; do
-            printf 'Race testing %s\n' "$module"
-            go -C "$module" test -race -count=1 ./...
-          done
-
-      - name: Race-test shared ConnectX-9 profile
-        run: go -C devices/mlx5/shared test -race -count=1 -tags connectx9 ./model ./functionpeer
+      - name: Race-test devices, supporting modules and shared ConnectX-9 profile
+        run: python3 scripts/run-device-tests.py --race
 
       - name: Record qualified source identity
         shell: bash
@@ -128,17 +125,42 @@ jobs:
           set -euo pipefail
           {
             printf '%s\n' '## Device release race qualification' ''
-            printf 'Source revision: `%s`\n\n' "$(git rev-parse HEAD)"
-            printf 'Pinned Core source: `%s`\n\n' "$(git rev-parse HEAD:deps/vmctl)"
-            printf 'Platform: `%s`\n\n' "$(uname -sm)"
-            printf 'Toolchain: `%s`\n\n' "$(go version)"
+            printf 'Source revision: %s\n\n' "$(git rev-parse HEAD)"
+            printf 'Pinned Core source: %s\n\n' "$(git rev-parse HEAD:deps/vmctl)"
+            printf 'Platform: %s\n\n' "$(uname -sm)"
+            printf 'Toolchain: %s\n\n' "$(go version)"
             printf '%s\n' 'All device/support Go modules passed uncached race tests, including the shared ConnectX-9 profile.'
             printf '%s\n' 'Source race checks passed. The separate tag job must complete before the release is published; no guest compatibility is implied.'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  preview:
+    name: Preview exact annotated device tags
+    needs: race
+    if: ${{ inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted workflow source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck and print publication plan without writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REVISION: ${{ inputs.revision }}
+          QUALIFIED_REVISION: ${{ needs.race.outputs.revision }}
+          RELEASE_DEVICES: ${{ inputs.devices }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 scripts/device-release.py publish --dry-run --revision "$RELEASE_REVISION" \
+            --devices "$RELEASE_DEVICES" --version "$RELEASE_VERSION" \
+            --qualified-revision "$QUALIFIED_REVISION"
+
   tag:
     name: Create annotated device tags
     needs: race
+    if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

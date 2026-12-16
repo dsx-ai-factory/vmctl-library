@@ -42,15 +42,18 @@ Build the selected device from the tagged checkout with the installed,
 matching `vm`. The three NIC frontends use staging to include their shared
 modules in the module-scoped package input:
 
+Generate the option ROM before staging: staging copies the generated shared tree.
+
 ```sh
+bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh 15b3a2dc
 python3 scripts/stage-weave-device.py mlx5 --core deps/vmctl
 vm devices build ./build/mlx5/cmd/mlx5-direct --tag localhost/mlx5:0.1.0
 ```
 
 | Device | Source to pass to `vm devices build` | Preparation |
 | --- | --- | --- |
-| mlx5 | `./build/mlx5/cmd/mlx5-direct` | Stage `mlx5` as above |
-| BF4 | `./build/bf4/cmd/bf4` | Stage `bf4` with `--core deps/vmctl` |
+| mlx5 | `./build/mlx5/cmd/mlx5-direct` | Generate ROM `15b3a2dc`, then stage `mlx5` as above |
+| BF4 | `./build/bf4/cmd/bf4` | Run `bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh 15b3a2df`, then stage `bf4` with `--core deps/vmctl` |
 | ConnectX-9 | `./build/connectx9/cmd/connectx9` | Stage `connectx9` with `--core deps/vmctl` |
 | RShim | `./devices/rshim` | Build the ARM64 loader per its README |
 | NVIDIA GPU | `./devices/nvidia_gpu` | Follow the device README, including guest driver setup |
@@ -67,6 +70,15 @@ this build command does not publish an OCI artifact. Bind the resulting local
 package using the existing device/stack workflow in its README.
 
 ## Use devices from different tags
+
+All initial 0.1.0 device tags target one source commit, so one checkout supplies
+all of them. A later main commit does not preserve the identity of earlier tags:
+building everything from it produces a new source set. Qualify that set on its
+own exact SHA/Core/runtime; being newer than all desired tags is not evidence of
+compatibility. No repository-wide compatibility-set tag is implied by the device
+tags. A separately requested set release would need its own recorded device
+versions, source SHA and combination evidence.
+
 
 Each snapshot supplies its own `devices/mlx5/shared`, `devices/mlx5/docaflow`,
 other build inputs, and Core pin. Build different tagged snapshots in separate
@@ -94,3 +106,45 @@ A correction receives a new version; published tags are never moved or deleted.
 The repository protects all existing and future tags against updates and
 deletions, with no exclusions or bypass actors. New tag creation is allowed.
 Verify that this repository-wide protection is active before creating a release tag.
+
+## Versioning policy
+
+Device versions advance independently. During 0.x development, use a minor
+bump for deliberate guest-visible incompatibilities, changed defaults requiring
+migration, or incompatible checkpoint/persistent-state formats. A patch bump is
+for compatible fixes and documentation; correctness fixes that reject previously
+accepted invalid behavior must be called out. If a fix breaks previously supported
+state restore or guest behavior, use a minor bump and document the migration.
+No cross-revision checkpoint compatibility is implied unless explicitly tested.
+At 1.x, incompatible supported interfaces or state formats require a major bump.
+
+Changelog dates record preparation of release notes. Publication date/time is
+the annotated tag's creation timestamp; qualification evidence lives in the tag
+annotation and workflow run so dated notes need not be rewritten after testing.
+
+## Tag authority and corrections
+
+The workflow emits annotated tags without a separate tag signature. It requires
+a source commit whose signature GitHub verifies, main-push CI and release race
+success, and records those identities and evidence in each annotation. This is
+an explicit source-identity policy, not a claim that annotation text is signed.
+
+There is no reviewer/environment approval gate: successful tests gate publication
+after an explicit dispatch. The update/deletion ruleset does not restrict creation;
+repository writers can create tags outside the workflow. That path is unsupported
+for device releases. Maintainers retain any wrongly created immutable tag, document
+it as superseded, and publish a corrected new version. They must not reuse the tag
+name or disable all-tag protection to hide the mistake. Restricting creation to a
+dedicated automation identity would be a separate repository/authentication change.
+
+## Device changelogs
+
+- [bf4](../devices/bf4/CHANGELOG.md)
+- [connectx9](../devices/connectx9/CHANGELOG.md)
+- [mlx5](../devices/mlx5/CHANGELOG.md)
+- [rshim](../devices/rshim/CHANGELOG.md)
+- [nvidia_gpu](../devices/nvidia_gpu/CHANGELOG.md)
+- [power_reset_controller](../devices/power_reset_controller/CHANGELOG.md)
+- [board_power_controller](../devices/board_power_controller/CHANGELOG.md)
+- [bluefield-fru](../devices/bluefield-fru/CHANGELOG.md)
+- [bluefield-mctp](../devices/bluefield-mctp/CHANGELOG.md)

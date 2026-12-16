@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: license-headers-${{ github.ref }}
+  group: license-headers-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:

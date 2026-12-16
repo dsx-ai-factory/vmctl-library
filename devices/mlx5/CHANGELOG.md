@@ -12,6 +12,8 @@ Source tags use `devices/mlx5/vMAJOR.MINOR.PATCH`.
 
 ## [0.1.0] - 2026-12-15
 
+The date is release-note preparation. Publication time is recorded by the tag.
+
 ### Compatibility and use
 
 - Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
@@ -49,9 +51,20 @@ Source tags use `devices/mlx5/vMAJOR.MINOR.PATCH`.
   bytes. RDMA and InfiniBand receive paths are unchanged.
   [#103](https://github.com/dsx-ai-factory/vmctl-library/pull/103)
 
+### Upgrade and compatibility
+
+- The first successful load migrates persistent device state to version 4, which
+  older packages cannot read. Preserve a backup for rollback and explicitly set
+  non-default legacy VF counts, SR-IOV and privilege settings before upgrading.
+  See [persistent firmware configuration](README.md).
+- Kernel HMFS bridge forwarding and FDB edit permissions are supported in the
+  specific cases covered by [#100](https://github.com/dsx-ai-factory/vmctl-library/pull/100).
+  This does not qualify all kernel HMFS/HWS configurations; the standalone fixture
+  defaults to firmware steering (`dmfs`).
+
 ### Known limitations
 
-- Support is limited to the configurations and behavior documented in README.md and the
+- Support is limited to the configurations and behavior documented in [the device guide](README.md) and the
   standalone guides.
 - InfiniBand remains experimental; hardware throughput, latency, and full adapter
   equivalence are outside its acceptance scope.
@@ -59,5 +72,5 @@ Source tags use `devices/mlx5/vMAJOR.MINOR.PATCH`.
   inactive switch without a pending transition. Dynamic sibling wire/SF rules must
   be reprogrammed after reactivation. Cross-revision checkpoint compatibility is not
   guaranteed. See [paired uplinks and multiport](README.md).
-- Source CI does not establish live offload performance or full guest qualification;
-  exact release-target checks and required runtime evidence remain to be recorded.
+- Source CI does not establish live offload performance or full guest qualification.
+  The tag annotation records exact-target source qualification evidence.

@@ -4,7 +4,7 @@
 """Validate device source releases and create new annotated GitHub tag refs."""
 import argparse
 import base64
-from datetime import date
+from datetime import date, datetime
 import json
 import os
 from pathlib import Path
@@ -65,6 +65,15 @@ def validate_version(version):
         raise ReleaseError("version must be SemVer without a leading v or build metadata")
 
 
+def same_instant(left, right):
+    """Match aware ISO timestamps without discarding timezone or precision."""
+    try:
+        values = [datetime.fromisoformat(value.replace("Z", "+00:00")) for value in (left, right)]
+        return all(value.utcoffset() is not None for value in values) and values[0] == values[1]
+    except (AttributeError, TypeError, ValueError):
+        return False
+
+
 def preflight(api, revision, devices, version, protection_receipt=None):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ReleaseError("revision must be a full lowercase commit SHA")
@@ -73,6 +82,9 @@ def preflight(api, revision, devices, version, protection_receipt=None):
     comparison = api.request(f"/compare/{revision}...{main}")
     if comparison["status"] not in ("ahead", "identical"):
         raise ReleaseError("candidate must be a commit on main")
+    commit = api.request(f"/commits/{revision}")
+    if not commit.get("commit", {}).get("verification", {}).get("verified"):
+        raise ReleaseError("candidate commit must have a verified signature")
     tree = api.request(f"/git/trees/{revision}?recursive=1")
     if tree.get("truncated"):
         raise ReleaseError("candidate source tree is truncated; cannot enumerate devices")
@@ -109,7 +121,7 @@ def preflight(api, revision, devices, version, protection_receipt=None):
             # Trust only the exact settings revision reviewed with admin access.
             bypass_verified = (protection_receipt.get("id") == rule.get("id")
                                and bool(rule.get("updated_at"))
-                               and protection_receipt.get("updated_at") == rule["updated_at"]
+                               and same_instant(protection_receipt.get("updated_at"), rule["updated_at"])
                                and protection_receipt.get("bypass_actors") == [])
         if (rule.get("target") == "tag" and rule.get("enforcement") == "active"
                 and refs.get("include") == ["~ALL"] and refs.get("exclude") == []
@@ -128,7 +140,7 @@ def preflight(api, revision, devices, version, protection_receipt=None):
         if not entry or not unreleased or unreleased.start() > entry.start():
             raise ReleaseError(f"versioned entry below Unreleased is required: {path}")
         if "-" not in version and not entry[1]:
-            raise ReleaseError(f"final release date is required: {path}")
+            raise ReleaseError(f"dated release entry is required: {path}")
         if entry[1]:
             date.fromisoformat(entry[1])
         tag = f"devices/{device}/v{version}"
@@ -138,11 +150,22 @@ def preflight(api, revision, devices, version, protection_receipt=None):
     return {"revision": revision, "core": core, "tags": tags, "ci": evidence}
 
 
-def publish(api, plan, qualified_revision, run_url, repository):
+def tag_message(tag, plan, run_url, repository):
+    return (f"{tag}\n\nSource: {plan['revision']}\nCore: {plan['core']}\n"
+            f"Build: https://github.com/{repository}/blob/{plan['revision']}/docs/device-releases.md\n"
+            f"Race qualification: {run_url}\nCI: " + "\nCI: ".join(plan["ci"]) + "\n")
+
+
+def publish(api, plan, qualified_revision, run_url, repository, dry_run=False):
     if qualified_revision != plan["revision"]:
         raise ReleaseError("successful race candidate does not match the requested tag target")
     if not run_url:
         raise ReleaseError("race qualification run URL is required")
+    if dry_run:
+        preview = [{"tag": tag, "message": tag_message(tag, plan, run_url, repository),
+                    "object": plan["revision"], "type": "commit"} for tag in plan["tags"]]
+        print(json.dumps({"dry_run": True, "annotations": preview}, indent=2), flush=True)
+        return []
     created = []
     try:
         for tag in plan["tags"]:
@@ -150,9 +173,7 @@ def publish(api, plan, qualified_revision, run_url, repository):
             endpoint = "/git/ref/tags/" + quote(tag, safe="/")
             if api.request(endpoint, missing=True) is not None:
                 raise ReleaseError(f"tag appeared after preflight: {tag}")
-            message = (f"{tag}\n\nSource: {plan['revision']}\nCore: {plan['core']}\n"
-                       f"Build: https://github.com/{repository}/blob/{plan['revision']}/docs/device-releases.md\n"
-                       f"Race qualification: {run_url}\nCI: " + "\nCI: ".join(plan["ci"]) + "\n")
+            message = tag_message(tag, plan, run_url, repository)
             obj = api.request("/git/tags", {"tag": tag, "message": message,
                                            "object": plan["revision"], "type": "commit"})
             api.request("/git/refs", {"ref": "refs/tags/" + tag, "sha": obj["sha"]})
@@ -177,6 +198,7 @@ def main():
     parser.add_argument("--devices", required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--qualified-revision")
+    parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
         token = os.environ.get("GH_TOKEN")
@@ -194,13 +216,19 @@ def main():
                        + "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", ""))
             if not os.environ.get("GITHUB_RUN_ID"):
                 raise ReleaseError("GITHUB_RUN_ID is required for publication evidence")
-            created = publish(api, plan, args.qualified_revision, run_url, repository)
+            created = publish(api, plan, args.qualified_revision, run_url, repository, args.dry_run)
             summary = os.environ.get("GITHUB_STEP_SUMMARY")
             if summary:
                 with open(summary, "a", encoding="utf-8") as stream:
-                    stream.write("## Published device source tags\n\n")
+                    stream.write("## Device tag preview\n\n" if args.dry_run else "## Published device source tags\n\n")
                     stream.write(f"Source: `{plan['revision']}`\n\nCore: `{plan['core']}`\n\n")
-                    stream.writelines(f"- `{tag}`\n" for tag in created)
+                    if args.dry_run:
+                        stream.write("No remote writes. Exact planned annotations:\n\n```json\n")
+                        stream.write(json.dumps([{"tag": tag, "message": tag_message(tag, plan, run_url, repository)}
+                                                 for tag in plan["tags"]], indent=2))
+                        stream.write("\n```\n")
+                    else:
+                        stream.writelines(f"- `{tag}`\n" for tag in created)
     except (ReleaseError, OSError, ValueError, KeyError) as error:
         print(f"Release failed: {error}", file=sys.stderr)
         return 1

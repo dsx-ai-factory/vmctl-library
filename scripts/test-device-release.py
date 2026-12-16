@@ -4,6 +4,9 @@
 """Exercise release preconditions and immutable publication without remote writes."""
 import base64
 import importlib.util
+import io
+import json
+from contextlib import redirect_stdout
 from pathlib import Path
 import unittest
 
@@ -22,6 +25,7 @@ class FakeAPI:
         self.writes = []
         self.bad_notes = set()
         self.ci = "success"
+        self.verified = True
         self.bypass = []
         self.redact_bypass = False
         self.protection_updated_at = "2026-12-16T01:00:00Z"
@@ -57,6 +61,8 @@ class FakeAPI:
             return {"object": {"sha": SHA}}
         if endpoint.startswith("/compare/"):
             return {"status": self.status}
+        if endpoint.startswith("/commits/"):
+            return {"commit": {"verification": {"verified": self.verified}}}
         if endpoint.startswith("/git/trees/"):
             return {"tree": [{"path": f"devices/{name}/{file}", "type": "blob"}
                              for name in ("bf4", "mlx5") for file in ("go.mod", "CHANGELOG.md")]}
@@ -113,7 +119,8 @@ class ReleaseTests(unittest.TestCase):
 
     def test_failed_ci_or_missing_protection_blocks_writes(self):
         for attribute, value in (("ci", "failure"), ("ci", "skipped"),
-                                 ("protection", False), ("bypass", [{"actor_id": 1}])):
+                                 ("protection", False), ("bypass", [{"actor_id": 1}]),
+                                 ("verified", False)):
             api = FakeAPI()
             setattr(api, attribute, value)
             with self.subTest(attribute=attribute), self.assertRaises(release.ReleaseError):
@@ -136,6 +143,38 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(release.ReleaseError):
             release.preflight(api, SHA, "all", "0.1.0", receipt)
         self.assertEqual(api.writes, [])
+
+    def test_timestamp_formats_match_instants_and_fail_closed(self):
+        self.assertTrue(release.same_instant("2026-12-15T17:44:14.063-08:00", "2026-12-16T01:44:14.063Z"))
+        for value in (None, "", "bad", "2026-12-16T01:44:14.063", "2026-12-16T01:44:14.064Z"):
+            with self.subTest(value=value):
+                self.assertFalse(release.same_instant("2026-12-15T17:44:14.063-08:00", value))
+        api = FakeAPI()
+        api.redact_bypass = True
+        api.protection_updated_at = "2026-12-16T01:44:14.063Z"
+        receipt = {"id": 1, "updated_at": "2026-12-15T17:44:14.063-08:00", "bypass_actors": []}
+        release.preflight(api, SHA, "all", "0.1.0", receipt)
+        for change in ({"id": 2}, {"bypass_actors": [{"actor_id": 1}]}):
+            with self.subTest(change=change), self.assertRaises(release.ReleaseError):
+                release.preflight(api, SHA, "all", "0.1.0", receipt | change)
+
+    def test_dry_run_prints_exact_annotations_and_makes_no_post_requests(self):
+        api = FakeAPI()
+        plan = self.plan(api)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            created = release.publish(api, plan, SHA, "https://github.com/test/repo/actions/runs/2",
+                                      "test/repo", dry_run=True)
+        self.assertEqual(created, [])
+        self.assertEqual(api.writes, [])
+        preview = json.loads(output.getvalue())
+        self.assertTrue(preview['dry_run'])
+        self.assertEqual([item['tag'] for item in preview['annotations']], plan['tags'])
+        for item in preview['annotations']:
+            self.assertEqual(item['object'], SHA)
+            self.assertEqual(item['type'], 'commit')
+            self.assertEqual(item['message'], release.tag_message(item['tag'], plan,
+                             "https://github.com/test/repo/actions/runs/2", "test/repo"))
 
     def test_last_device_missing_notes_or_existing_tag_blocks_whole_batch(self):
         for kind in ("notes", "tag"):

@@ -12,6 +12,8 @@ Source tags use `devices/connectx9/vMAJOR.MINOR.PATCH`.
 
 ## [0.1.0] - 2026-12-15
 
+The date is release-note preparation. Publication time is recorded by the tag.
+
 ### Compatibility and use
 
 - Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
@@ -28,6 +30,10 @@ Source tags use `devices/connectx9/vMAJOR.MINOR.PATCH`.
 - Shared mlx5 mechanisms and DOCA Flow packet actions for the documented Weave
   integration.
 
+- Four-plane ECPF mode exposes independent host/ECPF pairs, per-plane networks and
+  authenticated multiport sessions, with firmware/PCC authority on plane zero.
+  See [hardware planes](README.md#hardware-planes).
+
 ### Fixed
 
 - Ethernet frames exceeding posted receive-buffer capacity after VLAN stripping are
@@ -39,8 +45,12 @@ Source tags use `devices/connectx9/vMAJOR.MINOR.PATCH`.
 
 ### Known limitations
 
+- Multi-domain PCI placement and full fabric acceptance are outside this source
+  release's established compatibility scope; see [hardware planes](README.md#hardware-planes).
+
 - Draft integration; full hardware compatibility and execution of vendor NIC firmware
   are outside the documented scope.
 - The pinned Core includes the required firmware and BAR64 SDK APIs; CI tests this
   device against that pin. Guest/runtime qualification remains separate.
-- Historical acceptance results do not qualify a new release candidate.
+- Historical acceptance results retain their original revision scope. Qualification
+  evidence for this source release is recorded in its tag annotation.

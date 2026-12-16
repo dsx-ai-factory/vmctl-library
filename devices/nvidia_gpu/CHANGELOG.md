@@ -12,6 +12,8 @@ Source tags use `devices/nvidia_gpu/vMAJOR.MINOR.PATCH`.
 
 ## [0.1.0] - 2026-12-15
 
+The date is release-note preparation. Publication time is recorded by the tag.
+
 ### Compatibility and use
 
 - Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
@@ -27,7 +29,12 @@ Source tags use `devices/nvidia_gpu/vMAJOR.MINOR.PATCH`.
 - Identity and fabric state exchanged with the simulated NVLink switch tray through a
   managed uplink.
 
+- The guest stub kernel module is named `nvidia` and cannot coexist with the real
+  NVIDIA driver. The `nvidia-gpu-tray inventory` tool emits switch inventory entries.
+  See [guest driver](README.md#guest-driver) and [inventory](README.md#tray-inventory).
+
 ### Known limitations
 
 - The model provides no compute or GPU memory and creates no GPU character devices.
-- Exact-candidate build and runtime qualification remain pending.
+- This is a source release. Its tag annotation records qualification evidence;
+  this entry does not establish guest/runtime compatibility.

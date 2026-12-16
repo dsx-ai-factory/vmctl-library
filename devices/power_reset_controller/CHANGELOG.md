@@ -12,6 +12,8 @@ Source tags use `devices/power_reset_controller/vMAJOR.MINOR.PATCH`.
 
 ## [0.1.0] - 2026-12-15
 
+The date is release-note preparation. Publication time is recorded by the tag.
+
 ### Compatibility and use
 
 - Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
@@ -32,4 +34,5 @@ Source tags use `devices/power_reset_controller/vMAJOR.MINOR.PATCH`.
 
 - This is event-driven power policy; a chip can remain off until the next host start or
   reset.
-- Exact-candidate build and runtime qualification remain pending.
+- This is a source release. Its tag annotation records qualification evidence;
+  this entry does not establish guest/runtime compatibility.

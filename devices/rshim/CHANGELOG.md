@@ -12,6 +12,8 @@ Source tags use `devices/rshim/vMAJOR.MINOR.PATCH`.
 
 ## [0.1.0] - 2026-12-15
 
+The date is release-note preparation. Publication time is recorded by the tag.
+
 ### Compatibility and use
 
 - Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
@@ -28,11 +30,14 @@ Source tags use `devices/rshim/vMAJOR.MINOR.PATCH`.
 - BFB boot-stream handling and managed EFI handoff to a guest disk.
 - Optional bulk boot DMA extension requiring a patched userspace daemon and Linux VFIO.
 
+- Experimental BMC USB boot channel (`usb_only`) exposes control transfers and bulk
+  OUT boot traffic, with a configurable boot FIFO. See [USB scope](README.md#bmc-usb-boot-channel-experimental).
+
 ### Known limitations
 
 - Full BlueField SoC firmware execution and boot-swap reset are unsupported; see
   [RShim feature scope](README.md).
 
-- Source builds require preparation of the ARM64 loader as documented in README.md.
-- Historical stock-daemon and provisioning results do not qualify a new release
-  candidate.
+- Source builds require preparation of the ARM64 loader as documented in [the device guide](README.md).
+- Historical stock-daemon and provisioning results retain their original revision
+  scope. Source release qualification evidence is recorded in the tag annotation.
