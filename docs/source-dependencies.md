@@ -26,7 +26,9 @@ dependency through this submodule. The mlx5 device and shared `docaflow` library
 each have their own Go module; mlx5 uses a local replacement for `./docaflow`.
 The library is temporarily nested under `devices/mlx5` because the native builder
 does not stage external local replacements. See the [library documentation](../devices/mlx5/docaflow/README.md).
-After vmctl's first release, these modules will switch to tagged Go dependencies.
+Device source releases use independent path tags. Follow the
+[device release consumer contract](device-releases.md) for the exact Core pin,
+build/staging commands and rules for combining devices from different snapshots.
 
 Follow the selected component or lab's instructions for its required images,
 commands, and validation scope. Having the dependency sources present does not

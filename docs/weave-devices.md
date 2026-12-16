@@ -37,18 +37,17 @@ exact-pin deployment is claimed. Earlier results below remain historical.
 
 Use Go 1.26.10 or newer, matching main’s shared docaflow module.
 
-This is a draft integration. The current Core submodule pin does not provide
-`pkg/device/firmware` required by the tested firmware worker, or the
-`native.Setup.BAR64` entry point required for the BF4 and CX9 SF BARs. Use a compatible
-Core source checkout explicitly; the staging tool refuses a checkout without
-that API. The tested runtime also includes the in-place device update support
-used by the fixture. This PR does not change the Core pin or claim a clean
-build against that pin. The dependency pin must be reconciled with the compatible Core APIs before
-claiming a build against the pinned dependency.
+This is a draft integration. The pinned Core revision provides
+`pkg/device/firmware` and `native.Setup.BAR64`, and required CI tests BF4,
+ConnectX-9 and their shared modules against that exact pin. Stage checkout
+builds with `--core deps/vmctl`. The installed runtime must supply a compatible
+embedded SDK as well. Source CI does not qualify the earlier live fixture or
+all guest behavior on a new candidate. See the [device release consumer
+contract](device-releases.md) for source, Core and runtime identity requirements.
 
 ```sh
-python3 scripts/stage-weave-device.py bf4 --core /path/to/compatible/core
-python3 scripts/stage-weave-device.py connectx9 --core /path/to/compatible/core
+python3 scripts/stage-weave-device.py bf4 --core deps/vmctl
+python3 scripts/stage-weave-device.py connectx9 --core deps/vmctl
 vm devices build build/bf4/cmd/bf4
 vm devices build build/connectx9/cmd/connectx9
 ```

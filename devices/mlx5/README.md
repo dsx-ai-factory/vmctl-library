@@ -93,7 +93,10 @@ fresh FDB and SF leases and rebuilds the egress ACL roots.
 
 Hardware steering supports VLAN pop, inline VLAN push and VXLAN decapsulation
 on single and paired devices. Use firmware steering (`dmfs`) for kernel switchdev setup.
-Kernel `hmfs` cannot yet create its default FDB table.
+The specific kernel `hmfs` bridge/FDB cases described in
+[#100](https://github.com/dsx-ai-factory/vmctl-library/pull/100) have model and
+historical guest coverage; this does not establish general kernel HMFS/HWS support.
+The standalone bridge fixture still selects `dmfs` by default.
 Only the primary accepts combined hash-bucket and outer-header rules, and
 only after the secondary confirms it uses the same forwarding table.
 While the tables are separate, new rules fall back to software and existing
@@ -481,7 +484,7 @@ unconfigured devices keep their saved identities.
 ### Resource lifecycle design
 
 The accepted cleanup design is [explicit retirement, reference release, and
-reclamation](../../docs/design.md#device-resource-retirement-and-reclamation).
+reclamation](../../deps/vmctl/docs/design.md#device-resource-retirement-and-reclamation).
 A destroy request retires its resource and decrements its outgoing targets'
 reference counts. Only retired resources with zero remaining incoming references
 are reclaimed; live targets are never recursively deleted. IDs remain reserved

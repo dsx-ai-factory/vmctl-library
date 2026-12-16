@@ -10,6 +10,19 @@ Source tags use `devices/bluefield-mctp/vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
+The date is release-note preparation. Publication time is recorded by the tag.
+
+### Compatibility and use
+
+- Build/test Core baseline: `c358830cc9afaa9cdaed0fd4c7c54746df0e3b52`,
+  recorded by `deps/vmctl` in this source snapshot. This identifies the tested SDK
+  source; it does not claim a broader Core version range or guest acceptance.
+- Use the entire `devices/bluefield-mctp/v0.1.0` repository snapshot, including its
+  shared sources and Core pin. See [device release consumption](../../docs/device-releases.md)
+  for checkout/build instructions, runtime requirements and mixing device versions.
+
 ### Added
 
 - Single-packet MCTP discovery over SMBus with endpoint ID and UUID handling and
@@ -29,4 +42,5 @@ Source tags use `devices/bluefield-mctp/vMAJOR.MINOR.PATCH`.
   inventory can be synthetic and does not measure running firmware or perform updates.
 - The erase register stores request bytes only; disk erasure is unimplemented. Selected
   reply layouts and BMC interpretations still require live validation.
-- Historical acceptance results do not qualify a new release candidate.
+- Historical acceptance results retain their original revision scope. Qualification
+  evidence for this source release is recorded in its tag annotation.
