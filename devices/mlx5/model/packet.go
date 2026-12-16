@@ -463,7 +463,14 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 		}
 		left -= n
 	}
-	for offset := 0; event[55] != 4 && offset+16 <= len(wqe) && len(remaining) > 0; offset += 16 {
+	// The preflight walked every fragment this frame would use, so bytes left
+	// over mean the posted buffers are too small. Decide that here, before any
+	// DMA, and drop the whole frame: a poll-mode driver that takes the byte
+	// count without checking the opcode must not see a prefix of the frame
+	// followed by stale buffer contents.
+	faulted := event[55] == 4
+	oversized := !faulted && left > 0
+	for offset := 0; event[55] != 4 && !oversized && offset+16 <= len(wqe) && len(remaining) > 0; offset += 16 {
 		ds := wqe[offset : offset+16]
 		// Bit 31 is MLX5_HW_START_PADDING, not part of the posted capacity.
 		length := int(binary.BigEndian.Uint32(ds[:4]) & 0x7fffffff)
@@ -484,16 +491,18 @@ func (m *Model) receiveMetadata(rq *nicObject, frame []byte, flowTag, registerB 
 
 		remaining = remaining[n:]
 	}
-	if len(remaining) != 0 {
-		if event[55] != 4 {
-			m.stats.Add(statistics.RXBufferTooSmall, 1)
-		}
-		event[63] = 0xe0
-		if event[55] != 4 {
-			event[55] = 1
-		}
+	if oversized {
+		m.stats.Add(statistics.RXBufferTooSmall, 1)
+		event[63], event[55] = 0xe0, 1
+		m.traceReceiveOversize(rq, len(frame)-left, len(frame))
 	}
-	binary.BigEndian.PutUint32(event[44:48], uint32(len(frame)&0xffff))
+	// An error completion reports the bytes written. A frame rejected before
+	// any DMA, as oversized or by the key preflight, wrote none, so its byte
+	// count stays zero. A key that fails only at write time may follow
+	// fragments already written; that completion keeps the frame length.
+	if !oversized && !faulted {
+		binary.BigEndian.PutUint32(event[44:48], uint32(len(frame)&0xffff))
+	}
 	if event[63] == 0x20 {
 		binary.BigEndian.PutUint16(event[20:22], receiveChecksum(frame))
 	}

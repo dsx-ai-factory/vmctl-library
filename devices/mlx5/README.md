@@ -514,6 +514,8 @@ the wrapped diagnostic before translating it into a firmware status or error CQE
 first preboot queue or descriptor fault in each fault episode, including queue
 addresses, producer/consumer counters, and descriptor metadata without packet
 payloads. Repeated polling of a faulted interface does not repeat the message.
+The first received frame that a receive queue drops for being longer than its
+posted buffers is recorded the same way; later drops on that queue are only counted.
 DMA access errors continue through the normal terminal error-reporting path.
 Busy and exhausted
 responses also dump resource ownership and dependency descriptors. `debug` adds
@@ -532,6 +534,25 @@ invalid. Queued means local acceptance, not downstream delivery. The boolean
 API remains for compatibility; legacy implementations cannot provide a more
 specific rejection reason. Forwarding reports disconnected and invalid drops
 separately from queue-full drops.
+
+A received frame that cannot be delivered into the receive buffers the guest
+posted for that queue entry is rejected whole, before any DMA, so nothing is
+written to guest memory. There are two cases. A frame longer than the posted
+buffers, compared after receive VLAN stripping, completes with a responder error
+(opcode `0xe`, syndrome `1`, local length error) and counts in
+`rx_buffer_too_small`. A frame that would use a fragment whose memory key or
+range is not valid for writing completes with opcode `0xe`, syndrome `4`
+(protection error) and counts in `rx_protection_errors`. In both cases the
+receive WQE is consumed, and `rx_packets` and `rx_bytes` do not count the frame.
+
+An error completion reports the bytes written as its byte count, which is zero
+when the frame is rejected before DMA. The one exception is a key that passes
+the check before DMA and then fails at write time: that completion keeps the
+frame length, because earlier fragments may already be written. A frame exactly
+as long as the posted buffers is delivered. With `log_level` `error` or `debug`, the first
+too-long frame on each receive queue is logged with the posted capacity and the
+frame length, without payload. The BF4 and ConnectX-9 model rejects and counts
+both cases the same way, without the log record.
 
 With profiling enabled, transport rejection groups expose malformed, wrong-peer,
 and unrouted drops. Queue flushes report reset/discard losses. The `network`

@@ -46,6 +46,9 @@ type nicObject struct {
 	txFrames            [][]byte
 	sent                int
 	wait                waitReason
+	// Not checkpointed: at worst a restored RQ logs its first oversized-frame
+	// drop once more.
+	oversizeTraced bool
 }
 type completionQueue struct {
 	umem, doorbellUMEM uint32
