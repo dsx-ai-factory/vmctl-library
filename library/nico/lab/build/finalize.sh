@@ -4,11 +4,70 @@
 
 set -euo pipefail
 
+# Publishing large image layers can briefly leave the API server unready.
+# Check the API before mutating the deployment. Never retry the mutation.
+wait_for_pxe_api() {
+  local attempt
+  for attempt in {1..12}; do
+    if "$@" get --raw=/readyz --request-timeout=5s >/dev/null &&
+       "$@" get deployment/nico-pxe -n nico-system --request-timeout=5s >/dev/null; then
+      return 0
+    fi
+    if (( attempt < 12 )); then sleep 3; fi
+  done
+  echo 'Kubernetes API did not become ready after PXE publication' >&2
+  return 1
+}
+
+report_pxe_state() {
+  local kc=("$@" --request-timeout=10s -n nico-system)
+  "${kc[@]}" get deployment/nico-pxe -o json |
+    jq -c '{deployment:.metadata.name, generation:.metadata.generation,
+      observed:.status.observedGeneration, desired:.spec.replicas,
+      updated:.status.updatedReplicas, available:.status.availableReplicas,
+      conditions:[.status.conditions[]? | {type,status,reason}]}' >&2 ||
+    echo 'warning: could not inspect PXE rollout' >&2
+  "${kc[@]}" get pods -o json |
+    jq -c '.items[] | select(.metadata.name | startswith("nico-pxe-")) |
+      {pod:.metadata.name, deleting:.metadata.deletionTimestamp, phase:.status.phase,
+       conditions:[.status.conditions[]? | select(.status != "True") | {type,status,reason}],
+       containers:[(.status.initContainerStatuses[]?, .status.containerStatuses[]?) |
+         {name,ready,restarts:.restartCount,
+          reason:(.state.waiting.reason // .state.terminated.reason)}]}' >&2 ||
+    echo 'warning: could not inspect PXE pods' >&2
+  "${kc[@]}" get endpointslices -l kubernetes.io/service-name=nico-pxe-external -o json |
+    jq -c '{pxeEndpoints:[.items[].endpoints[]? | {pod:.targetRef.name,conditions}]}' >&2 ||
+    echo 'warning: could not inspect PXE endpoints' >&2
+}
+
+report_bfb_state() {
+  local name=$1
+  shift
+  local kc=("$@" --request-timeout=10s -n dpf-operator-system)
+  "${kc[@]}" get bfb "$name" -o json |
+    jq -c '{bfb:.metadata.name, phase:.status.phase,
+      conditions:[.status.conditions[]? | {type,status,reason,message:(.message[:512])}]}' >&2 ||
+    echo 'warning: could not inspect selected BFB' >&2
+  # Only include controller warnings for this object. Full logs can contain
+  # unrelated site configuration and credentials.
+  "${kc[@]}" get events --field-selector="involvedObject.kind=BFB,involvedObject.name=$name,type=Warning" -o json |
+    jq -c '.items | sort_by(.lastTimestamp // .metadata.creationTimestamp) | .[-10:][] |
+      {controller:(.reportingComponent // .source.component), reason, count,
+       message:(.message[:512])}' >&2 ||
+    echo 'warning: could not inspect BFB controller events' >&2
+}
+
 record_finalization_failure() {
   local result=$?
   trap - EXIT
   if [[ $result != 0 ]]; then
     printf 'NICo lab finalization failed (exit %s); collecting diagnostics.\n' "$result" >&2
+    if [[ -n ${pxe_artifact_image:-} ]]; then
+      report_pxe_state /snap/bin/microk8s kubectl
+    fi
+    if [[ -n ${dpu_bfb_name:-} ]]; then
+      report_bfb_state "$dpu_bfb_name" /snap/bin/microk8s kubectl
+    fi
     if ! KUBECONFIG=/var/snap/microk8s/current/credentials/client.config \
         timeout --kill-after=5s 150s sh \
         "${VM_NICO_NETWORK_DIAGNOSTICS_COMMAND:-/usr/local/libexec/vm-nico-record-network-state}" >&2; then
@@ -98,6 +157,7 @@ set -a
 set +a
 : "${NICO_LOCAL_HOST_ARCH:?NICO_LOCAL_HOST_ARCH is required}"
 pxe_artifact_image=localhost:32000/nico/nvmetal-carbide:nico-local-pxe-artifacts
+wait_for_pxe_api /snap/bin/microk8s kubectl
 pxe_image=$(
   /snap/bin/microk8s kubectl get deployment nico-pxe -n nico-system \
     -o jsonpath='{.spec.template.spec.containers[?(@.name=="nico-pxe")].image}'
