@@ -16,7 +16,8 @@ If the user has not selected versions, ask while drafting locally.
 
 Device tags such as `devices/bf4/v0.1.0` name whole repository snapshots.
 They do not require `go get` publication, import-path migrations, independent
-shared-library releases, OCI publication, or a release workflow dispatch.
+shared-library releases or OCI publication. Release race qualification is a
+separate read-only gate before tag creation.
 Follow the [consumer contract](../../../docs/device-releases.md). Core has its
 own `.codex/skills/cut-vmctl-release/SKILL.md` and root `vVERSION` tags.
 
@@ -62,7 +63,15 @@ own `.codex/skills/cut-vmctl-release/SKILL.md` and root `vVERSION` tags.
    including License headers, Device tests, Source workspace and library tests,
    and Redfish adapter tests. PR-head and synthetic merge checks do not qualify
    a squash/merge commit. Do not reuse results solely because trees match.
-3. Use that exact snapshot and its recorded Core pin for any additional build
+3. With authorization for the run, dispatch the read-only [Device release
+   qualification workflow](../../../.github/workflows/release.yml) from main
+   with `revision` set to the exact candidate SHA. Require the Device release
+   race tests job to finish successfully, not skipped, before creating tags.
+   Check the verified candidate checkout and success summary for the actual
+   tested SHA and Core pin. The run's `head_sha` is the workflow dispatch
+   source and can differ when qualifying an older main commit. Retain the
+   run URL. See [CI coverage](../../../docs/ci.md#release-race-qualification).
+4. Use that exact snapshot and its recorded Core pin for any additional build
    or acceptance required by the release's stated support scope. Record source
    and Core SHAs, runtime/SDK identity, commands, platform, results and evidence
    links. Source test coverage does not establish guest/runtime compatibility.
@@ -70,7 +79,7 @@ own `.codex/skills/cut-vmctl-release/SKILL.md` and root `vVERSION` tags.
    than silently promoting a source tag to a runtime-qualified artifact.
    Resource creation remains subject to AGENTS.md. Do not dispatch jobs or
    publish artifacts merely because the user requested source tags.
-4. Record final qualification in the tag annotation or release evidence,
+5. Record final qualification in the tag annotation or release evidence,
    without changing candidate files afterward. A later main commit does not
    invalidate the candidate; never silently retarget the tag to current HEAD.
 
@@ -100,8 +109,9 @@ annotation. Confirm the protected remote refs and peeled targets after the
 write. If a multi-tag publication partially fails, report which tags exist and
 preserve them; do not retry writes or roll anything back without authorization.
 
-Source tags alone do not invoke this repository's current CI workflows, which
-run on PRs and main pushes. Do not infer artifact publication from a tag push.
+Source tags alone do not invoke CI or publication. Ordinary CI runs on PRs and
+main pushes; release race qualification is manually dispatched before tagging.
+Do not infer artifact publication from a tag push.
 If artifact publication was explicitly requested, follow the actual supported
 workflow, record immutable digests and source identity, and use the default OCI
 namespace `nvcr.io/0494871591892252/devtech-core` unless directed otherwise.

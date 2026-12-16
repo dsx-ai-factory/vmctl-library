@@ -97,7 +97,7 @@ jobs:
           unformatted=$(git ls-files -z "*.go" | xargs -0 -r gofmt -l)
           if [[ -n "$unformatted" ]]; then printf "%s\n" "$unformatted"; exit 1; fi
       - name: Validate workflow
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/ci.yml
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml
       - name: Test source workspace
         run: |
           python3 scripts/test-source-workspace.py

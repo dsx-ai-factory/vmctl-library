@@ -1,0 +1,115 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+name: Device release qualification
+run-name: Device release race tests (${{ inputs.revision }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact 40-character main commit SHA to qualify before tagging
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: device-release-race-${{ inputs.revision }}
+  cancel-in-progress: false
+
+jobs:
+  race:
+    name: Device release race tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CGO_ENABLED: "1"
+      RELEASE_REVISION: ${{ inputs.revision }}
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate main release candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo 'Dispatch release qualification from main.' >&2
+            exit 1
+          fi
+          if [[ ! "$RELEASE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'revision must be a full lowercase commit SHA.' >&2
+            exit 1
+          fi
+          git cat-file -e "${RELEASE_REVISION}^{commit}"
+          if ! git merge-base --is-ancestor "$RELEASE_REVISION" "$GITHUB_SHA"; then
+            echo 'The candidate must be a commit on main at dispatch time.' >&2
+            exit 1
+          fi
+
+      - name: Check out exact candidate and pinned Core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Verify candidate identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_revision=$(git rev-parse HEAD)
+          if [[ "$actual_revision" != "$RELEASE_REVISION" ]]; then
+            echo 'Checked-out source does not match the requested candidate.' >&2
+            exit 1
+          fi
+          printf 'Source revision: %s\n' "$actual_revision"
+          printf 'Pinned Core: %s\n' "$(git rev-parse HEAD:deps/vmctl)"
+
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: deps/vmctl/go.mod
+          cache: false
+
+      - name: Install device build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang lld gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu liblzma-dev libssl-dev zlib1g-dev
+
+      - name: Build device assets
+        run: |
+          bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh 15b3a2dc
+          bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh 15b3a2df
+          python3 devices/mlx5/shared/dpalibrary/prepare.py
+          bash devices/rshim/bootmedia/loader/build.sh
+
+      - name: Race-test devices and supporting modules
+        run: |
+          set -euo pipefail
+          for module in devices/bluefield-fru devices/bluefield-mctp devices/mlx5/shared devices/mlx5/docaflow devices/mlx5 devices/bf4 devices/connectx9 devices/nvidia_gpu devices/nvidia_gpu/tool devices/power_reset_controller devices/board_power_controller devices/rshim; do
+            printf 'Race testing %s\n' "$module"
+            go -C "$module" test -race -count=1 ./...
+          done
+
+      - name: Race-test shared ConnectX-9 profile
+        run: go -C devices/mlx5/shared test -race -count=1 -tags connectx9 ./model ./functionpeer
+
+      - name: Record qualified source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf '%s\n' '## Device release race qualification' ''
+            printf 'Source revision: `%s`\n\n' "$(git rev-parse HEAD)"
+            printf 'Pinned Core source: `%s`\n\n' "$(git rev-parse HEAD:deps/vmctl)"
+            printf 'Platform: `%s`\n\n' "$(uname -sm)"
+            printf 'Toolchain: `%s`\n\n' "$(go version)"
+            printf '%s\n' 'All device/support Go modules passed uncached race tests, including the shared ConnectX-9 profile.'
+            printf '%s\n' 'This run qualifies source race checks; it does not qualify guest behavior or publish tags/artifacts.'
+          } >> "$GITHUB_STEP_SUMMARY"
