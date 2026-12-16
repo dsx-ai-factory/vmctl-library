@@ -41,7 +41,7 @@ library_test_task 'validate DPU software and configuration' vm shell dpu -- sh -
   test ! -d /sys/module/mlx5_ib
   . /etc/infiniband/openib.conf
   test "$MLX5_LOAD" = no
-  modprobe -n mlx5_ib | grep -F "install /bin/false" >/dev/null
+  modprobe -n -v mlx5_ib | grep -F "install /bin/false" >/dev/null
   systemctl is-enabled --quiet vm-dpu-mst.service
   test -d /sys/class/fwctl
   test "$(cat /usr/share/vm/dpu-runtime)" = native-v1
