@@ -19,8 +19,9 @@ for that asset, and exact proposed source revision. Default the target branch
 to main. If no version is selected, prepare an Unreleased entry and report
 that version selection remains open. Do not infer an initial stable version.
 
-Keep CHANGELOG.md in the asset's directory. Use source tags of the form
-<asset-directory>/vMAJOR.MINOR.PATCH, for example devices/bf4/v0.1.0.
+Keep CHANGELOG.md in the asset's directory. Use Go-style source path tags such
+as `devices/bf4/v0.1.0`. These tags identify independent device source releases;
+using this naming convention does not require publication through `go get`.
 Versions and previous-tag ranges are independent for each asset. InfiniBand
 is currently an entrypoint owned by devices/mlx5, rather than a separate Go
 module. Inspect nested modules and shared dependencies separately when they
@@ -41,12 +42,16 @@ requirements, and validation evidence in the PR description.
 
 ## Check release readiness
 
-Before claiming a consumable Go module release, check that the module directive,
-repository identity, physical module directory, and tag prefix agree. Local
-replace directives and v0.0.0 requirements do not establish downloadable
-dependency closure. Report mismatches separately; do not fold module migrations
-into a changelog-only PR. Go's rules are documented at
-https://go.dev/doc/modules/managing-source.
+Use the device's existing build and staging workflow. Go import-path changes,
+removal of local replace directives, and independently published shared-library
+modules are not prerequisites for a device source path tag or device artifact
+release. Treat DOCA Flow and similar shared libraries as dependencies rather
+than additional devices to release.
+
+Only when the user explicitly requests downloadable Go module publication,
+check module paths, repository identity, directory layout, and dependency
+versions for that separate workflow. Keep any required migration outside the
+device changelog PR unless the user requests it.
 
 Review applicable MIT headers, asset license files, dependency notices, and
 licensing documentation together. Preserve separately licensed external source
