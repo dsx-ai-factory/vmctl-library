@@ -50,9 +50,26 @@ echo "$*" >> "$LOG"
 case " $* " in
   *" get service registry "*) echo 10.0.0.42 ;;
   *" get deployment nico-dhcp "*) echo example.test/dhcp:local ;;
-  *" apply -f - "*|*" apply --server-side -f - "*) cat >/dev/null ;;
-  *" rollout status deployment dpuservice-controller-manager "*) exit "$FAIL" ;;
-  *" apply -f "*|*" create secret tls "*|*" create configmap "*|*" rollout status "*|*" patch deployment "*) ;;
+  *" get secret "*) base64 < "$STATE/secret" ;;
+  *" create configmap "*)
+    for arg do
+      case "$arg" in --from-file=*) cat "${arg#*=ca-certificates.crt=}" ;; esac
+    done ;;
+  *" create secret tls "*)
+    for arg do
+      case "$arg" in --cert=*) cat "${arg#--cert=}" ;; esac
+    done ;;
+  *" apply --server-side -f - "*)
+    if [ "$FAIL" = secret ]; then cat >/dev/null; exit 9; fi
+    cat > "$STATE/secret" ;;
+  *" apply -f - "*) cat > "$STATE/applied" ;;
+  *" rollout status deployment dpuservice-controller-manager "*)
+    if grep -qF -f "$STATE/old-line" "$STATE/applied"; then phase=stage; else phase=prune; fi
+    [ "$FAIL" != "$phase" ] || exit 9
+    cp "$STATE/applied" "$STATE/trusted" ;;
+  *" rollout status deployment/nico-local-dpf-registry-proxy "*)
+    [ "$FAIL" != proxy ] || exit 9 ;;
+  *" apply -f "*|*" patch deployment "*) ;;
   *) exit 42 ;;
 esac
 """)
@@ -62,11 +79,17 @@ esac
 set -eu
 while [ "$1" != --cacert ]; do shift; done
 test "$3" = https://charts.example.test:32443/v2/
+cmp "$2" "$STATE/secret"
+echo readiness >> "$LOG"
+[ "$FAIL" != readiness ] || exit 1
 openssl verify -CAfile "$2" -verify_hostname charts.example.test "$2"
 """)
                 curl.chmod(0o755)
+                sleep = work / 'sleep'
+                sleep.write_text('#!/bin/sh\nexit 0\n')
+                sleep.chmod(0o755)
                 log = work / 'log'
-                env = dict(os.environ, PATH=tmp + os.pathsep + os.environ['PATH'],
+                env = dict(os.environ, PATH=tmp + os.pathsep + os.environ['PATH'], STATE=tmp,
                            NICO_LOCAL_KUBECTL_BIN=str(kube), NICO_LOCAL_ASSETS=str(root),
                            NICO_LOCAL_REGISTRY_TLS_DIR=str(tls), LOG=str(log),
                            NICO_LOCAL_PROVISIONED_MARKER=str(marker),
@@ -74,19 +97,65 @@ openssl verify -CAfile "$2" -verify_hostname charts.example.test "$2"
                            NICO_LOCAL_PREPARE_TLS_COMMAND=str(root / 'prepare-registry-tls.sh'),
                            NICO_LOCAL_RENDER_COMMAND=str(root / 'render-template.py'))
                 cmd = ['bash', root / 'provision-lab.sh', '--renew-registry-tls']
-                failed = subprocess.run(cmd, env=dict(env, FAIL='9'), capture_output=True, timeout=15)
-                self.assertEqual(failed.returncode, 9, failed.stderr)
+                secret = work / 'secret'
+                trusted = work / 'trusted'
+                secret.write_bytes(original)
+                trusted.write_bytes(original)
+                (work / 'old-line').write_bytes(original.splitlines()[2] + b'\n')
+
+                def run(phase, expected=9):
+                    log.write_text('')
+                    result = subprocess.run(cmd, env=dict(env, FAIL=phase),
+                                            capture_output=True, timeout=15)
+                    self.assertEqual(result.returncode, expected, result.stderr)
+                    expected_files = [cert]
+                    if phase in ('secret', 'proxy', 'readiness', 'prune'):
+                        expected_files.append(tls / 'next.crt')
+                    self.assertCountEqual(tls.iterdir(), expected_files)
+                    calls = log.read_text()
+                    self.assertNotIn('dpuservicetemplate', calls)
+                    return calls
+
+                # A failed trust rollout must not switch the proxy.
+                calls = run('stage')
+                self.assertNotIn('create secret tls', calls)
+                self.assertEqual(secret.read_bytes(), original)
                 self.assertEqual(cert.read_bytes(), original)
-                self.assertEqual(list(tls.iterdir()), [cert])
-                subprocess.run(cmd, env=dict(env, FAIL='0'), check=True, capture_output=True, timeout=15)
-                self.assertNotEqual(cert.read_bytes(), original)
-                self.assertEqual(list(tls.iterdir()), [cert])
-                calls = log.read_text()
-                self.assertIn('create secret tls', calls)
-                self.assertIn('create configmap', calls)
-                self.assertNotIn('dpuservicetemplate', calls)
-                subprocess.run(cmd, env=dict(env, FAIL='9'), check=True, capture_output=True, timeout=15)
-                self.assertEqual(log.read_text(), calls)
+
+                # A failed Secret write leaves the active certificate unchanged.
+                run('secret')
+                self.assertEqual(secret.read_bytes(), original)
+                self.assertIn(original, trusted.read_bytes())
+                unused = (tls / 'next.crt').read_bytes()
+
+                # A partial proxy rollout may serve either certificate.
+                calls = run('proxy')
+                self.assertLess(calls.index('rollout status deployment dpuservice-controller'),
+                                calls.index('create secret tls'))
+                pending = secret.read_bytes()
+                self.assertNotEqual(pending, original)
+                self.assertNotEqual(pending, unused)
+                self.assertIn(original, trusted.read_bytes())
+                self.assertIn(pending, trusted.read_bytes())
+                self.assertNotIn('readiness', calls)
+
+                # Retry the same certificate and keep the old local marker
+                # until the final controller rollout succeeds.
+                calls = run('readiness', 1)
+                self.assertEqual(calls.count('create configmap'), 1)
+                self.assertIn(original, trusted.read_bytes())
+                self.assertIn(pending, trusted.read_bytes())
+                calls = run('prune')
+                self.assertNotIn('create secret tls', calls)
+                self.assertLess(calls.index('readiness'), calls.rindex('create configmap'))
+                self.assertEqual(cert.read_bytes(), original)
+                self.assertIn(pending, trusted.read_bytes())
+                self.assertIn(original, trusted.read_bytes())
+                calls = run('success', 0)
+                self.assertEqual(cert.read_bytes(), pending)
+                self.assertIn(pending, trusted.read_bytes())
+                self.assertNotIn(original, trusted.read_bytes())
+                self.assertEqual(run('stage', 0), '')
 
     def test_management_service_and_workload(self):
         for name in ('lab', 'lab-arm64'):
@@ -127,6 +196,8 @@ openssl verify -CAfile "$2" -verify_hostname charts.example.test "$2"
                 self.assertLess(launch.index('registry-service.yaml'), launch.index('create secret tls'))
                 self.assertLess(launch.index('kube rollout status'), launch.index('--cacert'))
                 self.assertLess(launch.index('--cacert'), launch.index('configure-dpf-endpoints'))
+                self.assertLess(launch.index('configure-dpf-endpoints'),
+                                launch.index('rollout_controller_trust "$pending/registry.crt"'))
 
 
 if __name__ == '__main__':

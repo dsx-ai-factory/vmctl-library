@@ -28,6 +28,61 @@ kube() {
   "$kubectl" --kubeconfig "$kubeconfig" -n nico-system "$@"
 }
 
+rollout_controller_trust() {
+  local registry_ca_bundle=$pending/ca-certificates.crt registry_ca_digest controller_patch
+  local certificate
+  for certificate in /etc/ssl/certs/ca-certificates.crt "$@"; do
+    [[ -s "$certificate" ]] || {
+      printf 'required DPF registry trust file is missing: %s\n' "$certificate" >&2
+      exit 1
+    }
+  done
+  cat /etc/ssl/certs/ca-certificates.crt "$@" >"$registry_ca_bundle"
+  "$kubectl" --kubeconfig "$kubeconfig" create configmap \
+      nico-local-dpf-registry-ca -n dpf-operator-system \
+      --from-file="ca-certificates.crt=$registry_ca_bundle" \
+      --dry-run=client -o yaml |
+    "$kubectl" --kubeconfig "$kubeconfig" apply -f - >/dev/null
+  registry_ca_digest=$(sha256sum "$registry_ca_bundle" | awk '{print $1}')
+  controller_patch=$(jq -nc --arg digest "$registry_ca_digest" '
+    {
+      spec: {
+        template: {
+          metadata: {
+            annotations: {
+              "nico-local.nvidia.com/registry-ca-sha256": $digest
+            }
+          },
+          spec: {
+            containers: [{
+              name: "manager",
+              env: [{
+                name: "SSL_CERT_FILE",
+                value: "/etc/nico-local/ca-certificates.crt"
+              }],
+              volumeMounts: [{
+                name: "nico-local-registry-ca",
+                mountPath: "/etc/nico-local/ca-certificates.crt",
+                subPath: "ca-certificates.crt",
+                readOnly: true
+              }]
+            }],
+            volumes: [{
+              name: "nico-local-registry-ca",
+              configMap: {name: "nico-local-dpf-registry-ca"}
+            }]
+          }
+        }
+      }
+    }
+  ')
+  "$kubectl" --kubeconfig "$kubeconfig" patch deployment \
+    dpuservice-controller-manager -n dpf-operator-system \
+    --type=strategic -p "$controller_patch" >/dev/null
+  "$kubectl" --kubeconfig "$kubeconfig" rollout status deployment \
+    dpuservice-controller-manager -n dpf-operator-system --timeout=5m >/dev/null
+}
+
 dpf_helm_repository=${NICO_DPF_HELM_REPOSITORY:?NICO_DPF_HELM_REPOSITORY is required for the DPF NICo image}
 case "$dpf_helm_repository" in
   oci://*) ;;
@@ -63,11 +118,36 @@ pending=$(mktemp -d "$tls/pending.XXXXXXXX")
 cleanup_tls() { rm -rf -- "$pending"; }
 trap cleanup_tls EXIT
 kube apply -f "$assets/k8s/registry-service.yaml"
-sh "${NICO_LOCAL_PREPARE_TLS_COMMAND:-/usr/local/libexec/nico-local-prepare-registry-tls}" "$dpf_helm_host" "$pending"
-kube create secret tls "$proxy" --cert="$pending/registry.crt" --key="$pending/registry.key" \
-  --dry-run=client -o yaml | kube apply --server-side -f - >/dev/null
-# Only the public certificate is needed for the controller trust bundle.
-rm -f "$pending/registry.key"
+# A previous attempt may have switched the Secret but failed before the
+# proxy or controller finished rolling out. Resume that certificate so a
+# retry never removes trust for a still-serving replica.
+if $renew && [[ -s "$tls/next.crt" ]]; then
+  # Only trust a certificate issued locally. A failed Secret update may have
+  # left the old certificate active, in which case generate a fresh pair.
+  kube get secret "$proxy" -o jsonpath='{.data.tls\.crt}' | base64 -d >"$pending/live.crt"
+  if cmp -s "$pending/live.crt" "$tls/next.crt"; then
+    cp "$tls/next.crt" "$pending/registry.crt"
+  elif ! cmp -s "$pending/live.crt" "$tls/registry.crt"; then
+    echo 'DPF registry Secret does not match either local certificate' >&2
+    exit 1
+  fi
+fi
+if [[ ! -s "$pending/registry.crt" ]]; then
+  sh "${NICO_LOCAL_PREPARE_TLS_COMMAND:-/usr/local/libexec/nico-local-prepare-registry-tls}" "$dpf_helm_host" "$pending"
+fi
+if $renew; then
+  rollout_controller_trust "$tls/registry.crt" "$pending/registry.crt"
+fi
+if [[ -f "$pending/registry.key" ]]; then
+  if $renew; then
+    cp "$pending/registry.crt" "$pending/next.crt"
+    mv "$pending/next.crt" "$tls/next.crt"
+  fi
+  kube create secret tls "$proxy" --cert="$pending/registry.crt" --key="$pending/registry.key" \
+    --dry-run=client -o yaml | kube apply --server-side -f - >/dev/null
+  # Only the public certificate is needed for the controller trust bundle.
+  rm -f "$pending/registry.key"
+fi
 dhcp_image=$(kube get deployment nico-dhcp -o jsonpath='{.spec.template.spec.containers[0].image}')
 digest=$(sha256sum "$pending/registry.crt")
 REGISTRY_IP="$registry_ip" NICO_DHCP_IMAGE="$dhcp_image" TLS_SHA256="${digest%% *}" \
@@ -108,61 +188,10 @@ fi
 # reconciliation. Apply the local TLS endpoint after that reconciliation so
 # it cannot restore the image's original plain-HTTP repository URL over this
 # compatibility patch.
-system_ca_bundle=/etc/ssl/certs/ca-certificates.crt
-registry_ca_certificate=$pending/registry.crt
-for certificate in "$system_ca_bundle" "$registry_ca_certificate"; do
-  [[ -s "$certificate" ]] || {
-    printf 'required DPF registry trust file is missing: %s\n' "$certificate" >&2
-    exit 1
-  }
-done
-registry_ca_bundle=$pending/ca-certificates.crt
-cat "$system_ca_bundle" "$registry_ca_certificate" >"$registry_ca_bundle"
-"$kubectl" --kubeconfig "$kubeconfig" create configmap \
-    nico-local-dpf-registry-ca -n dpf-operator-system \
-    --from-file="ca-certificates.crt=$registry_ca_bundle" \
-    --dry-run=client -o yaml |
-  "$kubectl" --kubeconfig "$kubeconfig" apply -f - >/dev/null
-registry_ca_digest=$(sha256sum "$registry_ca_bundle" | awk '{print $1}')
-controller_patch=$(jq -nc --arg digest "$registry_ca_digest" '
-  {
-    spec: {
-      template: {
-        metadata: {
-          annotations: {
-            "nico-local.nvidia.com/registry-ca-sha256": $digest
-          }
-        },
-        spec: {
-          containers: [{
-            name: "manager",
-            env: [{
-              name: "SSL_CERT_FILE",
-              value: "/etc/nico-local/ca-certificates.crt"
-            }],
-            volumeMounts: [{
-              name: "nico-local-registry-ca",
-              mountPath: "/etc/nico-local/ca-certificates.crt",
-              subPath: "ca-certificates.crt",
-              readOnly: true
-            }]
-          }],
-          volumes: [{
-            name: "nico-local-registry-ca",
-            configMap: {name: "nico-local-dpf-registry-ca"}
-          }]
-        }
-      }
-    }
-  }
-')
-"$kubectl" --kubeconfig "$kubeconfig" patch deployment \
-  dpuservice-controller-manager -n dpf-operator-system \
-  --type=strategic -p "$controller_patch" >/dev/null
-"$kubectl" --kubeconfig "$kubeconfig" rollout status deployment \
-  dpuservice-controller-manager -n dpf-operator-system --timeout=5m >/dev/null
+rollout_controller_trust "$pending/registry.crt"
 # Commit the renewal only after both rollouts. A failed run retries next time.
 mv "$pending/registry.crt" "$tls/registry.crt"
+rm -f "$tls/next.crt"
 cleanup_tls
 trap - EXIT
 if $renew; then exit 0; fi

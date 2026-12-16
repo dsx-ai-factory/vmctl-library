@@ -38,8 +38,11 @@ address or DNS name that reaches the lab node. The proxy certificate covers
 that host.
 
 The lab checks the 30-day certificate daily with `nico-registry-renew.timer`.
-With seven days or less remaining, it replaces the TLS Secret and rolls out
-the proxy and DPF controller trust bundle. A failed renewal retries after
+With seven days or less remaining, it rolls out a DPF controller trust bundle
+containing both certificates before changing the proxy Secret. It removes the
+old certificate from the bundle only after the proxy rollout and HTTPS check
+succeed. If the Secret changed, retries reuse the pending certificate so the
+controller can still reach either replica. A failed renewal retries after
 15 minutes. Inspect `journalctl -u nico-registry-renew.service` in the lab VM
 if chart requests fail during renewal.
 
