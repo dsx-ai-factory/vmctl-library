@@ -28,6 +28,12 @@ class RegistryProxyTest(unittest.TestCase):
                     self.assertEqual((Path(tmp) / 'registry.key').stat().st_mode & 0o777, 0o600)
 
     def test_renewal_retries_failed_rollout_without_reenrollment(self):
+        self.check_renewal(expired=False)
+
+    def test_renewal_replaces_expired_pending_certificate(self):
+        self.check_renewal(expired=True)
+
+    def check_renewal(self, expired):
         for name in ('lab', 'lab-arm64'):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 work = Path(tmp)
@@ -41,6 +47,7 @@ class RegistryProxyTest(unittest.TestCase):
                 cert = tls / 'registry.crt'
                 subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
                                 '-days', '1', '-subj', '/CN=old', '-out', cert,
+                                '-addext', 'subjectAltName=DNS:charts.example.test',
                                 '-keyout', work / 'old.key'], check=True, capture_output=True)
                 original = cert.read_bytes()
                 kube = work / 'kubectl'
@@ -111,10 +118,39 @@ openssl verify -CAfile "$2" -verify_hostname charts.example.test "$2"
                     expected_files = [cert]
                     if phase in ('secret', 'proxy', 'readiness', 'prune'):
                         expected_files.append(tls / 'next.crt')
+                        if expired:
+                            expected_files.append(tls / 'previous.crt')
                     self.assertCountEqual(tls.iterdir(), expected_files)
                     calls = log.read_text()
                     self.assertNotIn('dpuservicetemplate', calls)
                     return calls
+
+                if expired:
+                    # The Secret changed, then the lab stayed offline for 30 days.
+                    stale = tls / 'next.crt'
+                    subprocess.run(['openssl', 'x509', '-in', cert, '-signkey', work / 'old.key',
+                                    '-days', '-1', '-out', stale], check=True, capture_output=True)
+                    stale_bytes = stale.read_bytes()
+                    secret.write_bytes(stale_bytes)
+                    calls = run('secret')
+                    self.assertEqual(secret.read_bytes(), stale_bytes)
+                    self.assertIn(stale_bytes, trusted.read_bytes())
+                    self.assertIn(original, trusted.read_bytes())
+                    calls = run('proxy')
+                    fresh = secret.read_bytes()
+                    self.assertNotEqual(fresh, stale_bytes)
+                    for pem in (original, stale_bytes, fresh):
+                        self.assertIn(pem, trusted.read_bytes())
+                    calls = run('readiness', 1)
+                    self.assertNotIn('create secret tls', calls)
+                    self.assertIn(stale_bytes, trusted.read_bytes())
+                    calls = run('success', 0)
+                    self.assertNotIn('create secret tls', calls)
+                    self.assertEqual(cert.read_bytes(), fresh)
+                    self.assertIn(fresh, trusted.read_bytes())
+                    self.assertNotIn(stale_bytes, trusted.read_bytes())
+                    self.assertNotIn(original, trusted.read_bytes())
+                    continue
 
                 # A failed trust rollout must not switch the proxy.
                 calls = run('stage')

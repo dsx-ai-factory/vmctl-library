@@ -126,8 +126,17 @@ if $renew && [[ -s "$tls/next.crt" ]]; then
   # left the old certificate active, in which case generate a fresh pair.
   kube get secret "$proxy" -o jsonpath='{.data.tls\.crt}' | base64 -d >"$pending/live.crt"
   if cmp -s "$pending/live.crt" "$tls/next.crt"; then
-    cp "$tls/next.crt" "$pending/registry.crt"
-  elif ! cmp -s "$pending/live.crt" "$tls/registry.crt"; then
+    if openssl x509 -in "$tls/next.crt" -noout -checkend 0; then
+      cp "$tls/next.crt" "$pending/registry.crt"
+    else
+      # Keep the last Secret identifiable if publishing its replacement
+      # fails after next.crt changes. Never resume an expired certificate.
+      openssl x509 -in "$tls/next.crt" -noout
+      cp "$tls/next.crt" "$pending/previous.crt"
+      mv "$pending/previous.crt" "$tls/previous.crt"
+    fi
+  elif ! cmp -s "$pending/live.crt" "$tls/registry.crt" &&
+       ! cmp -s "$pending/live.crt" "$tls/previous.crt"; then
     echo 'DPF registry Secret does not match either local certificate' >&2
     exit 1
   fi
@@ -136,7 +145,11 @@ if [[ ! -s "$pending/registry.crt" ]]; then
   sh "${NICO_LOCAL_PREPARE_TLS_COMMAND:-/usr/local/libexec/nico-local-prepare-registry-tls}" "$dpf_helm_host" "$pending"
 fi
 if $renew; then
-  rollout_controller_trust "$tls/registry.crt" "$pending/registry.crt"
+  trust=("$tls/registry.crt")
+  if [[ -s "$tls/previous.crt" ]]; then
+    trust+=("$tls/previous.crt")
+  fi
+  rollout_controller_trust "${trust[@]}" "$pending/registry.crt"
 fi
 if [[ -f "$pending/registry.key" ]]; then
   if $renew; then
@@ -191,7 +204,7 @@ fi
 rollout_controller_trust "$pending/registry.crt"
 # Commit the renewal only after both rollouts. A failed run retries next time.
 mv "$pending/registry.crt" "$tls/registry.crt"
-rm -f "$tls/next.crt"
+rm -f "$tls/next.crt" "$tls/previous.crt"
 cleanup_tls
 trap - EXIT
 if $renew; then exit 0; fi
