@@ -97,11 +97,13 @@ prepare_image() {
   name=$2
   image_dir=$layer_dir/$name
   install -d -m 0755 "$image_dir"
+  # Ubuntu's zstd decodes both current zstd exports and legacy gzip.
+  # Read through tar padding so pipefail also catches a bad frame checksum.
   if [[ "$archive" == - ]]; then
-    tar -xzf - -C "$image_dir"
+    zstd -qdc
   else
-    tar -xzf "$archive" -C "$image_dir"
-  fi
+    zstd -qdc <"$archive"
+  fi | tar --ignore-zeros -xf - -C "$image_dir"
 
   image_hash=$(jq -er '.topHash' "$image_dir/manifest.json")
   image_digest=${image_hash#sha256:}
