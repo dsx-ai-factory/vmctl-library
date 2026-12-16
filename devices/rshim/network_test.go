@@ -5,6 +5,7 @@ package main
 import (
 	"errors"
 	"github.com/NVIDIA/vmctl/devices/rshim/endpoint"
+	"github.com/NVIDIA/vmctl/devices/rshim/frontend"
 	"github.com/NVIDIA/vmctl/devices/rshim/model"
 	"github.com/NVIDIA/vmctl/pkg/device"
 	"testing"
@@ -47,7 +48,8 @@ func TestCheckpointResumeRetainsAttachmentNetwork(t *testing.T) {
 		if err := start(); err != nil {
 			t.Fatal(err)
 		}
-		c := rshimCheckpoint{board: model.New("test"), stream: &endpoint.StreamState{}, start: start, stop: func() {}}
+		board := model.New("test")
+		c := rshimCheckpoint{board: board, frontend: frontend.New(board), stream: &endpoint.StreamState{}, start: start, stop: func() {}}
 		for range 3 {
 			if err := c.Freeze(t.Context()); err != nil {
 				t.Fatal(err)

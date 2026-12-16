@@ -110,7 +110,7 @@ func (m *Model) validateCheckpointDPA(runtime *Model) error {
 		if id == 0 || id > m.nextPCCConfigID || r == nil || r.owner != r.request.Owner || !m.userContexts[r.owner] {
 			return fmt.Errorf("invalid PCC configuration")
 		}
-		graph, err := m.resolvePCCResources(r.request)
+		graph, err := m.resolvePCCResourcesWithInspection(r.request, true)
 		if err != nil {
 			return fmt.Errorf("PCC configuration resources: %w", err)
 		}

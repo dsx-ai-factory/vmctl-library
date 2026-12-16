@@ -7,6 +7,10 @@ package dpa
 func (p *Processes) DUMEM(owner uint16, id Handle) (dumem uint32, base, size uint64, err error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	return p.dumemLocked(owner, id)
+}
+
+func (p *Processes) dumemLocked(owner uint16, id Handle) (dumem uint32, base, size uint64, err error) {
 	if _, err = p.lookup(owner, id); err != nil {
 		return
 	}

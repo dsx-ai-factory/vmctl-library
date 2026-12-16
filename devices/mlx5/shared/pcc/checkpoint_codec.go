@@ -102,12 +102,12 @@ func SaveCheckpointTransport(g checkpointgraph.Encoder, v *Transport) (int, erro
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("pcc.Transport", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("pcc.Transport", v, func() (any, error) {
 		data, err := EncodeCheckpointTransport(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointTransport(g checkpointgraph.Decoder, id int) (*Transport, error) {
@@ -203,12 +203,12 @@ func SaveCheckpointRequest(g checkpointgraph.Encoder, v *request) (int, error) {
 	if v == nil {
 		return 0, nil
 	}
-	return g.SaveNode("pcc.request", v, func() (json.RawMessage, error) {
+	return g.SaveDataNode("pcc.request", v, func() (any, error) {
 		data, err := EncodeCheckpointRequest(g, *v)
 		if err != nil {
 			return nil, err
 		}
-		return json.Marshal(data)
+		return data, nil
 	})
 }
 func LoadCheckpointRequest(g checkpointgraph.Decoder, id int) (*request, error) {
