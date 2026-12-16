@@ -31,7 +31,11 @@ library_test_task 'validate DPU software and configuration' vm shell dpu -- sh -
     */updates/dkms/*) ;;
     *) echo "DPU booted the stock mlx5 driver" >&2; exit 1 ;;
   esac
-  test "$(dpkg-query -W -f="\${Version}" mlnx-ofed-kernel-dkms)" = 25.10.OFED.25.10.3.1.8.1-1
+  expected_driver=$(sed -n "s/^driver=//p" /usr/share/vm/dpu-driver)
+  test "$expected_driver" = 2610.0.77-1
+  for package in mlnx-ofed-kernel-dkms mlnx-ofed-kernel-utils; do
+    test "$(dpkg-query -W -f="\${Version}" "$package")" = "$expected_driver"
+  done
   # Software SFs and native DOCA telemetry need these kernel interfaces.
   modinfo rdma_rxe >/dev/null
   test ! -d /sys/module/mlx5_ib
