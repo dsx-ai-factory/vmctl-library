@@ -31,6 +31,10 @@ network appliance, or product component for your topology.
 | [BMC images](docs/user/bmc.md) | BMC appliances, mock services, and power shims |
 | [NVLink switch tray](library/nvswitch/README.md) | Simulated NVOS: NVUE, NMX-C partitions, NVOS SSH, and a partition-enforcing NVLink data path |
 
+Device versioning, build instructions and compatibility limits are described in
+[device source releases](docs/device-releases.md). Browse the
+[per-device changelogs](docs/device-releases.md#device-changelogs) for release history.
+
 ## Build a component
 
 Start by [getting the sources](docs/source-dependencies.md), including the

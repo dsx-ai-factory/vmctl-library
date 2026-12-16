@@ -1,0 +1,186 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: MIT
+
+name: Device release
+run-name: Release ${{ inputs.devices }} v${{ inputs.version }} (${{ inputs.revision }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Exact 40-character main commit SHA to qualify before tagging
+        required: true
+        type: string
+      devices:
+        description: Device name, comma-separated device names, or all
+        required: true
+        type: string
+      version:
+        description: Version without a leading v (for example 0.1.0)
+        required: true
+        type: string
+      dry_run:
+        description: Validate and print the exact tag plan without remote writes
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: device-source-releases
+  cancel-in-progress: false
+
+jobs:
+  race:
+    name: Device release race tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      revision: ${{ steps.identity.outputs.revision }}
+    env:
+      CGO_ENABLED: "1"
+      RELEASE_REVISION: ${{ inputs.revision }}
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate main release candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo 'Dispatch release qualification from main.' >&2
+            exit 1
+          fi
+          if [[ ! "$RELEASE_REVISION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'revision must be a full lowercase commit SHA.' >&2
+            exit 1
+          fi
+          git cat-file -e "${RELEASE_REVISION}^{commit}"
+          if ! git merge-base --is-ancestor "$RELEASE_REVISION" "$GITHUB_SHA"; then
+            echo 'The candidate must be a commit on main at dispatch time.' >&2
+            exit 1
+          fi
+
+      - name: Preflight release notes, CI, protection, and all requested tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_DEVICES: ${{ inputs.devices }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 scripts/device-release.py check --revision "$RELEASE_REVISION" \
+            --devices "$RELEASE_DEVICES" --version "$RELEASE_VERSION"
+
+      - name: Check out exact candidate and pinned Core
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.revision }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Verify candidate identity
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_revision=$(git rev-parse HEAD)
+          if [[ "$actual_revision" != "$RELEASE_REVISION" ]]; then
+            echo 'Checked-out source does not match the requested candidate.' >&2
+            exit 1
+          fi
+          printf 'revision=%s\n' "$actual_revision" >> "$GITHUB_OUTPUT"
+          printf 'Source revision: %s\n' "$actual_revision"
+          printf 'Pinned Core: %s\n' "$(git rev-parse HEAD:deps/vmctl)"
+
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: deps/vmctl/go.mod
+          cache: false
+
+      - name: Install device build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang lld gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu liblzma-dev libssl-dev zlib1g-dev
+
+      - name: Build device assets
+        run: |
+          bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh 15b3a2dc
+          bash devices/mlx5/cmd/mlx5-device-uefi/build-rom.sh 15b3a2df
+          python3 devices/mlx5/shared/dpalibrary/prepare.py
+          bash devices/rshim/bootmedia/loader/build.sh
+
+      - name: Race-test devices, supporting modules and shared ConnectX-9 profile
+        run: python3 scripts/run-device-tests.py --race
+
+      - name: Record qualified source identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            printf '%s\n' '## Device release race qualification' ''
+            printf 'Source revision: %s\n\n' "$(git rev-parse HEAD)"
+            printf 'Pinned Core source: %s\n\n' "$(git rev-parse HEAD:deps/vmctl)"
+            printf 'Platform: %s\n\n' "$(uname -sm)"
+            printf 'Toolchain: %s\n\n' "$(go version)"
+            printf '%s\n' 'All device/support Go modules passed uncached race tests, including the shared ConnectX-9 profile.'
+            printf '%s\n' 'Source race checks passed. The separate tag job must complete before the release is published; no guest compatibility is implied.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  preview:
+    name: Preview exact annotated device tags
+    needs: race
+    if: ${{ inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted workflow source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck and print publication plan without writes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REVISION: ${{ inputs.revision }}
+          QUALIFIED_REVISION: ${{ needs.race.outputs.revision }}
+          RELEASE_DEVICES: ${{ inputs.devices }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 scripts/device-release.py publish --dry-run --revision "$RELEASE_REVISION" \
+            --devices "$RELEASE_DEVICES" --version "$RELEASE_VERSION" \
+            --qualified-revision "$QUALIFIED_REVISION"
+
+  tag:
+    name: Create annotated device tags
+    needs: race
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out trusted workflow source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Recheck release preconditions and create protected annotated tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_REVISION: ${{ inputs.revision }}
+          QUALIFIED_REVISION: ${{ needs.race.outputs.revision }}
+          RELEASE_DEVICES: ${{ inputs.devices }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python3 scripts/device-release.py publish --revision "$RELEASE_REVISION" \
+            --devices "$RELEASE_DEVICES" --version "$RELEASE_VERSION" \
+            --qualified-revision "$QUALIFIED_REVISION"

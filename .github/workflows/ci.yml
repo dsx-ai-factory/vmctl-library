@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: library-ci-${{ github.workflow }}-${{ github.ref }}
+  group: library-ci-${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,10 +42,7 @@ jobs:
           python3 devices/mlx5/shared/dpalibrary/prepare.py
           bash devices/rshim/bootmedia/loader/build.sh
       - name: Test device modules
-        run: |
-          for module in devices/bluefield-fru devices/bluefield-mctp devices/mlx5/shared devices/mlx5/docaflow devices/mlx5 devices/bf4 devices/connectx9 devices/nvidia_gpu devices/nvidia_gpu/tool devices/power_reset_controller devices/board_power_controller devices/rshim; do
-            go -C "$module" test ./...
-          done
+        run: python3 scripts/run-device-tests.py
       - name: Test RShim guest transport and loader
         run: |
           source devices/rshim/guest/source.env
@@ -97,11 +94,13 @@ jobs:
           unformatted=$(git ls-files -z "*.go" | xargs -0 -r gofmt -l)
           if [[ -n "$unformatted" ]]; then printf "%s\n" "$unformatted"; exit 1; fi
       - name: Validate workflow
-        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/ci.yml
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml
       - name: Test source workspace
         run: |
           python3 scripts/test-source-workspace.py
           python3 scripts/test-go-module-paths.py
+          python3 scripts/test-device-release.py
+          python3 scripts/test-run-device-tests.py
       - name: Test NICo lab registry and flavor admission
         run: |
           python3 library/nico/lab/tests/registry-proxy/test.py
@@ -111,7 +110,7 @@ jobs:
           # The child shell expands $dir inside the composed source workspace.
           # shellcheck disable=SC2016
           ./source-workspace -- bash -e -c '
-            for dir in library/bmc/tests/unit library/nvswitch/tests/unit library/nico/rms-arm64/tests/unit; do
+            for dir in library/bmc/tests/unit library/nvswitch/tests/unit library/nico/rms-arm64/tests/unit library/nico/lab/tests/unit; do
               python3 -m unittest discover -s "$dir" -p "test_*.py"
             done
           '
