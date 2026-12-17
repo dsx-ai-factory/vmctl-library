@@ -14,10 +14,13 @@ SUFFIXES = {
     ".go", ".rs", ".c", ".h", ".S", ".js", ".mjs", ".ts", ".css",
     ".html", ".sh", ".py", ".md", ".yaml", ".yml", ".toml", ".hcl",
     ".sql", ".service", ".timer", ".conf", ".network", ".in", ".ipxe",
-    ".awk", ".jq", ".tla", ".Dockerfile", ".chroot", ".rules",
+    ".awk", ".jq", ".tla", ".Dockerfile", ".chroot", ".rules", ".env",
 }
 NAMES = {"Dockerfile", "Containerfile", "Justfile", "justfile", "Makefile", "source-workspace"}
 EXCLUDED = {".git", ".state", ".work", "build", "node_modules", "target", "__pycache__"}
+COPYRIGHT = re.compile(
+    r"Copyright \(c\) \d{4}[^\n]*NVIDIA CORPORATION & AFFILIATES\. All rights reserved\."
+)
 
 
 def check(root):
@@ -40,7 +43,8 @@ def check(root):
         content = path.read_text()
         if name == "CONTRIBUTING.md" and content.strip() == "This project is currently not accepting contributions.":
             continue
-        if any(a.get("SPDX-FileCopyrightText") and a.get("SPDX-License-Identifier") == "MIT"
+        if any(COPYRIGHT.search(a.get("SPDX-FileCopyrightText", ""))
+               and a.get("SPDX-License-Identifier") == "MIT"
                and any(fnmatch.fnmatchcase(name, pattern) for pattern in a["path"])
                for a in annotations):
             continue
@@ -48,7 +52,7 @@ def check(root):
         header = "\n".join((sidecar.read_text() if sidecar.is_file() else content).splitlines()[:12])
         license_id = "MIT"
         if (not re.search(r"SPDX-License-Identifier: " + re.escape(license_id) + r"(?:\s|$)", header)
-                or not re.search(r"Copyright \(c\) \d{4}.*NVIDIA CORPORATION & AFFILIATES", header)):
+                or not COPYRIGHT.search(header)):
             errors.append(name)
     return errors
 
