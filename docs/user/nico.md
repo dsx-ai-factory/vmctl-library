@@ -29,6 +29,25 @@ and parents identify the components to build.
 Arrows mean “build a child from this parent,” not network traffic. Both amd64
 and arm64 recipes follow these roles.
 
+## DPF chart registry
+
+The lab reserves TCP NodePort 32443 during the image build. On first boot,
+the management cluster runs the HTTPS proxy using the IPv4 ClusterIP of the
+registry Service. The host in `NICO_DPF_HELM_REPOSITORY` must be an IPv4
+address or DNS name that reaches the lab node. The proxy certificate covers
+that host.
+
+The lab checks the 30-day certificate daily with `nico-registry-renew.timer`.
+With seven days or less remaining, it rolls out a DPF controller trust bundle
+containing both certificates before changing the proxy Secret. It removes the
+old certificate from the bundle only after the proxy rollout and HTTPS check
+succeed. If the Secret changed, retries reuse the pending certificate while
+it remains valid. If it expired while the lab was offline, the lab issues a
+fresh certificate and keeps the earlier certificates in the bundle until the
+proxy rollout and HTTPS check succeed. A failed renewal retries after
+15 minutes. Inspect `journalctl -u nico-registry-renew.service` in the lab VM
+if chart requests fail during renewal.
+
 ## Discovery image
 
 The lab image builds the ARM64 Scout discovery image from NICo's own recipe
