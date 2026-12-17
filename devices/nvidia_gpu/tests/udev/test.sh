@@ -5,8 +5,12 @@
 # Boots an ARM64 Ubuntu VM with one simulated GB200 tray (four GPU functions),
 # builds the guest stub driver in it and checks that Scout's GPU gate, a
 # libudev match on vendor=0x10de and driver=nvidia, finds no GPUs before the
-# driver loads and all four after. Owns the stack and removes it, including
-# after failure.
+# driver loads and all four after. Then fails one GPU and clears the fault
+# from the host (FAULT.md) and checks that the guest follows both changes
+# without restarting. Owns the stack and removes it, including after failure.
+#
+# The fault markers are written into the tray's device storage in the vm
+# state directory; set VM_STATE_DIR when the stack is not in the default one.
 set -euo pipefail
 fixture=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 device=$(cd -- "$fixture/../.." && pwd)
@@ -68,3 +72,53 @@ if [[ $indexes != "0 1 2 3 " ]]; then
 fi
 echo "Scout GPU gate: 4 GPUs bound to nvidia, indexes $indexes"
 GUEST
+
+# Fault injection: GPU 1 fails and recovers while the guest keeps running.
+state=${VM_STATE_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/vm}
+tray=$(vm device inspect "$machine/tray" --format json | sed -n 's/^  "id": "\(.*\)",\{0,1\}$/\1/p' | head -n 1)
+marker=$state/devices/$tray/files/fault-gpu1
+if [[ -z $tray || ! -d ${marker%/*} ]]; then
+    printf 'Could not find the tray device storage: %s\n' "${marker%/*}" >&2
+    exit 1
+fi
+
+# Prints "index health" for every GPU once GPU 1 reports the wanted health.
+guest_health() {
+    vm shell "$machine" -- sudo bash -se -- "$1" <<'GUEST'
+set -euo pipefail
+want=$1
+for _ in $(seq 30); do
+    health=$(for gpu in /sys/bus/pci/drivers/nvidia/*:*; do
+        printf '%s %s\n' "$(cat "$gpu/gpu_index")" "$(cat "$gpu/health")"
+    done | sort)
+    if grep -qx "1 $want" <<<"$health"; then
+        break
+    fi
+    sleep 1
+done
+printf '%s\n' "$health"
+GUEST
+}
+
+expect_health() {
+    local got
+    got=$(guest_health "$1" | tr '\n' ' ')
+    if [[ $got != "$2" ]]; then
+        printf 'GPU health %s: %s, expected %s\n' "$3" "$got" "$2" >&2
+        exit 1
+    fi
+}
+
+expect_health ok "0 ok 1 ok 2 ok 3 ok " "before any fault"
+vm shell "$machine" -- sudo bash -c \
+    'setsid udevadm monitor --kernel --subsystem-match=pci >/tmp/nvidia-gpu/uevents 2>&1 </dev/null & sleep 1'
+: >"$marker"
+expect_health failed "0 ok 1 failed 2 ok 3 ok " "with the GPU 1 fault marker"
+rm -- "$marker"
+expect_health ok "0 ok 1 ok 2 ok 3 ok " "after clearing the fault"
+changes=$(vm shell "$machine" -- sudo bash -c 'sleep 1; grep -c "change " /tmp/nvidia-gpu/uevents || true')
+if (( changes < 2 )); then
+    printf 'Expected a change uevent for the fault and for clearing it, saw %s\n' "$changes" >&2
+    exit 1
+fi
+echo "Fault injection: GPU 1 failed and recovered, $changes change uevents"

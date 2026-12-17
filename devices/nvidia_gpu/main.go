@@ -43,7 +43,8 @@ func setup(d *native.Setup) error {
 		return err
 	}
 	fabric := model.NewFabric()
-	registers, err := model.NewRegisters(tray, index, fabric)
+	health := model.NewHealth()
+	registers, err := model.NewRegisters(tray, index, fabric, health)
 	if err != nil {
 		return err
 	}
@@ -61,32 +62,45 @@ func setup(d *native.Setup) error {
 	if err := d.UseNetwork(); err != nil {
 		return err
 	}
+	// Fault markers live in the tray's device storage (FAULT.md).
+	if err := d.UseFilesystem(); err != nil {
+		return err
+	}
+	fault := newFaultWatch(health, index)
 	link := newFabricLink(fabric, gpu.FabricGUID)
 	notifier, err := d.OnEvent(link.handle)
 	if err != nil {
 		return err
 	}
 	// The identity is constant and the fabric state comes from the switch;
-	// a reset GPU asks the switch again.
+	// a reset GPU asks the switch again. A reset does not clear a fault.
 	if err := d.OnReset(func() {
 		link.reset()
 		notifier.Notify()
 	}); err != nil {
 		return err
 	}
-	var cancel context.CancelFunc
-	var finished <-chan struct{}
-	stop := func() {
+	// The hello worker and the fault watcher stop and resume together.
+	var cancels []context.CancelFunc
+	var finished []<-chan struct{}
+	started := false
+	track := func(cancel context.CancelFunc, done <-chan struct{}) {
 		if cancel != nil {
-			cancel()
-			<-finished
-			cancel = nil
-			finished = nil
+			cancels, finished = append(cancels, cancel), append(finished, done)
 		}
 	}
+	stop := func() {
+		for i, cancel := range cancels {
+			cancel()
+			<-finished[i]
+		}
+		cancels, finished, started = nil, nil, false
+	}
 	start := func() {
-		if cancel == nil {
-			cancel, finished = link.start(notifier)
+		if !started {
+			started = true
+			track(link.start(notifier))
+			track(fault.start())
 		}
 	}
 	if err := d.Checkpoint(&gpuCheckpoint{link: link, stop: stop, start: start}); err != nil {
@@ -99,9 +113,19 @@ func setup(d *native.Setup) error {
 		return err
 	}
 	if err := d.OnAttach(func() error {
-		var err error
-		cancel, finished, err = link.attach(d.VMD(), notifier)
-		return err
+		files, err := d.VMD().FS()
+		if err != nil {
+			return err
+		}
+		fault.files = files
+		cancel, done, err := link.attach(d.VMD(), notifier)
+		if err != nil {
+			return err
+		}
+		started = true
+		track(cancel, done)
+		track(fault.start())
+		return nil
 	}); err != nil {
 		return err
 	}

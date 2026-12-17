@@ -7,9 +7,11 @@
  * the GPU's identity in sysfs: its index and module ID within its tray, its
  * UUID, and the tray's chassis serial, slot, tray index and host ID. It also
  * exposes the GPU's fabric state, which the simulated NVLink switch sets over
- * the GPU's link, and emits a change uevent whenever it changes. It does not
- * drive real hardware.
+ * the GPU's link, and the GPU's health, which the simulator's operator sets by
+ * injecting or clearing a fault, and emits a change uevent whenever either
+ * changes. It does not drive real hardware.
  */
+#include <linux/bits.h>
 #include <linux/io.h>
 #include <linux/kobject.h>
 #include <linux/module.h>
@@ -23,13 +25,16 @@
 #define NVSIM_REG_SLOT_NUMBER 0x10
 #define NVSIM_REG_TRAY_INDEX 0x14
 #define NVSIM_REG_HOST_ID 0x18
+#define NVSIM_REG_FEATURES 0x1c
 #define NVSIM_REG_UUID 0x20
 #define NVSIM_REG_CHASSIS_SERIAL 0x50
 #define NVSIM_REG_FABRIC_STATE 0x60
 #define NVSIM_REG_CLIQUE_ID 0x64
 #define NVSIM_REG_FABRIC_GENERATION 0x68
 #define NVSIM_REG_CLUSTER_UUID 0x70
-#define NVSIM_REG_SIZE 0x80
+#define NVSIM_REG_HEALTH 0x80
+#define NVSIM_REG_HEALTH_GENERATION 0x84
+#define NVSIM_REG_SIZE 0x88
 
 #define NVSIM_UUID_LEN (NVSIM_REG_CHASSIS_SERIAL - NVSIM_REG_UUID)
 #define NVSIM_CHASSIS_SERIAL_LEN (NVSIM_REG_FABRIC_STATE - NVSIM_REG_CHASSIS_SERIAL)
@@ -37,7 +42,15 @@
 #define NVSIM_MAGIC 0x3147564e /* "NVG1" */
 #define NVSIM_ABI 3
 
-/* How often the fabric generation is polled; the device raises no interrupts. */
+/*
+ * Blocks added after the fabric block each have a bit in the features word,
+ * which reads zero on a device without them.
+ */
+#define NVSIM_FEATURE_HEALTH BIT(0)
+
+#define NVSIM_HEALTH_OK 0
+
+/* How often the generations are polled; the device raises no interrupts. */
 #define NVSIM_FABRIC_POLL (HZ / 2)
 
 struct nvsim_fabric {
@@ -51,6 +64,8 @@ struct nvsim_gpu {
 	void __iomem *regs;
 	struct delayed_work fabric_poll;
 	u32 fabric_generation;
+	u32 health_generation;
+	u32 features;
 	u32 index;
 	u32 module_id;
 	u32 slot_number;
@@ -147,14 +162,32 @@ static ssize_t fabric_generation_show(struct device *dev, struct device_attribut
 }
 static DEVICE_ATTR_RO(fabric_generation);
 
-/* Emits a change uevent for every fabric change, so udev can follow it. */
+/* The health is one register, so a single read is consistent. */
+static ssize_t health_show(struct device *dev, struct device_attribute *attr, char *buf)
+{
+	struct nvsim_gpu *gpu = dev_get_drvdata(dev);
+	u32 health = ioread32(gpu->regs + NVSIM_REG_HEALTH);
+
+	return sysfs_emit(buf, "%s\n", health == NVSIM_HEALTH_OK ? "ok" : "failed");
+}
+static DEVICE_ATTR_RO(health);
+
+/*
+ * Emits a change uevent for every fabric or health change, so udev can
+ * follow it. The health generation is read only from a device that has the
+ * health block.
+ */
 static void nvsim_fabric_poll(struct work_struct *work)
 {
 	struct nvsim_gpu *gpu = container_of(to_delayed_work(work), struct nvsim_gpu, fabric_poll);
-	u32 generation = ioread32(gpu->regs + NVSIM_REG_FABRIC_GENERATION);
+	u32 fabric = ioread32(gpu->regs + NVSIM_REG_FABRIC_GENERATION);
+	u32 health = gpu->health_generation;
 
-	if (generation != gpu->fabric_generation) {
-		gpu->fabric_generation = generation;
+	if (gpu->features & NVSIM_FEATURE_HEALTH)
+		health = ioread32(gpu->regs + NVSIM_REG_HEALTH_GENERATION);
+	if (fabric != gpu->fabric_generation || health != gpu->health_generation) {
+		gpu->fabric_generation = fabric;
+		gpu->health_generation = health;
 		kobject_uevent(&gpu->pdev->dev.kobj, KOBJ_CHANGE);
 	}
 	schedule_delayed_work(&gpu->fabric_poll, NVSIM_FABRIC_POLL);
@@ -172,9 +205,29 @@ static struct attribute *nvsim_attrs[] = {
 	&dev_attr_fabric_clique_id.attr,
 	&dev_attr_fabric_cluster_uuid.attr,
 	&dev_attr_fabric_generation.attr,
+	&dev_attr_health.attr,
 	NULL,
 };
-ATTRIBUTE_GROUPS(nvsim);
+
+/* A device without the health block has no health attribute. */
+static umode_t nvsim_attr_visible(struct kobject *kobj, struct attribute *attr, int n)
+{
+	struct nvsim_gpu *gpu = dev_get_drvdata(kobj_to_dev(kobj));
+
+	if (attr == &dev_attr_health.attr && !(gpu->features & NVSIM_FEATURE_HEALTH))
+		return 0;
+	return attr->mode;
+}
+
+static const struct attribute_group nvsim_group = {
+	.attrs = nvsim_attrs,
+	.is_visible = nvsim_attr_visible,
+};
+
+static const struct attribute_group *nvsim_groups[] = {
+	&nvsim_group,
+	NULL,
+};
 
 /* Reads a NUL-padded string field; the last byte always stays NUL. */
 static void nvsim_read_string(void __iomem *regs, unsigned int offset, char *dst, size_t len)
@@ -218,6 +271,7 @@ static int nvsim_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 		err = -ENODEV;
 		goto release;
 	}
+	gpu->features = ioread32(regs + NVSIM_REG_FEATURES);
 	gpu->index = ioread32(regs + NVSIM_REG_GPU_INDEX);
 	gpu->module_id = ioread32(regs + NVSIM_REG_MODULE_ID);
 	gpu->slot_number = ioread32(regs + NVSIM_REG_SLOT_NUMBER);
@@ -228,6 +282,8 @@ static int nvsim_probe(struct pci_dev *pdev, const struct pci_device_id *id)
 			  sizeof(gpu->chassis_serial));
 	gpu->regs = regs;
 	gpu->fabric_generation = ioread32(regs + NVSIM_REG_FABRIC_GENERATION);
+	if (gpu->features & NVSIM_FEATURE_HEALTH)
+		gpu->health_generation = ioread32(regs + NVSIM_REG_HEALTH_GENERATION);
 	pci_set_drvdata(pdev, gpu);
 	INIT_DELAYED_WORK(&gpu->fabric_poll, nvsim_fabric_poll);
 	schedule_delayed_work(&gpu->fabric_poll, NVSIM_FABRIC_POLL);

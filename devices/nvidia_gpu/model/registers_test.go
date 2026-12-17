@@ -23,7 +23,7 @@ func readString(r *Registers, offset, width uint64) string {
 }
 
 func TestRegistersReadIdentity(t *testing.T) {
-	r, err := NewRegisters(testTray, 3, NewFabric())
+	r, err := NewRegisters(testTray, 3, NewFabric(), NewHealth())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,10 +43,12 @@ func TestRegistersReadIdentity(t *testing.T) {
 		{"magic and abi as one quad word", RegMagic, 8, uint64(ABI)<<32 | uint64(Magic)},
 		{"magic low byte", RegMagic, 1, 0x4e},
 		{"unaligned halfword across magic and abi", 3, 2, 0x0331},
-		{"reserved word", 0x1c, 4, 0},
+		{"features", RegFeatures, 4, uint64(FeatureHealth)},
 		{"fabric state before the switch speaks", RegFabricState, 4, uint64(FabricNotStarted)},
 		{"clique before the switch speaks", RegCliqueID, 4, 0},
 		{"fabric generation before the switch speaks", RegFabricGeneration, 4, 0},
+		{"health without a fault", RegHealth, 4, uint64(HealthOK)},
+		{"health generation without a fault", RegHealthGeneration, 4, 0},
 		{"past the block", registerBlock, 4, 0},
 		{"last byte of the bar", 16<<20 - 1, 1, 0},
 	} {
@@ -72,7 +74,7 @@ func TestRegistersReadIdentity(t *testing.T) {
 // driver can read each as a C string of bounded length.
 func TestRegistersStringsAreTerminated(t *testing.T) {
 	tray := Tray{ChassisSerial: strings.Repeat("9", ChassisSerialMax)}
-	r, err := NewRegisters(tray, 0, NewFabric())
+	r, err := NewRegisters(tray, 0, NewFabric(), NewHealth())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +87,7 @@ func TestRegistersStringsAreTerminated(t *testing.T) {
 }
 
 func TestNewRegistersRejectsIndexOutsideTray(t *testing.T) {
-	_, err := NewRegisters(testTray, GPUs, NewFabric())
+	_, err := NewRegisters(testTray, GPUs, NewFabric(), NewHealth())
 	want := "GPU index out of range\n  expected: 0 to 3\n  actual: 4"
 	if err == nil || err.Error() != want {
 		t.Fatalf("NewRegisters(%d) error = %v, want %q", GPUs, err, want)
@@ -94,7 +96,7 @@ func TestNewRegistersRejectsIndexOutsideTray(t *testing.T) {
 
 func TestRegistersReportFabricChanges(t *testing.T) {
 	fabric := NewFabric()
-	r, err := NewRegisters(testTray, 0, fabric)
+	r, err := NewRegisters(testTray, 0, fabric, NewHealth())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,5 +123,46 @@ func TestRegistersReportFabricChanges(t *testing.T) {
 		if got := r.Read(tt.offset, tt.size); got != tt.want {
 			t.Fatalf("%s: Read(%#x) = %#x, want %#x", tt.name, tt.offset, got, tt.want)
 		}
+	}
+}
+
+func TestRegistersReportHealthChanges(t *testing.T) {
+	fabric, health := NewFabric(), NewHealth()
+	r, err := NewRegisters(testTray, 1, fabric, health)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !health.Set(true) {
+		t.Fatal("a fault was not a change")
+	}
+	if health.Set(true) {
+		t.Fatal("the same fault again was a change")
+	}
+	if got := r.Read(RegHealth, 4); got != uint64(HealthFailed) {
+		t.Fatalf("health with a fault = %d, want %d", got, HealthFailed)
+	}
+	if got := r.Read(RegHealthGeneration, 4); got != 1 {
+		t.Fatalf("health generation after one fault = %d, want 1", got)
+	}
+	// Health and generation as one quad word, as a wide guest read sees them.
+	if got := r.Read(RegHealth, 8); got != 1<<32|uint64(HealthFailed) {
+		t.Fatalf("health quad word = %#x", got)
+	}
+	if got := r.Read(RegFabricGeneration, 4); got != 0 {
+		t.Fatalf("a fault changed the fabric generation to %d", got)
+	}
+	if !health.Set(false) {
+		t.Fatal("clearing the fault was not a change")
+	}
+	if got := r.Read(RegHealth, 4); got != uint64(HealthOK) {
+		t.Fatalf("health after clearing = %d, want %d", got, HealthOK)
+	}
+	if got := r.Read(RegHealthGeneration, 4); got != 2 {
+		t.Fatalf("health generation after fail and clear = %d, want 2", got)
+	}
+	// A fabric change leaves the health block alone.
+	fabric.Apply(FabricInfo{State: FabricCompleted, CliqueID: 7})
+	if got := r.Read(RegHealthGeneration, 4); got != 2 {
+		t.Fatalf("a fabric change moved the health generation to %d", got)
 	}
 }
