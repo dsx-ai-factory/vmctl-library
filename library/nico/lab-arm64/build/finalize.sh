@@ -209,10 +209,12 @@ install -m 0755 /tmp/cni-image/configure.sh \
 KUBECTL_BIN=/snap/microk8s/current/kubectl \
   KUBECONFIG=/var/snap/microk8s/current/credentials/client.config \
   bash /usr/share/nico-local/ovs-cni/configure.sh
+install -m 0644 /tmp/nico-local-ip2me-pps /tmp/hbn/ip2me-pps
+rm -f /tmp/nico-local-ip2me-pps
 cp -a /tmp/hbn /usr/share/nico-local/hbn
 NICO_LOCAL_KUBECTL_BIN=/snap/microk8s/current/kubectl \
 NICO_LOCAL_KUBECONFIG=/var/snap/microk8s/current/credentials/client.config \
-  bash /usr/share/nico-local/hbn/configure-site.sh
+  bash /usr/share/nico-local/hbn/configure-site.sh --image-build
 # NICo reads [dpf] only at process startup. Replace the single API pod so the
 # final image captures the BFB and DPUDeployment selected from the built DPU
 # artifact. Stop the old process before starting its replacement: force-delete

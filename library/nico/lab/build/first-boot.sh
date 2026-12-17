@@ -24,6 +24,21 @@ systemctl_command=${VM_NICO_SYSTEMCTL_COMMAND:-systemctl}
 ready_file=${VM_NICO_READY_FILE:-/run/vm-nico-control-plane-ready}
 serial_device=${VM_NICO_SERIAL_DEVICE:-/dev/console}
 
+# Keepalived needs a primary address before advertising the DPU API VIP.
+configure_oob_address() {
+  address=$(python3 - "${NICO_DPF_K8S_API_VIP:?}" "${NICO_LOCAL_DHCP_BMC_ADDRESS:?}" <<'PYTHON'
+import ipaddress
+import sys
+network = ipaddress.ip_interface(sys.argv[2]).network
+ip = ipaddress.ip_address(sys.argv[1])
+if ip not in network:
+    sys.exit("DPF API address is outside the lab OOB network")
+print(f"{ip}/{network.prefixlen}")
+PYTHON
+  )
+  ip address replace "$address" dev "${NICO_DPF_DPU_INTERFACE:?}"
+}
+
 startup_error() {
   result=$?
   if ! KUBECONFIG=/var/snap/microk8s/current/credentials/client.config \
@@ -55,6 +70,11 @@ KUBECTL_BIN=/snap/microk8s/current/kubectl \
 
 timeout --foreground 970 "$systemctl_command" restart \
   vm-nico-vault-unseal.service
+# Adding the OOB address before certificate refresh can restart MicroK8s.
+if [ -n "${NICO_DPF_DPU_INTERFACE:-}" ]; then
+  configure_oob_address
+  bash /usr/share/nico-local/hbn/publish-policy.sh
+fi
 NICO_LOCAL_PXE_ARTIFACT_IMAGE="$pxe_artifact_image" \
   "$prepare_control_plane" --prepare-control-plane
 "$start_site_agent"
