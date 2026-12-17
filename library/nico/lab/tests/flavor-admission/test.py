@@ -148,7 +148,7 @@ class SupplementalPolicy(unittest.TestCase):
             cm = {'kind': 'ConfigMap', 'data': {name + '-site-config.toml': site
                                                for name in ('nico-api', 'carbide-api')}}
             (root / 'site').write_text(json.dumps(cm))
-            for name, body in [('ip', 'test "$*" = "address replace 192.0.2.10/24 dev test-oob"'), ('host', """
+            for name, body in [('ip', 'exit 99'), ('host', """
 case "$4" in
   get) test "$5" = configmap; cat site ;;
   replace) cat >site ;;
@@ -198,6 +198,49 @@ esac""")]:
                     self.assertEqual(values, {'certsDir': '/opt/forge', 'supplementalNetworkConfig':
                                               {'name': 'nico-local-hbn-policy'}})
 
+    def test_first_boot_oob_before_policy(self):
+        for arch in ('lab', 'lab-arm64'):
+            for interface, vip, expected in [
+                ('test-oob', '192.0.2.10', ['address replace 192.0.2.10/24 dev test-oob', 'publish']),
+                ('', '', []),
+                ('test-oob', '198.51.100.10', None),
+            ]:
+                with self.subTest(arch=arch, vip=vip), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    boot = (NICO / arch / 'build/first-boot.sh').read_text()
+                    (root / 'boot').write_text(boot.replace('/usr/share/nico-local/hbn/publish-policy.sh',
+                                                            './publish'))
+                    for name, command in [('noop', ':'), ('ip', 'echo "$*" >>calls'),
+                                          ('refresh', 'echo refresh >>calls'), ('vault', 'echo vault >>calls'),
+                                          ('publish', 'echo publish >>calls'), ('prepare', 'echo prepare >>calls')]:
+                        path = root / name
+                        path.write_text('#!/bin/sh\n' + command + '\n')
+                        path.chmod(0o755)
+                    env = dict(PATH=tmp + os.pathsep + os.environ['PATH'], VM_NICO_ENVIRONMENT_FILE='/dev/null',
+                               VM_NICO_READY_FILE='ready', VM_NICO_SERIAL_DEVICE='serial',
+                               VM_NICO_NETWORK_DIAGNOSTICS_COMMAND='./noop', VM_NICO_SYSTEMCTL_COMMAND='./vault',
+                               VM_NICO_REFRESH_CERTIFICATES_COMMAND='./refresh',
+                               NICO_LOCAL_PREPARE_CONTROL_PLANE_COMMAND='./prepare',
+                               NICO_DPF_DPU_INTERFACE=interface, NICO_DPF_K8S_API_VIP=vip,
+                               NICO_LOCAL_DHCP_BMC_ADDRESS='192.0.2.20/24')
+                    for step in ('CONFIGURE_RUNTIME', 'DEPS_FIRST_BOOT', 'CONFIGURE_TOPOLOGY'):
+                        env[f'VM_NICO_{step}_COMMAND'] = './noop'
+                    for step in ('CONFIGURE_DPF_BFB', 'CONFIGURE_HBN_CHART', 'CONFIGURE_OVS_CNI',
+                                 'START_SITE_AGENT', 'PROVISION_LAB', 'CHECK_PUBLISHED_SERVICES'):
+                        env[f'NICO_LOCAL_{step}_COMMAND'] = './noop'
+                    result = subprocess.run(['sh', 'boot'], cwd=root, env=env, timeout=5,
+                                            text=True, capture_output=True)
+                    calls = (root / 'calls').read_text().splitlines()
+                    if expected is None:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn('outside the lab OOB network', result.stderr)
+                        self.assertEqual(calls, ['refresh', 'vault'])
+                        self.assertFalse((root / 'ready').exists())
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertEqual(calls, ['refresh', 'vault', *expected, 'prepare'])
+                        self.assertTrue((root / 'ready').exists())
+
     def test_unresponsive_dpu_api_stops_policy_publication(self):
         for arch in ('lab', 'lab-arm64'):
             with self.subTest(arch=arch), tempfile.TemporaryDirectory() as tmp:
@@ -220,6 +263,27 @@ esac""")]:
                                  'nico-local-hbn-policy in namespace dpf-operator-system.\n')
                 self.assertEqual((root / 'calls').read_text().splitlines(), [
                     '--request-timeout=15s get namespace dpf-operator-system --ignore-not-found -o name'])
+
+    def test_incompatible_agent_config(self):
+        base = ('[dpf.services.doca_hbn]\nhelm_repo_url="repo"\nhelm_chart="chart"\n'
+                'helm_version="1"\ncredential="private-value"\n')
+        cases = [
+            ('', 'expected a dpf.services.dpu_agent table'),
+            ('[dpf.services.dpu_agent]\nextra_helm_values = { key = "private-value" }\n',
+             'use a standard [dpf.services.dpu_agent.extra_helm_values] table instead of an inline table'),
+            ('[dpf.services.dpu_agent]\nextra_helm_values = "private-value"\n',
+             'expected dpf.services.dpu_agent.extra_helm_values to be a table'),
+        ]
+        for arch in ('lab', 'lab-arm64'):
+            for agent, reason in cases:
+                with self.subTest(arch=arch, reason=reason):
+                    cm = {'kind': 'ConfigMap', 'data': {'nico-api-site-config.toml': base + agent}}
+                    result = subprocess.run(
+                        ['python3', NICO / arch / 'build/hbn/select-chart.py', '--policy-configmap', 'policy'],
+                        input=json.dumps(cm), text=True, capture_output=True, timeout=5)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, '')
+                    self.assertEqual(result.stderr, f'Cannot configure HBN IP2ME policy: {reason}.\n')
 
     def test_agent_policy(self):
         for arch in ('lab', 'lab-arm64'):

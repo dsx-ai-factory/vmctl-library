@@ -12,19 +12,6 @@ rate=$(<"$directory/ip2me-pps")
 policy=nico-local-hbn-policy
 namespace=${NICO_LOCAL_DPF_NAMESPACE:-dpf-operator-system}
 tenant=("${NICO_LOCAL_DPU_KUBECTL_BIN:-/usr/local/libexec/nico-local-dpu-kubectl}" --request-timeout=15s)
-# Keepalived needs a primary address before advertising the DPU API VIP.
-# Use the same OOB subnet as the other NICo lab services.
-address=$(python3 - "${NICO_DPF_K8S_API_VIP:?}" "${NICO_LOCAL_DHCP_BMC_ADDRESS:?}" <<'PYTHON'
-import ipaddress
-import sys
-network = ipaddress.ip_interface(sys.argv[2]).network
-ip = ipaddress.ip_address(sys.argv[1])
-if ip not in network:
-    sys.exit("DPF API address is outside the lab OOB network")
-print(f"{ip}/{network.prefixlen}")
-PYTHON
-)
-ip address replace "$address" dev "${NICO_DPF_DPU_INTERFACE:?}"
 # The agent chart references an external ConfigMap in the DPU cluster.
 # Its namespace may not exist yet before the first DPU enrolls.
 patch=$(jq -cn --argjson rate "$rate" '{system:{"control-plane":{policer:{ip2me:{rate:$rate}}}}}')
