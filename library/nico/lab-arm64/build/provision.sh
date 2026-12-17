@@ -48,6 +48,7 @@ sync
 fstrim --all --verbose
 
 apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends zstd
 if [[ $(uname -m) != aarch64 ]]; then
   DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     qemu-user-binfmt
