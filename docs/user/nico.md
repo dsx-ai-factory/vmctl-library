@@ -69,16 +69,20 @@ traffic addressed to the DPU. Set the Packer variable `nico_hbn_ip2me_pps`
 to an integer from 10 to 50,000 at image build time. Use 1,000 for the stock
 HBN 3.4.0 rate. The burst and other policers keep their vendor settings.
 
-When stack SSH authorization replaces a DPUFlavor before enrollment, it
-keeps that flavor's existing IP-to-me policy unless the replacement supplies
-a new policy or rate. Replacing a flavor that already lost its policy without
-specifying a rate will not recreate it.
+Image construction packages the rate without contacting the DPU cluster.
+At first boot, the lab sets the NICo site configuration field
+`dpf.services.dpu_agent.extra_helm_values.supplementalNetworkConfig`.
+After MicroK8s refreshes its certificates, the lab assigns the configured
+out-of-band address and uses the standard DPU kubeconfig to publish the
+`nico-local-hbn-policy` ConfigMap in the DPU cluster before enrollment.
+The agent merges the rate into each NVUE
+revision, independently of DPUFlavor and SSH key changes. This requires an
+agent and chart supporting supplemental network configuration. A conflicting
+ConfigMap reference stops preparation.
 
-The DPUFlavor installs a supervisor job that runs after HBN applies its startup
-configuration. It skips applying changes if NVUE has an active pending revision.
-Check the operational rate inside HBN with
-`nv show system control-plane policer ip2me`. Use tenant hosts as endpoints
-when measuring forwarded traffic.
+After enrollment and again after tenant allocation, check the rate in each
+HBN container with `nv show system control-plane policer ip2me -o json`.
+Use tenant hosts as endpoints when measuring forwarded traffic.
 
 ## Try a complete topology
 

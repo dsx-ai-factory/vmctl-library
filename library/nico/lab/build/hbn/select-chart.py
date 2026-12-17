@@ -12,7 +12,7 @@ import tomllib
 import yaml
 
 
-def site_config(document, selection):
+def site_config(document, selection, policy=None):
     if document.get("kind") != "ConfigMap":
         raise ValueError("expected the NICo site ConfigMap")
     configs = [key for key in document["data"] if key.endswith("site-config.toml")]
@@ -42,6 +42,16 @@ def site_config(document, selection):
             raise ValueError("expected one explicit HBN chart selection table")
         updated = "".join(lines)
         hbn.update(fields)
+        if policy:
+            agent = native["dpf"]["services"]["dpu_agent"]
+            values = agent.setdefault("extra_helm_values", {})
+            if "supplementalNetworkConfig" in values:
+                if values["supplementalNetworkConfig"] != {"name": policy}:
+                    raise ValueError("conflicting supplemental network configuration")
+            else:
+                values["supplementalNetworkConfig"] = {"name": policy}
+                updated += "\n[dpf.services.dpu_agent.extra_helm_values.supplementalNetworkConfig]\n"
+                updated += f"name = {json.dumps(policy)}\n"
         if tomllib.loads(updated) != native:
             raise ValueError("chart selection unexpectedly changed other site configuration")
         document["data"][key] = updated
@@ -50,10 +60,11 @@ def site_config(document, selection):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args()
+    parser.add_argument("--policy-configmap")
+    args = parser.parse_args()
     try:
         document = yaml.safe_load(sys.stdin)
-        result = site_config(document, ("https://helm.ngc.nvidia.com/nvidia/doca", "doca-hbn", "3.4.0"))
+        result = site_config(document, ("https://helm.ngc.nvidia.com/nvidia/doca", "doca-hbn", "3.4.0"), args.policy_configmap)
         json.dump(result, sys.stdout)
         sys.stdout.write("\n")
     except (OSError, ValueError, KeyError, TypeError, AttributeError, yaml.YAMLError):

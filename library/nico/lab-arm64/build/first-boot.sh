@@ -55,6 +55,10 @@ KUBECTL_BIN=/snap/microk8s/current/kubectl \
 
 timeout --foreground 970 "$systemctl_command" restart \
   vm-nico-vault-unseal.service
+# Adding the OOB address before certificate refresh can restart MicroK8s.
+if [ -n "${NICO_DPF_DPU_INTERFACE:-}" ]; then
+  bash /usr/share/nico-local/hbn/publish-policy.sh
+fi
 NICO_LOCAL_PXE_ARTIFACT_IMAGE="$pxe_artifact_image" \
   "$prepare_control_plane" --prepare-control-plane
 "$start_site_agent"
