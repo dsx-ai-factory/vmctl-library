@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 // SPDX-License-Identifier: MIT
 
-// Command nvidia-gpu-tray prints compute-tray inventory for a simulated NVLink switch.
+// Command nvidia-gpu-tray prints compute-tray inventory for a simulated NVLink
+// switch and injects and clears GPU faults on a tray.
 package main
 
 import (
@@ -32,7 +33,7 @@ type usageError struct{ message string }
 
 func (e usageError) Error() string { return e.message }
 
-const usage = "usage: nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N] [--tray-index N] [--host-id N] [--link-macs MAC,MAC,MAC,MAC]"
+const usage = "usage: nvidia-gpu-tray inventory [--chassis-serial S] [--slot-number N] [--tray-index N] [--host-id N] [--link-macs MAC,MAC,MAC,MAC]\n" + faultUsage
 
 func run(args []string, stdout io.Writer) error {
 	if len(args) == 0 {
@@ -65,6 +66,8 @@ func run(args []string, stdout io.Writer) error {
 		encoder := json.NewEncoder(stdout)
 		encoder.SetIndent("", "  ")
 		return encoder.Encode(node)
+	case "fault":
+		return runFault(args[1:], stdout)
 	default:
 		return usageError{usage}
 	}

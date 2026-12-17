@@ -11,6 +11,8 @@
 #
 # The fault markers are written into the tray's device storage in the vm
 # state directory; set VM_STATE_DIR when the stack is not in the default one.
+# The test writes them directly, as `nvidia-gpu-tray fault` does, because it
+# needs only vm on the host and the tray tool would need a Go toolchain.
 set -euo pipefail
 fixture=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 device=$(cd -- "$fixture/../.." && pwd)
@@ -75,7 +77,7 @@ GUEST
 
 # Fault injection: GPU 1 fails and recovers while the guest keeps running.
 state=${VM_STATE_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/vm}
-tray=$(vm device inspect "$machine/tray" --format json | sed -n 's/^  "id": "\(.*\)",\{0,1\}$/\1/p' | head -n 1)
+tray=$(vm device inspect --format json "$machine/tray" | sed -n 's/^  "id": "\(.*\)",\{0,1\}$/\1/p' | head -n 1)
 marker=$state/devices/$tray/files/fault-gpu1
 if [[ -z $tray || ! -d ${marker%/*} ]]; then
     printf 'Could not find the tray device storage: %s\n' "${marker%/*}" >&2

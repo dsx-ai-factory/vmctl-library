@@ -6,7 +6,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io/fs"
 	"log"
 	"time"
@@ -16,10 +15,6 @@ import (
 
 // faultPoll is how often a GPU looks for its fault marker.
 const faultPoll = time.Second
-
-// faultMarker names the file in the tray's device storage whose presence
-// fails the GPU at index (FAULT.md).
-func faultMarker(index uint32) string { return fmt.Sprintf("fault-gpu%d", index) }
 
 // faultWatch follows one GPU's fault marker in the tray's device storage.
 // The marker is the whole state: the GPU is failed exactly while it exists.
@@ -33,7 +28,7 @@ type faultWatch struct {
 }
 
 func newFaultWatch(health *model.Health, index uint32) *faultWatch {
-	return &faultWatch{health: health, marker: faultMarker(index)}
+	return &faultWatch{health: health, marker: model.FaultMarker(index)}
 }
 
 // check applies the marker's presence to the GPU's health. A marker that

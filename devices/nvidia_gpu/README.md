@@ -9,7 +9,7 @@ A native device presents four GB200 PCI functions and a guest stub driver.
 Each GPU exchanges fabric state with a simulated NVLink switch tray through
 its managed network uplink. The driver exposes identity, fabric state and
 health in sysfs. An operator can fail one GPU and clear the fault while the VM
-runs ([FAULT.md](FAULT.md)). The device has no compute or GPU memory and
+runs, with `nvidia-gpu-tray fault` ([FAULT.md](FAULT.md)). The device has no compute or GPU memory and
 creates no GPU character devices.
 
 ## Device
@@ -65,7 +65,7 @@ the health block only when bit 0 of the features word is set. Later additions
 take further bits; the ABI changes only when an existing register does.
 
 Until the switch answers, or without a bound uplink, a GPU is not started.
-A GPU is ok unless its fault marker exists.
+A GPU is ok unless a fault has been set for it.
 
 Bind each port once, normally all four to one compute-tray VM:
 
@@ -119,10 +119,19 @@ installed guest kernel. It installs no vendor userspace utilities.
 Use `--chassis-serial`, `--slot-number`, `--tray-index`, and `--host-id` to
 select the tray, and `--link-macs` for its four switch-facing links.
 
+## Fault injection
+
+`nvidia-gpu-tray fault set STACK/DEVICE GPU` fails one GPU of a tray while
+its VM runs, `fault clear STACK/DEVICE GPU` clears the fault, and
+`fault list STACK/DEVICE` prints the failed GPU indexes. `STACK/DEVICE` is the
+tray as `vm device inspect` names it and `GPU` its index, `0` to `3`. See
+[FAULT.md](FAULT.md) for the options, lifetime and what the commands do
+underneath.
+
 ## Tests
 
 Run `go test ./...` in this device directory and in `tool/` for device-model,
-identity, fault-marker and switch-inventory coverage. The explicit
+identity, fault-marker, fault-command and switch-inventory coverage. The explicit
 `tests/udev/test.sh` workflow checks PCI binding in a disposable guest, then
 fails one GPU and clears the fault from the host.
 

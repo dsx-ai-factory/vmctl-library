@@ -3,13 +3,21 @@
 
 package model
 
-import "sync"
+import (
+	"fmt"
+	"sync"
+)
 
 // Health values of the health register (FAULT.md).
 const (
 	HealthOK     uint32 = 0
 	HealthFailed uint32 = 1
 )
+
+// FaultMarker names the file in the tray's device storage whose presence
+// fails the GPU at index (FAULT.md). The device watches this name and the
+// tray tool creates and removes it.
+func FaultMarker(index uint32) string { return fmt.Sprintf("fault-gpu%d", index) }
 
 // Health holds one GPU's injected fault state and counts its changes, so the
 // guest driver can notice them by polling the generation. A GPU is healthy

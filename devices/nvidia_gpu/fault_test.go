@@ -24,14 +24,6 @@ func (brokenFS) Open(name string) (fs.File, error) {
 
 func healthOf(h *model.Health) (uint32, uint32) { return h.Snapshot() }
 
-func TestFaultMarkerNamesTheGPU(t *testing.T) {
-	for index, want := range []string{"fault-gpu0", "fault-gpu1", "fault-gpu2", "fault-gpu3"} {
-		if got := faultMarker(uint32(index)); got != want {
-			t.Fatalf("faultMarker(%d) = %q, want %q", index, got, want)
-		}
-	}
-}
-
 func TestFaultFollowsItsOwnMarkerOnly(t *testing.T) {
 	storage := fstest.MapFS{}
 	watches := make([]*faultWatch, model.GPUs)
@@ -108,7 +100,7 @@ func TestFaultWatchWithoutStorageDoesNotStart(t *testing.T) {
 // changes made while it runs, and stops when cancelled.
 func TestFaultWorkerFollowsStorageAtRuntime(t *testing.T) {
 	directory := t.TempDir()
-	marker := filepath.Join(directory, faultMarker(3))
+	marker := filepath.Join(directory, model.FaultMarker(3))
 	if err := os.WriteFile(marker, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}

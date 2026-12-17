@@ -33,3 +33,11 @@ func TestHealthCountsChangesOnly(t *testing.T) {
 		}
 	}
 }
+
+func TestFaultMarkerNamesTheGPU(t *testing.T) {
+	for index, want := range []string{"fault-gpu0", "fault-gpu1", "fault-gpu2", "fault-gpu3"} {
+		if got := FaultMarker(uint32(index)); got != want {
+			t.Fatalf("FaultMarker(%d) = %q, want %q", index, got, want)
+		}
+	}
+}

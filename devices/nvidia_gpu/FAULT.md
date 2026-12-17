@@ -13,44 +13,62 @@ the `change` uevent. Nothing is failed unless an operator asks.
 
 ## Control
 
-The tray declares [device storage](../../deps/vmctl/docs/device-filesystem.md),
-shared by its four GPU functions. A GPU is failed exactly while a marker file
-named after its index exists in the root of that storage:
+The tray tool fails and recovers GPUs. Build it from the Library repository
+root, with the pinned Core submodule initialized, and run it as the user that
+owns the stack:
 
-| Marker | GPU |
-| --- | --- |
-| `fault-gpu0` | port `gpu0`, GPU index 0, module ID 1 |
-| `fault-gpu1` | port `gpu1`, GPU index 1, module ID 2 |
-| `fault-gpu2` | port `gpu2`, GPU index 2, module ID 3 |
-| `fault-gpu3` | port `gpu3`, GPU index 3, module ID 4 |
+```sh
+go -C devices/nvidia_gpu/tool build -o nvidia-gpu-tray .
+```
 
-The marker's content is ignored. Any other name fails nothing. Each attached
-GPU looks for its own marker once a second from a worker, so a change reaches
-the register within about a second and the guest's uevent within another half
-second. Creating and removing a file are each atomic, so no partial state is
-ever read. If the storage cannot be read, the GPU keeps its current health and
-the device logs the error once.
-
-The tray is selected by its device: every tray is a separate device with its
-own storage. vmctl keeps the storage under the state directory of the user
-that owns the stack, and that user can write it without further privileges.
-vmctl has no command that writes a device's storage, so the operator writes
-the marker directly:
+The tray is named as `vm device inspect` names it, `STACK/DEVICE`, and the GPU
+by its index in the tray, `0` to `3` (port `gpu0` to `gpu3`, module ID 1 to 4):
 
 ```sh
 # The tray is the device named `tray` in the stack `lab`.
-state=${VM_STATE_DIR:-$HOME/.config/vm}   # or the --state-dir in use; see `vm state list`
-id=$(vm device inspect lab/tray --format json | sed -n 's/^  "id": "\(.*\)",\{0,1\}$/\1/p' | head -n 1)
-storage=$state/devices/$id/files
-
-touch "$storage/fault-gpu1"   # fail GPU 1 of that tray
-rm "$storage/fault-gpu1"      # clear the fault
-ls "$storage"                 # list the tray's injected faults
+nvidia-gpu-tray fault set lab/tray 1     # fail GPU 1 of that tray
+nvidia-gpu-tray fault clear lab/tray 1   # clear the fault
+nvidia-gpu-tray fault list lab/tray      # failed GPU indexes, one per line
 ```
 
-The path below the state directory is how vmctl lays out device storage at the
-pinned Core revision. It is not a documented vmctl interface; if Core gains a
-command that writes device storage, prefer it.
+| Command | Result |
+| --- | --- |
+| `fault set [--state-dir DIR] STACK/DEVICE GPU` | Fails the GPU. Succeeds without change if it is already failed. |
+| `fault clear [--state-dir DIR] STACK/DEVICE GPU` | Clears the fault. Succeeds without change if there is none. |
+| `fault list [--state-dir DIR] STACK/DEVICE` | Prints the index of each failed GPU, one per line in ascending order; prints nothing and succeeds when none is failed. |
+
+Every tray is a separate device with its own faults. The tool exits `2` for a
+usage error and `1` for any other failure, such as an index outside `0` to `3`.
+Options come before the tray. `--state-dir DIR` names the vm state directory
+that holds the stack; without it the tool uses `VM_STATE_DIR`, else the
+default state directory of the user. It does not follow a state directory
+chosen by a project's `.vm.cfg` or by `vm state default`; name that one with
+`--state-dir`.
+
+A change reaches the register within about a second and the guest's uevent
+within another half second.
+
+### Underneath
+
+The tray declares [device storage](../../deps/vmctl/docs/device-filesystem.md),
+shared by its four GPU functions. A GPU is failed exactly while an empty
+marker file `fault-gpu0` to `fault-gpu3`, named after its index, exists in the
+root of that storage; any other name fails nothing. Each attached GPU looks
+for its own marker once a second from a worker. Creating and removing a file
+are each atomic, so no partial state is ever read. If the storage cannot be
+read, the GPU keeps its current health and the device logs the error once.
+The tool only creates and removes these markers: it never creates the
+storage, and it refuses a symbolic link or anything but a regular file in a
+marker's place.
+
+Core has no command that writes a device's storage, so the tool finds it
+itself: it asks `vm device inspect` for the tray's device id and looks under
+the state directory, where Core keeps device storage at the pinned revision.
+That layout is not a documented Core interface. The tool confines the
+dependency to one function, `trayStorageDirectory` in `tool/fault.go`; a
+read-only storage directory field in `vm device inspect` would remove it.
+Until then, `--storage-dir DIR` in place of `STACK/DEVICE` names the storage
+directly, should the layout change.
 
 ## Lifetime
 
@@ -60,7 +78,7 @@ The marker is the whole state, and the device never creates or removes one.
   A marker left in place fails the GPU again as soon as it attaches, as a
   broken part stays broken across a power cycle. The device logs
   `fault injected` each time this happens.
-- **Clearing:** only removing the marker clears a fault.
+- **Clearing:** only `fault clear`, which removes the marker, clears a fault.
 - **`vm stack down`:** removes the device and its storage, and with it every
   fault. A new stack starts with no faults.
 - **Checkpoints:** health is not part of the GPU's checkpoint state. Device
@@ -108,4 +126,4 @@ unchanged.
 A tray created from a package without device storage cannot be updated in
 place to this one, since the storage declaration is part of the device
 descriptor. Recreate the device, for example with `vm stack down` and
-`vm stack up`.
+`vm stack up`. The tool reports such a tray as having no device storage.

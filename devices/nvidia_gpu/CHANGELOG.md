@@ -12,9 +12,9 @@ Source tags use `devices/nvidia_gpu/vMAJOR.MINOR.PATCH`.
 
 ### Added
 
-- Runtime fault injection for one GPU of a tray: a marker file in the tray's
-  device storage fails the GPU and removing it clears the fault, without
-  restarting the VM. The register block gains a health word and a health
+- Runtime fault injection for one GPU of a tray, without restarting the VM:
+  `nvidia-gpu-tray fault set`, `fault clear` and `fault list`. A marker file
+  in the tray's device storage fails the GPU and removing it clears the fault. The register block gains a health word and a health
   generation, announced by bit 0 of a new features word, and the guest stub
   driver a read-only `health` attribute and a `change` uevent. See
   [fault injection](FAULT.md).
