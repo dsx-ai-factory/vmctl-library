@@ -62,13 +62,15 @@ storage, and it refuses a symbolic link or anything but a regular file in a
 marker's place.
 
 Core has no command that writes a device's storage, so the tool finds it
-itself: it asks `vm device inspect` for the tray's device id and looks under
-the state directory, where Core keeps device storage at the pinned revision.
-That layout is not a documented Core interface. The tool confines the
-dependency to one function, `trayStorageDirectory` in `tool/fault.go`; a
-read-only storage directory field in `vm device inspect` would remove it.
-Until then, `--storage-dir DIR` in place of `STACK/DEVICE` names the storage
-directly, should the layout change.
+through `vm device inspect`, in one function, `trayStorageDirectory` in
+`tool/fault.go`. It prefers a `files_directory` field in the inspect output,
+an absolute path to the device's storage. Core does not report that field at
+the pinned revision; the tool uses it as soon as Core does. Without it the
+tool falls back to the tray's device id under the state directory, where
+Core keeps device storage today. That layout is not a documented Core
+interface, and the fallback is the only place that depends on it.
+`--storage-dir DIR` in place of `STACK/DEVICE` names the storage directly,
+should the layout change first.
 
 ## Lifetime
 

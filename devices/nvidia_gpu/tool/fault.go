@@ -105,14 +105,21 @@ func gpuIndex(value string) (uint32, error) {
 	return uint32(index), nil
 }
 
+// inspectStorageField is the field of `vm device inspect --format json` that
+// reports a device's storage directory. Core does not report it yet; the
+// tool uses it once Core does.
+const inspectStorageField = "files_directory"
+
 // trayStorageDirectory locates the device storage of the tray named by
 // reference, a STACK/DEVICE name as `vm device inspect` takes it.
 //
-// This is the one place that depends on how Core lays out device storage on
-// disk: STATE/devices/ID/files, where STATE is the vm state directory and ID
-// the device's id. That layout is Core's current implementation, not a
-// documented interface. If it changes, change this function, or pass
-// --storage-dir.
+// It prefers the directory `vm device inspect` reports in
+// inspectStorageField. Without that field it falls back to where Core keeps
+// device storage on disk: STATE/devices/ID/files, where STATE is the vm state
+// directory and ID the device's id. That fallback is the one place that
+// depends on Core's layout, which is its current implementation and not a
+// documented interface. If the layout changes before Core reports the field,
+// change the fallback, or pass --storage-dir.
 //
 // The state directory is --state-dir, else VM_STATE_DIR, else the user's
 // default (the user configuration directory's "vm"). A state directory chosen
@@ -150,7 +157,8 @@ func trayStorageDirectory(stateDir, reference string) (string, error) {
 			Filesystem bool   `json:"filesystem"`
 		} `json:"descriptor"`
 	}
-	if err := json.Unmarshal(stdout.Bytes(), &inspected); err != nil {
+	var fields map[string]json.RawMessage
+	if err := errors.Join(json.Unmarshal(stdout.Bytes(), &inspected), json.Unmarshal(stdout.Bytes(), &fields)); err != nil {
 		return "", fmt.Errorf("cannot read `vm device inspect` output for %s: %w", reference, err)
 	}
 	if inspected.Descriptor.Name != "nvidia_gpu" {
@@ -158,6 +166,13 @@ func trayStorageDirectory(stateDir, reference string) (string, error) {
 	}
 	if !inspected.Descriptor.Filesystem {
 		return "", fmt.Errorf("the tray has no device storage, so its GPUs cannot be failed\n  device: %s\n  cause: the tray was created from a release without fault injection\n  remedy: recreate the tray from this release, for example with `vm stack down` and `vm stack up`", reference)
+	}
+	if reported, ok := fields[inspectStorageField]; ok {
+		var directory string
+		if err := json.Unmarshal(reported, &directory); err != nil || !filepath.IsAbs(directory) {
+			return "", fmt.Errorf("`vm device inspect` reported an unusable storage directory for %s\n  field: %s\n  expected: an absolute path\n  actual: %s", reference, inspectStorageField, reported)
+		}
+		return filepath.Clean(directory), nil
 	}
 	if id := inspected.ID; id == "" || id == "." || id == ".." || filepath.Base(id) != id {
 		return "", fmt.Errorf("`vm device inspect` reported an unusable device id for %s: %q", reference, id)

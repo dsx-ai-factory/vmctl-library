@@ -307,3 +307,52 @@ func TestFaultLookupFailures(t *testing.T) {
 		t.Fatal("vm was run for an option-like reference")
 	}
 }
+
+// Once vm reports the storage directory, the tool uses it and not the
+// layout below the state directory.
+func TestFaultPrefersReportedStorageDirectory(t *testing.T) {
+	state := t.TempDir()
+	layout := filepath.Join(state, "devices", "5f2c9d", "files")
+	reported := filepath.Join(t.TempDir(), "elsewhere")
+	for _, directory := range []string{layout, reported} {
+		if err := os.MkdirAll(directory, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	withField := func(value string) string {
+		return strings.Replace(inspectJSON("5f2c9d", "nvidia_gpu", true), `{"phase"`, `{"`+inspectStorageField+`": `+value+`, "phase"`, 1)
+	}
+	fakeVM(t, withField(`"`+reported+`"`))
+	mustFault(t, "set", "--state-dir", state, "lab/tray", "2")
+	if got := entries(t, reported); got != "fault-gpu2" {
+		t.Fatalf("reported storage holds %q", got)
+	}
+	if got := entries(t, layout); got != "" {
+		t.Fatalf("the layout fallback was used although vm reported the directory: %q", got)
+	}
+	if out := mustFault(t, "list", "--state-dir", state, "lab/tray"); out != "2\n" {
+		t.Fatalf("list printed %q", out)
+	}
+	// Without the field the same tray is found through the layout.
+	fakeVM(t, inspectJSON("5f2c9d", "nvidia_gpu", true))
+	mustFault(t, "set", "--state-dir", state, "lab/tray", "0")
+	if got := entries(t, layout); got != "fault-gpu0" {
+		t.Fatalf("layout storage holds %q", got)
+	}
+	// A reported directory that cannot be used is an error, never a fallback.
+	for _, value := range []string{`"relative/files"`, `""`, `null`, `7`} {
+		fakeVM(t, withField(value))
+		_, err := fault(t, "set", "--state-dir", state, "lab/tray", "1")
+		if err == nil || !strings.Contains(err.Error(), "reported an unusable storage directory for lab/tray\n  field: files_directory") {
+			t.Fatalf("reported %s: error = %v", value, err)
+		}
+	}
+	if got := entries(t, layout); got != "fault-gpu0" {
+		t.Fatalf("an unusable reported directory fell back to the layout: %q", got)
+	}
+	// A tray without device storage is refused whatever vm reports.
+	fakeVM(t, strings.Replace(inspectJSON("5f2c9d", "nvidia_gpu", false), `{"phase"`, `{"files_directory": "`+reported+`", "phase"`, 1))
+	if _, err := fault(t, "set", "--state-dir", state, "lab/tray", "1"); err == nil || !strings.Contains(err.Error(), "the tray has no device storage") {
+		t.Fatalf("tray without storage: %v", err)
+	}
+}
