@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: MIT
 """Generate explicit package-local codecs joined through checkpointgraph."""
 import json,pathlib,subprocess
@@ -6,7 +6,7 @@ BASE=pathlib.Path(__file__).resolve().parents[3]
 PARSER=pathlib.Path(__file__).with_name('types.go')
 ROOTS={'dpa':['Processes','Thread','ControlChannel','PCCEvents','PCCProbes','PCCFlowTags','PCCSlots','PCCCreate','PCCEvent'], 'pcc':['Transport'], 'queue':['CopyQueue','SendQueue','ReceiveQueue']}
 REGISTRY={}
-HEADER='// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES.\n// SPDX-License-Identifier: MIT\n'
+HEADER='// SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n// SPDX-License-Identifier: MIT\n'
 def split(t):
  if t.startswith('*'):return 'ptr',t[1:]
  if t.startswith('[]'):return 'slice',t[2:]

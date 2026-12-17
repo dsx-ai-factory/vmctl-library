@@ -62,6 +62,33 @@ class HeaderTests(unittest.TestCase):
             (root / "source.py").write_text(f"# {COPYRIGHT}\n# SPDX-License-Identifier: Apache-2.0\n")
             self.assertEqual(check(root), ["source.py"])
 
+    def test_copyright_requires_exact_rights_reserved_wording(self):
+        for name, sidecar in [("source.py", False), ("source.env", False), ("data.conf", True)]:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source = root / name
+                source.write_text("")
+                target = Path(str(source) + ".license") if sidecar else source
+                for wording in ["", " All rights reserved", " All Rights Reserved."]:
+                    header = COPYRIGHT.replace(" All rights reserved.", wording)
+                    target.write_text(f"# {header}\n# SPDX-License-Identifier: MIT\n")
+                    self.assertEqual(check(root), [name])
+                target.write_text(f"# {COPYRIGHT}\n# SPDX-License-Identifier: MIT\n")
+                self.assertEqual(check(root), [])
+
+    def test_reuse_copyright_requires_rights_reserved_wording(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "generated.yaml").write_text("generated: true\n")
+            for wording in ["", " All rights reserved."]:
+                copyright_text = COPYRIGHT.replace(" All rights reserved.", wording)
+                (root / "REUSE.toml").write_text(
+                    f'# {COPYRIGHT}\n# SPDX-License-Identifier: MIT\n'
+                    'version = 1\n[[annotations]]\npath = ["generated.yaml"]\n'
+                    'SPDX-License-Identifier = "MIT"\n'
+                    f'SPDX-FileCopyrightText = "{copyright_text}"\n')
+                self.assertEqual(check(root), [] if wording else ["generated.yaml"])
+
 
 if __name__ == "__main__":
     unittest.main()
