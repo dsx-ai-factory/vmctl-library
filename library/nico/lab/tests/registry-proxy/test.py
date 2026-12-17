@@ -128,8 +128,33 @@ openssl verify -CAfile "$2" -verify_hostname charts.example.test "$2"
                 if expired:
                     # The Secret changed, then the lab stayed offline for 30 days.
                     stale = tls / 'next.crt'
-                    subprocess.run(['openssl', 'x509', '-in', cert, '-signkey', work / 'old.key',
-                                    '-days', '-1', '-out', stale], check=True, capture_output=True)
+                    # OpenSSL 3.6 rejects negative -days. Use a fixed past validity
+                    # interval with the same key and subject on both OpenSSL versions.
+                    (work / 'index').touch()
+                    (work / 'ca.cnf').write_text("""[ca]
+default_ca = fixture
+[fixture]
+database = index
+serial = serial
+new_certs_dir = .
+default_md = sha256
+policy = subject
+copy_extensions = copy
+[subject]
+commonName = supplied
+""")
+                    subprocess.run(['openssl', 'req', '-new', '-key', 'old.key', '-subj', '/CN=old',
+                                    '-addext', 'subjectAltName=DNS:charts.example.test',
+                                    '-out', 'old.csr'],
+                                   cwd=work, check=True, capture_output=True)
+                    subprocess.run(['openssl', 'ca', '-config', 'ca.cnf', '-batch', '-notext',
+                                    '-selfsign', '-keyfile', 'old.key', '-rand_serial',
+                                    '-startdate', '200101000000Z', '-enddate', '200102000000Z',
+                                    '-in', 'old.csr', '-out', stale],
+                                   cwd=work, check=True, capture_output=True)
+                    expiry = subprocess.run(['openssl', 'x509', '-in', stale, '-checkend', '0',
+                                             '-noout'], capture_output=True)
+                    self.assertEqual(expiry.returncode, 1, expiry.stderr)
                     stale_bytes = stale.read_bytes()
                     secret.write_bytes(stale_bytes)
                     calls = run('secret')
