@@ -198,6 +198,29 @@ esac""")]:
                     self.assertEqual(values, {'certsDir': '/opt/forge', 'supplementalNetworkConfig':
                                               {'name': 'nico-local-hbn-policy'}})
 
+    def test_unresponsive_dpu_api_stops_policy_publication(self):
+        for arch in ('lab', 'lab-arm64'):
+            with self.subTest(arch=arch), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                script = (NICO / arch / 'build/hbn/publish-policy.sh').read_text()
+                (root / 'publish-policy.sh').write_text(script.replace('SECONDS + 300', 'SECONDS + 1'))
+                (root / 'ip2me-pps').write_text('10000')
+                for name, body in [('ip', 'exit 0'), ('tenant', 'echo "$*" >>calls; exec sleep 4')]:
+                    executable = root / name
+                    executable.write_text('#!/bin/sh\n' + body)
+                    executable.chmod(0o755)
+                env = dict(os.environ, PATH=tmp + os.pathsep + os.environ['PATH'],
+                           NICO_DPF_DPU_INTERFACE='test-oob', NICO_DPF_K8S_API_VIP='192.0.2.10',
+                           NICO_LOCAL_DHCP_BMC_ADDRESS='192.0.2.20/24',
+                           NICO_LOCAL_DPU_KUBECTL_BIN=str(root / 'tenant'))
+                result = subprocess.run(['bash', 'publish-policy.sh'], cwd=root, env=env,
+                                        text=True, capture_output=True, timeout=3)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(result.stderr, 'Timed out waiting for the DPU cluster API before publishing '
+                                 'nico-local-hbn-policy in namespace dpf-operator-system.\n')
+                self.assertEqual((root / 'calls').read_text().splitlines(), [
+                    '--request-timeout=15s get namespace dpf-operator-system --ignore-not-found -o name'])
+
     def test_agent_policy(self):
         for arch in ('lab', 'lab-arm64'):
             self.configure(arch)
