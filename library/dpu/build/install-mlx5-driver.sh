@@ -5,7 +5,8 @@ set -euo pipefail
 
 # Run only in the image builder. The external, unmodified runtime packages are
 # downloaded into the guest; no vendor kernel source is part of this checkout.
-# DOCA 3.2.3 supports Noble ARM64 with the 6.8 generic kernel.
+# DOCA 3.6.1 probes both xsk_buff_get_metadata signatures used by Noble.
+# Its OFED package requires DKMS >= 3.4.3, included in the same repository.
 . /etc/os-release
 if [[ ${ID:-} != ubuntu || ${VERSION_ID:-} != 24.04 || $(dpkg --print-architecture) != arm64 ]]; then
   echo 'The DPU mlx5 driver requires Ubuntu 24.04 ARM64.' >&2
@@ -23,17 +24,18 @@ apt-get install -y --no-install-recommends curl ca-certificates linux-image-gene
 # below so the MFT userspace tools and kernel module stay version-matched.
 driver_dir=$(mktemp -d /var/tmp/vm-dpu-driver.XXXXXX)
 trap 'rm -rf -- "$driver_dir"' EXIT
-repo=https://linux.mellanox.com/public/repo/doca/3.2.3/ubuntu24.04/arm64-sbsa
+repo=https://linux.mellanox.com/public/repo/doca/3.6.1/ubuntu24.04/arm64-sbsa/pool
 while read -r checksum filename; do
   curl --fail --silent --show-error --location --retry 3 "$repo/$filename" -o "$driver_dir/$filename"
   printf '%s  %s\n' "$checksum" "$driver_dir/$filename" | sha256sum --check --status
 done <<'PACKAGES'
-2a0e3a70b4b96d3977ce15b8e6883e04bc94721e14302e535410da58fb57fe5c mlnx-ofed-kernel-dkms_25.10.OFED.25.10.3.1.8.1-1_all.deb
-2cfe8a86e5c8d9b2aa6a74d37725373b480f20abe780d333b2d4892dba77f9aa mlnx-ofed-kernel-utils_25.10.OFED.25.10.3.1.8.1-1_arm64.deb
-2454ce98caa6a56ae3edcc9fd1adb4a1171259f08ca412da0b629e860e7e8517 mlnx-tools_2510.0.24-1_arm64.deb
-e7ce7d699ea4efc3fa74a541657b19e3603fe7a3d1f6885eeb6190b079dd594e kernel-mft-dkms_4.34.1.25-1_all.deb
-5a42f6e47957c2c80b4c08b0087da2aa088d958d1a72eda1fb29275d979f8afe mft_4.34.1-25_arm64.deb
-1ddfae79191d66ce2ca11e7f61ddf15075b51a0d24685ca5c8071dfe654156f0 mlnx-iproute2_2510.0.11-1_arm64.deb
+f579240cbe5e825ed00f7f54c5322b763c7bb8ac8be6a2f96c43193a2dd2fd93 dkms_3.4.3-1_all.deb
+70eb35d4572fc8a12de6f14fb027cd9cd7489215a9a9bd0f5a2c70efff57d9e7 kernel-mft-dkms_4.38.1-12_all.deb
+d15bf6b32ba78c25556b2d99f9ed4890f8295974882f880cea925ea9bb35578e mft_4.38.1.12-1_arm64.deb
+d0567bedd32fa407fab971eb9cfee48a7acaf54f64f1b7a5a18f67c38217bc90 mlnx-iproute2_2610.0.1-1_arm64.deb
+d0a559dbf7998758e04197cc34ae3f191d179b941f96393d42d5bfc7f0c2d2dc mlnx-ofed-kernel-dkms_2610.0.77-1_all.deb
+b0a7de7630c5334752297c618fb612fecf8e8680b61097d684bfbe14fc05ddb0 mlnx-ofed-kernel-utils_2610.0.77-1_arm64.deb
+38312edbf09f71ece44971b3bb5e6fe0dd4feac7fbaa72b01c7dd81922110188 mlnx-tools_2610.0.5-1_arm64.deb
 PACKAGES
 apt-get install -y --no-install-recommends "$driver_dir/"*.deb
 
@@ -70,4 +72,5 @@ printf 'GRUB_DEFAULT="Advanced options for Ubuntu>Ubuntu, with Linux %s"\n' "$ke
 update-initramfs -u -k "$kernel"
 update-grub
 install -d -m 0755 /usr/share/vm
-printf '%s\n' "kernel=$kernel" 'driver=25.10.OFED.25.10.3.1.8.1-1' > /usr/share/vm/dpu-driver
+driver=$(dpkg-query -W -f='${Version}' mlnx-ofed-kernel-dkms)
+printf '%s\n' "kernel=$kernel" "driver=$driver" > /usr/share/vm/dpu-driver

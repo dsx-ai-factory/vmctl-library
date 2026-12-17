@@ -95,6 +95,25 @@ class BootNetwork(unittest.TestCase):
                 f'devlink dev param show pci/{pci} name flow_steering_mode',
             ])
 
+    def test_distinct_physical_port_names_ignore_representors(self):
+        net = self.sys / 'bus/pci/devices/0000:03:00.1/net'
+        (net / 'p1/phys_port_name').write_text('p1\n')
+        (net / 'rep').mkdir()
+        (net / 'rep/phys_port_name').write_text('pf1vf0\n')
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.state['0000:03:00.1']['mode'], 'switchdev')
+        self.assertFalse(any(' rep ' in call for call in self.calls))
+
+    def test_ambiguous_physical_uplinks_fail_closed(self):
+        other = self.sys / 'bus/pci/devices/0000:03:00.1/net/other'
+        other.mkdir()
+        (other / 'phys_port_name').write_text('p1\n')
+        result = self.run_script()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('multiple physical uplinks on 0000:03:00.1', result.stderr)
+        self.assertEqual(self.state['0000:03:00.1']['mode'], 'legacy')
+
     def test_switchdev_wrong_mode_fails_without_set(self):
         self.state['0000:03:00.0'] = {'mode': 'switchdev', 'steering': 'hmfs'}
         result = self.run_script()

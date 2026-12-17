@@ -27,5 +27,10 @@ source archive, upstream source-context patches, or generated ROM. The downloade
 locally transformed source and ROMs retain applicable upstream terms. The MIT
 grant for the transformation does not relicense iPXE output.
 
+The [DPU driver installer](library/dpu/build/install-mlx5-driver.sh) downloads
+checksum-pinned DKMS, MLNX_OFED and MFT packages from NVIDIA's DOCA repository
+inside the Ubuntu guest. The packages retain their own licenses and notices.
+No driver source is included in this checkout.
+
 Source submodules are separate repositories and retain their own license files.
 Their paths and licenses are listed in [README.md](README.md#licensing-and-contributions).

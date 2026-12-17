@@ -58,14 +58,17 @@ for port in 0 1; do
   uplink=
   for path in /sys/bus/pci/devices/$pci/net/*; do
     [ -e "$path" ] || continue
-    # Both emulated PFs currently report physical port 0. Representors have
-    # different phys_port_name values and must never inherit uplink names.
-    if [ "$(cat "$path/phys_port_name")" = p0 ]; then
-      test -z "$uplink"
-      uplink=$(basename "$path")
-    fi
+    # Older drivers report p0 on both PFs. Newer OFED reports p0 and p1.
+    # Match only the physical uplink for this PF, never a representor.
+    physical_port=$(cat "$path/phys_port_name")
+    case "$physical_port" in
+      p0|"p$port")
+        [ -z "$uplink" ] || fail "multiple physical uplinks on $pci"
+        uplink=$(basename "$path")
+        ;;
+    esac
   done
-  test -n "$uplink"
+  [ -n "$uplink" ] || fail "no physical uplink on $pci"
   rename_link "$uplink" p$port
   if [ "$eswitch_mode" = legacy ]; then
     devlink dev eswitch set pci/$pci mode switchdev
