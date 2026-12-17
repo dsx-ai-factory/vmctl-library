@@ -34,6 +34,11 @@ esac
   exit 1
 }
 
+command -v zstd >/dev/null 2>&1 || {
+  echo "NICo-local image publication requires zstd with gzip support" >&2
+  exit 1
+}
+
 work_dir=$(mktemp -d /var/tmp/nico-local-install-images.XXXXXX)
 cleanup() {
   status=$?
@@ -97,11 +102,16 @@ prepare_image() {
   name=$2
   image_dir=$layer_dir/$name
   install -d -m 0755 "$image_dir"
+  # Ubuntu's zstd decodes both current zstd exports and legacy gzip.
   if [[ "$archive" == - ]]; then
-    tar -xzf - -C "$image_dir"
+    zstd -qdc
   else
-    tar -xzf "$archive" -C "$image_dir"
-  fi
+    zstd -qdc <"$archive"
+  fi | {
+    # Extract only the first tar, then drain the decoder so pipefail still
+    # catches checksum errors without letting a later tar overwrite files.
+    tar -xf - -C "$image_dir" && cat >/dev/null
+  }
 
   image_hash=$(jq -er '.topHash' "$image_dir/manifest.json")
   image_digest=${image_hash#sha256:}
