@@ -38,7 +38,12 @@ def prepare(root):
     for name, (digest, edits) in EDITS.items():
         path = root / name
         data = path.read_bytes()
-        if hashlib.sha256(data).hexdigest() != digest:
+        actual = hashlib.sha256(data).hexdigest()
+        if actual == "3fc18f10da8dfd6f14ffc6ebde6466d869b8e612f9fcb87da24c1fb127c0b8e1":
+            # v2.4.1 adds three cloud-init configuration lines after line 71.
+            edits = [(start + 3, stop + 3, replacement) if start >= 71
+                     else (start, stop, replacement) for start, stop, replacement in edits]
+        elif actual != digest:
             raise ValueError(f"unsupported upstream source: {name}; update the pin and transformation together")
         lines = data.decode().splitlines(keepends=True)
         for start, stop, replacement in reversed(edits):
