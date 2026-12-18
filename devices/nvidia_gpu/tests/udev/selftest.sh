@@ -127,7 +127,7 @@ uevent() {
     exit 1
 }
 guest() {
-    PATH=$guest/bin:$PATH FAULT_GUEST_SYSFS=$guest/sys FAULT_GUEST_PATIENCE=${patience:-20} FAULT_GUEST_SETTLE=0 \
+    PATH=$guest/bin:$PATH FAULT_GUEST_SYSFS=$guest/sys FAULT_GUEST_PATIENCE=${patience:-20} FAULT_GUEST_SETTLE=${settle:-0} \
         bash "$guest/work/fault-guest.sh" "$@"
 }
 # passes NAME WANT-COUNT ARGS...: the step succeeds and prints the count.
@@ -184,6 +184,12 @@ uevent 202.000001 change 1
 fails "event without recovery" "fault-cleared: GPU 1 health is failed, expected ok" expect fault-cleared ok 1
 set_health 1 ok
 passes "phase 2" 2 expect fault-cleared ok 1
+# A change that arrives during the settle belongs to the phase that is
+# settling: the count it returns includes it, so the next phase cannot take
+# it for its own notification.
+(sleep 1 && uevent 202.500001 change 1) &
+settle=3 passes "event during the settle" 3 expect fault-cleared ok 1
+wait
 
 # The other GPUs: none may fail, and none may have a change uevent.
 set_health 3 failed

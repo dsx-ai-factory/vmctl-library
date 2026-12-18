@@ -118,6 +118,8 @@ expect() {
             return 1
         fi
     done
+    # Count again: a uevent that arrived during the settle belongs to this phase, not to the next one.
+    count=$(count_changes "$events" "$(devpath "$gpu")")
     printf '%s\n' "$count"
 }
 
