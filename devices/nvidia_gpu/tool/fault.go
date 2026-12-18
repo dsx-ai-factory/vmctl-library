@@ -106,9 +106,9 @@ func gpuIndex(value string) (uint32, error) {
 }
 
 // inspectStorageField is the field of `vm device inspect --format json` that
-// reports a device's storage directory. Core does not report it yet; the
-// tool uses it once Core does.
-const inspectStorageField = "files_directory"
+// reports a device's storage directory. A Core that predates the field does
+// not report it, and the tool then falls back to Core's on-disk layout.
+const inspectStorageField = "storage_directory"
 
 // trayStorageDirectory locates the device storage of the tray named by
 // reference, a STACK/DEVICE name as `vm device inspect` takes it.
@@ -118,8 +118,8 @@ const inspectStorageField = "files_directory"
 // device storage on disk: STATE/devices/ID/files, where STATE is the vm state
 // directory and ID the device's id. That fallback is the one place that
 // depends on Core's layout, which is its current implementation and not a
-// documented interface. If the layout changes before Core reports the field,
-// change the fallback, or pass --storage-dir.
+// documented interface. It only serves a Core that predates the field; if
+// the layout changes there, change the fallback, or pass --storage-dir.
 //
 // The state directory is --state-dir, else VM_STATE_DIR, else the user's
 // default (the user configuration directory's "vm"). A state directory chosen

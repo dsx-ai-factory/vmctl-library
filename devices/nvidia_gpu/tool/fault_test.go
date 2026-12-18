@@ -343,7 +343,7 @@ func TestFaultPrefersReportedStorageDirectory(t *testing.T) {
 	for _, value := range []string{`"relative/files"`, `""`, `null`, `7`} {
 		fakeVM(t, withField(value))
 		_, err := fault(t, "set", "--state-dir", state, "lab/tray", "1")
-		if err == nil || !strings.Contains(err.Error(), "reported an unusable storage directory for lab/tray\n  field: files_directory") {
+		if err == nil || !strings.Contains(err.Error(), "reported an unusable storage directory for lab/tray\n  field: storage_directory") {
 			t.Fatalf("reported %s: error = %v", value, err)
 		}
 	}
@@ -351,7 +351,7 @@ func TestFaultPrefersReportedStorageDirectory(t *testing.T) {
 		t.Fatalf("an unusable reported directory fell back to the layout: %q", got)
 	}
 	// A tray without device storage is refused whatever vm reports.
-	fakeVM(t, strings.Replace(inspectJSON("5f2c9d", "nvidia_gpu", false), `{"phase"`, `{"files_directory": "`+reported+`", "phase"`, 1))
+	fakeVM(t, strings.Replace(inspectJSON("5f2c9d", "nvidia_gpu", false), `{"phase"`, `{"storage_directory": "`+reported+`", "phase"`, 1))
 	if _, err := fault(t, "set", "--state-dir", state, "lab/tray", "1"); err == nil || !strings.Contains(err.Error(), "the tray has no device storage") {
 		t.Fatalf("tray without storage: %v", err)
 	}
