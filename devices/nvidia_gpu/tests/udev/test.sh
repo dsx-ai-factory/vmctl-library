@@ -7,7 +7,9 @@
 # libudev match on vendor=0x10de and driver=nvidia, finds no GPUs before the
 # driver loads and all four after. Then fails one GPU and clears the fault
 # from the host (FAULT.md) and checks that the guest follows both changes
-# without restarting. Owns the stack and removes it, including after failure.
+# without restarting: each must bring a change uevent for that GPU's PCI
+# device and the matching health, and leave the other GPUs alone. Owns the
+# stack and removes it, including after failure.
 #
 # The fault markers are written into the tray's device storage in the vm
 # state directory; set VM_STATE_DIR when the stack is not in the default one.
@@ -21,6 +23,12 @@ machine=nvidia-gpu-udev
 cleanup() {
     status=$?
     trap - EXIT
+    if [[ -n ${marker-} ]]; then
+        rm -f -- "$marker"
+    fi
+    if [[ -n ${monitoring-} ]]; then
+        vm shell "$machine" -- sudo bash /tmp/nvidia-gpu/fault-guest.sh stop >/dev/null 2>&1 || true
+    fi
     if (( status != 0 )); then
         vm shell "$machine" -- sudo dmesg 2>&1 | tail -n 50 >&2 || true
     fi
@@ -35,7 +43,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 vm stack up -f "$fixture/vm.yaml"
-tar -C "$device" -c guest/kmod -C "$fixture" scout-gpu-gate.c |
+tar -C "$device" -c guest/kmod -C "$fixture" scout-gpu-gate.c fault-guest.sh uevents.sh |
     vm shell "$machine" -- bash -c 'rm -rf /tmp/nvidia-gpu && mkdir /tmp/nvidia-gpu && tar -C /tmp/nvidia-gpu -x'
 vm shell "$machine" -- sudo bash -se <<'GUEST'
 set -euo pipefail
@@ -84,43 +92,27 @@ if [[ -z $tray || ! -d ${marker%/*} ]]; then
     exit 1
 fi
 
-# Prints "index health" for every GPU once GPU 1 reports the wanted health.
-guest_health() {
-    vm shell "$machine" -- sudo bash -se -- "$1" <<'GUEST'
-set -euo pipefail
-want=$1
-for _ in $(seq 30); do
-    health=$(for gpu in /sys/bus/pci/drivers/nvidia/*:*; do
-        printf '%s %s\n' "$(cat "$gpu/gpu_index")" "$(cat "$gpu/health")"
-    done | sort)
-    if grep -qx "1 $want" <<<"$health"; then
-        break
+# The guest half (fault-guest.sh) finds GPU 1's PCI device from the stub's
+# gpu_index, records kernel uevents and checks each phase: a change uevent for
+# that device newer than the previous phase's, the wanted health, and the
+# other GPUs ok and without any change uevent. It prints the number of change
+# uevents seen for GPU 1, which the next phase must exceed.
+guest_fault() {
+    local seen
+    seen=$(vm shell "$machine" -- sudo bash /tmp/nvidia-gpu/fault-guest.sh "$@" | tail -n 1)
+    if [[ ! $seen =~ ^[0-9]+$ ]]; then
+        printf 'fault-guest.sh %s did not print a uevent count: %s\n' "$*" "$seen" >&2
+        return 1
     fi
-    sleep 1
-done
-printf '%s\n' "$health"
-GUEST
+    printf '%s\n' "$seen"
 }
 
-expect_health() {
-    local got
-    got=$(guest_health "$1" | tr '\n' ' ')
-    if [[ $got != "$2" ]]; then
-        printf 'GPU health %s: %s, expected %s\n' "$3" "$got" "$2" >&2
-        exit 1
-    fi
-}
-
-expect_health ok "0 ok 1 ok 2 ok 3 ok " "before any fault"
-vm shell "$machine" -- sudo bash -c \
-    'setsid udevadm monitor --kernel --subsystem-match=pci >/tmp/nvidia-gpu/uevents 2>&1 </dev/null & sleep 1'
+monitoring=1
+seen=$(guest_fault start 1)
 : >"$marker"
-expect_health failed "0 ok 1 failed 2 ok 3 ok " "with the GPU 1 fault marker"
+seen=$(guest_fault expect fault-set failed "$seen")
 rm -- "$marker"
-expect_health ok "0 ok 1 ok 2 ok 3 ok " "after clearing the fault"
-changes=$(vm shell "$machine" -- sudo bash -c 'sleep 1; grep -c "change " /tmp/nvidia-gpu/uevents || true')
-if (( changes < 2 )); then
-    printf 'Expected a change uevent for the fault and for clearing it, saw %s\n' "$changes" >&2
-    exit 1
-fi
-echo "Fault injection: GPU 1 failed and recovered, $changes change uevents"
+seen=$(guest_fault expect fault-cleared ok "$seen")
+vm shell "$machine" -- sudo bash /tmp/nvidia-gpu/fault-guest.sh stop
+monitoring=
+echo "Fault injection: GPU 1 failed and recovered, with a change uevent for each ($seen in all)"

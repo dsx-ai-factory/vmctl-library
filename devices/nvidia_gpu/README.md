@@ -133,7 +133,10 @@ underneath.
 Run `go test ./...` in this device directory and in `tool/` for device-model,
 identity, fault-marker, fault-command and switch-inventory coverage. The explicit
 `tests/udev/test.sh` workflow checks PCI binding in a disposable guest, then
-fails one GPU and clears the fault from the host.
+fails one GPU and clears the fault from the host: each change must bring a
+`change` uevent for that GPU's PCI device and the matching `health`, and the
+other GPUs must stay `ok` without a uevent. `tests/udev/selftest.sh` checks
+that case's uevent matching and guest half against stand-ins, without a guest.
 
 ## Execution checkpoints
 
