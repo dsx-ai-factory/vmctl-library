@@ -186,10 +186,34 @@ set_health 1 ok
 passes "phase 2" 2 expect fault-cleared ok 1
 # A change that arrives during the settle belongs to the phase that is
 # settling: the count it returns includes it, so the next phase cannot take
-# it for its own notification.
-(sleep 1 && uevent 202.500001 change 1) &
-settle=3 passes "event during the settle" 3 expect fault-cleared ok 1
-wait
+# it for its own notification. The stand-in sleep emits the event when the
+# settle starts and returns once the recorder has written it, so the event
+# is neither before the first count nor after the last one.
+real_sleep=$(command -v sleep)
+cat >"$guest/bin/sleep" <<SLEEP
+#!/bin/sh
+if [ "\$1" = 7 ] && [ -e '$guest/settle-event' ]; then
+    rm -f '$guest/settle-event'
+    printf 'KERNEL[202.500001] change   %s (pci)\n' '$(device_of 1)' >>'$guest/kernel-events'
+    for _ in \$(seq 40); do
+        if grep -qF 'KERNEL[202.500001]' '$guest/work/uevents'; then
+            exit 0
+        fi
+        '$real_sleep' 0.25
+    done
+    echo 'the stand-in udevadm did not record the settle uevent' >&2
+    exit 1
+fi
+exec '$real_sleep' "\$@"
+SLEEP
+chmod +x "$guest/bin/sleep"
+: >"$guest/settle-event"
+settle=7 passes "event during the settle" 3 expect fault-cleared ok 1
+if [[ -e $guest/settle-event ]]; then
+    echo "event during the settle: fault-guest.sh did not reach its settle" >&2
+    exit 1
+fi
+rm -f "$guest/bin/sleep"
 
 # The other GPUs: none may fail, and none may have a change uevent.
 set_health 3 failed
