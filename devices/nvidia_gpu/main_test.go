@@ -23,6 +23,7 @@ func TestDescriptorDeclaresFourLinkedGB200Functions(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Each GPU has its own NVLink uplink and handles its frames as events.
+	// The tray declares device storage for its fault markers.
 	gpu := device.PCIInterface{
 		Checkpoint: true,
 		Network:    true,
@@ -31,7 +32,7 @@ func TestDescriptorDeclaresFourLinkedGB200Functions(t *testing.T) {
 		Events:     true,
 		NoINTx:     true,
 	}
-	want := domain.DeviceDescriptor{ABI: 2, Name: "nvidia_gpu", Ports: map[string]device.PCIInterface{
+	want := domain.DeviceDescriptor{ABI: 2, Name: "nvidia_gpu", Filesystem: true, Ports: map[string]device.PCIInterface{
 		"gpu0": gpu, "gpu1": gpu, "gpu2": gpu, "gpu3": gpu,
 	}}
 	if !reflect.DeepEqual(want, got) {

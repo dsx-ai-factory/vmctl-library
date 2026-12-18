@@ -10,6 +10,23 @@ Source tags use `devices/nvidia_gpu/vMAJOR.MINOR.PATCH`.
 
 ## [Unreleased]
 
+### Added
+
+- Runtime fault injection for one GPU of a tray, without restarting the VM:
+  `nvidia-gpu-tray fault set`, `fault clear` and `fault list`. A marker file
+  in the tray's device storage fails the GPU and removing it clears the fault. The register block gains a health word and a health
+  generation, announced by bit 0 of a new features word, and the guest stub
+  driver a read-only `health` attribute and a `change` uevent. See
+  [fault injection](FAULT.md).
+
+### Changed
+
+- The register ABI stays 3. The 0.1.0 stub driver binds this device but does
+  not show health; this stub driver binds a 0.1.0 device and shows no
+  `health` attribute there.
+- The device declares device storage. A tray created from 0.1.0 must be
+  recreated to use this package.
+
 ## [0.1.0] - 2026-12-15
 
 The date is release-note preparation. Publication time is recorded by the tag.

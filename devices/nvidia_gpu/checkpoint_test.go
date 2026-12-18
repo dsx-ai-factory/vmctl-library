@@ -54,7 +54,7 @@ func TestCheckpointRestoresBlankGPUAndRetainsSourceOnResume(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	registers, err := model.NewRegisters(tray, 0, target.fabric)
+	registers, err := model.NewRegisters(tray, 0, target.fabric, model.NewHealth())
 	if err != nil {
 		t.Fatal(err)
 	}
