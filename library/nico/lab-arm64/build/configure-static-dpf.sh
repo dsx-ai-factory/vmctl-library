@@ -172,6 +172,13 @@ if [[ "$image_build" == true && "$replacement_names" != '[]' ]]; then
     echo 'NICo API did not stop before image flavor configuration' >&2
     exit 1
   fi
+  # A replacement pod can appear while the deployment scales to zero.
+  # Give its controller up to 15 seconds to converge after deletion.
+  for _attempt in {1..5}; do
+    pods=$(kube get pods -n "$nico_namespace" -l "$selector" -o json)
+    [[ $(jq '.items | length' <<<"$pods") == 0 ]] && break
+    sleep 3
+  done
   pods=$(kube get pods -n "$nico_namespace" -l "$selector" -o json)
   [[ $(jq '.items | length' <<<"$pods") == 0 ]] || {
     echo 'NICo API did not stop before image flavor configuration' >&2
