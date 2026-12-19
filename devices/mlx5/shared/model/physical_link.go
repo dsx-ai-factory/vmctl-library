@@ -47,32 +47,40 @@ func (l *physicalLink) TryTransmit(frame []byte) bool {
 	return l.TransmitResult(frame) == device.SendQueued
 }
 func (l *physicalLink) TransmitResult(frame []byte) device.SendResult {
+	result, _ := l.transmit(frame)
+	return result
+}
+
+// transmit reports whether serialization blocked this attempt. A later clock
+// sample can cross the deadline and misclassify the frame as a transport drop.
+func (l *physicalLink) transmit(frame []byte) (device.SendResult, bool) {
 	m := l.m
 	m.syncPhysicalPort()
 	if !m.wireUp {
-		return device.SendDisconnected
+		return device.SendDisconnected, false
 	}
 	now := l.now()
 	if _, err := portqos.WireInterval(len(frame), m.portLineRateBPS(), m.portQoS.IPGBytes()); err != nil {
-		return device.SendInvalid
+		return device.SendInvalid, false
 	}
 	result := device.SendFull
 	accepted := m.wireSchedule.TryTransmit(now, len(frame), m.portLineRateBPS(), m.portQoS.IPGBytes(), func() bool {
 		result = transmitResult(l.link, frame)
 		return result == device.SendQueued
 	})
+	busy := !accepted && !m.wireSchedule.Ready(now)
 	if accepted {
 		if m.wireRetry != nil {
 			m.wireRetry.Stop()
 			m.wireRetry = nil
 		}
-	} else if !m.wireSchedule.Ready(now) && m.notifier != nil {
+	} else if busy && m.notifier != nil {
 		if m.wireRetry != nil {
 			m.wireRetry.Stop()
 		}
 		m.wireRetry = time.AfterFunc(m.wireSchedule.Next().Sub(now), m.notifier.Notify)
 	}
-	return result
+	return result, busy
 }
 func (l *physicalLink) Discard() {
 	if d, ok := l.link.(interface{ Discard() }); ok {

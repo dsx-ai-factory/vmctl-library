@@ -28,13 +28,14 @@ func (m *Model) transmitManagedWire(frame []byte) {
 	m.flushManagedWireQueue()
 	q := m.managedWireQueue
 	if q == nil || q.count == 0 {
-		switch transmitResult(m.managedUplink, frame) {
+		result, busy := m.transmitManagedFrame(frame)
+		switch result {
 		case device.SendQueued:
 			return
 		case device.SendFull:
 			// Retain serialization debt, not downstream congestion. Existing
 			// Ethernet transport-full behavior remains a counted drop.
-			if !m.managedWireSerializationBusy() {
+			if !busy {
 				m.stats.Add(statistics.SwitchUnavailable, 1)
 				return
 			}
@@ -65,8 +66,8 @@ func (m *Model) flushManagedWireQueue() {
 		return
 	}
 	for budget := 0; budget < 256 && q.count > 0; budget++ {
-		result := transmitResult(m.managedUplink, q.frames[q.head])
-		if result == device.SendFull && m.managedWireSerializationBusy() {
+		result, busy := m.transmitManagedFrame(q.frames[q.head])
+		if result == device.SendFull && busy {
 			return
 		}
 		if result != device.SendQueued {
@@ -81,7 +82,9 @@ func (m *Model) flushManagedWireQueue() {
 	}
 }
 
-func (m *Model) managedWireSerializationBusy() bool {
-	link, ok := m.managedUplink.(*physicalLink)
-	return ok && !m.wireSchedule.Ready(link.now())
+func (m *Model) transmitManagedFrame(frame []byte) (device.SendResult, bool) {
+	if link, ok := m.managedUplink.(*physicalLink); ok {
+		return link.transmit(frame)
+	}
+	return transmitResult(m.managedUplink, frame), false
 }
