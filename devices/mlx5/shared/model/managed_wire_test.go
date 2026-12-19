@@ -130,3 +130,35 @@ func TestManagedWireLinkDownDoesNotReplay(t *testing.T) {
 		t.Fatal("link up replayed stale frame")
 	}
 }
+
+func TestManagedWireDeadlineCrossing(t *testing.T) {
+	for _, path := range []string{"initial", "retry"} {
+		t.Run(path, func(t *testing.T) {
+			m, _, host, wire := managedFixture(t)
+			m.eswitchManager = true
+			m.port.admin, m.port.uplinkAdmin = 1, 2
+			link := m.PhysicalPacketLink(wire).(*physicalLink)
+			now := time.Unix(1, 0)
+			link.now = func() time.Time { return now }
+			m.SetManagedLinks(host, link)
+			frame := ethernetFrame()
+			m.transmitManagedWire(frame)
+			if path == "retry" {
+				m.transmitManagedWire(frame)
+			}
+			// The port becomes ready immediately after the busy send attempt.
+			deadline := m.wireSchedule.Next()
+			now = deadline.Add(-time.Nanosecond)
+			link.now = func() time.Time { sample := now; now = deadline; return sample }
+			if path == "retry" {
+				m.flushManagedWireQueue()
+			} else {
+				m.transmitManagedWire(frame)
+			}
+			m.flushManagedWireQueue()
+			if len(wire.tx) != 2 {
+				t.Fatalf("sent %d frames, want 2", len(wire.tx))
+			}
+		})
+	}
+}

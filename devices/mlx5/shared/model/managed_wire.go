@@ -7,6 +7,7 @@ import (
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/limits"
 	"github.com/NVIDIA/vmctl/devices/mlx5/shared/statistics"
 	"github.com/NVIDIA/vmctl/pkg/device"
+	"time"
 )
 
 // managedWireQueue is a bounded emulator egress queue, not a hardware buffer-size
@@ -28,13 +29,14 @@ func (m *Model) transmitManagedWire(frame []byte) {
 	m.flushManagedWireQueue()
 	q := m.managedWireQueue
 	if q == nil || q.count == 0 {
-		switch transmitResult(m.managedUplink, frame) {
+		result, busy := m.transmitManagedFrame(frame, time.Time{})
+		switch result {
 		case device.SendQueued:
 			return
 		case device.SendFull:
 			// Retain serialization debt, not downstream congestion. Existing
 			// Ethernet transport-full behavior remains a counted drop.
-			if !m.managedWireSerializationBusy() {
+			if !busy {
 				m.stats.Add(statistics.SwitchUnavailable, 1)
 				return
 			}
@@ -51,7 +53,11 @@ func (m *Model) transmitManagedWire(frame []byte) {
 		m.stats.Add(statistics.SwitchUnavailable, 1)
 		return
 	}
-	q.frames[(q.head+q.count)%len(q.frames)] = bytes.Clone(frame)
+	slot := (q.head + q.count) % len(q.frames)
+	q.frames[slot] = bytes.Clone(frame)
+	if link, ok := m.managedUplink.(*physicalLink); ok {
+		link.queuedAt[slot] = link.now()
+	}
 	q.count++
 }
 
@@ -65,8 +71,12 @@ func (m *Model) flushManagedWireQueue() {
 		return
 	}
 	for budget := 0; budget < 256 && q.count > 0; budget++ {
-		result := transmitResult(m.managedUplink, q.frames[q.head])
-		if result == device.SendFull && m.managedWireSerializationBusy() {
+		var queuedAt time.Time
+		if link, ok := m.managedUplink.(*physicalLink); ok {
+			queuedAt = link.queuedAt[q.head]
+		}
+		result, busy := m.transmitManagedFrame(q.frames[q.head], queuedAt)
+		if result == device.SendFull && busy {
 			return
 		}
 		if result != device.SendQueued {
@@ -81,7 +91,9 @@ func (m *Model) flushManagedWireQueue() {
 	}
 }
 
-func (m *Model) managedWireSerializationBusy() bool {
-	link, ok := m.managedUplink.(*physicalLink)
-	return ok && !m.wireSchedule.Ready(link.now())
+func (m *Model) transmitManagedFrame(frame []byte, queuedAt time.Time) (device.SendResult, bool) {
+	if link, ok := m.managedUplink.(*physicalLink); ok {
+		return link.transmit(frame, queuedAt)
+	}
+	return transmitResult(m.managedUplink, frame), false
 }
