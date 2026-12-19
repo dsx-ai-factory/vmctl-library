@@ -81,6 +81,15 @@ func (m *Model) hwsLeafCommand(op uint16, in, out []byte) error {
 			m.resourceFailure(out, 3)
 			return nil
 		}
+		// Paired BF4 managers can allocate the same action offset for
+		// different destinations. Their target inventory advertises tables,
+		// but does not acknowledge a shared root. Let OVS handle these
+		// selections until the primary can prove ownership of both paths.
+		if kind == hwsDefiner && m.multiportForward != nil && compileTagPlan([128]byte(in[16:]), 5).MatchesOuterBucket() {
+			m.traceValidationError(fmt.Errorf("independent FDBs cannot offload outer-header selection by hash bucket"))
+			m.resourceFailure(out, 3)
+			return nil
+		}
 		if kind == hwsRTC {
 			if err := m.validateRTC(uid, in[16:]); err != nil {
 				m.traceValidationError(fmt.Errorf("create RTC uid=%d: %w", uid, err))

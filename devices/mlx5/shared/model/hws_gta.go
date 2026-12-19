@@ -469,6 +469,16 @@ func (m *Model) rtcMatchHashDirection(ft *flowTable, match [512]byte, forceRX, f
 	}
 	did := binary.BigEndian.Uint32(rtc.context[28:32])
 	def := m.rtcDefiner(rtc.owner, did)
+	// Existing entries (including restored state) must take the configured
+	// miss instead of resolving an ambiguous action on this manager.
+	if m.multiportForward != nil && def != nil && did != 0 {
+		if def.tagPlans[1] == nil {
+			def.tagPlans[1] = compileTagPlan(def.context, 5)
+		}
+		if def.tagPlans[1].MatchesOuterBucket() {
+			return nil, binary.BigEndian.Uint32(rtc.context[44:48]), 0, nil
+		}
+	}
 	tag, err := m.selectTagFormat(def, match, rtc.context[24])
 	if err != nil {
 		return nil, 0, 0, fmt.Errorf("lookup RTC=%d definer=%d owner=%d: %w", id, did, rtc.owner, err)
