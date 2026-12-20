@@ -221,8 +221,8 @@ func switchMatch(packet switchPacket) [512]byte {
 	} else {
 		copy(match[208:240], packet.queuedMetadata[:])
 	}
-	set(match[64:], "fte_match_set_misc", "source_port", uint64(packet.source))
-	set(match[64:], "fte_match_set_misc", "source_sqn", uint64(packet.sqn))
+	setField(match[64:], matchMiscSourcePort, uint64(packet.source))
+	setField(match[64:], matchMiscSourceSqn, uint64(packet.sqn))
 	return match
 }
 
@@ -414,12 +414,12 @@ func (m *Model) deliverSwitchPacket(packet *switchPacket, hit *flowEntry, match 
 		// metadata and edits (including for device-memory hairpin RQs).
 		rqn, _ := m.resolveTIR(hit, match)
 		rq := m.objects[resourceKey{0x908, rqn}]
-		if rq == nil || get(rq.context, "rqc", "state") != 1 {
+		if rq == nil || getField(rq.context, rqcState) != 1 {
 			m.stats.Add(statistics.RXNoQueue, 1)
 			return true, nil
 		}
 		if _, err := m.dispatchReceive(rq, packet.frame, evaluation.flowTag, evaluation.registerB, match, packet.hairpinHops); err != nil {
-			set(rq.context, "rqc", "state", 3)
+			setField(rq.context, rqcState, 3)
 			return true, err
 		}
 		return true, nil
@@ -479,12 +479,12 @@ func (m *Model) deliverSwitchPacket(packet *switchPacket, hit *flowEntry, match 
 			return true, nil
 		}
 		rq := m.objects[resourceKey{0x908, rqn}]
-		if rq == nil || get(rq.context, "rqc", "state") != 1 {
+		if rq == nil || getField(rq.context, rqcState) != 1 {
 			m.stats.Add(statistics.RXNoQueue, 1)
 			return true, nil
 		}
 		if _, err := m.dispatchReceive(rq, received, flowTag, registerB, rxMatch, packet.hairpinHops); err != nil {
-			set(rq.context, "rqc", "state", 3)
+			setField(rq.context, rqcState, 3)
 			return true, err
 		}
 		return true, nil

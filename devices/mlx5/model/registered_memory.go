@@ -108,7 +108,7 @@ func (m *Model) receiveKeyRange(uid uint16, key, pd uint32, address, length uint
 		return false
 	}
 	ctx := m.mkeys[key>>8]
-	start, size := get(ctx, "mkc", "start_addr"), get(ctx, "mkc", "len")
+	start, size := getField(ctx, mkcStartAddr), getField(ctx, mkcLen)
 	if address < start || address-start > size || length > size-(address-start) {
 		return false
 	}
@@ -141,7 +141,7 @@ func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data
 		return m.keyTransfer(key, pd, address, data, true)
 	}
 	memory := m.userMemory[registered.memory]
-	offset := registered.offset + address - get(m.mkeys[key>>8], "mkc", "start_addr")
+	offset := registered.offset + address - getField(m.mkeys[key>>8], mkcStartAddr)
 	size := uint64(1) << memory.pageShift
 	for len(data) > 0 {
 		chunk := min(uint64(len(data)), size-(offset&(size-1)))
@@ -163,5 +163,5 @@ func (m *Model) receiveKeyWrite(uid uint16, key, pd uint32, address uint64, data
 // preflight so a later protected page cannot cause partial packet DMA.
 func (m *Model) userKernelMTTWriteRange(uid uint16, key, pd uint32, address, length uint64) bool {
 	ctx := m.mkeys[key>>8]
-	return uid != 0 && m.userContexts[uid] && m.resources[resourceKey{0x800, pd}] && m.resourceOwners[resourceKey{0x800, pd}] == uid && ctx != nil && get(ctx, "mkc", "access_mode_1_0") == 1 && len(m.mkeyPages[key>>8]) != 0 && m.keyRange(key, pd, address, length, true)
+	return uid != 0 && m.userContexts[uid] && m.resources[resourceKey{0x800, pd}] && m.resourceOwners[resourceKey{0x800, pd}] == uid && ctx != nil && getField(ctx, mkcAccessMode10) == 1 && len(m.mkeyPages[key>>8]) != 0 && m.keyRange(key, pd, address, length, true)
 }

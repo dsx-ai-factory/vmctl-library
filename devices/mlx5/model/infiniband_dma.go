@@ -14,25 +14,25 @@ type infiniBandMemory struct{ model *Model }
 func (d infiniBandMemory) Validate(pd, key uint32, address uint64, length uint32, access transport.Access) error {
 	m := d.model
 	ctx := m.mkeys[key>>8]
-	if ctx == nil || !m.resources[resourceKey{0x800, pd}] || get(ctx, "mkc", "pd") != uint64(pd) || get(ctx, "mkc", "mkey_7_0") != uint64(key&255) || get(ctx, "mkc", "free") != 0 {
+	if ctx == nil || !m.resources[resourceKey{0x800, pd}] || getField(ctx, mkcPd) != uint64(pd) || getField(ctx, mkcMkey70) != uint64(key&255) || getField(ctx, mkcFree) != 0 {
 		return ibFailure("InfiniBand memory key is invalid or belongs to another protection domain", fmt.Errorf("PD %d key %#x address %#x length %d", pd, key, address, length))
 	}
-	permission := "lr"
+	permission, name := mkcLr, "lr"
 	switch access {
 	case transport.LocalRead:
 	case transport.LocalWrite:
-		permission = "lw"
+		permission, name = mkcLw, "lw"
 	case transport.RemoteRead:
-		permission = "rr"
+		permission, name = mkcRr, "rr"
 	case transport.RemoteWrite:
-		permission = "rw"
+		permission, name = mkcRw, "rw"
 	case transport.RemoteAtomic:
-		permission = "a"
+		permission, name = mkcA, "a"
 	default:
 		return ibFailure("invalid InfiniBand memory access type", nil)
 	}
-	if get(ctx, "mkc", permission) == 0 {
-		return ibFailure("InfiniBand memory permission denied", fmt.Errorf("PD %d key %#x required %s", pd, key, permission))
+	if getField(ctx, permission) == 0 {
+		return ibFailure("InfiniBand memory permission denied", fmt.Errorf("PD %d key %#x required %s", pd, key, name))
 	}
 	write := access == transport.LocalWrite || access == transport.RemoteWrite || access == transport.RemoteAtomic
 	if m.registeredKeys[key>>8] != nil {

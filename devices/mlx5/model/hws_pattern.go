@@ -642,9 +642,9 @@ func (p *flowPacket) restoreIPv6Fields(args []byte, match *[512]byte) bool {
 	next := *match
 	copy(next[32:48], header[8:24])
 	copy(next[48:64], header[24:40])
-	set(next[:], "fte_match_set_lyr_2_4", "ip_dscp", uint64(traffic>>2))
-	set(next[:], "fte_match_set_lyr_2_4", "ip_ecn", uint64(traffic&3))
-	set(next[:], "fte_match_set_lyr_2_4", "ttl_hoplimit", uint64(header[7]))
+	setField(next[:], matchL2IpDscp, uint64(traffic>>2))
+	setField(next[:], matchL2IpEcn, uint64(traffic&3))
+	setField(next[:], matchL2TtlHoplimit, uint64(header[7]))
 	p.frame, p.owned = frame, true
 	*match = next
 	return true
@@ -945,9 +945,9 @@ func (p *flowPacket) restoreIPv4Fields(args []byte, match *[512]byte) bool {
 	next := *match
 	copy(next[44:48], updated[12:16])
 	copy(next[60:64], updated[16:20])
-	set(next[:], "fte_match_set_lyr_2_4", "ip_dscp", uint64(updated[1]>>2))
-	set(next[:], "fte_match_set_lyr_2_4", "ip_ecn", uint64(updated[1]&3))
-	set(next[:], "fte_match_set_lyr_2_4", "ttl_hoplimit", uint64(updated[8]))
+	setField(next[:], matchL2IpDscp, uint64(updated[1]>>2))
+	setField(next[:], matchL2IpEcn, uint64(updated[1]&3))
+	setField(next[:], matchL2TtlHoplimit, uint64(updated[8]))
 	p.frame, p.owned = result, true
 	*match = next
 	return true

@@ -28,12 +28,12 @@ func packetMatch(frame []byte) [512]byte {
 		_, _, udp, _, _ := boundedIP(frame)
 		// misc5 tunnel_header_0/1 preserve the complete validated VXLAN header.
 		copy(match[400:408], frame[udp+8:udp+16])
-		set(match[64:], "fte_match_set_misc", "vxlan_vni", uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
+		setField(match[64:], matchMiscVxlanVni, uint64(binary.BigEndian.Uint32(frame[udp+12:])>>8))
 	}
 	if inner := vxlanInner(frame); inner != nil {
 		parsed := packetMatchOuter(inner) // Exactly one tunnel layer; no recursion.
 		copy(match[128:192], parsed[:64])
-		set(match[64:], "fte_match_set_misc", "inner_esp_spi", get(parsed[64:], "fte_match_set_misc", "outer_esp_spi"))
+		setField(match[64:], matchMiscInnerEspSpi, getField(parsed[64:], matchMiscOuterEspSpi))
 	}
 	return match
 }

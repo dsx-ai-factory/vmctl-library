@@ -81,12 +81,12 @@ func (p *flowPacket) refresh(match *[512]byte) bool {
 	copy(match[:64], parsed[:64])
 	copy(match[128:192], parsed[128:192])
 	copy(match[400:408], parsed[400:408])
-	set(match[64:], "fte_match_set_misc", "vxlan_vni", get(parsed[64:], "fte_match_set_misc", "vxlan_vni"))
-	for _, name := range []string{"outer_tcp_seq_num", "icmp_type", "icmp_code", "icmpv6_type", "icmpv6_code"} {
-		set(match[256:], "fte_match_set_misc3", name, get(parsed[256:], "fte_match_set_misc3", name))
+	setField(match[64:], matchMiscVxlanVni, getField(parsed[64:], matchMiscVxlanVni))
+	for _, f := range refreshMisc3 {
+		setField(match[256:], f, getField(parsed[256:], f))
 	}
-	set(match[64:], "fte_match_set_misc", "inner_esp_spi", get(parsed[64:], "fte_match_set_misc", "inner_esp_spi"))
-	set(match[64:], "fte_match_set_misc", "outer_esp_spi", get(parsed[64:], "fte_match_set_misc", "outer_esp_spi"))
+	setField(match[64:], matchMiscInnerEspSpi, getField(parsed[64:], matchMiscInnerEspSpi))
+	setField(match[64:], matchMiscOuterEspSpi, getField(parsed[64:], matchMiscOuterEspSpi))
 	return true
 }
 
