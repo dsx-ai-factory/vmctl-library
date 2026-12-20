@@ -136,17 +136,17 @@ func (m *Model) keyRange(key, pd uint32, address, length uint64, write bool) boo
 		return false
 	}
 	ctx := m.mkeys[key>>8]
-	if get(ctx, "mkc", "access_mode_1_0") == 0 {
+	if getField(ctx, mkcAccessMode10) == 0 {
 		return true
 	}
-	start, size := get(ctx, "mkc", "start_addr"), get(ctx, "mkc", "len")
+	start, size := getField(ctx, mkcStartAddr), getField(ctx, mkcLen)
 	if address < start || address-start > size || length > size-(address-start) {
 		return false
 	}
 	if length == 0 {
 		return true
 	}
-	shift := uint(get(ctx, "mkc", "log_page_size"))
+	shift := uint(getField(ctx, mkcLogPageSize))
 	pageSize := uint64(1) << shift
 	first := (address - (start & ^(pageSize - 1))) >> shift
 	last := (address - (start & ^(pageSize - 1)) + length - 1) >> shift
@@ -173,10 +173,10 @@ func (m *Model) keyTransfer(key, pd uint32, address uint64, data []byte, write b
 	ctx := m.mkeys[key>>8]
 	for len(data) > 0 {
 		physical, n := address, len(data)
-		if get(ctx, "mkc", "access_mode_1_0") == 1 {
-			shift := uint(get(ctx, "mkc", "log_page_size"))
+		if getField(ctx, mkcAccessMode10) == 1 {
+			shift := uint(getField(ctx, mkcLogPageSize))
 			size := uint64(1) << shift
-			base := get(ctx, "mkc", "start_addr") & ^(size - 1)
+			base := getField(ctx, mkcStartAddr) & ^(size - 1)
 			physical = (m.mkeyPages[key>>8][(address-base)>>shift] & ^uint64(3)) + (address & (size - 1))
 			n = int(min(uint64(n), size-(address&(size-1)))) // #nosec G115 -- min is bounded by the nonnegative slice length n.
 		}

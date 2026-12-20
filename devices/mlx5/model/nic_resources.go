@@ -165,14 +165,14 @@ func (m *Model) mkeyCommand(op uint16, in, out []byte) {
 
 func (m *Model) keyAllows(key, pd uint32, write bool) bool {
 	ctx := m.mkeys[key>>8]
-	if ctx == nil || get(ctx, "mkc", "free") != 0 || get(ctx, "mkc", "mkey_7_0") != uint64(key&255) || get(ctx, "mkc", "pd") != uint64(pd) {
+	if ctx == nil || getField(ctx, mkcFree) != 0 || getField(ctx, mkcMkey70) != uint64(key&255) || getField(ctx, mkcPd) != uint64(pd) {
 		return false
 	}
-	permission := "lr"
+	permission := mkcLr
 	if write {
-		permission = "lw"
+		permission = mkcLw
 	}
-	return get(ctx, "mkc", permission) != 0
+	return getField(ctx, permission) != 0
 }
 
 func (m *Model) cqCommand(op uint16, in, out []byte) {

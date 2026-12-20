@@ -86,7 +86,7 @@ func (m *Model) ringSQ(uar, id uint32) {
 	if sq == nil {
 		sq = m.objects[resourceKey{0x500, id}]
 	}
-	if sq == nil || !sq.sendRunnable() || get(sq.context[48:], "wq", "uar_page") != uint64(uar) {
+	if sq == nil || !sq.sendRunnable() || getField(sq.context[48:], wqUarPage) != uint64(uar) {
 		return
 	}
 	m.schedule(packetWork{model: m, sq: sq, id: id})
@@ -118,7 +118,7 @@ func (m *Model) cancelPacketWork() {
 func (m *Model) resumeCompletion(id uint32) {
 	owner := m.dispatchOwner()
 	for work, reason := range owner.blocked {
-		if work.model == m && reason == waitCompletion && get(work.sq.context, "sqc", "cqn") == uint64(id) {
+		if work.model == m && reason == waitCompletion && getField(work.sq.context, sqcCqn) == uint64(id) {
 			delete(owner.blocked, work)
 			m.schedule(work)
 		}
@@ -261,7 +261,7 @@ func (w packetWork) run() (bool, error) {
 		}
 		progress, err := m.transmit(w.id, w.sq)
 		if err != nil {
-			set(w.sq.context, "sqc", "state", 3)
+			setField(w.sq.context, sqcState, 3)
 			return false, err
 		}
 		if !progress && w.sq.wait != waitNone {
@@ -359,14 +359,14 @@ func (w packetWork) run() (bool, error) {
 			return true, nil
 		}
 		rq := m.objects[resourceKey{0x908, rqn}]
-		if rq == nil || get(rq.context, "rqc", "state") != 1 {
+		if rq == nil || getField(rq.context, rqcState) != 1 {
 			m.stats.Add(statistics.RXNoQueue, 1)
 			return true, nil
 		}
 		// Ingress from the external link cannot be un-received: a starved RQ
 		// drops here immediately, matching real hardware's rx_out_of_buffer.
 		if _, err := m.dispatchReceive(rq, frame, flowTag, registerB, match, 0); err != nil {
-			set(rq.context, "rqc", "state", 3)
+			setField(rq.context, rqcState, 3)
 			return true, err
 		}
 		return true, nil

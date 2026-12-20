@@ -215,7 +215,7 @@ func (x *multiportSwitch) receive(p mpesw.Packet) {
 		}
 		packet := switchPacket{source: p.SourceVport, sqn: p.SourceSQN, frame: p.Frame, metadata: &p.Metadata, registerB: p.RegisterB, flowTag: p.FlowTag}
 		match := switchMatch(packet)
-		set(match[64:], "fte_match_set_misc", "source_eswitch_owner_vhca_id", uint64(x.localID()^1))
+		setField(match[64:], matchMiscSourceEswitchOwnerVhcaId, uint64(x.localID()^1))
 		_, x.receiveErr = x.m.forwardFromTable(&packet, match, p.Table)
 		return
 	}

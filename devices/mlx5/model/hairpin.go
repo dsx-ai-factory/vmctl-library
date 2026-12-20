@@ -232,15 +232,15 @@ func (m *Model) clearHairpin(kind uint16, id uint32, obj *nicObject) {
 	owner.ready = slices.DeleteFunc(owner.ready, func(w packetWork) bool { return w == work })
 }
 func (m *Model) hairpinPeer(rq *nicObject) (uint32, *nicObject) {
-	if rq == nil || !rq.hairpin || get(rq.context, "rqc", "state") != 1 {
+	if rq == nil || !rq.hairpin || getField(rq.context, rqcState) != 1 {
 		return 0, nil
 	}
-	id := get32(rq.context, "rqc", "hairpin_peer_sq")
+	id := get32Field(rq.context, rqcHairpinPeerSq)
 	sq := m.objects[resourceKey{0x904, id}]
-	if sq == nil || !sq.hairpin || sq.owner != rq.owner || get(sq.context, "sqc", "state") != 1 {
+	if sq == nil || !sq.hairpin || sq.owner != rq.owner || getField(sq.context, sqcState) != 1 {
 		return 0, nil
 	}
-	peerRQ := m.objects[resourceKey{0x908, get32(sq.context, "sqc", "hairpin_peer_rq")}]
+	peerRQ := m.objects[resourceKey{0x908, get32Field(sq.context, sqcHairpinPeerRq)}]
 	if peerRQ != rq {
 		return 0, nil
 	}
@@ -255,8 +255,8 @@ func (m *Model) dispatchReceive(rq *nicObject, frame []byte, tag, registerB uint
 		m.stats.Add(statistics.RXNoQueue, 1)
 		return true, nil
 	}
-	maxPackets := 1 << min(get(rq.context[48:], "wq", "log_hairpin_num_packets"), get(sq.context[48:], "wq", "log_hairpin_num_packets"))
-	maxBytes := 1 << min(get(rq.context[48:], "wq", "log_hairpin_data_sz"), get(sq.context[48:], "wq", "log_hairpin_data_sz"))
+	maxPackets := 1 << min(getField(rq.context[48:], wqLogHairpinNumPackets), getField(sq.context[48:], wqLogHairpinNumPackets))
+	maxBytes := 1 << min(getField(rq.context[48:], wqLogHairpinDataSz), getField(sq.context[48:], wqLogHairpinDataSz))
 	if len(sq.hairpinPackets) >= maxPackets || len(frame) > maxBytes-sq.hairpinBytes {
 		m.stats.Add(statistics.QueueFullDrops, 1)
 		return true, nil
@@ -274,13 +274,13 @@ func (m *Model) processHairpin(id uint32, sq *nicObject) bool {
 	sq.hairpinPackets[0] = hairpinPacket{}
 	sq.hairpinPackets = sq.hairpinPackets[1:]
 	sq.hairpinBytes -= len(p.frame)
-	rq := m.objects[resourceKey{0x908, get32(sq.context, "sqc", "hairpin_peer_rq")}]
+	rq := m.objects[resourceKey{0x908, get32Field(sq.context, sqcHairpinPeerRq)}]
 	if _, peer := m.hairpinPeer(rq); peer != sq {
 		m.stats.Add(statistics.SwitchUnavailable, 1)
 		return true
 	}
-	set(p.match[64:], "fte_match_set_misc", "source_sqn", uint64(id))
-	set(p.match[64:], "fte_match_set_misc", "source_port", uint64(m.managerVport()))
+	setField(p.match[64:], matchMiscSourceSqn, uint64(id))
+	setField(p.match[64:], matchMiscSourcePort, uint64(m.managerVport()))
 	// DPDK flow_hairpin_split matches the full32 RX REG_B value in
 	// peer TX REG_A. Keep B, C registers and the independent tag intact.
 	frame, evaluation, keep, err := m.steerTransmitRegisters(p.frame, p.match, p.registerB, p.registerB, p.flowTag)

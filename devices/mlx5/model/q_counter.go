@@ -24,7 +24,7 @@ const qCounterOutOfBufferOffset = 0x30
 // completion space against the RQ's bound Q counter, if any, matching real
 // mlx5 hardware's rx_out_of_buffer semantics.
 func (m *Model) countOutOfBuffer(rq *nicObject) {
-	id := uint32(get(rq.context, "rqc", "counter_set_id")) // #nosec G115 -- counter_set_id is an 8-bit wire field.
+	id := uint32(getField(rq.context, rqcCounterSetId)) // #nosec G115 -- counter_set_id is an 8-bit wire field.
 	if id == 0 || !m.qCounters[id] {
 		return
 	}

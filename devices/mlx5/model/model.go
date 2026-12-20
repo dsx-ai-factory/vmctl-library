@@ -200,7 +200,7 @@ func (m *Model) Write(offset, value uint64, size uint32) error {
 		return nil
 	}
 	word := bits.ReverseBytes32(uint32(value & 0xffffffff))
-	pageShift := uint(12 + get(m.caps[:], "cmd_hca_cap", "log_uar_page_sz"))
+	pageShift := uint(12 + getField(m.caps[:], hcaLogUARPageSize))
 	if offset >= 8192 {
 		doorbell := offset & ((1 << pageShift) - 1)
 		uar := uint32((offset >> pageShift) & 0xffffffff)
